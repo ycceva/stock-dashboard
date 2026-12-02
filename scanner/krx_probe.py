@@ -110,13 +110,36 @@ def try_fetch(bld):
                 print("      ... 마지막:", v[-1])
 
 
+def history(bld, **params):
+    """과거 자료가 언제부터 있는지: 지정한 조건으로 받아 줄 수와 처음, 마지막 줄을 출력"""
+    data = dict(params, bld=bld, locale="ko_KR", share="1", money="1", csvxls_isNo="false")
+    try:
+        _, text = req(JSON_URL, data, referer=f"{BASE}/contents/MDC/MDI/outerLoader/index.cmd", ajax=True)
+        rows = json.loads(text).get("OutBlock_1", [])
+    except Exception as e:  # noqa: BLE001
+        print(f"  [{bld}] {params} 실패: {e}")
+        return
+    print(f"  [{bld}] {params} → {len(rows)}줄")
+    if rows:
+        print("    처음:", rows[0])
+        print("    끝:", rows[-1])
+
+
 def main():
     if not login():
         sys.exit("로그인 실패")
-    # 공매도 통계 화면 번호(31001 종합정보 → 301, 32003 투자자별 거래 → 303, 33001 잔고 → 305 ...)와 그 뒤 대차 화면까지
-    for n in range(301, 321):
+    # 1) 대차 화면 찾기: 공매도 통계(srt) 311~400번
+    for n in range(311, 401):
+        if n == 319:
+            continue
         for bld in screen(n):
             try_fetch(bld)
+    # 2) 지난 기록이 언제부터 있나
+    print("\n== 과거 자료 확인")
+    history("dbms/MDC/STAT/srt/MDCSTAT30301", strtDd="20240101", endDd="20251231", inqCondTpCd="2", mktTpCd="1")
+    history("dbms/MDC/STAT/srt/MDCSTAT30301", strtDd="20160601", endDd="20180531", inqCondTpCd="2", mktTpCd="1")
+    for d in ("20160701", "20200102", "20230102", "20250102"):
+        history("dbms/MDC/STAT/srt/MDCSTAT30501", trdDd=d, mktTpCd="1", searchType="1")
 
 
 if __name__ == "__main__":
