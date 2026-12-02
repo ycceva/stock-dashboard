@@ -200,8 +200,8 @@ def main():
     # 2) KRX 공매도: 점검 중이면 지난 자료를 그대로 두고 대차만 저장
     try:
         login()
-    except SystemExit as e:
-        print("KRX 건너뜀:", e)
+    except (SystemExit, Exception) as e:  # noqa: BLE001  점검 페이지는 JSON이 아니라 해석 오류로 온다
+        print("KRX 건너뜀(점검 중이거나 응답 이상):", type(e).__name__, str(e)[:150])
         dates = sorted(trades)
         save(dates, trades, bal, lend)
         print(f"저장: {OUT.name} (KRX 자료는 지난 값 그대로)")
