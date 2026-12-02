@@ -1,4 +1,5 @@
-# 평일 매일 저녁(한국 18:30) KRX에서 코스피 공매도 거래(외국인, 전체)와 공매도 잔고 합계를 받아 data/short.json을 갱신한다.
+# 평일 매일 저녁(한국 18:30) KRX에서 코스피 공매도 거래(외국인, 전체)와 공매도 잔고 합계를,
+# 공공데이터포털(DATA_GO_KR_KEY)에서 대차잔고 추이를 받아 data/short.json을 갱신한다.
 # KRX 로그인은 저장소 비밀값 KRX_ID, KRX_PW. 깃허브 Actions 화면에서 "Run workflow"로 언제든 바로 돌릴 수 있다.
 # 잔고는 한 번에 150일까지만 받는다(KRX가 많이 받으면 막음). 처음 며칠은 실행할 때마다 빠진 날을 채운다.
 name: KRX 공매도 수집
@@ -27,6 +28,7 @@ jobs:
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 결과 저장
         run: |
           git config user.name "github-actions[bot]"
