@@ -1,0 +1,134 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+const FC = createRequire(import.meta.url)('../flow-core.js');
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
+
+// 45거래일: 외국인은 40일 동안 하루 1조(1만 억 원)씩 팔다가 마지막 5일은 하루 2조씩 산다
+const N = 45;
+const days = Array.from({ length: N }, (_, i) => new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10));
+const base = (over = {}) => ({
+  dates: days,
+  korea: { EEM: 20, IEMG: 10 },
+  series: {
+    FNB: days.map((_, i) => (i < 40 ? -10000 : 20000)),
+    MCAP: days.map(() => 1e7),
+    FX: days.map((_, i) => 1400 - i), // 하루 1원씩 내림
+    EWY_SH: days.map((_, i) => 100e6 + (i >= 40 ? (i - 39) * 1e6 : 0)), // 마지막 5일 하루 100만 주씩 늘어남
+    EWY_NAV: days.map(() => 50),
+    EEM_SH: days.map(() => 500e6),
+    EEM_NAV: days.map(() => 40),
+    IEMG_SH: days.map((_, i) => 1000e6 - i * 1e6), // 매일 100만 주 환매
+    IEMG_NAV: days.map(() => 60),
+    ...over,
+  },
+});
+const row = (r, key) => r.rows.find(x => x.key === key);
+
+test('외국인 순매수: 이번 주, 이번 달 합계를 지난주, 지난달과 비교', () => {
+  const f = row(FC.build(base()), 'FOREIGN');
+  near(f.today, 2);
+  near(f.week, 10);
+  near(f.prevWeek, -5);
+  near(f.month, 15 * -1 + 10); // 최근 20일 = 매도 15일 + 매수 5일
+  near(f.prevMonth, -20);
+});
+
+test('해외 펀드 자금: 주식 수 변화 × NAV × 한국 비중을 더한다', () => {
+  const r = FC.build(base());
+  assert.deepEqual(r.weights, { EWY: 1, EEM: 0.2, IEMG: 0.1 });
+  const f = row(r, 'FUND');
+  // 마지막 날: EWY +100만 주 × 50달러 = 5,000만$, IEMG -100만 주 × 60달러 × 0.1 = -600만$ → 0.44억$
+  near(f.today, 0.44);
+  near(f.week, 0.44 * 5);
+  near(f.prevWeek, -0.06 * 5);
+});
+
+test('원/달러: 기간 동안의 변화, 내리면 들어오는 쪽', () => {
+  const x = row(FC.build(base()), 'FX');
+  near(x.now, 1400 - 44);
+  near(x.today, -1);
+  near(x.week, -5);
+  near(x.month, -20);
+  assert.equal(x.good, -1);
+});
+
+test('공매도 자료가 없으면 수집 중 표시, 신호는 3개로 판정', () => {
+  const r = FC.build(base(), null);
+  assert.equal(row(r, 'BAL').missing, true);
+  assert.equal(r.n, 3);
+  assert.equal(r.on, 3); // 외국인 주간 +, 펀드 주간 +, 환율 하락
+  assert.equal(r.state, 'turn'); // 이번 달 외국인 합계는 아직 마이너스
+});
+
+test('공매도와 대차: 하루 순증(조), 신호 5개, 줄마다 해석', () => {
+  // 공매도 잔고 금액: 매일 1,000억씩 감소, 마지막 2일은 아직 안 나옴. 시총은 1,000조로 고정 → 순증 = 하루 −1,000억
+  const bal = days.map((_, i) => (i < 43 ? 100000 - i * 1000 : null));
+  const forShort = days.map((_, i) => (i < 35 ? 4000 : i < 40 ? 6000 : 3000));
+  // 대차: 매일 체결 100만 주, 상환 300만 주, 잔고 1억 주에 금액 1만 억 원(주당 1만 원) → 순증 = 하루 −200억
+  const lend = { dates: days, shares: days.map(() => 1e8), bal: days.map(() => 10000), ccl: days.map(() => 1e6), rdpt: days.map(() => 3e6) };
+  const r = FC.build(base(), { dates: days, bal, forShort, totShort: days.map(() => 9000), lend });
+  const b = row(r, 'BAL');
+  assert.equal(b.asOf, days[42]);
+  near(b.today, -0.1);
+  near(b.week, -0.5);
+  assert.equal(b.note.badge, '숏커버링');
+  const l = row(r, 'LEND');
+  near(l.today, -0.02);
+  near(l.week, -0.1);
+  assert.equal(l.note.badge, '대차 상환');
+  const s = row(r, 'FSHORT');
+  near(s.weekPct, -50);
+  assert.equal(s.note.badge, '약해짐');
+  assert.equal(r.n, 5);
+  assert.equal(r.on, 5);
+  assert.match(row(r, 'FOREIGN').note.text, /순매수으로 돌아섬|순매수로 돌아섬|돌아섬/);
+  assert.ok(r.summary.head && r.summary.action);
+  assert.ok(r.summary.notes.some(t => t.text.includes('숏커버링') && t.tone === 'up'));
+  // 질문 카드 4장: 제목, 결론, 칩, 숫자 3개, 해석, 차트
+  assert.deepEqual(r.themes.map(t => t.key), ['FLOW', 'FUEL', 'SHORT', 'FX']);
+  for (const t of r.themes) {
+    assert.equal(t.tiles.length, 3);
+    assert.ok(t.title && t.chip?.text && t.insight, t.key);
+    assert.ok(t.chart.dates.length && t.chart.series.every(x => x.values.length === t.chart.dates.length), t.key);
+  }
+  const sh = r.themes.find(t => t.key === 'SHORT');
+  assert.equal(sh.chip.text, '숏커버링'); // 공매도도 대차도 줄어듦
+  assert.equal(r.themes[0].chip.text, '유입 시작');
+});
+
+test('판정: 신호가 절반 이하이고 이번 달 외국인 합계가 플러스면 유입 둔화', () => {
+  const r = FC.build(base({
+    FNB: days.map((_, i) => (i < 40 ? 10000 : -1000)),
+    FX: days.map((_, i) => 1300 + i),
+    EWY_SH: days.map(() => 100e6),
+    IEMG_SH: days.map(() => 1000e6),
+  }));
+  assert.equal(r.on, 0);
+  assert.equal(r.state, 'fade');
+});
+
+test('연료 표: 1개월, 6개월, 1년 합계와 1년 고점 대비, 해외 ETF는 원화로', () => {
+  const r = FC.build(base());
+  const f = r.fuel.find(x => x.key === 'FOREIGN');
+  near(f.y1, -40 + 10); // 45일 전체가 1년 안
+  near(f.m1, -26 * 1 + 10); // 마지막 31일 = 매도 26일 + 매수 5일
+  near(f.fromHi, -29);
+  const etf = r.fuel.find(x => x.key === 'ETF');
+  const v = etf.spark.values, n = v.length;
+  near(v[n - 1] - v[n - 2], 0.44e8 * 1356 / 1e12); // 마지막 날 0.44억$ × 1,356원
+  assert.equal(r.fuel.find(x => x.key === 'BAL').missing, true);
+});
+
+test('연료 표: 공매도와 대차도 기간 누적 순증(조), 지금 잔고는 상태 칸에', () => {
+  const bal = days.map((_, i) => 100000 - i * 1000);
+  const lend = { dates: days, shares: days.map(() => 1e8), bal: days.map(() => 10000), ccl: days.map(() => 3e6), rdpt: days.map(() => 1e6) };
+  const r = FC.build(base(), { dates: days, bal, forShort: days.map(() => 1), totShort: days.map(() => 1), lend });
+  const b = r.fuel.find(x => x.key === 'BAL');
+  near(b.y1, -4.4); // 45일 중 44번 감소 × 0.1조
+  assert.equal(b.status, '지금 잔고 5.6조');
+  const l = r.fuel.find(x => x.key === 'LEND');
+  near(l.y1, 45 * 0.02);
+  assert.equal(l.note.badge, '숏 쌓임');
+  assert.equal(r.fuel.find(x => x.key === 'FOREIGN').note.badge, '연료 큼');
+});

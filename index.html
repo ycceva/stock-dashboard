@@ -291,6 +291,69 @@
     .rates-legend .date { color: #777; }
     .rates-legend .inv { color: #e66767; margin-left: 3px; font-size: 11px; }
     .rates-chart { height: 260px; }
+    /* 외국인 유동성 칸: 핵심 진단 상자 + 질문 카드 4장(제목에 결론, 판정 칩, 핵심 숫자 3개, 근거 차트, 해석 한 줄) */
+    .flow-wide { grid-column: 1 / -1; }
+    .flow-box { font-size: 12px; color: #999; padding: 2px 4px 0; font-variant-numeric: tabular-nums; }
+    .fx-diag { border: 1px solid #333; border-radius: 10px; background: linear-gradient(180deg, #1d1d1d, #171717); padding: 12px 14px; margin-bottom: 10px; }
+    .fx-diag.turn { border-color: rgba(111,211,162,.45); }
+    .fx-diag.in { border-color: rgba(127,182,240,.45); }
+    .fx-diag.fade { border-color: rgba(224,180,94,.45); }
+    .fx-diag.out { border-color: rgba(232,139,139,.45); }
+    .fx-diag-top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+    .fx-diag-label { font-size: 11px; color: #888; font-weight: 600; }
+    .flow-state { font-size: 13px; font-weight: 700; padding: 3px 11px; border-radius: 12px; }
+    .flow-state.in { background: #17324f; color: #7fb6f0; }
+    .flow-state.turn { background: #163d2c; color: #6fd3a2; }
+    .flow-state.fade { background: #40331a; color: #e0b45e; }
+    .flow-state.out { background: #44201f; color: #e88b8b; }
+    .fx-gauge { display: inline-flex; align-items: center; gap: 3px; }
+    .fx-gauge i { width: 16px; height: 7px; border-radius: 2px; background: #333; }
+    .fx-gauge i.on { background: #6fd3a2; }
+    .fx-gauge span { margin-left: 6px; color: #bbb; }
+    .fx-head { color: #f0f0f0; font-size: 15px; font-weight: 600; line-height: 1.5; margin: 8px 0 4px; }
+    .fx-act { color: #d0d0d0; font-size: 13px; line-height: 1.5; }
+    .fx-act b { display: inline-block; font-size: 11px; color: #0f1d2c; background: #9cc8f0; padding: 0 7px; border-radius: 8px; margin-right: 6px; }
+    .fx-notes { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; margin: 8px 0 6px; }
+    @media (max-width: 900px) { .fx-notes { grid-template-columns: 1fr; } }
+    .fx-notes div { font-size: 12px; color: #bbb; line-height: 1.45; padding-left: 14px; position: relative; }
+    .fx-notes div::before { content: '●'; position: absolute; left: 0; font-size: 9px; top: 2px; }
+    .fx-notes .up::before { color: #6fd3a2; }
+    .fx-notes .dn::before { color: #e88b8b; }
+    .fx-notes .up, .fx-notes .dn { color: #bbb !important; }
+    .fx-sigs { display: flex; flex-wrap: wrap; gap: 4px; }
+    .fx-sigs span { font-size: 10.5px; padding: 1px 7px; border-radius: 8px; background: #242424; color: #666; }
+    .fx-sigs span.on { background: #163d2c; color: #6fd3a2; }
+    .fx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (max-width: 900px) { .fx-grid { grid-template-columns: 1fr; } }
+    .fx-card { background: #171717; border: 0.5px solid #2e2e2e; border-radius: 10px; padding: 12px 14px; min-width: 0; }
+    .fx-card-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .fx-title { color: #eee; font-size: 14px; font-weight: 700; }
+    .fx-title .cc { color: #9cc8f0; font-weight: 600; }
+    .fx-ask { color: #777; font-size: 11px; margin: 2px 0 8px; }
+    .fx-chip { flex: none; font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 10px; background: #2a2a2a; color: #bbb; white-space: nowrap; }
+    .fx-chip.up { background: #163d2c; color: #6fd3a2; }
+    .fx-chip.dn { background: #44201f; color: #e88b8b; }
+    .fx-chip.mid { background: #40331a; color: #e0b45e; }
+    .fx-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 8px; }
+    .fx-tile { background: #1e1e1e; border: 0.5px solid #2a2a2a; border-radius: 7px; padding: 7px 9px; min-width: 0; }
+    .fx-tile.hl.up { background: rgba(25,158,112,.12); border-color: rgba(111,211,162,.35); }
+    .fx-tile.hl.dn { background: rgba(217,89,38,.10); border-color: rgba(232,139,139,.35); }
+    .fx-tile .lb { font-size: 10.5px; color: #888; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fx-tile .vl { font-size: 18px; font-weight: 700; color: #e8e8e8; margin: 1px 0; white-space: nowrap; }
+    .fx-tile .sb { font-size: 10.5px; color: #777; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .fx-legend { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: 11px; color: #999; min-height: 16px; }
+    .fx-legend b { color: #e2e2e2; font-weight: 500; }
+    .fx-legend i { display: inline-block; width: 10px; height: 3px; border-radius: 1px; margin-right: 4px; vertical-align: middle; }
+    .fx-chart { height: 150px; }
+    .fx-insight { border-top: 0.5px solid #2a2a2a; margin-top: 6px; padding-top: 7px; color: #c8c8c8; font-size: 12px; line-height: 1.55; }
+    .fx-insight b { color: #e0b45e; font-weight: 700; margin-right: 6px; }
+    .flow-guide { margin: 10px 0 2px; font-size: 12px; color: #999; }
+    .flow-guide summary { cursor: pointer; color: #7fb6f0; font-size: 11.5px; }
+    .flow-guide ul { margin: 6px 0 4px 16px; padding: 0; }
+    .flow-guide li { margin: 3px 0; line-height: 1.5; }
+    .flow-guide b { color: #ddd; font-weight: 600; }
+    .up { color: #6fd3a2 !important; }
+    .dn { color: #e88b8b !important; }
     .rates-msg { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; font-size: 13px; color: #aaa; }
     .rates-foot { font-size: 11px; color: #555; padding: 4px 6px 0; }
 
@@ -457,7 +520,7 @@
         <div class="rates-title">한·미 장단기 금리차 (10년-3개월)</div>
         <div class="rates-legend" id="ratesLegendSPREAD"></div>
         <div class="rates-chart" id="ratesChartSPREAD"><div class="rates-msg">금리 불러오는 중...</div></div>
-        <div class="rates-foot">출처: FRED (DGS10 · DGS3MO) · 한국은행 ECOS (국고채 10년, 3개월은 통안증권 91일), 일별</div>
+        <div class="rates-foot">출처: FRED (DGS10 · DGS3MO) · 한국은행 ECOS (국고채 10년, 3개월은 통안증권 91일), 일별 · 범례의 미국 하이일드 스프레드 = 투기등급 회사채 금리 − 같은 만기 국채 금리, 5.2%p(1996년 이후 장기 평균)까지 오면 심각한 신용 문제(김영익), FRED (ICE BofA BAMLH0A0HYM2) 최근 3년치</div>
       </div>
       <div class="rates-wrap">
         <div class="rates-title">미국 경기선행지수와 S&amp;P500</div>
@@ -466,20 +529,12 @@
         <div class="rates-foot">출처: FRED · 미국 경기선행지수는 OECD 산출(USALOLITOAASTSAM, 100 = 장기 추세) 월별 · S&amp;P500 일별(FRED 제공 기간 최근 10년)</div>
       </div>
       <div class="section-title rates-head rates-sub">
-        <span>미국 신용 · 한미 선행</span>
-        <span class="rates-range" id="riskRange"></span>
+        <span>외국인 유동성</span>
       </div>
-      <div class="rates-wrap">
-        <div class="rates-title">미국 하이일드 신용 스프레드</div>
-        <div class="rates-legend" id="ratesLegendCREDIT"></div>
-        <div class="rates-chart" id="ratesChartCREDIT"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">하이일드(투기등급) 회사채 금리 − 같은 만기 국채 금리 · 회색 선 5.2%p = 1996년 이후 장기 평균, 여기까지 오면 심각한 신용 문제(김영익) · FRED는 최근 3년치만 제공 · 출처: FRED (ICE BofA BAMLH0A0HYM2), 일별</div>
-      </div>
-      <div class="rates-wrap">
-        <div class="rates-title">한국·미국 경기선행지수 (OECD)</div>
-        <div class="rates-legend" id="ratesLegendCLIS"></div>
-        <div class="rates-chart" id="ratesChartCLIS"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">한국 선행지수가 미국보다 3~4개월 앞선다(김영익: 한국 7월 정점, 미국은 10월 정점 가능성) · 둘 다 OECD 산출, 100 = 장기 추세 · 출처: FRED (KORLOLITOAASTSAM · USALOLITOAASTSAM), 월별</div>
+      <div class="rates-wrap flow-wide">
+        <div class="rates-title">외국인 유동성: 지금 늘고 있나</div>
+        <div class="flow-box" id="flowBox"><div class="rates-msg" style="height:260px">불러오는 중...</div></div>
+        <div class="rates-foot">출처: 한국은행 ECOS(외국인 순매수, 시가총액, 환율), iShares(EWY, EEM, IEMG 일별 주식 수와 NAV, 한국 비중), KRX(코스피 공매도 거래와 순보유잔고), 금융위원회 주식대차거래정보(예탁결제원, 공공데이터포털). 공매도와 대차는 매일 저녁 6시 30분 자동 수집</div>
       </div>
       <div class="section-title rates-head rates-sub">
         <span>한국 경기선행</span>
@@ -598,6 +653,7 @@
   <script src="gc-core.js"></script>
   <script src="exports-core.js"></script>
   <script src="valuation-core.js"></script>
+  <script src="flow-core.js"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -1882,38 +1938,25 @@
       return mergeDaily(withMa, kospi);
     }
 
-    // 미국 신용·한미 선행 줄. 신용 스프레드는 김영익 교수가 말한 장기 평균 5.2%p에 기준선을 긋는다.
+    // 미국 하이일드 신용 스프레드: 금리차 차트 범례에 같이 보여 준다. 김영익 교수가 말한 장기 평균 5.2%p까지 남은 폭.
     const CREDIT_LINE = 5.2;
     const pctp = v => v.toFixed(2) + '%p';
-    const RISK_PANELS = [
-      { key: 'CREDIT', load: () => fetchOnce('fred-rates', 'risk', { risk: true }), unit: '%', zero: 'y', zeroAt: CREDIT_LINE,
-        yInclude: [CREDIT_LINE + 0.3], since: '2006-01-01', legend: creditLegend, lines: [
-        { name: '하이일드 스프레드', color: LINE_ORANGE, daily: true, fmt: pctp, get: d => d.series.HY },
-      ] },
-      // 한국·미국 선행지수: 같은 OECD 방식이라 한 축에 겹친다
-      { key: 'CLIS', load: () => fetchOnce('fred-rates', 'lead', { lead: true }), unit: '', zero: 'y', zeroAt: 100, since: '2000-01-01', legend: monthlyLegend, lines: [
-        { name: '한국', color: LINE_ORANGE, fmt: v => v.toFixed(2), get: d => d.series.KRCLI },
-        { name: '미국', color: LINE_BLUE, fmt: v => v.toFixed(2), get: d => d.series.CLI },
-      ] },
-    ].map(p => ({ ...p, group: 'risk', plot: null, view: null }));
     const onceCache = {};
     // [코드, 버튼 글자, 개월 수(0 = 전체)]
     const RATE_RANGES = [
       ['6M', '6개월', 6], ['1Y', '1년', 12], ['3Y', '3년', 36], ['5Y', '5년', 60], ['10Y', '10년', 120], ['ALL', '전체', 0],
     ];
-    let ratesRange = '1Y', monthlyRange = 'ALL', valRange = 'ALL', riskRange = 'ALL';
+    let ratesRange = '1Y', monthlyRange = 'ALL', valRange = 'ALL';
     try {
       ratesRange = localStorage.getItem('ratesRange') || '1Y';
       monthlyRange = localStorage.getItem('monthlyRange') || 'ALL';
       valRange = localStorage.getItem('valRange') || 'ALL';
-      riskRange = localStorage.getItem('riskRange') || 'ALL';
     } catch (e) {}
-    if (!RATE_RANGES.some(r => r[0] === riskRange)) riskRange = 'ALL';
     if (!RATE_RANGES.some(r => r[0] === ratesRange)) ratesRange = '1Y';
     if (!RATE_RANGES.some(r => r[0] === monthlyRange)) monthlyRange = 'ALL';
     if (!RATE_RANGES.some(r => r[0] === valRange)) valRange = 'ALL';
     // 차트가 따르는 기간 버튼의 현재 값
-    const rangeOf = p => ({ rates: ratesRange, val: valRange, risk: riskRange })[p.group] ?? monthlyRange;
+    const rangeOf = p => ({ rates: ratesRange, val: valRange })[p.group] ?? monthlyRange;
 
     async function invokeRates(fn, body) {
       const { data, error } = await db.functions.invoke(fn, { body });
@@ -1962,7 +2005,6 @@
       renderRangeBox('ratesRange', ratesRange, code => { ratesRange = code; });
       renderRangeBox('monthlyRange', monthlyRange, code => { monthlyRange = code; });
       renderRangeBox('valRange', valRange, code => { valRange = code; });
-      renderRangeBox('riskRange', riskRange, code => { riskRange = code; });
     }
 
     // 한쪽이 실패해도 다른 쪽은 그려지도록 칸마다 따로 불러온다
@@ -1971,7 +2013,7 @@
       loadSpreadPanel(SPREAD_PANEL);
       LEAD_PANELS.forEach(loadLeadPanel);
       VAL_PANELS.forEach(loadLeadPanel);
-      RISK_PANELS.forEach(loadLeadPanel);
+      loadFlowBox();
     }
 
     // 미국·한국 중 한쪽 금리만 받아져도 그 나라 선은 그린다
@@ -1982,6 +2024,8 @@
         const ok = got.filter(r => r.status === 'fulfilled').map(r => r.value);
         got.forEach((r, i) => { if (r.status === 'rejected') console.error('금리 데이터 로드 실패:', ['US', 'KR'][i], r.reason); });
         if (!ok.length) throw got[0].reason;
+        // 하이일드 스프레드(범례용)는 따로 받고, 못 받아도 금리차는 그린다
+        p.hy = await fetchOnce('fred-rates', 'risk', { risk: true }).catch(e => { console.error('하이일드 로드 실패:', e); return null; });
         drawSpread(p, ok.reduce((a, b) => mergeDaily(a, b)));
       } catch (e) {
         showRatesError(p, e);
@@ -2169,7 +2213,21 @@
           const d = spreads[k][j], r = rates[k];
           return `<span><i style="background:${l.color}"></i>${l.name} <b>${d >= 0 ? '+' : ''}${d.toFixed(2)}%p</b>` +
             `${d < 0 ? '<span class="inv">역전</span>' : ''} <span class="date">10년 ${r.long[j].toFixed(2)}% · 3개월 ${r.short[j].toFixed(2)}%</span></span>`;
-        }).join('');
+        }).join('') + hyLegend(p.hy, dates[i]);
+    }
+
+    // 범례 끝의 미국 하이일드 스프레드: 그날(없으면 직전 날) 값, 하이일드 금리와 10년물, 5.2%p까지 남은 폭
+    function hyLegend(hy, date) {
+      if (!hy?.dates?.length) return '';
+      let j = hy.dates.length - 1;
+      while (j >= 0 && (hy.dates[j] > date || hy.series.HY[j] == null)) j--;
+      if (j < 0) return '';
+      const v = hy.series.HY[j], y = hy.series.HYY?.[j], t10 = hy.series.DGS10?.[j];
+      const gap = CREDIT_LINE - v;
+      return `<span><i style="background:#b08ad8"></i>미국 하이일드 스프레드 <b>${pctp(v)}</b>` +
+        (hy.dates[j] !== date ? ` <span class="date">(${+hy.dates[j].slice(5, 7)}/${+hy.dates[j].slice(8, 10)})</span>` : '') +
+        (gap > 0 ? ` <span class="date">${CREDIT_LINE}%p까지 ${gap.toFixed(2)}%p</span>` : ` <b>${CREDIT_LINE}%p 넘음</b><span class="inv">경고</span>`) +
+        (y != null && t10 != null ? ` <span class="date">하이일드 금리 ${y.toFixed(2)}% · 10년물 ${t10.toFixed(2)}%</span>` : '') + `</span>`;
     }
 
     // 적정 시총 차트의 값 표시줄: 시총과 기준별 적정 시총, 시총이 몇 % 위·아래인지
@@ -2189,22 +2247,133 @@
     }
 
 
-    // 신용 스프레드 값 표시줄: 스프레드와 그 재료(하이일드 금리, 10년물), 기준선까지 남은 폭
-    function creditLegend(p, idx) {
-      if (!p.view) return;
-      const { dates, ys, src, from } = p.view;
-      const i = idx ?? dates.length - 1;
-      let j = i;
-      while (j >= 0 && ys[0][j] == null) j--;
-      if (j < 0) { document.getElementById('ratesLegend' + p.key).innerHTML = ''; return; }
-      const v = ys[0][j], hy = src.series.HYY[from + j], t10 = src.series.DGS10[from + j];
-      const when = j !== i ? ` (${+dates[j].slice(5, 7)}/${+dates[j].slice(8, 10)})` : '';
-      const gap = CREDIT_LINE - v;
-      document.getElementById('ratesLegend' + p.key).innerHTML =
-        `<span class="date">${dates[i]}</span>` +
-        `<span><i style="background:${p.lines[0].color}"></i>하이일드 스프레드 <b>${pctp(v)}</b>${when}</span>` +
-        (hy != null && t10 != null ? `<span class="date">하이일드 금리 ${hy.toFixed(2)}% · 10년물 ${t10.toFixed(2)}%</span>` : '') +
-        `<span>${gap > 0 ? `${CREDIT_LINE}%p까지 <b>${gap.toFixed(2)}%p</b>` : `<b>${CREDIT_LINE}%p 넘음</b><span class="inv">경고</span>`}</span>`;
+    // ════════════════════════════════════════════════════════
+    //  외국인 유동성 칸 (계산은 flow-core.js)
+    //  자료: kr-flow 함수(ECOS, iShares EWY·EEM·IEMG) + data/short.json(KRX 공매도, 매일 저녁 자동 수집).
+    //  공매도 파일이 없거나 못 받아도 나머지로 그린다. 기간 버튼과는 관계없이 한 번만 그린다.
+    // ════════════════════════════════════════════════════════
+    let flowOnce = null;
+    function loadFlowBox() {
+      if (!flowOnce) {
+        flowOnce = Promise.all([
+          fetchOnce('kr-flow', 'all', {}),
+          fetch('data/short.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([flow, short]) => renderFlow(FlowCore.build(flow, short)))
+          .catch(e => {
+            flowOnce = null;
+            console.error('외국인 유동성 로드 실패:', e);
+            document.getElementById('flowBox').innerHTML =
+              `<div class="rates-msg" style="height:200px">데이터를 불러오지 못했어요 (${esc(e.message || e)})</div>`;
+          });
+      }
+    }
+
+    const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const md = d => d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '';
+    // 자릿수: 100 이상 0자리, 1 이상 1자리, 그 아래 2자리
+    function fnum(v, unit) {
+      const a = Math.abs(v), dg = unit === '억' ? 0 : a >= 100 ? 0 : a >= 1 ? 1 : 2;
+      return v.toLocaleString('ko-KR', { minimumFractionDigits: dg, maximumFractionDigits: dg });
+    }
+    const sgn = (v, unit) => (v > 0 ? '+' : v < 0 ? '−' : '') + fnum(Math.abs(v), unit) + unit;
+    // good 방향이면 초록(.up), 반대면 빨강(.dn)
+    const tone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
+
+    // 질문 카드의 근거 차트(uPlot). 막대는 플러스 초록, 마이너스 빨강. 커서를 올리면 그날 값.
+    const flowPlots = [];
+    function fxChart(box, legendEl, ch, longRange) {
+      const xs = ch.dates.map(d => Date.parse(d) / 1000);
+      const series = [{}], data = [xs], meta = [];
+      const barPath = uPlot.paths.bars({ size: [0.75, 10] });
+      for (const s of ch.series) {
+        if (s.bars) {
+          series.push({ fill: 'rgba(111,211,162,.8)', stroke: 'rgba(111,211,162,.8)', width: 0, paths: barPath, points: { show: false } });
+          series.push({ fill: 'rgba(232,139,139,.8)', stroke: 'rgba(232,139,139,.8)', width: 0, paths: barPath, points: { show: false } });
+          data.push(s.values.map(v => (v != null && v >= 0 ? v : null)), s.values.map(v => (v != null && v < 0 ? v : null)));
+          meta.push({ ...s, color: '#6fd3a2' }, null);
+        } else {
+          series.push({ stroke: s.color, width: 1.6, dash: s.dash, spanGaps: true, points: { show: false } });
+          data.push(s.values);
+          meta.push(s);
+        }
+      }
+      const u = ch.unit;
+      const val = v => (v == null ? '–' : FlowCore.fmt(v, u, u !== '원'));
+      const legend = idx => {
+        const i = idx ?? xs.length - 1;
+        legendEl.innerHTML = `<span class="date">${ch.dates[i]}</span>` + ch.series.map(s => {
+          let j = i;
+          while (j >= 0 && s.values[j] == null) j--;
+          return j < 0 ? '' : `<span><i style="background:${s.bars ? (s.values[j] >= 0 ? '#6fd3a2' : '#e88b8b') : s.color}"></i>${s.label} <b>${val(s.values[j])}</b></span>`;
+        }).join('');
+      };
+      const axis = { stroke: '#777', font: '10.5px -apple-system, BlinkMacSystemFont, sans-serif', grid: { stroke: '#242424', width: 1 }, ticks: { show: false } };
+      const zeroLine = u !== '원';
+      const plot = new uPlot({
+        width: box.clientWidth, height: box.clientHeight,
+        legend: { show: false },
+        cursor: { drag: { x: false, y: false }, points: { size: 6 } },
+        tzDate: ts => uPlot.tzDate(new Date(ts * 1e3), 'Etc/UTC'),
+        scales: { x: { time: true } },
+        axes: [
+          { ...axis, space: 55, values: (pl, splits) => splits.map(t => { const d = new Date(t * 1e3); return longRange ? `${String(d.getUTCFullYear()).slice(2)}.${d.getUTCMonth() + 1}` : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; }) },
+          { ...axis, size: 48, values: (pl, splits) => splits.map(v => (u === '원' ? v.toLocaleString('ko-KR') : `${v}${u}`)) },
+        ],
+        series,
+        hooks: {
+          setCursor: [pl => legend(pl.cursor.idx)],
+          draw: [pl => {
+            if (!zeroLine) return;
+            const y = pl.valToPos(0, 'y', true), { left, top, width, height } = pl.bbox;
+            if (y < top || y > top + height) return;
+            pl.ctx.save(); pl.ctx.strokeStyle = '#555'; pl.ctx.lineWidth = uPlot.pxRatio;
+            pl.ctx.beginPath(); pl.ctx.moveTo(left, y); pl.ctx.lineTo(left + width, y); pl.ctx.stroke(); pl.ctx.restore();
+          }],
+        },
+      }, data, box);
+      legend(null);
+      new ResizeObserver(() => plot.setSize({ width: box.clientWidth, height: box.clientHeight })).observe(box);
+      flowPlots.push(plot);
+    }
+
+    function themeCard(t) {
+      const tiles = t.tiles.map(x => `<div class="fx-tile ${x.hl ? 'hl ' + x.tone : ''}"><div class="lb">${esc(x.label)}</div>` +
+        `<div class="vl ${x.tone}">${esc(x.value)}</div><div class="sb">${esc(x.sub || '')}</div></div>`).join('');
+      return `<div class="fx-card"><div class="fx-card-h"><div class="fx-title">${t.no}. ${esc(t.title)}` +
+        (t.conclusion ? ` <span class="cc">(${esc(t.conclusion)})</span>` : '') + `</div>` +
+        (t.chip?.text ? `<span class="fx-chip ${t.chip.tone || ''}">${esc(t.chip.text)}</span>` : '') + `</div>` +
+        `<div class="fx-ask">${esc(t.ask)}</div><div class="fx-tiles">${tiles}</div>` +
+        `<div class="fx-legend" id="fxLegend${t.key}"></div><div class="fx-chart" id="fxChart${t.key}"></div>` +
+        `<div class="fx-insight"><b>해석</b>${esc(t.insight)}</div></div>`;
+    }
+
+    const FLOW_GUIDE = `<details class="flow-guide"><summary>이 칸 보는 법</summary><ul>
+      <li><b>핵심 진단</b>이 결론이에요. 신호 5개(외국인 순매수, 해외 ETF 유입, 원화 강세, 공매도 감소, 대차 감소) 중 절반 넘게 켜지면 "들어오는 쪽"이고, 이번 달 외국인 합계가 아직 마이너스면 <b>유입 전환</b>(초기), 플러스면 <b>유입</b>(추세)이에요.</li>
+      <li>카드 4장은 각각 질문 하나에 답해요. 제목 괄호 안이 그 답이고, 오른쪽 칩이 판정, 맨 아래 "해석"이 무슨 뜻인지예요.</li>
+      <li><b>1. 외국인 돈</b>: 지금 들어오나. 이번 주(최근 5거래일) 합계를 지난주와 비교해요. 해외 ETF는 EPFR(유료) 대신 EWY 전체와 EEM, IEMG의 한국 몫에 실제로 들어온 돈이에요.</li>
+      <li><b>2. 연료</b>: 그동안 얼마나 비워 뒀나. 많이 팔아 뒀을수록 돌아올 때 살 여지가 커요.</li>
+      <li><b>3. 숏 세력</b>: 공매도가 줄면 되사서 갚는 숏커버링(주가에 받침), 대차가 늘면 공매도할 주식을 빌려 가는 중(경계). 주가가 올라 잔고 금액만 커진 부분은 빼고 봐요. 공매도는 이틀, 대차는 하루 늦게 나와요.</li>
+      <li><b>4. 환율</b>: 원화가 강해지면 외국인은 환차익까지 얻어 들어올 유인이 커져요.</li>
+      <li>색: <span class="up">초록</span> = 한국으로 돈이 들어오는 쪽, <span class="dn">빨강</span> = 나가는 쪽, <span style="color:#e0b45e">노랑</span> = 엇갈림.</li>
+      <li>한계: 지금 돈의 방향을 빨리 보는 용도이고, 이후 수익률을 맞히는 지표는 아니에요(2004년 이후 확인). "그래서" 문장도 규칙으로 만든 참고용이에요.</li>
+    </ul></details>`;
+
+    function renderFlow(F) {
+      const box = document.getElementById('flowBox');
+      const S = F.summary;
+      const gauge = `<span class="fx-gauge" title="${F.signals.map(s => (s.on ? '✓ ' : '✗ ') + s.name).join('\n')}">` +
+        F.signals.map(s => `<i class="${s.on ? 'on' : ''}"></i>`).join('') + `<span>신호 <b style="color:#eee">${F.on}/${F.n}</b> 켜짐</span></span>`;
+      const diag = `<div class="fx-diag ${F.state || ''}"><div class="fx-diag-top"><span class="fx-diag-label">핵심 진단</span>` +
+        (F.state ? `<span class="flow-state ${F.state}">${FlowCore.STATES[F.state]}</span>` : '') + gauge +
+        `<span class="date">${F.asOf} 기준</span></div>` +
+        (S.head ? `<div class="fx-head">${esc(S.head)}</div>` : '') +
+        (S.action ? `<div class="fx-act"><b>그래서</b>${esc(S.action)}</div>` : '') +
+        (S.notes.length ? `<div class="fx-notes">${S.notes.map(n => `<div class="${n.tone}">${esc(n.text)}</div>`).join('')}</div>` : '') +
+        `<div class="fx-sigs">${F.signals.map(s => `<span class="${s.on ? 'on' : ''}">${s.on ? '✓' : '✗'} ${s.name}</span>`).join('')}</div></div>`;
+      box.innerHTML = diag + `<div class="fx-grid">${F.themes.map(themeCard).join('')}</div>` + FLOW_GUIDE;
+      for (const t of F.themes) {
+        if (t.chart?.dates.length) fxChart(document.getElementById('fxChart' + t.key), document.getElementById('fxLegend' + t.key), t.chart, t.key === 'FUEL');
+      }
     }
 
     // 선행지수 차트의 값 표시줄. 지표마다 발표 시점이 달라 비어 있으면 직전 값을 쓴다.
