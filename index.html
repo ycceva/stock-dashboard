@@ -26,6 +26,8 @@
     /* ── Header ── */
     .header {
       display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
@@ -365,6 +367,12 @@
       padding: 10px 12px; border-radius: 6px;
     }
     .asset-link:hover { background: #f6d76e; }
+    /* 머리 줄의 우리집 자산관리(가계부) 버튼 */
+    .top-link {
+      font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
+      background: #f2c94c; color: #1a1a1a; border-radius: 4px; padding: 4px 10px;
+    }
+    .top-link:hover { background: #f6d76e; }
 
     /* ── 자유노트 ── */
     .free-note {
@@ -480,7 +488,8 @@
 
   <div class="header">
     <h1>주식 매크로 대시보드</h1>
-    <div style="display:flex;align-items:center;gap:10px;">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
+      <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
       <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
       <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
       <span class="save-status" id="saveStatus">● 로딩 중...</span>
@@ -534,7 +543,7 @@
       <div class="rates-wrap flow-wide">
         <div class="rates-title">외국인 유동성: 지금 늘고 있나</div>
         <div class="flow-box" id="flowBox"><div class="rates-msg" style="height:260px">불러오는 중...</div></div>
-        <div class="rates-foot">출처: 한국은행 ECOS(외국인 순매수, 시가총액, 환율), iShares(EWY, EEM, IEMG 일별 주식 수와 NAV, 한국 비중), KRX(코스피 공매도 거래와 순보유잔고), 금융위원회 주식대차거래정보(예탁결제원, 공공데이터포털). 공매도와 대차는 매일 저녁 6시 30분 자동 수집</div>
+        <div class="rates-foot">출처: 한국은행 ECOS(외국인 순매수, 시가총액, 환율), 네이버 증권(ECOS에 아직 없는 최근 날의 외국인 순매수 당일 집계), iShares(EWY, EEM, IEMG 일별 주식 수와 NAV, 한국 비중), KRX(코스피 공매도 거래와 순보유잔고), 금융위원회 주식대차거래정보(예탁결제원, 공공데이터포털). 공매도와 대차는 매일 저녁 6시 30분 자동 수집</div>
       </div>
       <div class="section-title rates-head rates-sub">
         <span>한국 경기선행</span>
@@ -602,9 +611,8 @@
     </div>
   </div>
 
-  <!-- 우리집 자산관리 -->
+  <!-- 주봉 골든크로스 (우리집 자산관리는 맨 위 머리 줄로 옮김) -->
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a class="asset-link" href="assets.html">🏠 우리집 자산관리</a>
     <a class="asset-link" href="screener.html">📈 주봉 골든크로스<span id="gcBadge" style="display:none;margin-left:6px;font-size:11px;font-weight:600;background:#1a1a1a;color:#f2c94c;border-radius:9px;padding:1px 7px;"></span></a>
   </div>
 
@@ -2258,7 +2266,9 @@
         flowOnce = Promise.all([
           fetchOnce('kr-flow', 'all', {}),
           fetch('data/short.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([flow, short]) => renderFlow(FlowCore.build(flow, short)))
+          // ECOS가 하루 늦게 올리는 외국인 순매수의 최근 날(네이버 증권 당일 집계, 평일 18:30 수집)
+          fetch('data/foreign_today.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([flow, short, today]) => renderFlow(FlowCore.build(flow, short, today)))
           .catch(e => {
             flowOnce = null;
             console.error('외국인 유동성 로드 실패:', e);
@@ -2365,7 +2375,7 @@
         F.signals.map(s => `<i class="${s.on ? 'on' : ''}"></i>`).join('') + `<span>신호 <b style="color:#eee">${F.on}/${F.n}</b> 켜짐</span></span>`;
       const diag = `<div class="fx-diag ${F.state || ''}"><div class="fx-diag-top"><span class="fx-diag-label">핵심 진단</span>` +
         (F.state ? `<span class="flow-state ${F.state}">${FlowCore.STATES[F.state]}</span>` : '') + gauge +
-        `<span class="date">${F.asOf} 기준</span></div>` +
+        `<span class="date">${F.asOf} 기준${F.todayDates?.length ? ` (${F.todayDates.map(md).join(', ')} 외국인은 당일 집계)` : ''}</span></div>` +
         (S.head ? `<div class="fx-head">${esc(S.head)}</div>` : '') +
         (S.action ? `<div class="fx-act"><b>그래서</b>${esc(S.action)}</div>` : '') +
         (S.notes.length ? `<div class="fx-notes">${S.notes.map(n => `<div class="${n.tone}">${esc(n.text)}</div>`).join('')}</div>` : '') +

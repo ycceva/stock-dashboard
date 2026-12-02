@@ -2,6 +2,8 @@
 # 공공데이터포털(DATA_GO_KR_KEY)에서 대차잔고 추이를 받아 data/short.json을 갱신한다.
 # KRX 로그인은 저장소 비밀값 KRX_ID, KRX_PW. 깃허브 Actions 화면에서 "Run workflow"로 언제든 바로 돌릴 수 있다.
 # 잔고는 한 번에 150일까지만 받는다(KRX가 많이 받으면 막음). 처음 며칠은 실행할 때마다 빠진 날을 채운다.
+# 같이 네이버 증권에서 그날 코스피 외국인 순매수(당일 집계)를 받아 data/foreign_today.json에 쌓는다.
+# ECOS가 외국인 순매수를 하루 늦게 올려서, 대시보드는 그 사이 날만 이 값으로 채운다. KRX가 실패해도 이건 저장한다.
 name: KRX 공매도 수집
 
 on:
@@ -24,17 +26,21 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: 외국인 순매수 당일 값 (네이버 증권)
+        run: python scanner/scan_foreign_today.py
+        continue-on-error: true
       - run: python scanner/scan_short.py
         env:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 결과 저장
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/short.json
+          git add data/short.json data/foreign_today.json
           git diff --cached --quiet && exit 0
-          git commit -m "KRX 공매도 수집 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git commit -m "KRX 공매도, 외국인 당일 수집 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
           git pull --rebase
           git push
