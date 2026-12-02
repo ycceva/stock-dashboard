@@ -2,8 +2,8 @@
 
 깃허브 Actions에서 비밀값 KRX_ID, KRX_PW로 로그인한 뒤
   1) 로그인 결과 코드
-  2) 화면(업종 공매도 순보유잔고, 대차거래 추이, 투자자별 공매도 거래)마다 쓰는 요청 코드(bld)와 그 주변 글자
-  3) 그 코드로 최근 한 달 자료를 받아 본 결과(열 이름과 첫 줄들)
+  2) 공매도 통계 화면(srt/MDCSTAT301~320.jsp)마다 제목, 요청 코드(bld), 입력칸 이름
+  3) 그 코드로 최근 자료를 받아 본 결과(열 이름과 첫 줄들)
 를 출력한다. 공개 저장소라 실행 기록이 공개되므로 아이디·비밀번호·쿠키는 절대 출력하지 않는다.
 로그인 순서는 pykrx(pykrx/website/comm/auth.py)와 같다. 파이썬 기본 기능만 쓴다.
 
@@ -25,11 +25,6 @@ LOGIN_URL = BASE + "/contents/MDC/COMS/client/MDCCOMS001D1.cmd"
 JSON_URL = BASE + "/comm/bldAttendant/getJsonData.cmd"
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
-MENUS = {
-    "MDC02030302": "개별업종 공매도 순보유잔고 [33002]",
-    "MDC02030501": "대차거래 추이",
-    "MDC02030203": "투자자별 공매도 거래 [32003]",
-}
 
 jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -63,61 +58,64 @@ def login():
     return code == "CD001"
 
 
-def find_blds(menu_id):
-    """메뉴 화면 → 화면 안에서 부르는 .cmd/.jsp → 그 안의 bld 코드와 주변 글자"""
-    _, page = req(f"{BASE}/contents/MDC/MDI/mdiLoader/index.cmd?menuId={menu_id}")
-    found = {}
-    screens = set(re.findall(r"/contents/MDC/STAT/[A-Za-z0-9_/]+\.(?:cmd|jsp)", page))
-    print("  화면 주소:", sorted(screens) or "없음")
-    for s in sorted(screens):
-        try:
-            _, js = req(BASE + s, referer=f"{BASE}/contents/MDC/MDI/mdiLoader/index.cmd?menuId={menu_id}")
-        except Exception as e:  # noqa: BLE001
-            print("  화면 못 엶:", s, e)
-            continue
-        for m in re.finditer(r"dbms/MDC/STAT/[A-Za-z]+/MDCSTAT\d+", js):
-            if m.group(0) not in found:
-                found[m.group(0)] = re.sub(r"\s+", " ", js[max(0, m.start() - 300):m.end() + 500])
-    return found
+def screen(n):
+    """공매도 통계 화면(srt/MDCSTATnnn.jsp)을 열어 제목, 요청 코드(bld), 입력칸 이름을 뽑는다"""
+    url = f"{BASE}/contents/MDC/STAT/srt/MDCSTAT{n}.jsp"
+    try:
+        _, js = req(url, referer=f"{BASE}/contents/MDC/MDI/mdiLoader/index.cmd")
+    except Exception as e:  # noqa: BLE001
+        print(f"\n== srt/MDCSTAT{n}: 못 엶 ({e})")
+        return []
+    blds = sorted(set(re.findall(r"dbms/MDC/STAT/[A-Za-z]+/MDCSTAT\d+", js)))
+    if not blds:
+        return []
+    text = re.sub(r"<[^>]+>", " ", js)
+    titles = sorted(set(re.findall(r"[가-힣][가-힣 ()]{3,30}(?:공매도|대차|잔고|거래)[가-힣 ()]{0,20}", text)))[:8]
+    fields = sorted(set(re.findall(r'name="([A-Za-z0-9_]+)"[^>]*?(?:value="([^"]*)")?', js)))
+    print(f"\n== srt/MDCSTAT{n}")
+    print("  제목 후보:", titles)
+    print("  입력칸:", fields[:40])
+    print("  bld:", blds)
+    return blds
 
 
 def try_fetch(bld):
     end = date.today()
-    start = end - timedelta(days=31)
-    params = {
+    start = end - timedelta(days=40)
+    base = {
         "bld": bld, "locale": "ko_KR",
         "strtDd": start.strftime("%Y%m%d"), "endDd": end.strftime("%Y%m%d"),
-        "trdDd": (end - timedelta(days=3)).strftime("%Y%m%d"),
-        "mktId": "STK", "mktTpCd": "1", "inqCondTpCd": "2", "inqTpCd": "1",
+        "mktId": "STK", "mktTpCd": "1", "inqCondTpCd": "2", "inqTpCd": "1", "searchType": "1",
         "share": "1", "money": "1", "csvxls_isNo": "false",
     }
-    try:
-        status, text = req(JSON_URL, params, referer=f"{BASE}/contents/MDC/MDI/outerLoader/index.cmd", ajax=True)
-    except Exception as e:  # noqa: BLE001
-        print("    요청 실패:", e)
-        return
-    try:
-        j = json.loads(text)
-    except ValueError:
-        print("    JSON 아님:", status, text[:200])
-        return
+    # 하루치 조회 화면은 최근 영업일을 찾을 때까지 하루씩 앞으로
+    for back in range(0, 8):
+        params = dict(base, trdDd=(end - timedelta(days=back)).strftime("%Y%m%d"))
+        try:
+            status, text = req(JSON_URL, params, referer=f"{BASE}/contents/MDC/MDI/outerLoader/index.cmd", ajax=True)
+            j = json.loads(text)
+        except Exception as e:  # noqa: BLE001
+            print("    요청 실패:", e)
+            return
+        lists = {k: v for k, v in j.items() if isinstance(v, list)}
+        if any(lists.values()):
+            break
+    print(f"  [{bld}] trdDd={params['trdDd']} strtDd~endDd={params['strtDd']}~{params['endDd']}")
     for k, v in j.items():
         if isinstance(v, list):
             print(f"    {k}: {len(v)}줄")
-            for row in v[:3]:
+            for row in v[:2]:
                 print("     ", row)
-        else:
-            print(f"    {k}: {str(v)[:120]}")
+            if len(v) > 2:
+                print("      ... 마지막:", v[-1])
 
 
 def main():
     if not login():
         sys.exit("로그인 실패")
-    for menu_id, name in MENUS.items():
-        print(f"\n== {name} ({menu_id})")
-        blds = find_blds(menu_id)
-        for bld, around in blds.items():
-            print(f"  [bld] {bld}\n    주변: {around}")
+    # 공매도 통계 화면 번호(31001 종합정보 → 301, 32003 투자자별 거래 → 303, 33001 잔고 → 305 ...)와 그 뒤 대차 화면까지
+    for n in range(301, 321):
+        for bld in screen(n):
             try_fetch(bld)
 
 
