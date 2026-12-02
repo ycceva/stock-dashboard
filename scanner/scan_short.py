@@ -1,9 +1,12 @@
-"""코스피 공매도 자료 수집 (외국인 수급 차트의 공매도 연료·방아쇠용).
+"""코스피 공매도와 대차잔고 수집 (외국인 유동성 칸의 공매도·대차 연료·방아쇠용).
 
 KRX 정보데이터시스템에 로그인해서(저장소 비밀값 KRX_ID, KRX_PW) 아래를 모아 data/short.json에 저장한다.
   - 투자자별 공매도 거래(코스피, 거래대금) [32003] srt/MDCSTAT30301: 외국인, 전체 공매도 금액(억 원), 2017년부터
   - 공매도 순보유잔고(코스피 전 종목) [33001] srt/MDCSTAT30501: 종목별 잔고 금액을 더한 시장 전체 잔고(억 원)
     잔고는 보고 의무 때문에 이틀쯤 늦게 나온다. 그래서 매번 최근 며칠은 다시 받는다.
+그리고 공공데이터포털 금융위원회_주식대차거래정보(예탁결제원 자료)의 '주식 대차거래추이'(getStckLnbProgress)로
+  - 대차잔고(상장주식 전체, 억 원과 주식 수), 그날 대차 체결·상환 주식 수. 저장소 비밀값 DATA_GO_KR_KEY.
+    기준일 다음 영업일 오후 1시 이후에 나온다. KRX가 점검 중이어도 대차는 따로 받아 저장한다.
 시장 전체 합계만 저장한다(종목별 자료는 저장하지 않는다).
 2023-11-06 ~ 2025-03-30은 공매도 전면 금지 기간이라 공매도 거래가 0에 가깝다.
 
@@ -11,7 +14,7 @@ KRX 정보데이터시스템에 로그인해서(저장소 비밀값 KRX_ID, KRX_
 로그인 순서는 pykrx(pykrx/website/comm/auth.py)와 같다. 파이썬 기본 기능만 쓴다.
 평일 매일 저녁(한국 18:30) 깃허브 Actions가 자동 실행(.github/workflows/krx-short.yml).
 
-실행: KRX_ID=... KRX_PW=... python3 scanner/scan_short.py
+실행: KRX_ID=... KRX_PW=... DATA_GO_KR_KEY=... python3 scanner/scan_short.py
 """
 import http.cookiejar
 import json
@@ -39,6 +42,8 @@ TRADE_START = date(2017, 1, 1)  # 투자자별 공매도 거래는 2017년 5월�
 BAL_START = "2025-06-01"        # 잔고는 하루에 한 번씩 받아야 한다. 연료 차트(최근 1년)에 필요한 만큼만
 MAX_PER_RUN = 150               # 한 번 실행에 받을 잔고 날짜 수. 한꺼번에 많이 받으면 KRX가 막는다(2026-12-02 900번쯤에서 막힘)
 REFRESH_DAYS = 6                # 잔고가 늦게 나오므로 최근 며칠은 매번 다시 받는다
+LEND_URL = "https://apis.data.go.kr/1160100/service/GetCMStckLnbInfoService/getStckLnbProgress"
+LEND_START = "20250101"         # 대차잔고는 한 번에 기간으로 받는다(1년 추이 + 여유)
 
 jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -118,15 +123,57 @@ def fetch_balance(d):
     return round(total / 1e8, 1) if rows and total > 0 else None
 
 
-def save(dates, trades, bal):
+def fetch_lending(start, end):
+    """대차거래추이: 날짜별 시장 전체 대차잔고(원)와 체결·상환·잔고 주식 수. endBasDt는 그날 미포함."""
+    key = os.getenv("DATA_GO_KR_KEY", "").strip()
+    if not key:
+        print("DATA_GO_KR_KEY 비밀값이 없어 대차잔고는 건너뜀")
+        return None
+    rows, page = [], 1
+    while True:
+        q = urllib.parse.urlencode({"serviceKey": key, "resultType": "json", "numOfRows": 1000, "pageNo": page,
+                                    "beginBasDt": start, "endBasDt": end})
+        with urllib.request.urlopen(urllib.request.Request(f"{LEND_URL}?{q}", headers={"User-Agent": UA}), timeout=30) as r:
+            text = r.read().decode("utf-8", "replace")
+        try:
+            body = json.loads(text)["response"]["body"]
+        except (ValueError, KeyError):
+            # 키가 아직 활성화 전이거나 틀리면 XML 오류가 온다(키 자체는 출력하지 않는다)
+            print("대차 API 응답이 이상함:", text[:300].replace(key, "***"))
+            return None
+        items = body.get("items", {}).get("item", []) or []
+        if isinstance(items, dict):
+            items = [items]
+        rows += items
+        if page * 1000 >= int(body.get("totalCount", 0)):
+            break
+        page += 1
+    out = {}
+    for it in rows:
+        d = f"{it['basDt'][:4]}-{it['basDt'][4:6]}-{it['basDt'][6:8]}"
+        out[d] = (round(num(it.get("balnStckAmt", 0)) / 1e8, 1), num(it.get("balnStckCnt", 0)),
+                  num(it.get("cclStckCnt", 0)), num(it.get("rdptStckCnt", 0)))
+    return out
+
+
+def save(dates, trades, bal, lend):
+    ld = sorted(lend)
     result = {
         "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
         "unit": "억 원",
-        "note": "코스피. forShort 외국인 공매도 거래대금, totShort 전체 공매도 거래대금, bal 공매도 순보유잔고 합계(이틀쯤 늦게 나옴)",
+        "note": "코스피. forShort 외국인 공매도 거래대금, totShort 전체 공매도 거래대금, bal 공매도 순보유잔고 합계(이틀쯤 늦게 나옴). "
+                "lend는 상장주식 전체 대차거래추이(예탁결제원): bal 잔고 금액(억 원), shares 잔고 주식 수, ccl 체결 주식 수, rdpt 상환 주식 수",
         "dates": dates,
         "forShort": [trades[d][0] for d in dates],
         "totShort": [trades[d][1] for d in dates],
         "bal": [bal.get(d) for d in dates],
+        "lend": {
+            "dates": ld,
+            "bal": [lend[d][0] for d in ld],
+            "shares": [lend[d][1] for d in ld],
+            "ccl": [lend[d][2] for d in ld],
+            "rdpt": [lend[d][3] for d in ld],
+        },
     }
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
@@ -135,11 +182,32 @@ def save(dates, trades, bal):
 def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {"dates": [], "forShort": [], "totShort": [], "bal": []}
     bal = {d: v for d, v in zip(old["dates"], old["bal"]) if v is not None}
-
-    login()
+    trades = {d: (f, t) for d, f, t in zip(old["dates"], old["forShort"], old["totShort"])}
+    ol = old.get("lend") or {"dates": []}
+    lend = {d: (ol["bal"][i], ol["shares"][i], ol["ccl"][i], ol["rdpt"][i]) for i, d in enumerate(ol["dates"])}
     today = datetime.now(KST).date()
+
+    # 1) 대차잔고(공공데이터포털): KRX와 따로
+    try:
+        got = fetch_lending(LEND_START, (today + timedelta(days=1)).strftime("%Y%m%d"))
+        if got:
+            lend.update(got)
+            last = max(got)
+            print(f"대차잔고: {len(got)}일, 최근 {last} {got[last][0]}억 원")
+    except Exception as e:  # noqa: BLE001
+        print("대차잔고 실패:", type(e).__name__, str(e)[:200])
+
+    # 2) KRX 공매도: 점검 중이면 지난 자료를 그대로 두고 대차만 저장
+    try:
+        login()
+    except SystemExit as e:
+        print("KRX 건너뜀:", e)
+        dates = sorted(trades)
+        save(dates, trades, bal, lend)
+        print(f"저장: {OUT.name} (KRX 자료는 지난 값 그대로)")
+        return
     # 거래는 2년 단위라 몇 번이면 다 받아진다: 매번 처음부터 다시 받아 고쳐진 값도 반영
-    trades = fetch_trades(TRADE_START, today)
+    trades.update(fetch_trades(TRADE_START, today))
     dates = sorted(trades)
     print(f"공매도 거래: {len(dates)}일 ({dates[0]} ~ {dates[-1]})")
 
@@ -174,10 +242,10 @@ def main():
             bal[d] = v
         if k % 100 == 0:
             print(f"  {k}/{len(todo)} ({d})")
-            save(dates, trades, bal)
+            save(dates, trades, bal, lend)
         time.sleep(1)
 
-    save(dates, trades, bal)
+    save(dates, trades, bal, lend)
     last = next((d for d in reversed(dates) if bal.get(d) is not None), None)
     print(f"저장: {OUT.name}, 최근 잔고 {last} {bal.get(last)}억 원")
 
