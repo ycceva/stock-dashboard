@@ -637,8 +637,40 @@
     .d-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
     .d-hero .box { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 118px; }
     .d-hero .box .lb { font-size: 11.5px; color: var(--tx3); margin-bottom: 8px; }
-    .d-hero .box span { display: block; height: 10px; border-radius: 4px; background: #17233b; margin-top: 9px; }
-    .d-hero .box span:nth-of-type(1) { width: 92%; } .d-hero .box span:nth-of-type(2) { width: 74%; } .d-hero .box span:nth-of-type(3) { width: 46%; }
+    .d-hero .box > span:empty { display: block; height: 10px; border-radius: 4px; background: #17233b; margin-top: 9px; }
+    .d-hero .box > span:empty:nth-of-type(1) { width: 92%; } .d-hero .box > span:empty:nth-of-type(2) { width: 74%; } .d-hero .box > span:empty:nth-of-type(3) { width: 46%; }
+    /* 투자의견 내용 (market_opinions, 예약 작업이 씀) */
+    .d-op-head { font-size: 17.5px; font-weight: 800; line-height: 1.45; color: var(--tx); margin: 2px 0 12px; }
+    .d-today .d-op-head { font-size: 15px; margin-bottom: 8px; }
+    .d-op-sub { font-size: 11.5px; font-weight: 800; color: var(--tx3); margin: 9px 0 4px; }
+    .d-oplist { list-style: none; display: grid; gap: 4px; font-size: 12.5px; color: var(--tx2); line-height: 1.5; margin: 0; padding: 0; }
+    .d-oplist li { position: relative; padding-left: 11px; }
+    .d-oplist li::before { content: ''; position: absolute; left: 1px; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--tx3); }
+    .d-op-act { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--tx); line-height: 1.5; }
+    .d-op-act b { color: #fcd34d; margin-right: 6px; }
+    .d-op-meta { font-size: 11.5px; color: var(--tx3); margin-top: 10px; line-height: 1.5; }
+    .d-op-old { margin-bottom: 10px; font-size: 12px; color: #fcd34d; background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 6px 10px; line-height: 1.5; }
+    .d-hero .box .vchip { margin-bottom: 8px; }
+    .d-pick { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--tx2); line-height: 1.45; }
+    .d-pick:last-child { border-bottom: 0; }
+    .d-pick b { color: var(--tx); margin-right: 6px; }
+    .d-pick small { display: block; font-size: 11px; color: var(--tx3); }
+    .d-hist { display: grid; margin-top: 8px; }
+    .d-hist > details, .d-hist > .miss { border-bottom: 1px solid var(--line); }
+    .d-hist summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 82px 150px minmax(0, 1fr) 110px; gap: 10px; align-items: center; padding: 9px 0; font-size: 12.5px; color: var(--tx2); }
+    .d-hist summary::-webkit-details-marker { display: none; }
+    .d-hist summary .dt { color: var(--tx); font-weight: 700; }
+    .d-hist summary .kc { display: flex; gap: 4px; flex-wrap: wrap; }
+    .d-hist summary .hl { color: var(--tx); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .d-hist details[open] summary .hl { white-space: normal; }
+    .d-hist summary .mv { font-size: 12px; white-space: nowrap; text-align: right; color: var(--tx3); }
+    .d-hist summary:hover .hl { color: #93c5fd; }
+    .d-hist .bd { padding: 0 0 12px 92px; display: grid; gap: 2px; }
+    .d-hist .rv { margin-top: 8px; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: var(--tx2); line-height: 1.55; }
+    .d-hist .rv b { color: var(--tx); margin-right: 6px; }
+    .d-hist .miss { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 7px 0; font-size: 12px; color: var(--tx3); }
+    .d-hist-more { margin-top: 10px; background: none; border: 1px solid var(--line2); border-radius: 7px; color: var(--tx2); font-size: 12px; padding: 4px 10px; cursor: pointer; }
+    .d-hist-more:hover { color: var(--tx); border-color: #3b4a66; }
     .d-today .d-bars-in { display: grid; gap: 7px; margin: 2px 0 10px; }
     .d-today .d-bars-in span { display: block; height: 9px; border-radius: 4px; background: #17233b; }
     .d-mini-h { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--tx2); margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); }
@@ -712,6 +744,15 @@
     }
     @media (max-width: 560px) { .d-ptiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-tile .vl { font-size: 17px; } .d-card, .rates-wrap { padding: 15px 14px; } .d-evs { grid-template-columns: 1fr; } .d-hero { grid-template-columns: 1fr; } .d-ph-title { font-size: 21px; } .d-bn { font-size: 18px; } .d-g-4 { grid-template-columns: 1fr; } }
     @media (max-width: 640px) { body { padding: 0; } }
+    @media (max-width: 760px) {
+      .d-hist summary { grid-template-columns: 68px minmax(0, 1fr) auto; row-gap: 5px; }
+      .d-hist summary .dt { grid-row: 1 / 3; align-self: start; }
+      .d-hist summary .hl { grid-column: 2; grid-row: 1; }
+      .d-hist summary .mv { grid-column: 3; grid-row: 1; }
+      .d-hist summary .kc { grid-column: 2 / 4; grid-row: 2; }
+      .d-hist .bd { padding-left: 0; }
+      .d-hist .miss { grid-template-columns: 68px minmax(0, 1fr); }
+    }
   </style>
 </head>
 <body>
@@ -768,23 +809,25 @@
         <div class="d-card">
           <div class="d-ch">
             <div><div class="d-ct">이번 주 투자의견 <span class="d-cc" id="opWeekLabel"></span></div>
-              <div class="d-cs">매주 월요일 21시 채널 정리 직후 작성. 18:30 공매도, 대차, 외국인 당일 값 수집이 반영된 뒤입니다. 월요일을 놓치면 다음 첫 정리 직후.</div></div>
-            <span class="vchip info">작성 대기</span>
+              <div class="d-cs" id="opWeekSub">매주 월요일 21시 채널 정리 직후 작성. 18:30 공매도, 대차, 외국인 당일 값 수집이 반영된 뒤입니다. 월요일을 놓치면 다음 첫 정리 직후.</div></div>
+            <span class="vchip info" id="opWeekChip">작성 대기</span>
           </div>
-          <div class="d-hero">
-            <div class="box"><div class="lb">이번 주 시장 판정</div><span></span><span></span><span></span></div>
-            <div class="box"><div class="lb">지난주보다 달라진 흐름</div><span></span><span></span><span></span></div>
-            <div class="box"><div class="lb">주목할 섹터와 종목</div><span></span><span></span><span></span></div>
-            <div class="box"><div class="lb">경계할 점과 그래서</div><span></span><span></span><span></span></div>
+          <div id="opWeekBody">
+            <div class="d-hero">
+              <div class="box"><div class="lb">이번 주 시장 판정</div><span></span><span></span><span></span></div>
+              <div class="box"><div class="lb">지난주보다 달라진 흐름</div><span></span><span></span><span></span></div>
+              <div class="box"><div class="lb">주목할 섹터와 종목</div><span></span><span></span><span></span></div>
+              <div class="box"><div class="lb">경계할 점과 그래서</div><span></span><span></span><span></span></div>
+            </div>
           </div>
         </div>
         <div class="d-card d-today">
           <div class="d-ch">
             <div><div class="d-ct">오늘 업데이트 <span class="d-cc" id="opTodayLabel"></span></div>
-              <div class="d-cs">매일 아침 8시 채널 정리 직후, 장 전에 짧게. 노트북이 꺼져 8시 정리를 못 하면 그날 첫 정리 직후 한 번</div></div>
-            <span class="vchip info">작성 대기</span>
+              <div class="d-cs" id="opTodaySub">평일 아침 8시 채널 정리 직후, 장 전에 짧게. 노트북이 꺼져 8시 정리를 못 하면 그날 첫 정리 직후 한 번</div></div>
+            <span class="vchip info" id="opTodayChip">작성 대기</span>
           </div>
-          <div class="d-bars-in"><span style="width:92%"></span><span style="width:64%"></span></div>
+          <div id="opTodayBody"><div class="d-bars-in"><span style="width:92%"></span><span style="width:64%"></span></div></div>
           <div class="d-mini-h">켜진 트리거 <b id="trigCount"></b></div>
           <ul class="d-trig sm" id="trigList"><li class="d-empty">수급 자료 불러오는 중</li></ul>
           <div class="d-mini-h">새 특이점 종목 <span class="d-mini-s">최근 24시간 채널 언급</span></div>
@@ -797,13 +840,13 @@
           <div class="d-cs">점검할 때마다 판정을 쌓아 두고 비교합니다. 안 바뀐 것도 적습니다.</div>
           <table class="d-tbl">
             <tr><th>근거</th><th>지난주</th><th>이번 주</th><th>변화</th></tr>
-            <tr><td>1 물가와 금리</td><td colspan="3" class="t3">판정 준비 중</td></tr>
-            <tr><td>2 경기와 밸류에이션</td><td colspan="3" class="t3">판정 준비 중</td></tr>
+            <tr id="opG1"><td>1 물가와 금리</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
+            <tr id="opG2"><td>2 경기와 밸류에이션</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opFlowRow"><td>3 외국인 수급</td><td colspan="3" class="t3">불러오는 중</td></tr>
-            <tr><td>4 종목과 섹터</td><td colspan="3" class="t3">판정 준비 중</td></tr>
+            <tr id="opG4"><td>4 종목과 섹터</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opChRow"><td>5 채널 8곳</td><td colspan="3" class="t3">불러오는 중</td></tr>
           </table>
-          <div class="d-src">수급은 같은 계산을 5거래일 전까지 자료로 다시 돌려 비교합니다</div>
+          <div class="d-src">수급은 같은 계산을 5거래일 전까지 자료로 다시 돌려 비교합니다. 나머지는 이번 주 의견이 매긴 판정입니다</div>
         </div>
         <div class="d-card">
           <div class="d-ch"><div><div class="d-ct">다음 판정을 바꿀 일정 (2주)</div><div class="d-cs">연간 캘린더에서, 영향을 주는 근거 번호와 함께</div></div><span class="vchip mid" id="fomcChip" style="display:none"></span></div>
@@ -822,10 +865,13 @@
           <table class="d-tbl" id="opCh"></table>
         </div>
       </div>
-      <div class="d-sk">
-        <div class="d-ct">지난 의견 돌아보기 <span class="d-cc t3">(기록)</span></div>
-        <div class="d-cs">매주 의견과 매일 업데이트가 날짜순으로 여기 쌓입니다. 그 뒤 코스피와 주목 종목의 결과를 나란히 두고, 맞았나와 놓친 것을 한 줄씩. 노트북이 꺼져 의견이 없는 날도 표시합니다.</div>
-        <div class="d-bars"><span style="width:92%"></span><span style="width:70%"></span></div>
+      <div class="d-card" id="opHistCard">
+        <div class="d-ch">
+          <div><div class="d-ct">지난 의견 돌아보기 <span class="d-cc t3">(기록)</span></div>
+            <div class="d-cs">이번 주 의견과 오늘 업데이트가 날짜순으로 쌓입니다. 오른쪽은 의견을 쓴 뒤 코스피 변화. 펼치면 주목 종목의 그 뒤 주가와, 다음 주 의견이 적은 맞은 것과 놓친 것이 나옵니다. 노트북이 꺼져 의견이 없는 날도 표시합니다.</div></div>
+          <span class="vchip ph" id="opHistChip">기록 없음</span>
+        </div>
+        <div id="opHist"><div class="d-bars"><span style="width:92%"></span><span style="width:70%"></span></div></div>
       </div>
     </section>
 
@@ -1051,7 +1097,7 @@
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261203"></script>
-  <script src="dash-core.js?v=20261203"></script>
+  <script src="dash-core.js?v=20261203b"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2457,6 +2503,7 @@
     }
 
     function showRatesError(p, e) {
+      p.err = String(e?.message || e);
       console.error('금리 데이터 로드 실패:', p.key, e);
       if (p.plot) { p.plot.destroy(); p.plot = null; }
       const msg = document.createElement('div');
@@ -2548,6 +2595,7 @@
     }
 
     function drawSpread(p, data) {
+      p.err = null;
       const from = rangeStart(data.dates, ratesRange);
       const dates = data.dates.slice(from);
       const col = id => data.series[id] ? data.series[id].slice(from) : dates.map(() => null);
@@ -2561,6 +2609,7 @@
     }
 
     function drawMonthly(p, data) {
+      p.err = null;
       const all = p.lines.map(l => l.get(data));
       // 끝쪽에 이 차트의 지표가 하나도 없는 달은 뺀다(다른 지표만 먼저 나온 달)
       let n = data.dates.length;
@@ -2667,6 +2716,7 @@
         ]).then(([flow, short, today]) => renderFlow(FlowCore.build(flow, short, today), { flow, short, today }))
           .catch(e => {
             flowOnce = null;
+            VIEW.flowErr = e.message || String(e);
             console.error('외국인 유동성 로드 실패:', e);
             document.getElementById('flowPanel').innerHTML =
               `<div class="rates-msg" style="height:140px">외국인 수급 자료를 불러오지 못했어요 (${esc(e.message || e)})</div>`;
@@ -2689,10 +2739,11 @@
     //  새 화면 (2026-12 재구성): 대메뉴, 쪽 넘기기, 투자의견, 외국인 수급, 채널 8곳
     //  계산은 dash-core.js(DashCore)와 flow-core.js(FlowCore). 여기는 화면만 그린다.
     // ════════════════════════════════════════════════════════
-    const VIEW = { F: null, prev: null, raw: null, ch: null, chRuns: [], chVideos: [], chErr: null, rates: null, fomc: null, next: null };
+    const VIEW = { F: null, prev: null, raw: null, flowErr: null, ch: null, chRuns: [], chVideos: [], chErr: null, chLoaded: false, rates: null, fomc: null, next: null,
+      ops: [], opv: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 8곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 이번 주 의견은 월요일 21시 정리 직후, 오늘 업데이트는 매일 아침 8시 정리 직후.' },
+      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 8곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 이번 주 의견은 월요일 21시 정리 직후, 오늘 업데이트는 평일 아침 8시 정리 직후.' },
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '외국인 수급', q: '외국인 돈이 지금 들어오나' },
@@ -2707,22 +2758,42 @@
     const dSgn = (v, unit, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + dFmt(Math.abs(v), d ?? dDg(v)) + unit;
     const dTone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
     const escAttr = s => esc(s).replace(/"/g, '&quot;');
+    // 칩 색 이름은 정해진 것만 (DB에서 온 값이 class에 그대로 들어가지 않게)
+    const toneCls = t => (['up', 'dn', 'mid', 'info', 'ph'].includes(t) ? t : 'mid');
     const todayKey = () => { const n = new Date(); return calKey(n.getFullYear(), n.getMonth(), n.getDate()); };
     const hm = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
 
     // ── 대메뉴와 쪽 머리 ──
     function pageChip(id) { // [글, 색, 덧붙임]
-      if (id === 'op') return ['작성 대기', 'info', '매일 8시 정리 직후'];
+      if (id === 'op') return opChip();
       if (id === 'flow') return VIEW.F ? [FlowCore.STATES[VIEW.F.state] || '판정 없음', STATE_TONE[VIEW.F.state] || 'ph', `신호 ${VIEW.F.on}/${VIEW.F.n}` + (VIEW.prev?.label ? `, 지난주 ${VIEW.prev.label}` : '')] : ['불러오는 중', 'ph', ''];
-      if (id === 'ch') { const L = VIEW.ch?.latest; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
       if (id === 'cal') return null;
-      return ['판정 준비 중', 'ph', ''];
+      const g = gradeChip(String(PAGES[id]?.no || ''));
+      if (id === 'ch') { const L = VIEW.ch?.latest; if (g) return [g[0], g[1], L ? `${L.slot || hm(L.run_at)} 정리까지` : g[2]]; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
+      return g || ['판정 대기', 'ph', '이번 주 의견과 함께'];
+    }
+    // 투자의견 칩: 오늘 업데이트가 있으면 그것, 없으면 이번 주 의견
+    const slotText = r => (r.slot ? `${r.slot} 정리 직후` : hm(r.written_at));
+    function opChip() {
+      const O = VIEW.opv;
+      const t = O?.today?.current ? O.today.row : null, w = O?.week?.current ? O.week.row : null;
+      if (t) return [t.stance || '의견', t.tone || 'mid', `오늘 업데이트, ${slotText(t)}`];
+      if (w) return [w.stance || '의견', w.tone || 'mid', `이번 주 의견, ${slotText(w)}`];
+      const x = O?.today?.row || O?.week?.row;
+      if (x) return [x.stance || '의견', x.tone || 'mid', `${md(x.for_date)} 의견, 새 의견은 다음 정리 직후`];
+      return ['작성 대기', 'info', '평일 8시 정리 직후'];
+    }
+    // 근거별 판정 칩: 가장 최근 이번 주 의견이 매긴 것
+    function gradeChip(no) {
+      const W = VIEW.opv?.week, g = no && W?.row?.body?.grades?.[no];
+      return g?.v ? [g.v, g.tone || 'mid', W.current ? '이번 주 의견' : '지난주 의견'] : null;
     }
     function menuLine(id) {
       const R = VIEW.rates;
       switch (id) {
-        case 'op': return '이번 주 의견과 매일 오늘 업데이트';
+        case 'op': { const O = VIEW.opv, r = (O?.today?.current && O.today.row) || (O?.week?.current && O.week.row);
+          return r ? (r.headline.length > 48 ? r.headline.slice(0, 47) + '…' : r.headline) : '이번 주 의견과 평일 오늘 업데이트'; }
         case 'price': return R?.us10 != null ? `미 10년 ${R.us10.toFixed(2)}%` + (R.hy != null ? `, 하이일드 ${R.hy.toFixed(2)}%p` : '') : '물가, 금리차, 신용';
         case 'cycle': return '선행지수, 수출, 심리, 적정 시총';
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'); return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` : '외국인, ETF, 공매도, 환율'; }
@@ -2740,7 +2811,7 @@
         return `<button class="d-mi${main ? ' main' : ''}${id === curPage ? ' on' : ''}" data-go="${id}">` +
           `<div class="t"><b>${main ? '★' : P.no}</b>${P.title}${main ? ' <span class="tag">종합</span>' : ''}</div>` +
           `<div class="l">${esc(menuLine(id))}</div>` +
-          `<div class="c">${chip ? `<span class="vchip sm ${chip[1]}">${esc(chip[0])}</span>` : ''}${main ? `<span class="when">${chip[2]}</span>` : ''}</div></button>`;
+          `<div class="c">${chip ? `<span class="vchip sm ${toneCls(chip[1])}">${esc(chip[0])}</span>` : ''}${main ? `<span class="when">${esc(chip[2])}</span>` : ''}</div></button>`;
       }).join('');
       // 휴대폰: 선택한 칸이 메뉴 줄 가운데 오게 (페이지 전체는 움직이지 않게 메뉴 줄 안에서만)
       const on = el.querySelector('.d-mi.on');
@@ -2753,7 +2824,7 @@
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 5개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
       el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
-        `<div class="d-ph-r">${chip ? `<span class="vchip ${chip[1]}">${esc(chip[0])}</span>` : ''}${chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : ''}</div>`;
+        `<div class="d-ph-r">${chip ? `<span class="vchip ${toneCls(chip[1])}">${esc(chip[0])}</span>` : ''}${chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : ''}</div>`;
     }
     function showPage(id) {
       if (!PAGES[id]) id = 'op';
@@ -2914,7 +2985,7 @@
     const SIG_KEYS = [['FOREIGN', 1, '조'], ['FUND', 1, '억$'], ['FX', -1, '원'], ['BAL', -1, '조'], ['LEND', -1, '조']];
 
     function renderFlow(F, raw) {
-      VIEW.F = F; VIEW.raw = raw;
+      VIEW.F = F; VIEW.raw = raw; VIEW.flowErr = null;
       try { VIEW.prev = DashCore.prevWeek(FlowCore, raw.flow, raw.short, raw.today, F); } catch (e) { console.error('지난주 판정 계산 실패:', e); VIEW.prev = null; }
       const R = Object.fromEntries(F.rows.map(r => [r.key, r]));
       const FU = Object.fromEntries((F.fuel || []).map(r => [r.key, r]));
@@ -3072,6 +3143,7 @@
         console.error('채널 요약 로드 실패:', e);
         VIEW.ch = null; VIEW.chErr = e.message || String(e);
       }
+      VIEW.chLoaded = true;
       renderChannels(); renderOpChannels(); renderMenu(); renderHead();
     }
     function itemHtml(v, c) {
@@ -3136,8 +3208,317 @@
       put('opStocks', week, 10, '최근 7일 언급 종목 없음');
       put('stTop', week, 14, '최근 7일 언급 종목 없음');
       put('stOverlap', week.filter(s => s.n >= 2), 12, '두 채널 이상 겹친 종목 없음');
-      const row = document.getElementById('opChRow');
-      if (row) row.innerHTML = `<td>5 채널 8곳</td><td colspan="3" class="t3">${V?.latest ? `${esc(V.latest.slot || '')} 정리까지, 최근 7일 두 채널 이상 겹친 종목 ${week.filter(s => s.n >= 2).length}개` : '첫 정리 대기'}</td>`;
+      renderGrades();
+    }
+
+    // 근거별 판정 표: 3 수급은 대시보드 계산(renderOpFlow), 1, 2, 4, 5는 이번 주 의견이 매긴 판정
+    function renderGrades() {
+      const W = VIEW.opv?.week;
+      const cur = W?.current ? W.row : null, last = W ? (W.current ? VIEW.opv.prevWeek : W.row) : null;
+      const chip = g => (g?.v ? `<span class="vchip sm ${toneCls(g.tone)}">${esc(g.v)}</span>` : '<span class="t3">–</span>');
+      const put = (id, no, title, fallback) => {
+        const row = document.getElementById(id);
+        if (!row) return;
+        const a = last?.body?.grades?.[no], b = cur?.body?.grades?.[no];
+        if (!a?.v && !b?.v) { row.innerHTML = `<td>${title}</td><td colspan="3" class="t3">${fallback}</td>`; return; }
+        const now = b?.v ? chip(b) + (b.why ? `<div class="t3" style="font-size:11.5px;margin-top:3px;line-height:1.4">${esc(b.why)}</div>` : '')
+          : `<span class="t3">${W?.current ? '–' : '월 21시 정리 뒤'}</span>`;
+        const chg = !a?.v || !b?.v ? '<td class="t3">–</td>' : a.v === b.v ? '<td class="t3">그대로</td>' : `<td class="${toneCls(b.tone)}">바뀜</td>`;
+        row.innerHTML = `<td>${title}</td><td>${chip(a)}</td><td>${now}</td>${chg}`;
+      };
+      const wait = VIEW.opsLoaded ? '이번 주 의견과 함께 채워집니다' : '불러오는 중';
+      put('opG1', '1', '1 물가와 금리', wait);
+      put('opG2', '2', '2 경기와 밸류에이션', wait);
+      put('opG4', '4', '4 종목과 섹터', wait);
+      const V = VIEW.ch;
+      put('opChRow', '5', '5 채널 8곳', V?.latest ? `${esc(V.latest.slot || '')} 정리까지, 최근 7일 두 채널 이상 겹친 종목 ${V.stocks.filter(s => s.n >= 2).length}개` : '첫 정리 대기');
+    }
+
+    // ── 투자의견 (Supabase market_opinions. 예약 '주식채널 요약'이 정리 직후 씀) ──
+    async function loadOpinions() {
+      try {
+        const { data, error } = await db.from('market_opinions')
+          .select('id,kind,for_date,written_at,slot,headline,stance,tone,body,coverage')
+          .order('for_date', { ascending: false }).order('written_at', { ascending: false }).limit(150);
+        if (error) throw error;
+        VIEW.ops = data || []; VIEW.opsErr = null;
+      } catch (e) {
+        console.error('투자의견 로드 실패:', e);
+        VIEW.opsErr = e.message || String(e);
+      }
+      VIEW.opsLoaded = true; VIEW.opsAt = Date.now();
+      renderOpinions();
+    }
+    // 의견 뒤 코스피 변화와 주목 종목 주가에 쓰는 자료 (실패해도 의견은 그린다)
+    function loadKospi() {
+      fetchOnce('kr-rates', 'kospi', { kospi: true })
+        .then(k => { VIEW.kospi = k; VIEW.kospiErr = null; })
+        .catch(e => { console.error('코스피 로드 실패:', e); VIEW.kospiErr = e.message || String(e); })
+        .finally(renderOpinions);
+    }
+    async function loadGc() {
+      try {
+        const [D, watch] = await Promise.all([GC.loadData(), GC.loadWatch(db).catch(e => { console.warn('찜 목록 로드 실패', e); return []; })]);
+        VIEW.gcData = D; VIEW.gcWatch = watch || []; VIEW.gcErr = null;
+      } catch (e) {
+        console.error('주봉 자료 로드 실패:', e);
+        VIEW.gcErr = e.message || String(e);
+      }
+      renderOpinions();
+    }
+
+    const strList = x => (Array.isArray(x) ? x : x ? [x] : []).map(s => (typeof s === 'string' ? s : s?.t || s?.text || '')).filter(s => s && s.trim());
+    const liList = (x, n) => { const a = strList(x).slice(0, n); return a.length ? `<ul class="d-oplist">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''; };
+    const dayLabel = key => `${md(key)} (${WD[new Date(key + 'T00:00:00').getDay()]})`;
+    const pctTxt = p => `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(1)}%`;
+    const ymdKey = s => (s ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '');
+    const pickList = x => (Array.isArray(x) ? x : []).filter(p => p && p.name);
+    function picksHtml(picks, moves) {
+      return pickList(picks).map((p, i) => {
+        const mv = moves?.[i], src = strList(p.sources).join(', ');
+        return `<div class="d-pick"><b>${esc(p.name)}</b>${esc(p.reason || '')}` +
+          (mv?.pct != null ? ` <span class="${mv.pct > 0 ? 'up' : mv.pct < 0 ? 'dn' : ''}">그 뒤 ${pctTxt(mv.pct)}</span>` : '') +
+          (src ? `<small>${esc(src)}</small>` : '') + '</div>';
+      }).join('');
+    }
+
+    function renderOpinions() {
+      const O = VIEW.opv = DashCore.opinionsView(VIEW.ops, todayKey(), VIEW.histDays);
+      renderWeekOp(O); renderTodayOp(O); renderHistory(O); renderGrades();
+      renderMenu(); renderHead();
+    }
+    function renderWeekOp(O) {
+      const body = document.getElementById('opWeekBody'), chip = document.getElementById('opWeekChip');
+      if (!body) return;
+      const W = O.week;
+      if (!W) { if (VIEW.opsErr) { chip.className = 'vchip ph'; chip.textContent = '불러오기 실패'; } return; }
+      const r = W.row, b = r.body || {};
+      chip.className = `vchip ${toneCls(r.tone)}`; chip.textContent = r.stance || '의견';
+      body.innerHTML = (W.current ? '' : `<div class="d-op-old">이번 주 의견은 월요일 21시 정리 직후에 씁니다. 아래는 ${md(r.for_date)} 주 의견입니다.</div>`) +
+        `<div class="d-op-head">${esc(r.headline)}</div><div class="d-hero">` +
+        `<div class="box"><div class="lb">이번 주 시장 판정</div><span class="vchip ${toneCls(r.tone)}">${esc(r.stance || '–')}</span>${liList(b.evidence, 5) || '<div class="t3">적힌 근거 없음</div>'}</div>` +
+        `<div class="box"><div class="lb">지난주보다 달라진 흐름</div>${liList(b.changes, 4) || '<div class="t3">적힌 변화 없음</div>'}</div>` +
+        `<div class="box"><div class="lb">주목할 섹터와 종목</div>${picksHtml(pickList(b.picks).slice(0, 6)) || '<div class="t3">없음</div>'}</div>` +
+        `<div class="box"><div class="lb">경계할 점과 그래서</div>${liList(b.risks, 3)}` +
+        (strList(b.watch).length ? `<div class="d-op-sub">이번 주 확인할 것</div>${liList(b.watch, 4)}` : '') +
+        (b.action ? `<div class="d-op-act"><b>그래서</b>${esc(b.action)}</div>` : '') + `</div></div>` +
+        `<div class="d-op-meta">${esc(slotText(r))} 작성${r.coverage ? `. 자료 범위: ${esc(r.coverage)}` : ''}</div>`;
+    }
+    function renderTodayOp(O) {
+      const body = document.getElementById('opTodayBody'), chip = document.getElementById('opTodayChip');
+      if (!body) return;
+      const T = O.today;
+      if (!T) { if (VIEW.opsErr) { chip.className = 'vchip ph'; chip.textContent = '불러오기 실패'; } return; }
+      const r = T.row, b = r.body || {};
+      chip.className = `vchip ${toneCls(r.tone)}`; chip.textContent = r.stance || '의견';
+      const wkday = DashCore.isWeekday(todayKey());
+      body.innerHTML = (T.current ? '' : `<div class="d-op-old">${wkday ? '오늘 업데이트는 다음 정리 직후에 씁니다' : '주말에는 쓰지 않습니다'}. 아래는 ${dayLabel(r.for_date)} 업데이트입니다.</div>`) +
+        `<div class="d-op-head">${esc(r.headline)}</div>` +
+        (strList(b.changes).length ? `<div class="d-op-sub">달라진 점</div>${liList(b.changes, 3)}` : '') +
+        (strList(b.watch).length ? `<div class="d-op-sub">오늘 볼 것</div>${liList(b.watch, 3)}` : '') +
+        (pickList(b.picks).length ? `<div class="d-op-sub">새로 볼 종목</div>${picksHtml(pickList(b.picks).slice(0, 3))}` : '') +
+        (strList(b.risks).length ? `<div class="d-op-sub">경계</div>${liList(b.risks, 2)}` : '') +
+        (b.action ? `<div class="d-op-act"><b>그래서</b>${esc(b.action)}</div>` : '') +
+        `<div class="d-op-meta">${esc(slotText(r))} 작성${r.coverage ? `. ${esc(r.coverage)}` : ''}</div>`;
+    }
+    function renderHistory(O) {
+      const el = document.getElementById('opHist'), chip = document.getElementById('opHistChip');
+      if (!el) return;
+      if (!VIEW.ops.length) {
+        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 오늘 업데이트는 평일 아침 8시 정리 직후, 이번 주 의견은 월요일 21시 정리 직후에 처음 쌓입니다.' : '불러오는 중'}</div>`;
+        return;
+      }
+      chip.className = 'vchip info'; chip.textContent = `의견 ${VIEW.ops.length}개`;
+      const kd = VIEW.kospi?.dates, kv = VIEW.kospi?.series?.KOSPI;
+      const rows = O.history.map(h => {
+        const out = h.items.map(r => {
+          const b = r.body || {};
+          const mv = kd ? DashCore.sinceMove(kd, kv, r.written_at) : null;
+          const moves = r.kind === 'weekly' && VIEW.gcData ? DashCore.picksMove(VIEW.gcData, pickList(b.picks), r.for_date) : null;
+          const mvFrom = moves?.find(m => m.pct != null)?.from;
+          const rv = O.reviews[r.id];
+          return `<details><summary><span class="dt">${dayLabel(r.for_date)}</span>` +
+            `<span class="kc"><span class="vchip sm ${r.kind === 'weekly' ? 'info' : 'ph'}">${r.kind === 'weekly' ? '이번 주 의견' : '오늘 업데이트'}</span><span class="vchip sm ${toneCls(r.tone)}">${esc(r.stance || '–')}</span></span>` +
+            `<span class="hl">${esc(r.headline)}</span>` +
+            `<span class="mv ${mv?.pct > 0 ? 'up' : mv?.pct < 0 ? 'dn' : ''}">${mv?.pct != null ? `그 뒤 코스피 ${pctTxt(mv.pct)}` : mv ? '다음 종가 대기' : ''}</span></summary><div class="bd">` +
+            (strList(b.evidence).length ? `<div class="d-op-sub">판정 근거</div>${liList(b.evidence, 5)}` : '') +
+            (strList(b.changes).length ? `<div class="d-op-sub">달라진 점</div>${liList(b.changes, 4)}` : '') +
+            (strList(b.watch).length ? `<div class="d-op-sub">${r.kind === 'weekly' ? '이번 주 확인할 것' : '오늘 볼 것'}</div>${liList(b.watch, 4)}` : '') +
+            (pickList(b.picks).length ? `<div class="d-op-sub">주목${mvFrom ? ` <span class="d-mini-s">그 뒤 주가는 ${md(ymdKey(mvFrom))} 주봉 종가 대비</span>` : ''}</div>${picksHtml(b.picks, moves)}` : '') +
+            (strList(b.risks).length ? `<div class="d-op-sub">경계</div>${liList(b.risks, 3)}` : '') +
+            (b.action ? `<div class="d-op-act"><b>그래서</b>${esc(b.action)}</div>` : '') +
+            (rv ? `<div class="rv"><b>돌아보기</b>${md(rv.by)} 주 의견이 적은 것. 맞은 것: ${esc(rv.hit || '–')} 놓친 것: ${esc(rv.miss || '–')}</div>` : '') +
+            `<div class="d-op-meta">${esc(slotText(r))} 작성` +
+            (mv?.pct != null ? `. 코스피 ${md(mv.from)} ${dFmt(mv.base, 2)}에서 ${md(mv.to)} ${dFmt(mv.now, 2)}` : '') +
+            (r.coverage ? `. 자료 범위: ${esc(r.coverage)}` : '') + `</div></div></details>`;
+        });
+        if (h.missingWeek) out.push(`<div class="miss"><span>${dayLabel(h.date)}</span><span>이번 주 의견 없음. 그 주에 정리가 한 번도 안 됐거나 실패</span></div>`);
+        if (h.missing) out.push(`<div class="miss"><span>${dayLabel(h.date)}</span><span>오늘 업데이트 없음. 노트북이 꺼져 있었거나 정리가 실패한 날</span></div>`);
+        return out.join('');
+      }).join('');
+      el.innerHTML = `<div class="d-hist">${rows}</div>` + (O.older ? `<button class="d-hist-more" data-hist-more>지난 의견 더 보기 (${O.older}개)</button>` : '');
+    }
+    document.addEventListener('click', e => {
+      if (e.target.closest('[data-hist-more]')) { VIEW.histDays += 60; renderOpinions(); }
+    });
+    // 다른 탭에 있다 돌아오면 새 의견을 다시 읽는다 (5분에 한 번까지)
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && appStarted && Date.now() - VIEW.opsAt > 5 * 60e3) loadOpinions();
+    });
+
+    // ── 예약 작업이 읽는 판단 재료: window.DASH_SNAPSHOT ──
+    // 예약 '주식채널 요약'이 정리 직후 이 쪽을 내장 브라우저로 열어 JSON.stringify(window.DASH_SNAPSHOT)를 읽고 투자의견을 쓴다.
+    // 화면이 계산한 값을 그대로 넘긴다. ready: 자료 칸이 모두 오거나 실패하면 true, 시작 뒤 45초가 지나면 있는 것만으로 true.
+    const SNAP = { authed: null, t0: 0, gcKey: '', gc: null };
+    const r2 = DashCore.r2;
+    const kstStamp = () => { const k = new Date(Date.now() + 9 * 3600e3).toISOString(); return `${k.slice(0, 10)} ${k.slice(11, 16)} KST`; };
+    const atOrBefore = (dates, vals, key) => { for (let i = dates.length - 1; i >= 0; i--) if (dates[i] <= key && vals[i] != null) return vals[i]; return null; };
+    function snapParts() {
+      const panels = [...LEAD_PANELS, ...VAL_PANELS];
+      return {
+        flow: VIEW.F ? 'ok' : VIEW.flowErr ? 'fail' : 'wait',
+        rates: SPREAD_PANEL.view ? 'ok' : SPREAD_PANEL.err ? 'fail' : 'wait',
+        cycle: !panels.every(p => p.view || p.err) ? 'wait' : panels.every(p => p.view) ? 'ok' : panels.some(p => p.view) ? 'part' : 'fail',
+        kospi: VIEW.kospi ? 'ok' : VIEW.kospiErr ? 'fail' : 'wait',
+        channels: !VIEW.chLoaded ? 'wait' : VIEW.chErr ? 'fail' : 'ok',
+        calendar: !calLoadedAt ? 'wait' : CAL_DB ? 'ok' : 'builtin',
+        gc: VIEW.gcData ? 'ok' : VIEW.gcErr ? 'fail' : 'wait',
+      };
+    }
+    function buildSnapshot() {
+      if (SNAP.authed === null) return { ready: false, auth: null, note: '로그인 확인 중' };
+      if (!SNAP.authed) return { ready: true, auth: false, note: '대시보드 로그인 필요. 로그인 화면이 떠 있음' };
+      const parts = snapParts();
+      // 앱이 시작되기 전(t0 = 0)에는 준비 안 됨
+      const ready = SNAP.t0 > 0 && (Object.values(parts).every(v => v !== 'wait') || Date.now() - SNAP.t0 > 45000);
+      const out = { v: 1, ready, auth: true, builtAt: kstStamp(), parts,
+        units: '조 = 조 원, 억$ = 억 달러, %p = 퍼센트포인트, 날짜는 한국 날짜. 변화 값은 +가 오름, −가 내림' };
+      const put = (k, f) => { try { const v = f(); if (v != null) out[k] = v; } catch (e) { out[k] = { error: String(e.message || e) }; } };
+      put('kospi', snapKospi);
+      put('flow', snapFlow);
+      put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));
+      put('rates', snapRates);
+      put('cycle', snapCycle);
+      put('calendar', snapCal);
+      put('channels', snapChannels);
+      put('gc', snapGc);
+      return out;
+    }
+    Object.defineProperty(window, 'DASH_SNAPSHOT', { get: buildSnapshot, configurable: true });
+
+    function snapKospi() {
+      if (!VIEW.kospi) return VIEW.kospiErr ? { error: VIEW.kospiErr } : null;
+      const pts = DashCore.lastPts(VIEW.kospi.dates, VIEW.kospi.series?.KOSPI || [], 21);
+      if (!pts.length) return null;
+      const last = pts[pts.length - 1][1];
+      const ch = n => (pts.length > n ? r2((last / pts[pts.length - 1 - n][1] - 1) * 100) : null);
+      return { asOf: pts[pts.length - 1][0], close: last, chg1dPct: ch(1), chg5dPct: ch(5), chg20dPct: ch(20) };
+    }
+    function snapFlow() {
+      const F = VIEW.F;
+      if (!F) return VIEW.flowErr ? { error: VIEW.flowErr } : null;
+      const R = Object.fromEntries(F.rows.map(r => [r.key, r]));
+      const pick = (k, keys, extra) => {
+        const r = R[k];
+        if (!r || r.missing) return { missing: true };
+        const o = { asOf: r.asOf || r.dates?.[r.dates.length - 1] || null };
+        keys.forEach(x => { if (r[x] != null) o[x] = r2(r[x]); });
+        return { ...o, ...extra };
+      };
+      const P = VIEW.prev, S = F.summary || {};
+      return {
+        asOf: F.asOf, state: F.state, label: FlowCore.STATES[F.state] || null, signalsOn: `${F.on}/${F.n}`,
+        lastWeek: P ? { asOf: P.asOf, label: P.label, signalsOn: `${P.on}/${P.n}` } : null,
+        head: S.head || null, action: S.action || null, notes: (S.notes || []).map(n => n.text),
+        signals: SIG_KEYS.map(([k, good, unit], i) => {
+          const r = R[k];
+          return !r || r.missing || r.week == null ? { name: SIG_SHORT[i], week: null } : { name: SIG_SHORT[i], week: r2(r.week), unit, on: good > 0 ? r.week > 0 : r.week < 0 };
+        }),
+        foreign: pick('FOREIGN', ['today', 'week', 'prevWeek', 'month', 'prevMonth'], { unit: '조', sameDayFromNaver: F.todayDates || [] }),
+        etf: pick('FUND', ['today', 'week', 'prevWeek', 'month', 'prevMonth'], { unit: '억$' }),
+        foreignShortSelling: pick('FSHORT', ['week', 'weekPct', 'month', 'monthPct'], { unit: '억 원 하루 평균, Pct는 지난 같은 기간 대비 %' }),
+        shortBalance: pick('BAL', ['week', 'prevWeek', 'month'], { unit: '조 순증', sub: R.BAL?.sub }),
+        lending: pick('LEND', ['week', 'prevWeek', 'month'], { unit: '조 순증', sub: R.LEND?.sub }),
+        usdkrw: pick('FX', ['now', 'week', 'month'], { unit: '원, week와 month는 변화' }),
+        fuel: (F.fuel || []).filter(r => !r.missing).map(r => ({ name: r.name, m1: r2(r.m1), m6: r2(r.m6), y1: r2(r.y1), fromYearHigh: r2(r.fromHi), status: r.status, unit: '조' })),
+        cards: (F.themes || []).map(t => ({ title: t.title, conclusion: t.conclusion || null, insight: t.insight || null })),
+      };
+    }
+    function snapRates() {
+      const p = SPREAD_PANEL, v = p.view;
+      if (!v) return p.err ? { error: p.err } : null;
+      const R = VIEW.rates || {};
+      const lastI = a => { for (let i = (a || []).length - 1; i >= 0; i--) if (a[i] != null) return i; return -1; };
+      const us10 = v.rates[0]?.long || [], i10 = lastI(us10);
+      const kr10 = v.rates[1]?.long || [], ik = lastI(kr10);
+      const chg1m = (arr, i) => { if (i < 0) return null; const b = atOrBefore(v.dates, arr, DashCore.addDays(v.dates[i], -30)); return b == null ? null : r2(arr[i] - b); };
+      const sp = k => { const a = v.spreads[k] || [], i = lastI(a); return i >= 0 ? r2(a[i]) : null; };
+      return {
+        usAsOf: i10 >= 0 ? v.dates[i10] : null, us10y: r2(R.us10), us3m: r2(R.us3), us10yChg1m: chg1m(us10, i10), usSpread10y3m: sp(0),
+        krAsOf: ik >= 0 ? v.dates[ik] : null, kr10y: r2(R.kr10), kr10yChg1m: chg1m(kr10, ik), krSpread10y3m: sp(1),
+        usHighYieldSpread: r2(R.hy), usHighYieldAsOf: R.hyDate || null, roomTo52: R.hy != null ? r2(5.2 - R.hy) : null,
+        note: '금리는 %, 금리차와 하이일드는 %p. 금리차가 0 아래면 장단기 역전. 하이일드 스프레드가 5.2%p를 넘으면 신용 위험 신호. 물가 지표(CPI, PCE)는 아직 대시보드에 연결 전',
+      };
+    }
+    function snapCycle() {
+      const all = [...LEAD_PANELS, ...VAL_PANELS], P = Object.fromEntries(all.map(p => [p.key, p]));
+      const pts = (p, k, n) => DashCore.lastPts(p.view.src.dates, p.lines[k].get(p.view.src), n);
+      const out = {};
+      if (P.LEAD?.view) {
+        out.krLeadingCycle = { name: '한국 선행지수 순환변동치', monthly: pts(P.LEAD, 0, 6), note: '100 위면 확장 쪽, 방향이 중요' };
+        out.exportDailyAvg = { name: '한국 일평균 수출', unit: '억$', monthly: pts(P.LEAD, 1, 6) };
+      }
+      if (P.USLEAD?.view) out.usLeading = { name: '미국 선행지수', monthly: pts(P.USLEAD, 0, 6) };
+      if (P.NSI?.view) {
+        const s = P.NSI.view.src, now = DashCore.lastPts(s.dates, s.series.NSI, 1)[0], ma = DashCore.lastPts(s.dates, s.series.NSI_MA, 1)[0];
+        out.newsSentiment = { asOf: now?.[0] || null, daily: now?.[1] ?? null, ma3m: ma?.[1] ?? null,
+          ma3m1mAgo: ma ? r2(atOrBefore(s.dates, s.series.NSI_MA, DashCore.addDays(ma[0], -30))) : null, note: '100 위면 뉴스 분위기 낙관. 3개월 이동평균의 방향을 본다' };
+      }
+      if (P.VALFAIR?.view) {
+        const s = P.VALFAIR.view.src, i = s.dates.length - 1, cap = s.series.MCAP[i];
+        out.kospiValuation = { asOf: s.dates[i], mcapJo: Math.round(cap),
+          fair: Object.fromEntries(ValCore.KEYS.map(k => { const f = s.series['FAIR_' + k][i]; return [VAL_NAMES[k] + ' 기준', { fairJo: Math.round(f), mcapVsFairPct: r2((cap / f - 1) * 100) }]; })),
+          note: '시가총액이 GDP, M2, 수출로 구한 추세 적정 시총보다 몇 % 위(+)인지 아래(−)인지' };
+      }
+      const failed = all.filter(p => p.err).map(p => p.key);
+      if (failed.length) out.failed = failed;
+      return Object.keys(out).length ? out : null;
+    }
+    function snapCal() {
+      const t = todayKey();
+      const up = DashCore.upcoming(calEventsBetween(t, DashCore.addDays(t, 14), true), t, 14);
+      return {
+        source: CAL_DB ? '연간 캘린더 DB' : '내장 일정',
+        fomc: VIEW.fomc ? { decisionDate: VIEW.fomc.date, daysLeft: VIEW.fomc.days, dotPlot: VIEW.fomc.sep } : null,
+        next14days: up.slice(0, 16).map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.tag ? { affects: e.tag } : {}), ...(e.a ? { approx: true } : {}) })),
+        note: 'affects는 영향을 주는 근거 번호: 1 물가와 금리, 3 외국인 수급, 4 종목과 섹터',
+      };
+    }
+    function snapChannels() {
+      const V = VIEW.ch;
+      if (!V) return VIEW.chErr ? { error: VIEW.chErr } : null;
+      const L = V.latest, dayAgo = Date.now() - 86400e3;
+      const recent = DashCore.channelView([], VIEW.chVideos.filter(v => Date.parse(v.uploaded_at || v.created_at) >= dayAgo)).stocks;
+      return {
+        latestRun: L ? { slot: L.slot, runAt: L.run_at, windowStart: L.window_start, windowEnd: L.window_end, missedHours: L.missed_hours, videos: L.video_count } : null,
+        moods: Object.fromEntries(DashCore.CHANNELS.map(c => [c, V.moods[c]?.text || null])),
+        overlap7d: V.stocks.filter(s => s.n >= 2).slice(0, 12).map(s => ({ name: s.name, channels: s.channels, stance: s.stance, reasons: s.reasons })),
+        mentioned7d: V.stocks.slice(0, 20).map(s => s.name),
+        new24h: recent.slice(0, 10).map(s => ({ name: s.name, channels: s.channels, stance: s.stance })),
+        gaps: V.gaps.slice(-3),
+        note: '요약 원문은 DB yt_runs, yt_videos. 효친클럽이 가장 중요',
+      };
+    }
+    function snapGc() {
+      if (!VIEW.gcData) return VIEW.gcErr ? { error: VIEW.gcErr } : null;
+      const names = (VIEW.ch?.stocks || []).slice(0, 30).map(s => s.name);
+      const key = `${VIEW.gcData.updated}|${names.join(',')}|${VIEW.gcWatch.map(w => w.c).join(',')}`;
+      if (SNAP.gcKey !== key) {
+        SNAP.gc = { ...DashCore.gcSummary(GC, VIEW.gcData, VIEW.gcWatch, names),
+          note: '주봉 5주선이 20주선을 거래량 1.5배 이상과 함께 돌파한 종목. partial이 true면 이번 주는 잠정이고 금요일 마감에 확정. mentioned는 최근 7일 채널 언급 종목의 주봉 상태' };
+        SNAP.gcKey = key;
+      }
+      return SNAP.gc;
     }
 
     // 선행지수 차트의 값 표시줄. 지표마다 발표 시점이 달라 비어 있으면 직전 값을 쓴다.
@@ -3168,11 +3549,15 @@
     //  세션은 Supabase가 브라우저에 저장하고 자동 갱신 → 기기마다 1회만 로그인.
     // ════════════════════════════════════════════════════════
     function startApp() {
+      SNAP.t0 = Date.now();
       showPage((location.hash || '#op').slice(1));
       renderUpcoming(); // 내장 일정으로 먼저, DB 일정이 오면 다시
       loadCalendarDb().finally(() => { renderCalendar(); renderUpcoming(); });
       loadRates();
       loadChannels();
+      loadOpinions();
+      loadKospi();
+      loadGc();
       // 자유노트 두 개 초기화
       initNote('free-note',  'note-status',  'freenote');
       initNote('free-note2', 'note-status2', 'freenote2');
@@ -3182,6 +3567,7 @@
     // 이벤트 리스너 중복 방지: 앱은 페이지당 한 번만 시작한다.
     let appStarted = false;
     function handleAuthState(session) {
+      SNAP.authed = !!session;
       const logoutBtn = document.getElementById('logoutBtn');
       if (session) {
         document.getElementById('authView').classList.remove('on');

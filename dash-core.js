@@ -4,6 +4,8 @@
 //  - 트리거: 규칙에 걸린 변화(판정 바뀜, 외국인 연속 순매수와 순매도, 원/달러 3개월 끝자리, 대차 1년 최고, 숏커버링 전환).
 //  - 다음 일정: 앞으로 며칠 안의 달력 일정과 영향을 주는 근거 번호.
 //  - 채널 8곳: 최근 정리에서 채널별 방향, 채널별 영상과 글, 여러 채널에서 겹친 종목, 요약 없는 기간.
+//  - 투자의견: 이번 주 의견과 오늘 업데이트 고르기, 지난 의견 목록과 의견 없는 날, 의견 뒤 코스피와 주목 종목 변화.
+//  - 판단 재료(window.DASH_SNAPSHOT)에 들어가는 골든크로스 요약과 차트 끝 값.
 (function (root) {
   const DAY = 86400000;
   const addDays = (d, n) => new Date(Date.parse(d) + n * DAY).toISOString().slice(0, 10);
@@ -178,7 +180,134 @@
     return { latest: runs[0] || null, moods, byCh, stocks, gaps };
   }
 
-  const api = { cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays };
+  // ── 투자의견 (Supabase market_opinions) ─────────────
+  // 한국 시각: 날짜 키, 요일(0 = 일요일), 0시부터 지난 분
+  function kst(t) {
+    const d = new Date((typeof t === 'number' ? t : Date.parse(t)) + 9 * 3600e3);
+    return { key: d.toISOString().slice(0, 10), dow: d.getUTCDay(), min: d.getUTCHours() * 60 + d.getUTCMinutes() };
+  }
+  const dowOf = key => new Date(key + 'T00:00:00Z').getUTCDay();
+  // 그 주 월요일 (이번 주 의견의 for_date)
+  const weekMonday = key => addDays(key, -((dowOf(key) + 6) % 7));
+  const isWeekday = key => { const w = dowOf(key); return w >= 1 && w <= 5; };
+
+  // rows: market_opinions 줄들(순서 무관), todayKey: 오늘(한국 날짜)
+  //  week: 이번 주 의견. 아직 없으면 가장 최근 주간 의견(current false). prevWeek: 그 앞 주간 의견
+  //  today: 오늘 업데이트. 아직 없으면 가장 최근 것(current false)
+  //  history: 최근 maxDays일, 날짜 내림차순 [{date, items, missing, missingWeek}]
+  //    missing: 첫 의견 뒤 지난 평일인데 오늘 업데이트가 없음. missingWeek: 지난 주 월요일인데 그 주 의견이 없음
+  //  reviews: 주간 의견 id → 다음 주간 의견이 쓴 돌아보기 {by, hit, miss}
+  function opinionsView(rows, todayKey, maxDays = 21) {
+    const sorted = [...(rows || [])].sort((a, b) => b.for_date.localeCompare(a.for_date) || String(b.written_at || '').localeCompare(String(a.written_at || '')));
+    const weeklies = sorted.filter(r => r.kind === 'weekly'), dailies = sorted.filter(r => r.kind === 'daily');
+    const mon = weekMonday(todayKey);
+    const wi = weeklies.findIndex(r => r.for_date <= mon);
+    const di = dailies.findIndex(r => r.for_date <= todayKey);
+    const reviews = {};
+    for (let i = 1; i < weeklies.length; i++) {
+      const rv = weeklies[i - 1].body?.review;
+      if (rv && (rv.hit || rv.miss)) reviews[weeklies[i].id] = { by: weeklies[i - 1].for_date, hit: rv.hit || '', miss: rv.miss || '' };
+    }
+    const byDate = new Map();
+    for (const r of sorted) { if (!byDate.has(r.for_date)) byDate.set(r.for_date, []); byDate.get(r.for_date).push(r); }
+    const history = [];
+    let older = 0;
+    if (sorted.length) {
+      const first = sorted[sorted.length - 1].for_date;
+      const cut = addDays(todayKey, -maxDays);
+      const stop = cut > first ? cut : first;
+      for (let d = todayKey; d >= stop; d = addDays(d, -1)) {
+        const items = (byDate.get(d) || []).slice().sort((a, b) => (a.kind === 'weekly' ? 0 : 1) - (b.kind === 'weekly' ? 0 : 1));
+        const missing = d < todayKey && isWeekday(d) && !items.some(r => r.kind === 'daily');
+        const missingWeek = dowOf(d) === 1 && d < mon && !items.some(r => r.kind === 'weekly');
+        if (items.length || missing || missingWeek) history.push({ date: d, items, missing, missingWeek });
+      }
+      older = sorted.filter(r => r.for_date < stop).length;
+    }
+    return {
+      week: wi >= 0 ? { row: weeklies[wi], current: weeklies[wi].for_date === mon } : null,
+      prevWeek: wi >= 0 ? weeklies[wi + 1] || null : null,
+      today: di >= 0 ? { row: dailies[di], current: dailies[di].for_date === todayKey } : null,
+      history, older, reviews, monday: mon,
+    };
+  }
+
+  // 의견을 쓴 뒤 지수 변화(%): 쓴 시각 직전 종가에서 가장 최근 종가까지. 장 마감(15:30) 전에 썼으면 전날까지 종가가 기준
+  function sinceMove(dates, values, writtenAt) {
+    if (!dates?.length || !writtenAt) return null;
+    const k = kst(writtenAt);
+    const cut = k.min >= 15 * 60 + 30 ? k.key : addDays(k.key, -1);
+    let b = -1, n = -1;
+    for (let i = dates.length - 1; i >= 0; i--) {
+      if (values[i] == null) continue;
+      if (n < 0) n = i;
+      if (dates[i] <= cut) { b = i; break; }
+    }
+    if (b < 0) return null;
+    return { from: dates[b], to: dates[n], base: values[b], now: values[n], pct: n === b ? null : (values[n] / values[b] - 1) * 100 };
+  }
+
+  const normName = s => String(s || '').replace(/\s/g, '').toUpperCase();
+  // 주목 종목의 그 뒤 주가(주봉 종가): 의견 날짜 직전 주 종가 → 가장 최근 주 종가. 섹터 이름처럼 종목이 아니면 pct null
+  function picksMove(D, picks, forDate) {
+    if (!D?.stocks?.length || !picks?.length) return [];
+    const key = forDate.replace(/-/g, ''), last = D.dates.length - 1;
+    let bi = -1;
+    for (let i = last; i >= 0; i--) if (D.dates[i] < key) { bi = i; break; }
+    const byName = new Map(D.stocks.map(st => [normName(st.n), st]));
+    return picks.map(p => {
+      const st = byName.get(normName(p.name));
+      const a = st && bi >= 0 && bi < last ? st.p[bi] : null, b = st ? st.p[last] : null;
+      return { name: p.name, pct: a && b ? (b / a - 1) * 100 : null, from: bi >= 0 ? D.dates[bi] : null, to: D.dates[last] };
+    });
+  }
+
+  // 주봉 골든크로스 요약 (GC = gc-core.js, D = data/weekly.json을 GC.loadData로 읽은 것)
+  //  fresh: 이번 주 거래량 동반 새 돌파(시총 큰 순), recent4: 최근 4주 돌파 뒤 흐름 수
+  //  watch: 찜 종목 상태, mentioned: 채널에서 언급된 종목의 주봉 상태
+  function gcSummary(GC, D, watch, names) {
+    const cache = new Map();
+    const an = st => { let a = cache.get(st.c); if (!a) { a = GC.analyze(st); cache.set(st.c, a); } return a; };
+    const pct = (a, b) => (a && b ? Math.round((b / a - 1) * 1000) / 10 : null);
+    const clean = s => String(s).replace(/ · /g, ', ');
+    const fresh = [], recent4 = { hold: 0, re: 0, down: 0 };
+    for (const st of D.stocks) {
+      const a = an(st), e = a.events[a.events.length - 1];
+      if (e && e.up && e.vol && e.i === a.last) fresh.push(a);
+      const t = GC.recentStory(a, D.dates.length - 4);
+      if (t && t.from !== a.last) recent4[t.kind]++;
+    }
+    fresh.sort((x, y) => y.st.cap - x.st.cap);
+    const byName = new Map(D.stocks.map(st => [normName(st.n), st]));
+    const byCode = new Map(D.stocks.map(st => [st.c, st]));
+    const stateOf = st => {
+      const a = an(st), t = GC.recentStory(a, a.last - GC.RECENT + 1);
+      return t ? clean(GC.stateLabel(t)) : a.above ? '20주선 위, 12주 안 거래량 동반 돌파 없음' : '20주선 아래';
+    };
+    return {
+      updated: D.updated, partial: !!D.partialWeek, week: D.dates[D.dates.length - 1],
+      fresh: { n: fresh.length, top: fresh.slice(0, 12).map(a => ({ name: a.st.n, capJo: Math.round(a.st.cap / 1e3) / 10, weekPct: pct(a.st.p[a.last - 1], a.st.p[a.last]), volX: a.events[a.events.length - 1].vr })) },
+      recent4,
+      watch: (watch || []).map(w => {
+        const st = byCode.get(w.c);
+        if (!st) return null;
+        const t = GC.track(an(st), GC.indexOf(D.dates, w.at));
+        return { name: st.n, state: clean(GC.stateLabel(t)), sinceWatchPct: t.ret == null ? null : Math.round(t.ret * 10) / 10 };
+      }).filter(Boolean),
+      mentioned: [...new Set(names || [])].map(n => { const st = byName.get(normName(n)); return st ? { name: n, state: stateOf(st) } : null; }).filter(Boolean),
+    };
+  }
+
+  // 차트 자료 끝에서 값이 있는 n개 [날짜, 값(소수 둘째 자리)]
+  const r2 = v => (v == null || !isFinite(v) ? null : Math.round(v * 100) / 100);
+  function lastPts(dates, values, n) {
+    const out = [];
+    for (let i = (dates || []).length - 1; i >= 0 && out.length < n; i--) if (values[i] != null) out.unshift([dates[i], r2(values[i])]);
+    return out;
+  }
+
+  const api = { cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
+    kst, weekMonday, isWeekday, opinionsView, sinceMove, picksMove, gcSummary, lastPts, r2 };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DashCore = api;
 })(this);

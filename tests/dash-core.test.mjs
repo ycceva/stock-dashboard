@@ -105,3 +105,93 @@ test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 
   assert.equal(v.gaps[0].hours, 143);
   assert.equal(v.byCh['체슬리TV'].length, 1);
 });
+
+// ── 투자의견 ──
+test('kst, weekMonday, isWeekday: 한국 날짜와 그 주 월요일', () => {
+  assert.deepEqual(DC.kst('2026-12-02T23:05:00Z'), { key: '2026-12-03', dow: 4, min: 485 });
+  assert.equal(DC.weekMonday('2026-12-03'), '2026-11-30');
+  assert.equal(DC.weekMonday('2026-12-06'), '2026-11-30'); // 일요일은 그 앞 월요일
+  assert.equal(DC.weekMonday('2026-12-07'), '2026-12-07');
+  assert.equal(DC.isWeekday('2026-12-05'), false);
+  assert.equal(DC.isWeekday('2026-12-04'), true);
+});
+
+test('opinionsView: 이번 주 의견, 오늘 업데이트, 의견 없는 날, 돌아보기', () => {
+  const rows = [
+    { id: 1, kind: 'weekly', for_date: '2026-11-30', written_at: '2026-11-30T12:00:00Z', body: {} },
+    { id: 6, kind: 'daily', for_date: '2026-12-01', written_at: '2026-11-30T23:00:00Z', body: {} },
+    { id: 3, kind: 'daily', for_date: '2026-12-07', written_at: '2026-12-06T23:00:00Z', body: {} },
+    { id: 2, kind: 'weekly', for_date: '2026-12-07', written_at: '2026-12-07T12:00:00Z', body: { review: { hit: '반도체 강세 맞음', miss: '환율 급등 놓침' } } },
+    { id: 4, kind: 'daily', for_date: '2026-12-08', written_at: '2026-12-07T23:00:00Z', body: {} },
+    { id: 5, kind: 'daily', for_date: '2026-12-10', written_at: '2026-12-09T23:00:00Z', body: {} },
+  ];
+  const v = DC.opinionsView(rows, '2026-12-10');
+  assert.equal(v.week.row.id, 2);
+  assert.equal(v.week.current, true);
+  assert.equal(v.prevWeek.id, 1);
+  assert.equal(v.today.row.id, 5);
+  assert.equal(v.today.current, true);
+  assert.deepEqual(v.reviews[1], { by: '2026-12-07', hit: '반도체 강세 맞음', miss: '환율 급등 놓침' });
+  assert.deepEqual(v.history.map(h => h.date), ['2026-12-10', '2026-12-09', '2026-12-08', '2026-12-07', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01', '2026-11-30']);
+  assert.equal(v.history[1].missing, true); // 12/9 수요일 오늘 업데이트 없음
+  assert.deepEqual(v.history[3].items.map(r => r.id), [2, 3]); // 같은 날은 이번 주 의견 먼저
+  assert.equal(v.history[0].missing, false); // 오늘은 없음 표시 안 함
+  // 월요일 아침: 이번 주 의견은 아직, 지난주 의견을 보여 준다
+  const m = DC.opinionsView(rows, '2026-12-14');
+  assert.equal(m.week.row.id, 2);
+  assert.equal(m.week.current, false);
+  assert.equal(m.today.row.id, 5);
+  assert.equal(m.today.current, false);
+  // 의견이 없으면 빈 목록
+  assert.deepEqual(DC.opinionsView([], '2026-12-10').history, []);
+});
+
+test('sinceMove: 장 마감 전에 쓴 의견은 전날 종가가 기준', () => {
+  const d = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04'], v = [100, 102, null, 105];
+  const a = DC.sinceMove(d, v, '2026-12-02T23:05:00Z'); // 12/3 08:05
+  assert.equal(a.from, '2026-12-02');
+  assert.equal(a.to, '2026-12-04');
+  assert.equal(a.pct.toFixed(2), '2.94');
+  const b = DC.sinceMove(d, v, '2026-12-04T07:00:00Z'); // 12/4 16:00, 그날 종가가 기준이라 아직 변화 없음
+  assert.equal(b.from, '2026-12-04');
+  assert.equal(b.pct, null);
+});
+
+test('picksMove: 의견 직전 주 종가 대비 주봉 종가 변화, 종목이 아니면 null', () => {
+  const D = { dates: ['20261127', '20261204', '20261211'], stocks: [{ c: '005930', n: '삼성전자', p: [100, 110, 121] }] };
+  const out = DC.picksMove(D, [{ name: '삼성 전자' }, { name: '반도체' }], '2026-12-07');
+  assert.equal(out[0].pct.toFixed(1), '10.0');
+  assert.equal(out[0].from, '20261204');
+  assert.equal(out[1].pct, null);
+});
+
+test('gcSummary: 이번 주 새 돌파, 찜 종목, 채널 언급 종목의 주봉 상태', async () => {
+  const fs = await import('node:fs');
+  const vm = await import('node:vm');
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(new URL('../gc-core.js', import.meta.url), 'utf8') + '\n;this.GC = GC;', ctx);
+  const GC = ctx.GC;
+  const W = 52;
+  const dates = Array.from({ length: W }, (_, i) => new Date(Date.UTC(2025, 11, 12 + i * 7)).toISOString().slice(0, 10).replace(/-/g, ''));
+  // 알파: 30주까지 100, 그 뒤 내리다가 마지막 주에 거래량 2배로 급등 → 이번 주 돌파
+  const alpha = Array.from({ length: W }, (_, i) => (i < 30 ? 100 : i < 50 ? 100 - (i - 30) * 2 : i === 50 ? 62 : 200));
+  const D = {
+    updated: '2026-12-02 14:27', partialWeek: false, dates,
+    stocks: [
+      { c: 'A', n: '알파', m: 'P', cap: 50000, p: alpha, r: alpha.map((_, i) => (i === W - 1 ? 2 : 1)) },
+      { c: 'B', n: '베타', m: 'P', cap: 90000, p: Array.from({ length: W }, (_, i) => 50 + i), r: [] },
+      { c: 'C', n: '감마', m: 'Q', cap: 10000, p: Array.from({ length: W }, (_, i) => 200 - i), r: [] },
+    ],
+  };
+  const g = DC.gcSummary(GC, D, [{ c: 'B', n: '베타', at: dates[40] }], ['알파', '베타', '감마', '없는종목']);
+  assert.equal(g.fresh.n, 1);
+  assert.deepEqual(g.fresh.top[0], { name: '알파', capJo: 5, weekPct: 222.6, volX: 2 });
+  assert.deepEqual(g.mentioned.map(x => [x.name, x.state]), [['알파', '이번 주 돌파'], ['베타', '20주선 위, 12주 안 거래량 동반 돌파 없음'], ['감마', '20주선 아래']]);
+  assert.deepEqual(g.watch, [{ name: '베타', state: '위', sinceWatchPct: 12.2 }]);
+  assert.deepEqual(g.recent4, { hold: 0, re: 0, down: 0 });
+});
+
+test('lastPts: 끝에서 값이 있는 n개', () => {
+  assert.deepEqual(DC.lastPts(['a', 'b', 'c', 'd'], [1, null, 3.14159, null], 2), [['a', 1], ['c', 3.14]]);
+});
