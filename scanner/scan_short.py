@@ -18,6 +18,7 @@ import json
 import os
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
@@ -64,7 +65,13 @@ def login():
     login_id, login_pw = os.getenv("KRX_ID"), os.getenv("KRX_PW")
     if not (login_id and login_pw):
         sys.exit("KRX_ID 또는 KRX_PW 비밀값이 없습니다")
-    req(LOGIN_PAGE)
+    try:
+        req(LOGIN_PAGE)
+    except urllib.error.HTTPError as e:
+        # 점검·장애 때는 /comm/error/503.html로 보낸다(2026-12-02 밤에 확인)
+        if e.code in (302, 307, 503):
+            sys.exit(f"KRX 정보데이터시스템이 점검 중이거나 응답하지 않습니다 (HTTP {e.code}). 다음 실행 때 다시 받습니다.")
+        raise
     req(LOGIN_JSP, referer=LOGIN_PAGE)
     payload = {"mbrNm": "", "telNo": "", "di": "", "certType": "", "mbrId": login_id, "pw": login_pw}
     code = json.loads(req(LOGIN_URL, payload, referer=LOGIN_PAGE)).get("_error_code", "")
