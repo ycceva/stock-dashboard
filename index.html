@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>주식 매크로 대시보드</title>
+  <title>주식 대시보드</title>
 
   <!-- PWA / 홈 화면 앱 설정 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -467,6 +467,251 @@
     .auth-input:focus { border-color: #4a8ac4; }
     .auth-err { font-size: 12px; color: #ff8a8a; margin-top: 8px; min-height: 14px; }
     .auth-actions { display: flex; justify-content: flex-end; margin-top: 12px; }
+
+    /* ════════ 새 화면 (2026-12 재구성): Gemini형 남색, 화면 폭 100% 대메뉴, 쪽 7개 ════════ */
+    :root { --bg:#0a1020; --card:#111a2e; --tile:#0d1628; --line:#1e2a42; --line2:#2a3958; --tx:#e8edf5; --tx2:#a9b4c6; --tx3:#717e94; --blue:#3a8ef0; --gray:#7c8798; }
+    html, body { overflow-x: hidden; }
+    body { background: var(--bg); color: var(--tx); padding: 0; word-break: keep-all; overflow-wrap: break-word;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
+    .up { color: #34d399 !important; } .dn { color: #fb7185 !important; } .mid { color: #fbbf24; } .info { color: #60a5fa; } .t3 { color: var(--tx3); }
+
+    .d-wrap { max-width: 1360px; margin: 0 auto; padding: 16px 24px 48px; }
+    .d-wrap-top { padding-bottom: 14px; } .d-wrap-main { padding-top: 0; }
+    .d-hd { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .d-brand { display: flex; gap: 12px; align-items: center; min-width: 0; }
+    .d-logo { flex: none; width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #2f6fe0, #5aa2ff); display: grid; place-items: center; font-weight: 800; font-size: 13px; color: #fff; }
+    .d-bn { font-size: 21px; font-weight: 800; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .d-bs { font-size: 12.5px; color: var(--tx3); }
+    .d-pill { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid rgba(251,113,133,.35); color: #fda4af; background: rgba(251,113,133,.1); }
+    .d-tbr { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .d-bell { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx2); border: 1px solid var(--line2); border-radius: 8px; padding: 4px 9px; background: var(--card); white-space: nowrap; }
+    .d-bell b { font-size: 10.5px; color: var(--tx3); border: 1px solid var(--line2); border-radius: 6px; padding: 0 6px; font-weight: 600; }
+    .top-link { font-size: 12.5px; font-weight: 700; border-radius: 8px; padding: 5px 11px; }
+    .backup-btn { border-color: var(--line2); color: var(--tx2); }
+    .backup-btn:hover { border-color: #3b4a66; color: var(--tx); }
+    .save-status { color: var(--tx3); }
+
+    /* 대메뉴: 배경은 화면 폭 100%, 칸은 본문 폭. 투자의견(종합)은 금색 넓은 칸, 근거 칸엔 판정 칩 */
+    .d-menuband { background: linear-gradient(180deg, #0e1830, #0c1529); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-bottom: 20px; }
+    .d-menu-in { max-width: 1360px; margin: 0 auto; padding: 14px 24px 16px; }
+    .d-mgrid { display: grid; grid-template-columns: 1.75fr repeat(5, minmax(0, 1fr)) minmax(0, .95fr); gap: 10px; }
+    .d-mi { position: relative; display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; background: #101a2f; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; }
+    .d-mi:hover { border-color: var(--line2); background: #13203a; }
+    .d-mi .t { display: flex; align-items: center; gap: 8px; font-size: 15px; font-weight: 800; line-height: 1.25; }
+    .d-mi .t b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #1a2742; color: var(--tx2); font-size: 12px; }
+    .d-mi .l { font-size: 11.5px; color: var(--tx3); line-height: 1.4; }
+    .d-mi .c { margin-top: auto; }
+    .d-mi .when { font-size: 11px; color: var(--tx3); margin-left: 6px; }
+    .d-mi.on { background: #16233f; border-color: rgba(58,142,240,.9); box-shadow: inset 0 3px 0 var(--blue); }
+    .d-mi.on .t b { background: var(--blue); color: #fff; }
+    .d-mi.on::after { content: ''; position: absolute; left: 50%; bottom: -9px; margin-left: -8px; border: 8px solid transparent; border-bottom: 0; border-top-color: rgba(58,142,240,.9); }
+    .d-mi.main { background: linear-gradient(135deg, rgba(251,191,36,.16), rgba(17,26,46,.9) 60%); border-color: rgba(251,191,36,.5); }
+    .d-mi.main .t { font-size: 19px; }
+    .d-mi.main .t b { background: rgba(251,191,36,.22); color: #fcd34d; width: 26px; height: 26px; font-size: 14px; }
+    .d-mi.main .tag { font-size: 11px; font-weight: 800; color: #1a1a1a; background: #fbbf24; border-radius: 5px; padding: 1px 7px; }
+    .d-mi.main .l { color: var(--tx2); }
+    .d-mi.main.on { border-color: #fbbf24; box-shadow: inset 0 3px 0 #fbbf24; }
+    .d-mi.main.on::after { border-top-color: #fbbf24; }
+
+    /* 쪽 머리 */
+    .d-pagehead { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin: 0 0 16px; padding: 4px 0 14px; border-bottom: 1px solid var(--line); }
+    .d-ph-crumb { font-size: 12px; color: var(--tx3); font-weight: 700; }
+    .d-ph-crumb b { color: #60a5fa; }
+    .d-ph-title { font-size: 24px; font-weight: 800; margin-top: 2px; line-height: 1.25; }
+    .d-ph-q { font-size: 13.5px; color: var(--tx2); margin-top: 4px; }
+    .d-ph-note { font-size: 12px; color: var(--tx3); margin-top: 3px; }
+    .d-ph-r { text-align: right; flex: none; }
+    .d-ph-r .vchip { font-size: 13px; padding: 5px 12px; }
+    .d-ph-r .sm2 { display: block; font-size: 11.5px; color: var(--tx3); margin-top: 6px; }
+
+    /* 판정 칩 (메모의 .chip과 따로) */
+    .vchip { display: inline-block; font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 7px; border: 1px solid; white-space: nowrap; line-height: 1.4; }
+    .vchip.sm { font-size: 11px; padding: 1px 7px; border-radius: 6px; }
+    .vchip.up { color: #6ee7b7 !important; background: rgba(52,211,153,.10); border-color: rgba(52,211,153,.35); }
+    .vchip.dn { color: #fda4af !important; background: rgba(251,113,133,.10); border-color: rgba(251,113,133,.35); }
+    .vchip.mid { color: #fcd34d; background: rgba(251,191,36,.10); border-color: rgba(251,191,36,.35); }
+    .vchip.info { color: #93c5fd; background: rgba(96,165,250,.10); border-color: rgba(96,165,250,.35); }
+    .vchip.ph { color: var(--tx3); background: transparent; border-color: var(--line2); }
+
+    /* 쪽과 칸 */
+    .d-page { display: none; } .d-page.on { display: block; }
+    .d-g-main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 14px; margin-bottom: 14px; }
+    .d-g-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+    .d-g-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .d-card, .rates-wrap { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
+    .d-mb { margin-bottom: 14px; }
+    .d-ch { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+    .d-ct { font-size: 16.5px; font-weight: 800; line-height: 1.35; color: var(--tx); }
+    .d-cc { color: var(--tx2); font-weight: 700; }
+    .d-cs { font-size: 12.5px; color: var(--tx3); margin-top: 3px; line-height: 1.5; }
+    .d-sec { font-size: 13px; font-weight: 800; color: var(--tx2); margin: 6px 0 10px; }
+    .d-sec span { font-weight: 500; color: var(--tx3); margin-left: 6px; }
+    .d-sk { background: rgba(17,26,46,.55); border: 1px dashed var(--line2); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+    .d-sk .d-ct { font-size: 15px; }
+    .d-sk ul { margin: 10px 0 0 17px; font-size: 12.5px; color: var(--tx2); display: grid; gap: 3px; }
+    .d-bars { margin-top: 12px; display: grid; gap: 7px; }
+    .d-bars span { display: block; height: 9px; border-radius: 4px; background: #17233b; }
+    .d-src { margin-top: 10px; font-size: 11.5px; color: var(--tx3); }
+    .d-now { margin-top: 10px; font-size: 12.5px; color: var(--tx2); background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+    .d-now b { color: var(--tx); }
+    .d-empty { list-style: none; color: var(--tx3); font-size: 12.5px; padding: 8px 0; }
+    .d-gfoot { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; font-size: 12px; color: var(--tx3); margin-top: 22px; border-top: 1px solid var(--line); padding-top: 12px; }
+
+    /* 차트 칸 (기존 차트를 새 칸 모양으로) */
+    .rates-wrap { padding: 16px 18px 12px; }
+    .rates-wrap .d-ch { margin-bottom: 8px; }
+    .rates-range { margin: 0 0 6px; }
+    .rates-range button { border-color: var(--line2); color: var(--tx3); }
+    .rates-range button:hover { border-color: #3b4a66; color: var(--tx2); }
+    .rates-range button.on { background: rgba(58,142,240,.16); border-color: rgba(58,142,240,.6); color: #93c5fd; }
+    .rates-legend { color: var(--tx2); padding: 0 0 6px; }
+    .rates-legend b { color: var(--tx); }
+    .rates-legend .date { color: var(--tx3); }
+    .rates-foot { color: var(--tx3); padding: 6px 0 0; line-height: 1.5; }
+    .rates-msg { color: var(--tx3); }
+
+    /* 숫자 칸, 차트, 해석 */
+    .d-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
+    .d-tile { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+    .d-tile .lb { font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .d-tile .vl { font-size: 21px; font-weight: 800; margin-top: 1px; white-space: nowrap; }
+    .d-tile .sb { font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .d-tile.hl.up { background: rgba(52,211,153,.08); border-color: rgba(52,211,153,.45); }
+    .d-tile.hl.dn { background: rgba(251,113,133,.08); border-color: rgba(251,113,133,.45); }
+    .d-tile.hl.mid { background: rgba(251,191,36,.08); border-color: rgba(251,191,36,.45); }
+    .d-lg { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--tx2); margin: 2px 0 4px; justify-content: flex-end; }
+    .d-lg span { white-space: nowrap; }
+    .d-lg i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    .d-lg i.bar { border-radius: 2px; background: linear-gradient(90deg, #25a874 50%, #e2556b 50%); }
+    .d-lg i.dash { width: 14px; height: 2px; border-radius: 0; vertical-align: 3px; background: repeating-linear-gradient(90deg, var(--gray) 0 4px, transparent 4px 7px); }
+    .d-lg i.ev { width: 2px; height: 11px; border-radius: 0; vertical-align: -1px; background: repeating-linear-gradient(180deg, #fbbf24 0 3px, transparent 3px 5px); }
+    .d-chart { position: relative; height: 190px; }
+    .d-chart.big { height: 300px; }
+    .d-tip { position: absolute; top: 6px; pointer-events: none; background: #0b1222; border: 1px solid var(--line2); border-radius: 8px; padding: 7px 9px; font-size: 12px; color: var(--tx); white-space: nowrap; z-index: 5; display: none; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
+    .d-tip .d { color: var(--tx3); margin-bottom: 3px; }
+    .d-tip i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+    .d-ins { margin-top: 12px; background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--tx2); line-height: 1.55; }
+    .d-ins b { color: var(--tx); margin-right: 7px; }
+    .d-evs { margin-top: 10px; background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 12.5px; color: var(--tx2); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px 16px; }
+    .d-evs b { color: var(--tx); font-weight: 700; }
+    .d-evs .nx { grid-column: 1 / -1; color: var(--tx3); border-top: 1px solid var(--line); padding-top: 6px; margin-top: 3px; }
+
+    /* 신호와 진단 */
+    .d-seg { display: flex; gap: 4px; margin: 4px 0 6px; }
+    .d-seg i { flex: 1; height: 8px; border-radius: 3px; background: #1d2a44; }
+    .d-seg i.on { background: #25a874; }
+    .d-segl { display: flex; justify-content: space-between; font-size: 12px; color: var(--tx2); }
+    .d-sig { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 1px 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .d-sig .nm { font-size: 13.5px; font-weight: 700; }
+    .d-sig .ds { font-size: 11.5px; color: var(--tx3); grid-column: 1 / 2; line-height: 1.35; }
+    .d-sig .v { font-size: 14px; font-weight: 800; text-align: right; grid-row: 1 / 3; grid-column: 2 / 3; }
+    .d-sig .vchip { grid-row: 1 / 3; grid-column: 3 / 4; }
+    .d-callout { margin-top: 12px; border: 1px solid rgba(251,191,36,.4); background: rgba(251,191,36,.07); border-radius: 12px; padding: 12px 14px; }
+    .d-callout .h { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #fcd34d; margin-bottom: 4px; }
+    .d-callout p { font-size: 13px; color: var(--tx); margin-top: 4px; line-height: 1.55; }
+    .d-callout p.act { color: var(--tx2); }
+    .d-callout p.act b { color: #fcd34d; margin-right: 6px; }
+    .d-notes { margin-top: 8px; display: grid; gap: 4px; font-size: 12.5px; }
+    .d-notes div { padding-left: 13px; position: relative; line-height: 1.5; }
+    .d-notes div::before { content: ''; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .d-gauge { margin-top: 12px; }
+    .d-gauge .gl { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--tx3); margin-bottom: 6px; }
+    .d-gauge .gl b { color: var(--tx2); font-weight: 700; }
+    .d-gauge .tr { position: relative; height: 8px; border-radius: 999px; background: linear-gradient(90deg, rgba(52,211,153,.6), rgba(251,191,36,.45), rgba(251,113,133,.6)); }
+    .d-gauge .mk { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #fff; box-shadow: 0 0 0 2px var(--card); }
+    .d-gauge .tk { position: absolute; top: -3px; width: 2px; height: 14px; margin-left: -1px; background: var(--tx2); opacity: .8; }
+    .d-gauge .gv { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--tx3); margin-top: 6px; }
+    .d-ptiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+    .d-pt { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    .d-pt .lb { font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .d-pt .vl { font-size: 19px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+    .d-pt .sb { font-size: 11.5px; color: var(--tx2); margin-top: 2px; line-height: 1.35; }
+    .d-pt.hl { border-color: rgba(251,113,133,.5); background: rgba(251,113,133,.07); }
+    .d-pt.hl .lb { color: #fda4af; }
+    .d-tabfoot { display: flex; justify-content: space-between; gap: 6px 16px; flex-wrap: wrap; font-size: 12px; color: var(--tx3); border-top: 1px solid var(--line); padding-top: 12px; }
+    details.d-guide { margin-top: 10px; font-size: 12.5px; color: var(--tx2); }
+    details.d-guide summary { cursor: pointer; color: var(--tx3); }
+    details.d-guide ul { margin: 8px 0 0 18px; display: grid; gap: 4px; line-height: 1.5; }
+
+    /* 투자의견 쪽 */
+    .d-hero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+    .d-hero .box { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-height: 118px; }
+    .d-hero .box .lb { font-size: 11.5px; color: var(--tx3); margin-bottom: 8px; }
+    .d-hero .box span { display: block; height: 10px; border-radius: 4px; background: #17233b; margin-top: 9px; }
+    .d-hero .box span:nth-of-type(1) { width: 92%; } .d-hero .box span:nth-of-type(2) { width: 74%; } .d-hero .box span:nth-of-type(3) { width: 46%; }
+    .d-today .d-bars-in { display: grid; gap: 7px; margin: 2px 0 10px; }
+    .d-today .d-bars-in span { display: block; height: 9px; border-radius: 4px; background: #17233b; }
+    .d-mini-h { display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--tx2); margin: 10px 0 4px; padding-top: 8px; border-top: 1px solid var(--line); }
+    .d-mini-h b { color: #fcd34d; }
+    .d-mini-s { font-weight: 500; color: var(--tx3); }
+    .d-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    .d-tbl th { color: var(--tx3); font-weight: 600; text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
+    .d-tbl td { padding: 7px 6px; border-bottom: 1px solid var(--line); color: var(--tx2); vertical-align: top; }
+    .d-list li { list-style: none; display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--tx2); }
+    .d-list li b { color: var(--tx); font-weight: 700; }
+    .d-list li.d-empty { display: block; }
+    .d-trig li { list-style: none; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 10px; align-items: start; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--tx2); }
+    .d-trig li .t { color: var(--tx); font-weight: 700; }
+    .d-trig li .go { font-size: 11.5px; color: #60a5fa; white-space: nowrap; cursor: pointer; }
+    .d-trig.sm li { padding: 6px 0; font-size: 12px; align-items: center; }
+    .d-trig li.d-empty { display: block; }
+    .d-stocks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .d-stk { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--tx); background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
+    .d-stk small { font-size: 11px; color: var(--tx3); }
+    .d-stk.up { border-color: rgba(52,211,153,.4); } .d-stk.dn { border-color: rgba(251,113,133,.4); }
+
+    /* 채널 8곳 */
+    .d-chc .items { display: grid; gap: 8px; margin-top: 8px; }
+    .d-it { border-top: 1px solid var(--line); padding-top: 8px; font-size: 12.5px; color: var(--tx2); line-height: 1.5; }
+    .d-it a { color: var(--tx); font-weight: 700; text-decoration: none; }
+    .d-it a:hover { text-decoration: underline; }
+    .d-it .meta { font-size: 11.5px; color: var(--tx3); }
+    .d-it .rep { margin-top: 4px; padding-left: 10px; border-left: 2px solid var(--line2); font-size: 12px; }
+    .d-pre { white-space: pre-wrap; font-size: 13px; line-height: 1.7; color: var(--tx2); }
+
+    /* 내 메모 (월별 분석, 자유노트) */
+    .d-memo .free-note { background: transparent; border: 0; padding: 0; margin: 6px 0 0; }
+    .free-note-area { color: #c9d2df; }
+    .free-note-area:empty::before { color: #3b4a66; }
+    .free-note-status { color: var(--tx3); }
+    .month-table { background: var(--tile); border-color: var(--line); border-radius: 10px; }
+    .month-table th { background: #16213a; border-color: var(--line); color: var(--tx2); }
+    .month-table td { border-color: var(--line); }
+    .month-label-cell { background: #16213a; color: var(--tx); }
+    .month-label-cell:hover { background: #1b2944; }
+    .cell-view { color: #c9d2df; }
+    .cell-view.placeholder::before { color: #3b4a66; }
+
+    /* 연간 캘린더 */
+    .cal-wrap { background: var(--tile); border-color: var(--line); border-radius: 10px; }
+    .cal-cell { border-right-color: var(--line); }
+    .cal-head { background: #16213a; border-bottom-color: var(--line); color: var(--tx); }
+    .cal-head small { color: var(--tx3); }
+    .cal-cell.now .cal-head { background: rgba(58,142,240,.18); color: #93c5fd; }
+    .cal-ev { color: #c9d2df; }
+    .cal-ev:hover { background: #16213a; }
+    .cal-ev.today { background: #1b2944; }
+    .cal-legend { color: var(--tx3); margin-top: 8px; }
+
+    /* 로그인, 일정 창, 그림 도구 */
+    .auth-overlay { background: var(--bg); }
+    .auth-overlay.cal-modal { background: rgba(5,9,20,.82); }
+    .auth-box { background: var(--card); border-color: var(--line2); border-radius: 12px; }
+    .auth-input { background: var(--tile); border-color: var(--line2); }
+    .img-toolbar { background: #16213a; border-color: var(--line2); }
+
+    @media (max-width: 1180px) { .d-ptiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } .d-g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-mi .l { display: none; } .d-mi.main .l { display: block; } }
+    @media (max-width: 900px) {
+      .d-wrap { padding: 12px 12px 40px; } .d-wrap-top { padding-bottom: 10px; } .d-wrap-main { padding-top: 0; }
+      .d-menu-in { padding: 10px 12px 12px; }
+      .d-mgrid { display: flex; overflow-x: auto; scrollbar-width: none; padding-bottom: 10px; }
+      .d-mgrid::-webkit-scrollbar { display: none; }
+      .d-mi { flex: 0 0 160px; } .d-mi.main { flex: 0 0 250px; } .d-mi .l { display: block; }
+      .d-g-main, .d-g-2 { grid-template-columns: 1fr; }
+      .d-pagehead { flex-direction: column; align-items: flex-start; } .d-ph-r { text-align: left; }
+    }
+    @media (max-width: 560px) { .d-ptiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-tile .vl { font-size: 17px; } .d-card, .rates-wrap { padding: 15px 14px; } .d-evs { grid-template-columns: 1fr; } .d-hero { grid-template-columns: 1fr; } .d-ph-title { font-size: 21px; } .d-bn { font-size: 18px; } .d-g-4 { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { body { padding: 0; } }
   </style>
 </head>
 <body>
@@ -486,98 +731,283 @@
 
   <div id="appRoot" style="display:none">
 
-  <div class="header">
-    <h1>주식 매크로 대시보드</h1>
-    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-      <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
-      <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
-      <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
-      <span class="save-status" id="saveStatus">● 로딩 중...</span>
-    </div>
-  </div>
-
   <!-- 라이트박스 -->
   <div class="lightbox" id="lightbox" onclick="document.getElementById('lightbox').classList.remove('on')">
     <img id="lightboxImg" src="">
   </div>
 
-  <!-- 연간 캘린더: 이번 달부터 12개월 -->
-  <div class="section">
-    <div class="section-title" style="display:flex;align-items:center;gap:10px;">
-      <span>연간 캘린더</span>
-      <button class="backup-btn" style="text-transform:none;letter-spacing:0;" onclick="openCalEditor(null)">＋ 일정 추가</button>
-    </div>
-    <div class="cal-wrap"><div class="cal-grid" id="calGrid"></div></div>
-    <div class="cal-legend">
-      <span><i style="background:#3a6a9a"></i>매크로·통화</span>
-      <span><i style="background:#b8692e"></i>만기·리밸런싱</span>
-      <span><i style="background:#2f8a4a"></i>실적·기업행사</span>
-      <span><i style="background:#7a5aa8"></i>펀드·휴장·기타</span>
-      <span>~ 표시는 예상(미확정) 일정 · 흐린 글씨는 지난 일정 · 일정을 누르면 수정</span>
-      <span id="calSrc"></span>
-    </div>
+  <!-- 머리 줄 -->
+  <div class="d-wrap d-wrap-top">
+    <header class="d-hd">
+      <div class="d-brand">
+        <div class="d-logo">KR</div>
+        <div>
+          <div class="d-bn">주식 대시보드 <span class="d-pill" id="topPill">자료 불러오는 중</span></div>
+          <div class="d-bs">채널 8곳, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
+        </div>
+      </div>
+      <div class="d-tbr">
+        <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
+        <span class="d-bell" title="특이점 알림함은 준비 중입니다"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>특이점 알림 <b>준비 중</b></span>
+        <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
+        <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
+        <span class="save-status" id="saveStatus">● 로딩 중...</span>
+      </div>
+    </header>
   </div>
 
-  <!-- 금리차·경기선행 차트 (미국 FRED, 한국 ECOS) -->
-  <div class="section">
-    <div class="section-title rates-head">
-      <span>장단기 금리차 · 미국 경기선행</span>
-      <span class="rates-range" id="ratesRange"></span>
-    </div>
-    <div class="rates-panels">
-      <div class="rates-wrap">
-        <div class="rates-title">한·미 장단기 금리차 (10년-3개월)</div>
-        <div class="rates-legend" id="ratesLegendSPREAD"></div>
-        <div class="rates-chart" id="ratesChartSPREAD"><div class="rates-msg">금리 불러오는 중...</div></div>
-        <div class="rates-foot">출처: FRED (DGS10 · DGS3MO) · 한국은행 ECOS (국고채 10년, 3개월은 통안증권 91일), 일별 · 범례의 미국 하이일드 스프레드 = 투기등급 회사채 금리 − 같은 만기 국채 금리, 5.2%p(1996년 이후 장기 평균)까지 오면 심각한 신용 문제(김영익), FRED (ICE BofA BAMLH0A0HYM2) 최근 3년치</div>
+  <!-- 대메뉴: 배경은 화면 폭 100%, 칸은 본문 폭 -->
+  <nav class="d-menuband"><div class="d-menu-in"><div class="d-mgrid" id="menu"></div></div></nav>
+
+  <div class="d-wrap d-wrap-main">
+    <div class="d-pagehead" id="pagehead"></div>
+
+    <!-- ───────── 투자의견 (종합) ───────── -->
+    <section class="d-page" id="p-op">
+      <div class="d-g-main">
+        <div class="d-card">
+          <div class="d-ch">
+            <div><div class="d-ct">이번 주 투자의견 <span class="d-cc" id="opWeekLabel"></span></div>
+              <div class="d-cs">매주 월요일 21시 채널 정리 직후 작성. 18:30 공매도, 대차, 외국인 당일 값 수집이 반영된 뒤입니다. 월요일을 놓치면 다음 첫 정리 직후.</div></div>
+            <span class="vchip info">작성 대기</span>
+          </div>
+          <div class="d-hero">
+            <div class="box"><div class="lb">이번 주 시장 판정</div><span></span><span></span><span></span></div>
+            <div class="box"><div class="lb">지난주보다 달라진 흐름</div><span></span><span></span><span></span></div>
+            <div class="box"><div class="lb">주목할 섹터와 종목</div><span></span><span></span><span></span></div>
+            <div class="box"><div class="lb">경계할 점과 그래서</div><span></span><span></span><span></span></div>
+          </div>
+        </div>
+        <div class="d-card d-today">
+          <div class="d-ch">
+            <div><div class="d-ct">오늘 업데이트 <span class="d-cc" id="opTodayLabel"></span></div>
+              <div class="d-cs">매일 아침 8시 채널 정리 직후, 장 전에 짧게. 노트북이 꺼져 8시 정리를 못 하면 그날 첫 정리 직후 한 번</div></div>
+            <span class="vchip info">작성 대기</span>
+          </div>
+          <div class="d-bars-in"><span style="width:92%"></span><span style="width:64%"></span></div>
+          <div class="d-mini-h">켜진 트리거 <b id="trigCount"></b></div>
+          <ul class="d-trig sm" id="trigList"><li class="d-empty">수급 자료 불러오는 중</li></ul>
+          <div class="d-mini-h">새 특이점 종목 <span class="d-mini-s">최근 24시간 채널 언급</span></div>
+          <div class="d-stocks" id="opNewStocks"></div>
+        </div>
+      </div>
+      <div class="d-g-2">
+        <div class="d-card">
+          <div class="d-ct">근거별 판정, 지난주 대비</div>
+          <div class="d-cs">점검할 때마다 판정을 쌓아 두고 비교합니다. 안 바뀐 것도 적습니다.</div>
+          <table class="d-tbl">
+            <tr><th>근거</th><th>지난주</th><th>이번 주</th><th>변화</th></tr>
+            <tr><td>1 물가와 금리</td><td colspan="3" class="t3">판정 준비 중</td></tr>
+            <tr><td>2 경기와 밸류에이션</td><td colspan="3" class="t3">판정 준비 중</td></tr>
+            <tr id="opFlowRow"><td>3 외국인 수급</td><td colspan="3" class="t3">불러오는 중</td></tr>
+            <tr><td>4 종목과 섹터</td><td colspan="3" class="t3">판정 준비 중</td></tr>
+            <tr id="opChRow"><td>5 채널 8곳</td><td colspan="3" class="t3">불러오는 중</td></tr>
+          </table>
+          <div class="d-src">수급은 같은 계산을 5거래일 전까지 자료로 다시 돌려 비교합니다</div>
+        </div>
+        <div class="d-card">
+          <div class="d-ch"><div><div class="d-ct">다음 판정을 바꿀 일정 (2주)</div><div class="d-cs">연간 캘린더에서, 영향을 주는 근거 번호와 함께</div></div><span class="vchip mid" id="fomcChip" style="display:none"></span></div>
+          <ul class="d-list" id="opUpcoming"><li class="d-empty">일정 불러오는 중</li></ul>
+        </div>
+      </div>
+      <div class="d-g-2">
+        <div class="d-card">
+          <div class="d-ct">주목할 섹터와 종목</div>
+          <div class="d-cs">최근 7일 여러 채널에서 겹친 종목이 위로. 골든크로스와 수급을 붙인 판단은 투자의견과 함께 채워집니다</div>
+          <div class="d-stocks" id="opStocks"></div>
+        </div>
+        <div class="d-card">
+          <div class="d-ct">채널 8곳 이번 주 분위기</div>
+          <div class="d-cs">채널별 최근 방향과 특이점 종목</div>
+          <table class="d-tbl" id="opCh"></table>
+        </div>
+      </div>
+      <div class="d-sk">
+        <div class="d-ct">지난 의견 돌아보기 <span class="d-cc t3">(기록)</span></div>
+        <div class="d-cs">매주 의견과 매일 업데이트가 날짜순으로 여기 쌓입니다. 그 뒤 코스피와 주목 종목의 결과를 나란히 두고, 맞았나와 놓친 것을 한 줄씩. 노트북이 꺼져 의견이 없는 날도 표시합니다.</div>
+        <div class="d-bars"><span style="width:92%"></span><span style="width:70%"></span></div>
+      </div>
+    </section>
+
+    <!-- ───────── 1. 물가와 금리 ───────── -->
+    <section class="d-page" id="p-price">
+      <div class="d-sec">물가</div>
+      <div class="d-g-main">
+        <div class="d-sk"><div class="d-ct">미국 물가 추이 <span class="d-cc t3">(준비 중)</span></div><div class="d-cs">CPI, 근원 CPI, PCE, 근원 PCE 전년비와 연준 목표 2% 점선, 다음 발표일 표시. FRED 물가 자료를 연결하면 채워집니다</div><div class="d-bars"><span style="height:120px;border-radius:8px"></span></div></div>
+        <div class="d-sk"><div class="d-ct">물가 압력 점검 <span class="d-cc t3">(준비 중)</span></div><div class="d-cs">지표마다 값과 판정 칩 한 줄씩</div><ul><li>슈퍼코어 (주거 뺀 서비스 물가)</li><li>통화량 M2 증가율</li><li>5년 뒤 5년 기대인플레 (5Y5Y)</li><li>미시간대 기대인플레</li></ul></div>
+      </div>
+      <div class="d-g-4">
+        <div class="d-sk"><div class="d-ct">시간당 평균 임금</div><div class="d-cs">BLS, 전년비와 추세 (준비 중)</div></div>
+        <div class="d-sk"><div class="d-ct">임금 추적기</div><div class="d-cs">애틀랜타 연은 (준비 중)</div></div>
+        <div class="d-sk"><div class="d-ct">국제유가 WTI</div><div class="d-cs">에너지 물가 선행 (준비 중)</div></div>
+        <div class="d-sk"><div class="d-ct">한국 물가</div><div class="d-cs">소비자물가, 근원, 기대인플레 ECOS (준비 중)</div></div>
+      </div>
+      <div class="d-sec">금리와 신용</div>
+      <div class="d-g-2">
+        <div class="rates-wrap">
+          <div class="d-ch"><div><div class="d-ct">1. 한미 장단기 금리차 <span class="d-cc">(10년-3개월)</span></div><div class="d-cs">0 아래면 역전. 범례 끝에 미국 하이일드 스프레드와 5.2%p까지 남은 폭</div></div><span class="vchip ph">판정 준비 중</span></div>
+          <div class="rates-range" data-range="rates"></div>
+          <div class="rates-legend" id="ratesLegendSPREAD"></div>
+          <div class="rates-chart" id="ratesChartSPREAD"><div class="rates-msg">금리 불러오는 중...</div></div>
+          <div class="rates-foot">출처: FRED (DGS10, DGS3MO), 한국은행 ECOS (국고채 10년, 3개월은 통안증권 91일), 일별. 하이일드 스프레드 = 투기등급 회사채 금리 − 같은 만기 국채 금리, 5.2%p(1996년 이후 장기 평균)까지 오면 심각한 신용 문제(김영익). FRED (ICE BofA BAMLH0A0HYM2) 최근 3년치</div>
+        </div>
+        <div class="d-sk"><div class="d-ct">2. 시장이 보는 금리 경로 <span class="d-cc t3">(준비 중)</span></div><div class="d-cs">미 2년물과 10년물 흐름. CME FedWatch 확률은 무료 자동 수집이 어려워 2년물로 대신하거나 손으로 기록</div><div class="d-bars"><span style="height:110px;border-radius:8px"></span></div></div>
+      </div>
+      <div class="d-sk">
+        <div class="d-ct">금융여건 패널 <span class="d-cc t3">(준비 중, 6칸에 숫자마다 뜻 한 줄)</span></div>
+        <div class="d-now" id="rateNow">금리 불러오는 중</div>
+        <div class="d-src">미 국채 2년과 10년, 하이일드 스프레드 (5.2 게이지), 달러 인덱스, 원/달러, 국고채 3년과 10년</div>
+      </div>
+    </section>
+
+    <!-- ───────── 2. 경기와 밸류에이션 ───────── -->
+    <section class="d-page" id="p-cycle">
+      <div class="d-g-2">
+        <div class="rates-wrap">
+          <div class="d-ch"><div><div class="d-ct">1. 한국 경기 방향</div><div class="d-cs">선행지수 순환변동치와 코스피. 선행지수가 오를 땐 주식 비중을 늘리고 꺾이면 줄인다(김영익)</div></div><span class="vchip ph">판정 준비 중</span></div>
+          <div class="rates-range" data-range="monthly"></div>
+          <div class="rates-legend" id="ratesLegendCI"></div>
+          <div class="rates-chart" id="ratesChartCI"><div class="rates-msg">불러오는 중...</div></div>
+          <div class="rates-foot">출처: 한국은행 ECOS, 순환변동치 월별, 코스피 일별</div>
+        </div>
+        <div class="rates-wrap">
+          <div class="d-ch"><div><div class="d-ct">2. 수출 체력</div><div class="d-cs">일평균 수출과 선행지수 순환변동치</div></div><span class="vchip ph">판정 준비 중</span></div>
+          <div class="rates-range" data-range="monthly"></div>
+          <div class="rates-legend" id="ratesLegendLEAD"></div>
+          <div class="rates-chart" id="ratesChartLEAD"><div class="rates-msg">불러오는 중...</div></div>
+          <div class="rates-foot">일평균 수출 = 통관 수출액 ÷ 조업일수(평일 1, 토요일 0.5, 공휴일 0, 산업통상부 방식). 출처: 한국은행 ECOS, 월별</div>
+        </div>
+      </div>
+      <div class="d-g-2">
+        <div class="rates-wrap">
+          <div class="d-ch"><div><div class="d-ct">3. 심리가 먼저 돌았나</div><div class="d-cs">뉴스심리지수와 코스피, 100선 기준. 선행지수에 약 3개월 앞서고 주가에도 앞선다(김영익)</div></div><span class="vchip ph">판정 준비 중</span></div>
+          <div class="rates-range" data-range="val"></div>
+          <div class="rates-legend" id="ratesLegendNSI"></div>
+          <div class="rates-chart" id="ratesChartNSI"><div class="rates-msg">불러오는 중...</div></div>
+          <div class="rates-foot">언론 기사의 긍정과 부정을 AI로 지수화(한국은행 실험적 통계, 장기 평균 100). 매주 월요일 갱신. 출처: 한국은행 ECOS, 코스피 일별</div>
+        </div>
+        <div class="rates-wrap">
+          <div class="d-ch"><div><div class="d-ct">4. 미국 경기</div><div class="d-cs">미국 경기선행지수와 S&amp;P500. 한국 선행지수보다 약 3개월 늦게 움직임</div></div><span class="vchip ph">판정 준비 중</span></div>
+          <div class="rates-range" data-range="rates"></div>
+          <div class="rates-legend" id="ratesLegendUSLEAD"></div>
+          <div class="rates-chart" id="ratesChartUSLEAD"><div class="rates-msg">불러오는 중...</div></div>
+          <div class="rates-foot">출처: FRED. 미국 경기선행지수는 OECD 산출(USALOLITOAASTSAM, 100 = 장기 추세) 월별, S&amp;P500 일별(FRED 제공 기간 최근 10년)</div>
+        </div>
       </div>
       <div class="rates-wrap">
-        <div class="rates-title">미국 경기선행지수와 S&amp;P500</div>
-        <div class="rates-legend" id="ratesLegendUSLEAD"></div>
-        <div class="rates-chart" id="ratesChartUSLEAD"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">출처: FRED · 미국 경기선행지수는 OECD 산출(USALOLITOAASTSAM, 100 = 장기 추세) 월별 · S&amp;P500 일별(FRED 제공 기간 최근 10년)</div>
-      </div>
-      <div class="section-title rates-head rates-sub">
-        <span>외국인 유동성</span>
-      </div>
-      <div class="rates-wrap flow-wide">
-        <div class="rates-title">외국인 유동성: 지금 늘고 있나</div>
-        <div class="flow-box" id="flowBox"><div class="rates-msg" style="height:260px">불러오는 중...</div></div>
-        <div class="rates-foot">출처: 한국은행 ECOS(외국인 순매수, 시가총액, 환율), 네이버 증권(ECOS에 아직 없는 최근 날의 외국인 순매수 당일 집계), iShares(EWY, EEM, IEMG 일별 주식 수와 NAV, 한국 비중), KRX(코스피 공매도 거래와 순보유잔고), 금융위원회 주식대차거래정보(예탁결제원, 공공데이터포털). 공매도와 대차는 매일 저녁 6시 30분 자동 수집</div>
-      </div>
-      <div class="section-title rates-head rates-sub">
-        <span>한국 경기선행</span>
-        <span class="rates-range" id="monthlyRange"></span>
-      </div>
-      <div class="rates-wrap">
-        <div class="rates-title">일평균 수출과 선행지수</div>
-        <div class="rates-legend" id="ratesLegendLEAD"></div>
-        <div class="rates-chart" id="ratesChartLEAD"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">주: 일평균 수출 = 통관 수출액 ÷ 조업일수(평일 1·토요일 0.5·공휴일 0, 산업통상부 방식) · 출처: 한국은행 ECOS, 월별</div>
-      </div>
-      <div class="rates-wrap">
-        <div class="rates-title">선행지수와 코스피</div>
-        <div class="rates-legend" id="ratesLegendCI"></div>
-        <div class="rates-chart" id="ratesChartCI"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">선행지수가 오를 땐 주식 비중을 늘리고 꺾이면 줄인다(김영익) · 출처: 한국은행 ECOS, 순환변동치 월별 · 코스피 일별</div>
-      </div>
-      <div class="section-title rates-head rates-sub">
-        <span>코스피 밸류에이션 · 뉴스심리</span>
-        <span class="rates-range" id="valRange"></span>
-      </div>
-      <div class="rates-wrap">
-        <div class="rates-title">시가총액과 기준별 적정 시총</div>
+        <div class="d-ch"><div><div class="d-ct">5. 코스피가 비싼가</div><div class="d-cs">코스피 시가총액과 기준별 적정 시총. 시총 선이 위면 추세보다 비싸다</div></div><span class="vchip ph">판정 준비 중</span></div>
+        <div class="rates-range" data-range="val"></div>
         <div class="rates-legend" id="ratesLegendVALFAIR"></div>
         <div class="rates-chart" id="ratesChartVALFAIR"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">적정 시총 = 기준 지표 × 시총/기준 비율의 장기 추세(2003년 10월~, 김영익 교수 방식) · 시총 선이 위면 추세보다 비싸다 · 기준: 명목GDP 최근 4분기 합, M2 평잔, 일평균 수출 최근 3개월 평균(달러) · 세로축 로그 · 출처: 한국은행 ECOS</div>
+        <div class="rates-foot">적정 시총 = 기준 지표 × 시총/기준 비율의 장기 추세(2003년 10월부터, 김영익 교수 방식). 기준: 명목GDP 최근 4분기 합, M2 평잔, 일평균 수출 최근 3개월 평균(달러). 세로축 로그. 출처: 한국은행 ECOS</div>
       </div>
-      <div class="rates-wrap">
-        <div class="rates-title">뉴스심리지수와 코스피</div>
-        <div class="rates-legend" id="ratesLegendNSI"></div>
-        <div class="rates-chart" id="ratesChartNSI"><div class="rates-msg">불러오는 중...</div></div>
-        <div class="rates-foot">언론 기사의 긍정·부정을 AI로 지수화(한국은행 실험적 통계, 장기 평균 100) · 선행지수에 약 3개월 앞서고 주가에도 앞선다(김영익) · 매주 월요일 갱신 · 출처: 한국은행 ECOS, 코스피 일별</div>
+    </section>
+
+    <!-- ───────── 3. 외국인 수급 ───────── -->
+    <section class="d-page" id="p-flow">
+      <div class="d-card d-mb" id="flowPanel"><div class="rates-msg" style="height:140px">외국인 수급 불러오는 중...</div></div>
+      <div class="d-g-main">
+        <div class="d-card" id="flowMain"></div>
+        <div class="d-card" id="flowSig"></div>
       </div>
-    </div>
+      <div class="d-g-2" id="flowCards"></div>
+      <div class="d-tabfoot" id="flowFoot"></div>
+      <details class="d-guide">
+        <summary>이 근거 보는 법</summary>
+        <ul>
+          <li>맨 위 <b>체크 패널</b>은 지금 속도와 쌓인 잔고를 한 줄씩, 오른쪽 <b>신호 5개</b>가 이 근거의 판정입니다. 절반 넘게 켜지면 돈이 들어오는 쪽이고, 이번 달 외국인 합계가 아직 마이너스면 유입 전환(초기), 플러스면 유입(추세)입니다.</li>
+          <li>카드 제목 괄호가 그 카드의 답, 오른쪽 칩이 판정, 맨 아래 해석이 무슨 뜻인지입니다.</li>
+          <li>최근 5일은 최근 5거래일 합계, 이번 달은 최근 20거래일 합계입니다. 해외 ETF는 EPFR(유료) 대신 EWY 전체와 EEM, IEMG의 한국 몫을 직접 계산합니다.</li>
+          <li>외국인 순매수는 한국은행 ECOS가 하루 늦게 올려서, 그 사이 날은 네이버 증권 당일 집계로 채웁니다.</li>
+          <li>공매도와 대차는 주가가 올라 금액만 커진 부분을 뺀 순증입니다. 공매도는 이틀, 대차는 하루 늦게 나옵니다.</li>
+          <li>큰 차트의 노란 점선은 일정입니다. 미국 발표는 한국 장이 처음 반응하는 다음 날에 표시합니다.</li>
+          <li>색: 초록은 한국으로 돈이 들어오는 쪽, 빨강은 나가는 쪽, 노랑은 엇갈림입니다. 막대는 위아래 위치와 +, − 숫자로도 구분됩니다.</li>
+          <li>한계: 지금 돈의 방향을 빨리 보는 용도이고, 이후 수익률을 맞히는 지표는 아닙니다. 판정 문장은 규칙으로 만든 참고용입니다.</li>
+        </ul>
+      </details>
+    </section>
+
+    <!-- ───────── 4. 종목과 섹터 ───────── -->
+    <section class="d-page" id="p-stock">
+      <div class="d-g-2">
+        <div class="d-sk"><div class="d-ct">1. 특이점 알림함 <span class="d-cc t3">(준비 중, 매일 쌓임)</span></div><div class="d-cs">주 1회 점검 사이에 생긴 신호를 놓치지 않게, 생길 때마다 날짜와 함께 쌓습니다. 읽지 않은 수가 맨 위 종 모양에 뜹니다.</div>
+          <ul><li>채널 8곳의 특이점 종목 (하루 5번)</li><li>주봉 골든크로스 새 돌파, 찜 종목 변화 (평일 17시, 금요일 확정)</li><li>시장 트리거: 수급 판정 바뀜, 하이일드 5.2 근접, 원/달러 급변 등 (매일)</li></ul></div>
+        <div class="d-card"><div class="d-ct">2. 겹친 종목</div><div class="d-cs">최근 7일 두 채널 이상에서 걸린 종목. 골든크로스와 겹치는지는 다음에 붙입니다</div><div class="d-stocks" id="stOverlap"></div></div>
+      </div>
+      <div class="d-g-2">
+        <div class="d-card">
+          <div class="d-ch"><div><div class="d-ct">3. 주봉 골든크로스</div><div class="d-cs">20주선 돌파, 거래량 동반 여부, 찜 종목 변화. 평일 17시 갱신, 금요일이 확정</div></div></div>
+          <a class="asset-link" style="width:auto;display:inline-block;margin:4px 0 0" href="screener.html">📈 주봉 골든크로스 열기<span id="gcBadge" style="display:none;margin-left:6px;font-size:11px;font-weight:600;background:#1a1a1a;color:#f2c94c;border-radius:9px;padding:1px 7px;"></span></a>
+        </div>
+        <div class="d-card"><div class="d-ct">4. 채널 언급 상위 종목</div><div class="d-cs">최근 7일, 언급한 채널 수와 이유</div><div class="d-stocks" id="stTop"></div></div>
+      </div>
+      <div class="d-sk d-mb"><div class="d-ct">5. 섹터 흐름 <span class="d-cc t3">(준비 중)</span></div><div class="d-cs">업종별 주간 등락과 거래대금, 채널에서 겹친 테마. 업종 자료 출처는 확인이 필요합니다</div></div>
+
+      <div class="d-sec">내 메모 <span>지금처럼 바로 고쳐 쓰고 자동 저장됩니다</span></div>
+      <div class="d-card d-mb d-memo">
+        <div class="d-ch"><div><div class="d-ct">월별 분석</div><div class="d-cs">마지막 달 칸만 보여 줍니다. 왼쪽은 매크로와 산업, 오른쪽은 기업보고서. [!글] 주황, [?글] 초록, [글] 파랑 칩</div></div></div>
+        <div class="table-wrap">
+          <table class="month-table" id="monthTable">
+            <colgroup id="tableColgroup">
+              <col style="width:44px">
+              <col>
+              <col style="width:25%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th></th>
+                <th>매크로와 산업<div class="col-resizer" data-col="1"></div></th>
+                <th>기업보고서<div class="col-resizer" data-col="2"></div></th>
+              </tr>
+            </thead>
+            <tbody id="monthTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="d-g-2">
+        <div class="d-card d-memo">
+          <div class="d-ct">자유노트 1</div>
+          <div class="free-note">
+            <span class="free-note-status" id="note-status"></span>
+            <div class="free-note-area" id="free-note" contenteditable="true"></div>
+          </div>
+        </div>
+        <div class="d-card d-memo">
+          <div class="d-ct">자유노트 2</div>
+          <div class="free-note">
+            <span class="free-note-status" id="note-status2"></span>
+            <div class="free-note-area" id="free-note2" contenteditable="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 5. 채널 8곳 ───────── -->
+    <section class="d-page" id="p-ch">
+      <div class="d-card d-mb" id="chStatus"><div class="rates-msg" style="height:60px">채널 요약 불러오는 중...</div></div>
+      <div class="d-card d-mb" id="chFlow" style="display:none"></div>
+      <div class="d-g-4" id="chCards"></div>
+    </section>
+
+    <!-- ───────── 6. 연간 캘린더 ───────── -->
+    <section class="d-page" id="p-cal">
+      <div class="d-card">
+        <div class="d-ch">
+          <div><div class="d-ct">12개월 달력</div><div class="d-cs">이번 달부터 12개월. 일정을 누르면 수정, ~ 표시는 예상 일정, 흐린 글씨는 지난 일정. 매월 1일 예약 작업이 일정 DB를 갱신합니다</div></div>
+          <button class="backup-btn" onclick="openCalEditor(null)">＋ 일정 추가</button>
+        </div>
+        <div class="cal-wrap"><div class="cal-grid" id="calGrid"></div></div>
+        <div class="cal-legend">
+          <span><i style="background:#3a6a9a"></i>매크로와 통화</span>
+          <span><i style="background:#b8692e"></i>만기와 리밸런싱</span>
+          <span><i style="background:#2f8a4a"></i>실적과 기업행사</span>
+          <span><i style="background:#7a5aa8"></i>펀드, 휴장, 기타</span>
+          <span id="calSrc"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="d-gfoot"><span id="footLeft">주식 대시보드</span><span id="footRight"></span></footer>
   </div>
 
   <!-- 캘린더 일정 추가/수정 창 -->
@@ -592,13 +1022,13 @@
       <input type="text" id="calTitle" class="auth-input" placeholder="예: 엔비디아 실적" spellcheck="false">
       <label class="cal-modal-lbl" for="calCat">분류</label>
       <select id="calCat" class="auth-input">
-        <option value="m">매크로·통화</option>
-        <option value="x">만기·리밸런싱</option>
-        <option value="e">실적·기업행사</option>
-        <option value="f">펀드·휴장·기타</option>
+        <option value="m">매크로와 통화</option>
+        <option value="x">만기와 리밸런싱</option>
+        <option value="e">실적과 기업행사</option>
+        <option value="f">펀드, 휴장, 기타</option>
       </select>
       <label class="cal-modal-lbl" style="display:flex;align-items:center;gap:6px;color:#aaa;font-size:13px;margin-top:12px;">
-        <input type="checkbox" id="calApprox"> 예상(미확정) — 날짜 앞에 ~ 표시
+        <input type="checkbox" id="calApprox"> 예상(미확정) 일정, 날짜 앞에 ~ 표시
       </label>
       <div class="auth-err" id="calErr"></div>
       <div class="cal-modal-actions">
@@ -611,57 +1041,17 @@
     </div>
   </div>
 
-  <!-- 주봉 골든크로스 (우리집 자산관리는 맨 위 머리 줄로 옮김) -->
-  <div style="display:flex;gap:8px;flex-wrap:wrap;">
-    <a class="asset-link" href="screener.html">📈 주봉 골든크로스<span id="gcBadge" style="display:none;margin-left:6px;font-size:11px;font-weight:600;background:#1a1a1a;color:#f2c94c;border-radius:9px;padding:1px 7px;"></span></a>
-  </div>
-
-  <!-- 자유노트2 -->
-  <div class="free-note">
-    <span class="free-note-status" id="note-status2"></span>
-    <div class="free-note-area" id="free-note2" contenteditable="true"></div>
-  </div>
-
-  <!-- 월별 분석 -->
-  <div class="section">
-    <div class="section-title">월별 분석</div>
-    <div class="table-wrap">
-      <table class="month-table" id="monthTable">
-        <colgroup id="tableColgroup">
-          <col style="width:44px">
-          <col>
-          <col style="width:25%">
-        </colgroup>
-        <thead>
-          <tr>
-            <th></th>
-            <th>매크로·산업<div class="col-resizer" data-col="1"></div></th>
-            <th>기업보고서<div class="col-resizer" data-col="2"></div></th>
-          </tr>
-        </thead>
-        <tbody id="monthTableBody"></tbody>
-      </table>
-    </div>
-    <button class="add-month-btn" onclick="addMonthRow()">＋ 월 추가</button>
-  </div>
-
-
-  <!-- 자유노트 -->
-  <div class="free-note">
-    <span class="free-note-status" id="note-status"></span>
-    <div class="free-note-area" id="free-note" contenteditable="true"></div>
-  </div>
-
   </div><!-- /appRoot -->
 
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 주식+자산 통합 백업 -->
-  <script src="backup.js"></script>
-  <script src="gc-core.js"></script>
-  <script src="exports-core.js"></script>
-  <script src="valuation-core.js"></script>
-  <script src="flow-core.js"></script>
+  <script src="backup.js?v=20261203"></script>
+  <script src="gc-core.js?v=20261203"></script>
+  <script src="exports-core.js?v=20261203"></script>
+  <script src="valuation-core.js?v=20261203"></script>
+  <script src="flow-core.js?v=20261203"></script>
+  <script src="dash-core.js?v=20261203"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -800,7 +1190,8 @@
       tbody.innerHTML = '';
       const collapsedIds = new Set(JSON.parse(localStorage.getItem('collapsedMonths') || '[]'));
 
-      entries.forEach(entry => {
+      // 새 화면에서는 마지막 달 칸만 보여 준다(지난 달 칸은 DB에 그대로 둔다)
+      entries.slice(-1).forEach(entry => {
         const tr = document.createElement('tr');
 
         // 접힌 상태 복원
@@ -1409,6 +1800,7 @@
     async function afterCalChange() {
       await loadCalendarDb();
       renderCalendar();
+      renderUpcoming();
       closeCalEditor();
       setStatus('saved');
     }
@@ -1450,7 +1842,7 @@
         head.className = 'cal-head';
         head.textContent = `${m + 1}월`;
         const yr = document.createElement('small');
-        yr.textContent = i === 0 ? `${y} · 이번 달` : String(y);
+        yr.textContent = i === 0 ? `${y} 이번 달` : String(y);
         head.appendChild(yr);
         cell.appendChild(head);
         calEventsView(y, m).forEach(e => {
@@ -1476,6 +1868,7 @@
       if (dayChanged || Date.now() - calLoadedAt > 60000) {
         await loadCalendarDb();
         renderCalendar();
+        renderUpcoming();
       }
     });
 
@@ -1860,7 +2253,7 @@
     //  받아서 넘겨준다(API 키는 함수 비밀값).
     //  처음엔 최근 10년치만 받고, '전체'를 누를 때 전체 기간을 다시 받는다.
     // ════════════════════════════════════════════════════════
-    const LINE_ORANGE = '#d95926', LINE_BLUE = '#3987e5', LINE_GREEN = '#199e70';
+    const LINE_ORANGE = '#d9752e', LINE_BLUE = '#3a8ef0', LINE_GREEN = '#139f8a';
     // 금리 자료를 받는 곳. 처음엔 최근 10년치만 받고, '전체'를 누를 때 전체 기간을 받는다.
     const RATE_SOURCES = {
       US: { fn: 'fred-rates', cache: {} },
@@ -1993,26 +2386,28 @@
       return onceCache[id];
     }
 
-    function renderRangeBox(id, current, pick) {
-      const box = document.getElementById(id);
-      box.innerHTML = '';
-      for (const [code, label] of RATE_RANGES) {
-        const b = document.createElement('button');
-        b.textContent = label;
-        if (code === current) b.className = 'on';
-        b.onclick = () => {
-          pick(code);
-          try { localStorage.setItem(id, code); } catch (e) {}
-          loadRates();
-        };
-        box.appendChild(b);
-      }
+    // 같은 기간 묶음(rates, monthly, val)을 쓰는 차트 칸마다 버튼을 그린다. 누르면 그 묶음 차트가 같이 바뀐다.
+    function renderRangeBoxes(group, current, pick, storeKey) {
+      document.querySelectorAll(`[data-range="${group}"]`).forEach(box => {
+        box.innerHTML = '';
+        for (const [code, label] of RATE_RANGES) {
+          const b = document.createElement('button');
+          b.textContent = label;
+          if (code === current) b.className = 'on';
+          b.onclick = () => {
+            pick(code);
+            try { localStorage.setItem(storeKey, code); } catch (e) {}
+            loadRates();
+          };
+          box.appendChild(b);
+        }
+      });
     }
 
     function renderRateButtons() {
-      renderRangeBox('ratesRange', ratesRange, code => { ratesRange = code; });
-      renderRangeBox('monthlyRange', monthlyRange, code => { monthlyRange = code; });
-      renderRangeBox('valRange', valRange, code => { valRange = code; });
+      renderRangeBoxes('rates', ratesRange, code => { ratesRange = code; }, 'ratesRange');
+      renderRangeBoxes('monthly', monthlyRange, code => { monthlyRange = code; }, 'monthlyRange');
+      renderRangeBoxes('val', valRange, code => { valRange = code; }, 'valRange');
     }
 
     // 한쪽이 실패해도 다른 쪽은 그려지도록 칸마다 따로 불러온다
@@ -2086,8 +2481,8 @@
 
     function ratesOpts(p, width, height) {
       const axis = {
-        stroke: '#777', font: '11px -apple-system, BlinkMacSystemFont, sans-serif',
-        grid: { stroke: '#262626', width: 1 }, ticks: { show: false },
+        stroke: '#717e94', font: '11px -apple-system, BlinkMacSystemFont, sans-serif',
+        grid: { stroke: '#1a2640', width: 1 }, ticks: { show: false },
       };
       const DAY = 86400;
       const axisValues = unit => (u, splits, ai, space, incr) =>
@@ -2131,7 +2526,7 @@
             const y = u.valToPos(p.zeroAt ?? 0, p.zero, true), { left, top, width, height } = u.bbox;
             if (y < top || y > top + height) return;
             u.ctx.save();
-            u.ctx.strokeStyle = '#666';
+            u.ctx.strokeStyle = '#3b4a66';
             u.ctx.lineWidth = uPlot.pxRatio;
             u.ctx.beginPath();
             u.ctx.moveTo(left, y);
@@ -2162,6 +2557,7 @@
         r.long.map((v, i) => v == null || r.short[i] == null ? null : +(v - r.short[i]).toFixed(2)));
       p.view = { dates, rates, spreads };
       plotRates(p, [dates.map(d => Date.parse(d) / 1000), ...spreads]);
+      updateRateNow(p);
     }
 
     function drawMonthly(p, data) {
@@ -2268,12 +2664,12 @@
           fetch('data/short.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
           // ECOS가 하루 늦게 올리는 외국인 순매수의 최근 날(네이버 증권 당일 집계, 평일 18:30 수집)
           fetch('data/foreign_today.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([flow, short, today]) => renderFlow(FlowCore.build(flow, short, today)))
+        ]).then(([flow, short, today]) => renderFlow(FlowCore.build(flow, short, today), { flow, short, today }))
           .catch(e => {
             flowOnce = null;
             console.error('외국인 유동성 로드 실패:', e);
-            document.getElementById('flowBox').innerHTML =
-              `<div class="rates-msg" style="height:200px">데이터를 불러오지 못했어요 (${esc(e.message || e)})</div>`;
+            document.getElementById('flowPanel').innerHTML =
+              `<div class="rates-msg" style="height:140px">외국인 수급 자료를 불러오지 못했어요 (${esc(e.message || e)})</div>`;
           });
       }
     }
@@ -2289,101 +2685,459 @@
     // good 방향이면 초록(.up), 반대면 빨강(.dn)
     const tone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
 
-    // 질문 카드의 근거 차트(uPlot). 막대는 플러스 초록, 마이너스 빨강. 커서를 올리면 그날 값.
-    const flowPlots = [];
-    function fxChart(box, legendEl, ch, longRange) {
-      const xs = ch.dates.map(d => Date.parse(d) / 1000);
-      const series = [{}], data = [xs], meta = [];
-      const barPath = uPlot.paths.bars({ size: [0.75, 10] });
-      for (const s of ch.series) {
+    // ════════════════════════════════════════════════════════
+    //  새 화면 (2026-12 재구성): 대메뉴, 쪽 넘기기, 투자의견, 외국인 수급, 채널 8곳
+    //  계산은 dash-core.js(DashCore)와 flow-core.js(FlowCore). 여기는 화면만 그린다.
+    // ════════════════════════════════════════════════════════
+    const VIEW = { F: null, prev: null, raw: null, ch: null, chRuns: [], chVideos: [], chErr: null, rates: null, fomc: null, next: null };
+    const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
+    const PAGES = {
+      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 8곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 이번 주 의견은 월요일 21시 정리 직후, 오늘 업데이트는 매일 아침 8시 정리 직후.' },
+      price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
+      cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
+      flow: { grp: '근거', no: 3, title: '외국인 수급', q: '외국인 돈이 지금 들어오나' },
+      stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '어떤 종목과 섹터에 특이점이 생겼나' },
+      ch: { grp: '근거', no: 5, title: '채널 8곳', q: '효친클럽과 유튜브 7곳은 지금 무엇을 말하나, 어디서 겹치나' },
+      cal: { grp: '일정', no: 6, title: '연간 캘린더', q: '앞으로 12개월, 판정을 바꿀 일정은 언제인가' },
+    };
+    const MENU_ORDER = ['op', 'price', 'cycle', 'flow', 'stock', 'ch', 'cal'];
+    let curPage = 'op';
+    const dFmt = (v, d) => v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const dDg = v => { const a = Math.abs(v); return a >= 100 ? 0 : a >= 1 ? 1 : 2; };
+    const dSgn = (v, unit, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + dFmt(Math.abs(v), d ?? dDg(v)) + unit;
+    const dTone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
+    const escAttr = s => esc(s).replace(/"/g, '&quot;');
+    const todayKey = () => { const n = new Date(); return calKey(n.getFullYear(), n.getMonth(), n.getDate()); };
+    const hm = iso => { const d = new Date(iso); return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
+    const WD = ['일', '월', '화', '수', '목', '금', '토'];
+
+    // ── 대메뉴와 쪽 머리 ──
+    function pageChip(id) { // [글, 색, 덧붙임]
+      if (id === 'op') return ['작성 대기', 'info', '매일 8시 정리 직후'];
+      if (id === 'flow') return VIEW.F ? [FlowCore.STATES[VIEW.F.state] || '판정 없음', STATE_TONE[VIEW.F.state] || 'ph', `신호 ${VIEW.F.on}/${VIEW.F.n}` + (VIEW.prev?.label ? `, 지난주 ${VIEW.prev.label}` : '')] : ['불러오는 중', 'ph', ''];
+      if (id === 'ch') { const L = VIEW.ch?.latest; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
+      if (id === 'cal') return null;
+      return ['판정 준비 중', 'ph', ''];
+    }
+    function menuLine(id) {
+      const R = VIEW.rates;
+      switch (id) {
+        case 'op': return '이번 주 의견과 매일 오늘 업데이트';
+        case 'price': return R?.us10 != null ? `미 10년 ${R.us10.toFixed(2)}%` + (R.hy != null ? `, 하이일드 ${R.hy.toFixed(2)}%p` : '') : '물가, 금리차, 신용';
+        case 'cycle': return '선행지수, 수출, 심리, 적정 시총';
+        case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'); return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` : '외국인, ETF, 공매도, 환율'; }
+        case 'stock': return '특이점, 골든크로스, 내 메모';
+        case 'ch': return '효친클럽과 유튜브 7곳';
+        case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
+      }
+      return '';
+    }
+    function renderMenu() {
+      const el = document.getElementById('menu');
+      if (!el) return;
+      el.innerHTML = MENU_ORDER.map(id => {
+        const P = PAGES[id], chip = pageChip(id), main = id === 'op';
+        return `<button class="d-mi${main ? ' main' : ''}${id === curPage ? ' on' : ''}" data-go="${id}">` +
+          `<div class="t"><b>${main ? '★' : P.no}</b>${P.title}${main ? ' <span class="tag">종합</span>' : ''}</div>` +
+          `<div class="l">${esc(menuLine(id))}</div>` +
+          `<div class="c">${chip ? `<span class="vchip sm ${chip[1]}">${esc(chip[0])}</span>` : ''}${main ? `<span class="when">${chip[2]}</span>` : ''}</div></button>`;
+      }).join('');
+      // 휴대폰: 선택한 칸이 메뉴 줄 가운데 오게 (페이지 전체는 움직이지 않게 메뉴 줄 안에서만)
+      const on = el.querySelector('.d-mi.on');
+      if (on && window.innerWidth <= 900) el.scrollLeft = on.offsetLeft - el.offsetLeft - (el.clientWidth - on.clientWidth) / 2;
+    }
+    function renderHead() {
+      const el = document.getElementById('pagehead');
+      if (!el) return;
+      const P = PAGES[curPage], chip = pageChip(curPage);
+      const crumb = P.grp === '종합' ? '<b>종합</b> 근거 5개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
+      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}</div>` +
+        `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
+        `<div class="d-ph-r">${chip ? `<span class="vchip ${chip[1]}">${esc(chip[0])}</span>` : ''}${chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : ''}</div>`;
+    }
+    function showPage(id) {
+      if (!PAGES[id]) id = 'op';
+      curPage = id;
+      document.querySelectorAll('.d-page').forEach(s => s.classList.toggle('on', s.id === 'p-' + id));
+      renderMenu(); renderHead();
+      try { history.replaceState(null, '', '#' + id); } catch (e) {}
+      // 숨어 있던 차트는 폭이 0이라, 보이게 된 뒤 크기를 다시 맞춘다
+      requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
+    }
+    document.addEventListener('click', e => {
+      const g = e.target.closest('[data-go]');
+      if (g) { showPage(g.dataset.go); window.scrollTo(0, 0); }
+    });
+
+    // 맨 위 기준일과 FOMC까지 남은 날
+    function renderPill() {
+      const el = document.getElementById('topPill');
+      if (!el) return;
+      const parts = [VIEW.F ? `● ${md(VIEW.F.asOf)} 기준 자료` : '● 자료 불러오는 중'];
+      if (VIEW.fomc) parts.push(`FOMC ${VIEW.fomc.days ? 'D-' + VIEW.fomc.days : 'D-DAY'}`);
+      el.textContent = parts.join(' | ');
+      const chip = document.getElementById('fomcChip');
+      if (chip && VIEW.fomc) { chip.style.display = ''; chip.textContent = `FOMC D-${VIEW.fomc.days}`; }
+      const now = new Date(), wk = new Date(now); wk.setDate(now.getDate() - ((now.getDay() + 6) % 7) + 3); // 그 주 목요일이 속한 달
+      const wl = document.getElementById('opWeekLabel'); if (wl) wl.textContent = `${wk.getMonth() + 1}월 ${Math.ceil(wk.getDate() / 7)}주`;
+      const tl = document.getElementById('opTodayLabel'); if (tl) tl.textContent = `${now.getMonth() + 1}/${now.getDate()} (${WD[now.getDay()]})`;
+      const fl = document.getElementById('footLeft'); if (fl) fl.textContent = `주식 대시보드 | ${VIEW.F ? md(VIEW.F.asOf) + ' 기준 자료' : '자료 불러오는 중'}`;
+    }
+
+    // ── 일정: 다음 2주, FOMC ──
+    // fromKey ~ toKey가 걸친 달의 일정. useView면 DB 일정(없으면 내장), 아니면 내장 일정(지난 달도 있음)
+    function calEventsBetween(fromKey, toKey, useView) {
+      const out = [];
+      let y = +fromKey.slice(0, 4), m = +fromKey.slice(5, 7) - 1;
+      const ty = +toKey.slice(0, 4), tm = +toKey.slice(5, 7) - 1;
+      for (let guard = 0; guard < 24 && (y < ty || (y === ty && m <= tm)); guard++) {
+        out.push(...(useView ? calEventsView(y, m) : calEventsFor(y, m)));
+        if (++m > 11) { m = 0; y++; }
+      }
+      return out;
+    }
+    function renderUpcoming() {
+      const t = todayKey();
+      const up = DashCore.upcoming(calEventsBetween(t, DashCore.addDays(t, 14), true), t, 14);
+      VIEW.fomc = DashCore.nextFomc(calEventsBetween(t, DashCore.addDays(t, 150), true), t);
+      VIEW.next = up.find(e => e.d >= t) || null;
+      const el = document.getElementById('opUpcoming');
+      if (el) {
+        el.innerHTML = up.length ? up.slice(0, 10).map(e => {
+          const dt = new Date(e.d + 'T00:00:00');
+          return `<li><b>${md(e.d)} (${WD[dt.getDay()]})</b><span>${esc(e.t)}${e.end && e.end !== e.d ? ` (~${md(e.end)})` : ''}${e.a ? ' (예상)' : ''}</span>` +
+            (e.tag ? `<span class="vchip sm ph">${e.tag}</span>` : '<span></span>') + '</li>';
+        }).join('') : '<li class="d-empty">2주 안 일정이 없습니다</li>';
+      }
+      renderPill(); renderMenu();
+    }
+
+    // ── 1. 물가와 금리: 금리차 차트의 지금 값 ──
+    function updateRateNow(p) {
+      const v = p.view;
+      if (!v) return;
+      const lastOf = arr => { for (let i = (arr || []).length - 1; i >= 0; i--) if (arr[i] != null) return [arr[i], v.dates[i]]; return [null, null]; };
+      const [us10, d1] = lastOf(v.rates[0]?.long), [us3] = lastOf(v.rates[0]?.short), [kr10] = lastOf(v.rates[1]?.long);
+      let hy = null, hyDate = null;
+      const hs = p.hy?.series?.HY;
+      if (hs) for (let i = hs.length - 1; i >= 0; i--) if (hs[i] != null) { hy = hs[i]; hyDate = p.hy.dates[i]; break; }
+      VIEW.rates = { us10, us3, kr10, hy, hyDate };
+      const parts = [];
+      if (us10 != null) parts.push(`미 10년 <b>${us10.toFixed(2)}%</b>`);
+      if (us3 != null) parts.push(`미 3개월 <b>${us3.toFixed(2)}%</b>`);
+      if (kr10 != null) parts.push(`한국 10년 <b>${kr10.toFixed(2)}%</b>`);
+      if (hy != null) parts.push(`하이일드 스프레드 <b>${hy.toFixed(2)}%p</b> (5.2까지 ${(5.2 - hy).toFixed(2)}%p, ${md(hyDate)})`);
+      const el = document.getElementById('rateNow');
+      if (el) el.innerHTML = parts.length ? `지금 값${d1 ? ` (${md(d1)})` : ''}: ${parts.join(', ')}` : '금리 자료 없음';
+      renderMenu();
+    }
+
+    // ── 3. 외국인 수급 ──
+    const FCH = { blue: '#3a8ef0', orange: '#d9752e', aqua: '#139f8a', violet: '#8f78ec', gray: '#7c8798', up: '#25a874', dn: '#e2556b' };
+    // 근거 차트(uPlot): 막대는 + 초록, − 빨강. 커서를 올리면 그날 값. events는 노란 점선 일정
+    function mkFlowChart(box, cfg) {
+      if (!box) return;
+      box.innerHTML = '';
+      const xs = cfg.dates.map(d => Date.parse(d) / 1000);
+      const series = [{}], data = [xs];
+      const barPath = uPlot.paths.bars({ size: [0.7, 12] });
+      for (const s of cfg.series) {
         if (s.bars) {
-          series.push({ fill: 'rgba(111,211,162,.8)', stroke: 'rgba(111,211,162,.8)', width: 0, paths: barPath, points: { show: false } });
-          series.push({ fill: 'rgba(232,139,139,.8)', stroke: 'rgba(232,139,139,.8)', width: 0, paths: barPath, points: { show: false } });
+          series.push({ fill: FCH.up, stroke: FCH.up, width: 0, paths: barPath, points: { show: false } });
+          series.push({ fill: FCH.dn, stroke: FCH.dn, width: 0, paths: barPath, points: { show: false } });
           data.push(s.values.map(v => (v != null && v >= 0 ? v : null)), s.values.map(v => (v != null && v < 0 ? v : null)));
-          meta.push({ ...s, color: '#6fd3a2' }, null);
         } else {
-          series.push({ stroke: s.color, width: 1.6, dash: s.dash, spanGaps: true, points: { show: false } });
+          series.push({ stroke: s.color, width: s.width ?? 2, dash: s.dash, spanGaps: true, points: { show: false } });
           data.push(s.values);
-          meta.push(s);
         }
       }
-      const u = ch.unit;
-      const val = v => (v == null ? '–' : FlowCore.fmt(v, u, u !== '원'));
-      const legend = idx => {
-        const i = idx ?? xs.length - 1;
-        legendEl.innerHTML = `<span class="date">${ch.dates[i]}</span>` + ch.series.map(s => {
-          let j = i;
-          while (j >= 0 && s.values[j] == null) j--;
-          return j < 0 ? '' : `<span><i style="background:${s.bars ? (s.values[j] >= 0 ? '#6fd3a2' : '#e88b8b') : s.color}"></i>${s.label} <b>${val(s.values[j])}</b></span>`;
-        }).join('');
-      };
-      const axis = { stroke: '#777', font: '10.5px -apple-system, BlinkMacSystemFont, sans-serif', grid: { stroke: '#242424', width: 1 }, ticks: { show: false } };
-      const zeroLine = u !== '원';
+      const unit = cfg.unit, nd = cfg.nd ?? 1;
+      const val = v => (v == null ? '–' : unit === '원' ? dFmt(v, 1) + '원' : dSgn(v, unit, nd));
+      const tip = document.createElement('div'); tip.className = 'd-tip'; box.appendChild(tip);
+      const axis = { stroke: '#717e94', font: '11px -apple-system, BlinkMacSystemFont, sans-serif', grid: { stroke: '#1a2640', width: 1 }, ticks: { show: false } };
+      const dpr = uPlot.pxRatio;
       const plot = new uPlot({
         width: box.clientWidth, height: box.clientHeight,
         legend: { show: false },
-        cursor: { drag: { x: false, y: false }, points: { size: 6 } },
+        cursor: { drag: { x: false, y: false }, points: { size: 7 } },
         tzDate: ts => uPlot.tzDate(new Date(ts * 1e3), 'Etc/UTC'),
         scales: { x: { time: true } },
         axes: [
-          { ...axis, space: 55, values: (pl, splits) => splits.map(t => { const d = new Date(t * 1e3); return longRange ? `${String(d.getUTCFullYear()).slice(2)}.${d.getUTCMonth() + 1}` : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; }) },
-          { ...axis, size: 48, values: (pl, splits) => splits.map(v => (u === '원' ? v.toLocaleString('ko-KR') : `${v}${u}`)) },
+          { ...axis, space: 58, values: (u, sp) => sp.map(t => { const d = new Date(t * 1e3); return cfg.ym ? `${String(d.getUTCFullYear()).slice(2)}.${d.getUTCMonth() + 1}` : `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; }) },
+          { ...axis, size: 54, values: (u, sp) => sp.map(v => (unit === '원' ? dFmt(v, 0) : `${v}${unit}`)) },
         ],
         series,
         hooks: {
-          setCursor: [pl => legend(pl.cursor.idx)],
-          draw: [pl => {
-            if (!zeroLine) return;
-            const y = pl.valToPos(0, 'y', true), { left, top, width, height } = pl.bbox;
-            if (y < top || y > top + height) return;
-            pl.ctx.save(); pl.ctx.strokeStyle = '#555'; pl.ctx.lineWidth = uPlot.pxRatio;
-            pl.ctx.beginPath(); pl.ctx.moveTo(left, y); pl.ctx.lineTo(left + width, y); pl.ctx.stroke(); pl.ctx.restore();
+          setCursor: [u => {
+            const i = u.cursor.idx;
+            if (i == null) { tip.style.display = 'none'; return; }
+            tip.innerHTML = `<div class="d">${cfg.dates[i]}</div>` + cfg.series.map(s => {
+              const v = s.values[i];
+              const c = s.bars ? (v == null ? FCH.gray : v >= 0 ? FCH.up : FCH.dn) : s.color;
+              return `<div><i style="background:${c}"></i>${s.label} <b>${val(v)}</b></div>`;
+            }).join('');
+            tip.style.display = 'block';
+            const x = u.cursor.left + u.bbox.left / dpr, w = tip.offsetWidth;
+            tip.style.left = Math.max(0, Math.min(box.clientWidth - w, x > box.clientWidth / 2 ? x - w - 14 : x + 14)) + 'px';
+          }],
+          draw: [u => {
+            const { left, top, width, height } = u.bbox, c = u.ctx;
+            c.save();
+            if (cfg.zero) {
+              const y = u.valToPos(0, 'y', true);
+              if (y >= top && y <= top + height) { c.strokeStyle = '#3b4a66'; c.lineWidth = dpr; c.beginPath(); c.moveTo(left, y); c.lineTo(left + width, y); c.stroke(); }
+            }
+            (cfg.events || []).forEach((e, k) => {
+              const t = Date.parse(e.d) / 1000;
+              if (t < xs[0] || t > xs[xs.length - 1]) return;
+              const x = u.valToPos(t, 'x', true);
+              c.setLineDash([4 * dpr, 4 * dpr]); c.strokeStyle = 'rgba(251,191,36,.6)'; c.lineWidth = dpr;
+              c.beginPath(); c.moveTo(x, top); c.lineTo(x, top + height); c.stroke(); c.setLineDash([]);
+              c.font = `${11 * dpr}px -apple-system, BlinkMacSystemFont, sans-serif`; c.fillStyle = '#fcd34d'; c.textAlign = 'center';
+              c.fillText(e.t, Math.min(Math.max(x, left + 24 * dpr), left + width - 24 * dpr), top + (12 + (k % 3) * 14) * dpr);
+            });
+            c.restore();
           }],
         },
       }, data, box);
-      legend(null);
-      new ResizeObserver(() => plot.setSize({ width: box.clientWidth, height: box.clientHeight })).observe(box);
-      flowPlots.push(plot);
+      new ResizeObserver(() => { if (box.clientWidth) plot.setSize({ width: box.clientWidth, height: box.clientHeight }); }).observe(box);
+    }
+    const dLegend = items => `<div class="d-lg">${items.map(([k, c, t]) => `<span><i class="${k}" ${c ? `style="background:${c}"` : ''}></i>${t}</span>`).join('')}</div>`;
+    const dTiles = tiles => `<div class="d-tiles">${tiles.map(x => `<div class="d-tile${x.hl ? ' hl ' + x.tone : ''}"><div class="lb">${esc(x.label)}</div><div class="vl ${x.tone || ''}">${esc(x.value)}</div><div class="sb">${esc(x.sub || '')}</div></div>`).join('')}</div>`;
+    const dHead = (no, title, conc, ask, chip) => `<div class="d-ch"><div><div class="d-ct">${no}. ${esc(title)}${conc ? ` <span class="d-cc">(${esc(conc)})</span>` : ''}</div><div class="d-cs">${esc(ask)}</div></div>${chip?.text ? `<span class="vchip ${chip.tone || 'mid'}">${esc(chip.text)}</span>` : ''}</div>`;
+    const dGauge = (lb, lo, hi, now, tick, fl) => {
+      const p = v => Math.max(0, Math.min(100, hi > lo ? ((v - lo) / (hi - lo)) * 100 : 50));
+      return `<div class="d-gauge"><div class="gl"><span>${lb}</span><b>${fl(now)}</b></div><div class="tr"><span class="mk" style="left:${p(now)}%"></span>${tick != null ? `<span class="tk" style="left:${p(tick)}%"></span>` : ''}</div><div class="gv"><span>${fl(lo)}</span><span>${fl(hi)}</span></div></div>`;
+    };
+    const SIG_SHORT = ['외국인 순매수', '해외 ETF 유입', '원/달러 하락', '공매도 감소', '대차 감소'];
+    const SIG_DESC = ['코스피 현물, 산 금액 − 판 금액', 'EWY와 신흥국 ETF의 한국 몫', '원화 강세면 환차익 기대', '줄면 되사서 갚는 중 (숏커버링)', '늘면 공매도 대기 물량이 쌓임'];
+    const SIG_KEYS = [['FOREIGN', 1, '조'], ['FUND', 1, '억$'], ['FX', -1, '원'], ['BAL', -1, '조'], ['LEND', -1, '조']];
+
+    function renderFlow(F, raw) {
+      VIEW.F = F; VIEW.raw = raw;
+      try { VIEW.prev = DashCore.prevWeek(FlowCore, raw.flow, raw.short, raw.today, F); } catch (e) { console.error('지난주 판정 계산 실패:', e); VIEW.prev = null; }
+      const R = Object.fromEntries(F.rows.map(r => [r.key, r]));
+      const FU = Object.fromEntries((F.fuel || []).map(r => [r.key, r]));
+      const T = Object.fromEntries(F.themes.map(t => [t.key, t]));
+      const label = FlowCore.STATES[F.state] || '판정 없음', tone = STATE_TONE[F.state] || 'ph';
+      const miss = r => !r || r.missing;
+      const balNow = (R.BAL?.sub?.match(/잔고 ([\d.,]+조)/) || [])[1];
+      const lendNow = (R.LEND?.sub?.match(/잔고 ([\d.,]+조)/) || [])[1];
+      const fxc = T.FX?.chart;
+      const fxVals = (fxc?.series?.[0]?.values || []).filter(v => v != null);
+      const ma20 = fxc?.series?.[1]?.values?.filter(v => v != null).slice(-1)[0];
+
+      // 체크 패널: 이번 달 속도와 쌓인 잔고 (맨 위)
+      const fo = R.FOREIGN, fd = R.FUND, fs = R.FSHORT;
+      const ratio = fo.prevMonth ? Math.round((fo.month / fo.prevMonth) * 100) : null;
+      const pts = [
+        { lb: '외국인 이번 달', vl: dSgn(fo.month, '조', 1), t: dTone(fo.month, 1), sb: `지난달 ${dSgn(fo.prevMonth, '조', 1)}` + (ratio != null && fo.month < 0 && fo.prevMonth < 0 ? `, 매도 속도 ${ratio}% 수준` : '') },
+        { lb: '해외 ETF 이번 달', vl: dSgn(fd.month, '억$', 1), t: dTone(fd.month, 1), sb: `지난달 ${dSgn(fd.prevMonth, '억$', 1)}, 유입 속도 ${fd.month > fd.prevMonth ? '빨라짐' : '둔화'}` },
+        miss(fs) ? { lb: '외국인 공매도 하루 평균', vl: '수집 중', t: '', sb: 'KRX 자료' }
+          : { lb: '외국인 공매도 하루 평균', vl: dFmt(fs.week, 0) + '억', t: '', sb: fs.weekPct == null ? '' : `지난주보다 ${Math.abs(Math.round(fs.weekPct))}% ${fs.weekPct < 0 ? '감소' : '증가'}` },
+        miss(R.BAL) ? { lb: '공매도 잔고', vl: '수집 중', t: '', sb: 'KRX 자료' }
+          : { lb: `공매도 잔고 (${md(R.BAL.asOf)})`, vl: balNow || '–', t: '', sb: FU.BAL ? `6개월 ${dSgn(FU.BAL.m6, '조', 1)}, 반등 때 되사야 할 물량` : '' },
+        miss(R.LEND) ? { lb: '대차 잔고', vl: '수집 중', t: '', sb: '공공데이터 자료' }
+          : { lb: `대차 잔고 (${md(R.LEND.asOf)})`, vl: lendNow || '–', t: FU.LEND?.fromHi === 0 ? 'dn' : '', hl: FU.LEND?.fromHi === 0 && FU.LEND?.y1 > 0, sb: FU.LEND?.fromHi === 0 && FU.LEND?.y1 > 0 ? '1년 누적 순증이 1년 중 최고, 공매도 대기 물량' : `1년 누적 ${dSgn(FU.LEND?.y1 ?? 0, '조', 1)}` },
+        { lb: '원/달러 20일 평균', vl: ma20 != null ? dFmt(ma20, 1) + '원' : '–', t: '', sb: R.FX?.now != null && ma20 != null ? `지금 ${dFmt(R.FX.now, 1)}원, 평균 ${R.FX.now < ma20 ? '아래' : '위'}` : '' },
+      ];
+      const warn = FU.LEND?.fromHi === 0 && FU.LEND?.y1 > 0;
+      document.getElementById('flowPanel').innerHTML =
+        `<div class="d-ch"><div><div class="d-ct">수급 체크 패널 <span class="d-cc">(속도와 쌓인 잔고)</span></div><div class="d-cs">이번 달 속도는 지난달과, 잔고는 1년 흐름과 비교한 한 줄씩</div></div>` +
+        `<span class="vchip ${warn ? 'mid' : tone}">${esc(label)}${warn ? ', 대차 경계' : ''}</span></div>` +
+        `<div class="d-ptiles">${pts.map(p => `<div class="d-pt${p.hl ? ' hl' : ''}"><div class="lb">${p.lb}</div><div class="vl ${p.t}">${p.vl}</div><div class="sb">${esc(p.sb)}</div></div>`).join('')}</div>`;
+
+      // 1. 큰 차트: 외국인 하루 순매수 + 최근 5일 합계 + 일정
+      const FL = T.FLOW;
+      const chartDates = FL?.chart?.dates || [];
+      const events = chartDates.length ? DashCore.chartEvents(calEventsBetween(chartDates[0], chartDates[chartDates.length - 1], false), chartDates, FL.chart.series[0].values, 25) : [];
+      const t0 = todayKey();
+      const nx = DashCore.upcoming(calEventsBetween(t0, DashCore.addDays(t0, 14), true), t0, 14).filter(e => /FOMC|CPI|고용|금통위|만기|네마녀|MSCI|KOSPI200/.test(e.t)).slice(0, 5);
+      const todayTxt = F.todayDates?.length ? `ECOS에 아직 없는 ${F.todayDates.map(md).join(', ')}은 네이버 증권 당일 집계` : '외국인은 ECOS가 하루 늦게 올립니다';
+      document.getElementById('flowMain').innerHTML =
+        dHead(1, FL.title, FL.conclusion, `코스피 외국인 하루 순매수와 최근 5일 합계, 주요 일정 표시. ${todayTxt}`, FL.chip) +
+        dTiles(FL.tiles) +
+        dLegend([['bar', '', '하루 순매수 (+ 매수, − 매도)'], ['', FCH.blue, '최근 5일 합계'], ['ev', '', '일정']]) +
+        `<div class="d-chart big" id="cFlowBig"></div>` +
+        `<div class="d-evs">${events.length ? events.map(e => `<div><b>${md(e.d)}</b> ${esc(e.long)} <span class="${dTone(e.v, 1)}">${e.v == null ? '–' : dSgn(e.v, '조', 2)}</span></div>`).join('') : '<div class="t3">최근 5주 안 표시할 일정 없음</div>'}` +
+        (nx.length ? `<div class="nx">다음: ${nx.map(e => `${md(e.d)} ${esc(e.t)}`).join(', ')}</div>` : '') + `</div>` +
+        `<div class="d-ins"><b>해석</b>${esc(FL.insight)}</div>`;
+
+      // 오른쪽: 신호 5개와 핵심 진단
+      const sum = F.summary, P = VIEW.prev;
+      const sigRows = SIG_KEYS.map(([key, good, unit], i) => {
+        const r = R[key];
+        if (miss(r) || r.week == null) return `<div class="d-sig"><span class="nm">${SIG_SHORT[i]}</span><span class="v t3">–</span><span class="vchip sm ph">수집 중</span><span class="ds">${SIG_DESC[i]}</span></div>`;
+        const on = good > 0 ? r.week > 0 : r.week < 0;
+        return `<div class="d-sig"><span class="nm">${SIG_SHORT[i]}</span><span class="v ${dTone(r.week, good)}">${unit === '원' ? dSgn(r.week, '원', 1) : dSgn(r.week, unit, unit === '억$' ? 1 : 2)}</span>` +
+          `<span class="vchip sm ${on ? 'up' : 'dn'}">${on ? '켜짐' : '꺼짐'}</span><span class="ds">${SIG_DESC[i]}</span></div>`;
+      }).join('');
+      document.getElementById('flowSig').innerHTML =
+        `<div class="d-ch"><div><div class="d-ct">이번 주 수급 신호</div><div class="d-cs">켜진 신호가 절반을 넘으면 들어오는 쪽</div></div><span class="vchip ${tone}">${esc(label)}</span></div>` +
+        `<div class="d-seg">${F.signals.map(s => `<i class="${s.on ? 'on' : ''}"></i>`).join('')}</div>` +
+        `<div class="d-segl"><span>신호 <b style="color:var(--tx)">${F.on}/${F.n}</b> 켜짐</span>${P?.label ? `<span>지난주 <b class="${STATE_TONE[P.state] || ''}">${esc(P.label)} ${P.on}/${P.n}</b></span>` : ''}</div>` +
+        sigRows +
+        `<div class="d-callout"><div class="h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>수급 핵심 진단: ${esc(label)}</div>` +
+        (sum.head ? `<p>${esc(sum.head)}</p>` : '') + (sum.action ? `<p class="act"><b>그래서</b>${esc(sum.action)}</p>` : '') +
+        `<div class="d-notes">${(sum.notes || []).map(n => `<div class="${n.tone}">${esc(n.text)}</div>`).join('')}</div></div>`;
+
+      // 2~5. 카드 네 장
+      const fe = FU.ETF || {};
+      const etfTiles = [
+        { label: '해외 ETF 최근 5일', value: dSgn(fd.week, '억$', 1), sub: `지난주 ${dSgn(fd.prevWeek, '억$', 2)}`, tone: dTone(fd.week, 1), hl: true },
+        { label: '이번 달 (20거래일)', value: dSgn(fd.month, '억$', 1), sub: `지난달 ${dSgn(fd.prevMonth, '억$', 1)}`, tone: dTone(fd.month, 1) },
+        { label: '1년 누적 (원화)', value: fe.y1 != null ? dSgn(fe.y1, '조', 1) : '–', sub: fe.m1 != null ? `최근 1개월 ${dSgn(fe.m1, '조', 2)}` : '', tone: dTone(fe.y1, 1) },
+      ];
+      const etfIns = `이번 주 ${dSgn(fd.week, '억$', 1)}, 지난주 ${dSgn(fd.prevWeek, '억$', 2)}. 이번 달 합계는 ${dSgn(fd.month, '억$', 1)}로 지난달 ${dSgn(fd.prevMonth, '억$', 1)}${fd.month < fd.prevMonth ? '에 못 미치고' : '보다 많고'}, 1년 누적으로 보면 최근 한 달은 ${fe.m1 != null ? dSgn(fe.m1, '조', 2) : '–'}예요.`;
+      const etfSpark = fd.spark || { dates: [], values: [] };
+      const etfSum5 = etfSpark.values.map((_, i) => (i < 4 ? null : etfSpark.values.slice(i - 4, i + 1).reduce((s, x) => s + (x ?? 0), 0)));
+      const SH = T.SHORT, FX = T.FX, FUEL = T.FUEL;
+      const lendSpark = (FU.LEND?.spark?.values || []).filter(v => v != null);
+      document.getElementById('flowCards').innerHTML =
+        `<div class="d-card">${dHead(2, '해외 ETF 자금', fd.note?.short, 'EWY와 EEM, IEMG의 한국 몫. 유료인 EPFR 대신 주식 수 변화로 직접 계산', fd.note ? { text: fd.note.badge, tone: fd.note.tone } : null)}${dTiles(etfTiles)}` +
+          dLegend([['bar', '', '하루 유입 (억$)'], ['', FCH.blue, '최근 5일 합계']]) + `<div class="d-chart" id="cFlowEtf"></div><div class="d-ins"><b>해석</b>${esc(etfIns)}</div></div>` +
+        (SH ? `<div class="d-card">${dHead(3, SH.title, SH.conclusion, '공매도 잔고와 대차의 하루 순증, 주가 영향 뺌. 공매도는 이틀, 대차는 하루 늦게 나옵니다', SH.chip)}${dTiles(SH.tiles)}` +
+          dLegend([['', FCH.orange, '공매도 3개월 누적'], ['', FCH.violet, '대차 3개월 누적']]) + `<div class="d-chart" id="cFlowShort"></div>` +
+          (lendSpark.length > 20 ? dGauge('대차 1년 누적 순증, 1년 범위 안 위치', Math.min(...lendSpark), Math.max(...lendSpark), lendSpark[lendSpark.length - 1], null, v => dSgn(v, '조', 1)) : '') +
+          `<div class="d-ins"><b>해석</b>${esc(SH.insight)}</div></div>` : '') +
+        (FX ? `<div class="d-card">${dHead(4, FX.title, FX.conclusion, '원/달러가 내리면 원화 강세. 외국인은 주가 수익에 환차익까지 기대', FX.chip)}${dTiles(FX.tiles)}` +
+          dLegend([['', FCH.blue, '원/달러'], ['dash', '', '20일 평균']]) + `<div class="d-chart" id="cFlowFx"></div>` +
+          (fxVals.length > 20 ? dGauge('최근 3개월 범위에서 지금 위치 (세로 눈금은 20일 평균)', Math.min(...fxVals), Math.max(...fxVals), R.FX.now, ma20, v => dFmt(v, 1) + '원') : '') +
+          `<div class="d-ins"><b>해석</b>${esc(FX.insight)}</div></div>` : '') +
+        (FUEL ? `<div class="d-card">${dHead(5, FUEL.title, FUEL.conclusion, '외국인이 1년간 판 만큼 돌아올 여지. 해외 ETF 누적과 비교', FUEL.chip)}${dTiles(FUEL.tiles)}` +
+          dLegend([['', FCH.blue, '외국인 1년 누적'], ['', FCH.aqua, '해외 ETF 1년 누적']]) + `<div class="d-chart" id="cFlowFuel"></div><div class="d-ins"><b>해석</b>${esc(FUEL.insight)}</div></div>` : '');
+
+      document.getElementById('flowFoot').innerHTML =
+        `<span>자료 시각: 외국인 ${md(fo.asOf)}${F.todayDates?.length ? ' (당일 집계)' : ''}, 해외 ETF ${md(fd.asOf)} (미국 장)` +
+        (miss(R.BAL) ? '' : `, 공매도 잔고 ${md(R.BAL.asOf)} (이틀 늦음)`) + (miss(R.LEND) ? '' : `, 대차 ${md(R.LEND.asOf)}`) + `, 원/달러 ${md(R.FX.asOf)}</span>` +
+        `<span>출처: 한국은행 ECOS, 네이버 증권, iShares, KRX, 금융위원회 공공데이터. 공매도와 대차, 외국인 당일 값은 평일 18:30 자동 수집</span>`;
+
+      if (FL?.chart) mkFlowChart(document.getElementById('cFlowBig'), { dates: FL.chart.dates, unit: '조', nd: 2, zero: true, events,
+        series: [{ label: '하루 순매수', bars: true, values: FL.chart.series[0].values }, { label: '최근 5일 합계', color: FCH.blue, values: FL.chart.series[1].values }] });
+      mkFlowChart(document.getElementById('cFlowEtf'), { dates: etfSpark.dates, unit: '억$', nd: 2, zero: true,
+        series: [{ label: '하루 유입', bars: true, values: etfSpark.values }, { label: '최근 5일 합계', color: FCH.blue, values: etfSum5 }] });
+      if (SH?.chart) mkFlowChart(document.getElementById('cFlowShort'), { dates: SH.chart.dates, unit: '조', nd: 2, zero: true,
+        series: SH.chart.series.map((s, i) => ({ label: s.label, color: i ? FCH.violet : FCH.orange, values: s.values })) });
+      if (FX?.chart) mkFlowChart(document.getElementById('cFlowFx'), { dates: FX.chart.dates, unit: '원',
+        series: [{ label: '원/달러', color: FCH.blue, values: FX.chart.series[0].values }, { label: '20일 평균', color: FCH.gray, width: 1.5, dash: [4, 3], values: FX.chart.series[1].values }] });
+      if (FUEL?.chart) mkFlowChart(document.getElementById('cFlowFuel'), { dates: FUEL.chart.dates, unit: '조', nd: 1, zero: true, ym: true,
+        series: FUEL.chart.series.map((s, i) => ({ label: s.label, color: i ? FCH.aqua : FCH.blue, values: s.values })) });
+
+      renderMenu(); renderHead(); renderOpFlow(); renderPill();
     }
 
-    function themeCard(t) {
-      const tiles = t.tiles.map(x => `<div class="fx-tile ${x.hl ? 'hl ' + x.tone : ''}"><div class="lb">${esc(x.label)}</div>` +
-        `<div class="vl ${x.tone}">${esc(x.value)}</div><div class="sb">${esc(x.sub || '')}</div></div>`).join('');
-      return `<div class="fx-card"><div class="fx-card-h"><div class="fx-title">${t.no}. ${esc(t.title)}` +
-        (t.conclusion ? ` <span class="cc">(${esc(t.conclusion)})</span>` : '') + `</div>` +
-        (t.chip?.text ? `<span class="fx-chip ${t.chip.tone || ''}">${esc(t.chip.text)}</span>` : '') + `</div>` +
-        `<div class="fx-ask">${esc(t.ask)}</div><div class="fx-tiles">${tiles}</div>` +
-        `<div class="fx-legend" id="fxLegend${t.key}"></div><div class="fx-chart" id="fxChart${t.key}"></div>` +
-        `<div class="fx-insight"><b>해석</b>${esc(t.insight)}</div></div>`;
+    // 투자의견 쪽: 켜진 트리거와 수급 지난주 대비
+    function renderOpFlow() {
+      const F = VIEW.F;
+      if (!F) return;
+      const tr = DashCore.flowTriggers(F, VIEW.prev, FlowCore.STATES);
+      document.getElementById('trigCount').textContent = `${tr.length}개`;
+      document.getElementById('trigList').innerHTML = tr.length
+        ? tr.map(x => `<li><span class="vchip sm ${x.tone}">${esc(x.chip)}</span><div><div class="t">${esc(x.t)}</div><div class="t3" style="font-size:11.5px">${esc(x.s)}</div></div><span class="go" data-go="flow">3 수급 →</span></li>`).join('')
+        : '<li class="d-empty">지금 켜진 트리거가 없습니다</li>';
+      const row = document.getElementById('opFlowRow'), P = VIEW.prev;
+      if (row) row.innerHTML = '<td>3 외국인 수급</td>' +
+        (P?.label ? `<td><span class="vchip sm ${STATE_TONE[P.state]}">${esc(P.label)} ${P.on}/${P.n}</span></td>` : '<td class="t3">–</td>') +
+        `<td><span class="vchip sm ${STATE_TONE[F.state] || 'ph'}">${esc(FlowCore.STATES[F.state] || '–')} ${F.on}/${F.n}</span></td>` +
+        `<td class="${P?.state && P.state !== F.state ? STATE_TONE[F.state] : 't3'}">${!P?.state ? '–' : P.state === F.state ? '그대로' : '바뀜'}</td>`;
     }
 
-    const FLOW_GUIDE = `<details class="flow-guide"><summary>이 칸 보는 법</summary><ul>
-      <li><b>핵심 진단</b>이 결론이에요. 신호 5개(외국인 순매수, 해외 ETF 유입, 원화 강세, 공매도 감소, 대차 감소) 중 절반 넘게 켜지면 "들어오는 쪽"이고, 이번 달 외국인 합계가 아직 마이너스면 <b>유입 전환</b>(초기), 플러스면 <b>유입</b>(추세)이에요.</li>
-      <li>카드 4장은 각각 질문 하나에 답해요. 제목 괄호 안이 그 답이고, 오른쪽 칩이 판정, 맨 아래 "해석"이 무슨 뜻인지예요.</li>
-      <li><b>1. 외국인 돈</b>: 지금 들어오나. 이번 주(최근 5거래일) 합계를 지난주와 비교해요. 해외 ETF는 EPFR(유료) 대신 EWY 전체와 EEM, IEMG의 한국 몫에 실제로 들어온 돈이에요.</li>
-      <li><b>2. 연료</b>: 그동안 얼마나 비워 뒀나. 많이 팔아 뒀을수록 돌아올 때 살 여지가 커요.</li>
-      <li><b>3. 숏 세력</b>: 공매도가 줄면 되사서 갚는 숏커버링(주가에 받침), 대차가 늘면 공매도할 주식을 빌려 가는 중(경계). 주가가 올라 잔고 금액만 커진 부분은 빼고 봐요. 공매도는 이틀, 대차는 하루 늦게 나와요.</li>
-      <li><b>4. 환율</b>: 원화가 강해지면 외국인은 환차익까지 얻어 들어올 유인이 커져요.</li>
-      <li>색: <span class="up">초록</span> = 한국으로 돈이 들어오는 쪽, <span class="dn">빨강</span> = 나가는 쪽, <span style="color:#e0b45e">노랑</span> = 엇갈림.</li>
-      <li>한계: 지금 돈의 방향을 빨리 보는 용도이고, 이후 수익률을 맞히는 지표는 아니에요(2004년 이후 확인). "그래서" 문장도 규칙으로 만든 참고용이에요.</li>
-    </ul></details>`;
+    // ── 5. 채널 8곳 (Supabase yt_runs, yt_videos. 예약 작업이 정리할 때마다 씀) ──
+    const CH_INFO = {
+      '효친클럽': ['텔레그램, 가장 중요', '대표 의견과 질문, 공지, 모닝효와 나잇효 요약. 글에 걸린 유튜브 라이브는 자막 전체로 자세히. 네이버 프리미엄 링크는 제목과 미리보기만'],
+      '삼프로TV': ['아침 방송만', '[글로벌 인터뷰], [뉴스3], [마켓 인사이드]까지'],
+      '체슬리TV': ['모닝브리프와 보고서 토론', '다룬 증권사 보고서마다 증권사, 연구원, 핵심 주장과 숫자, 출연자들의 동의와 반박'],
+      '엔지니어TV': ['', ''], '깨비증권 마블TV': ['KB증권', ''], '김열매TV': ['', ''],
+      '한국경제TV': ['당잠사, 윤지호만', '당잠사 새벽 라이브 다시보기와 윤지호 출연 방송만'],
+      '메리츠증권': ['리서치', '연구원 전망과 산업 분석만'],
+    };
+    const moodTone = t => (/낙관|긍정|매수|강세/.test(t) ? 'up' : /비관|부정|매도|약세|경계|신중|축소/.test(t) ? 'dn' : /중립|관망|혼조|엇갈/.test(t) ? 'mid' : 'info');
+    const stanceTone = s => (s === '긍정' ? 'up' : s === '부정' ? 'dn' : '');
+    const stockChips = (list, max) => list.slice(0, max).map(s =>
+      `<span class="d-stk ${stanceTone(s.stance)}" title="${escAttr((s.reasons || []).join(' / '))}">${esc(s.name)}<small>${s.n}곳${s.n > 1 ? ': ' + esc(s.channels.join(', ')) : ', ' + esc(s.channels[0])}</small></span>`).join('');
 
-    function renderFlow(F) {
-      const box = document.getElementById('flowBox');
-      const S = F.summary;
-      const gauge = `<span class="fx-gauge" title="${F.signals.map(s => (s.on ? '✓ ' : '✗ ') + s.name).join('\n')}">` +
-        F.signals.map(s => `<i class="${s.on ? 'on' : ''}"></i>`).join('') + `<span>신호 <b style="color:#eee">${F.on}/${F.n}</b> 켜짐</span></span>`;
-      const diag = `<div class="fx-diag ${F.state || ''}"><div class="fx-diag-top"><span class="fx-diag-label">핵심 진단</span>` +
-        (F.state ? `<span class="flow-state ${F.state}">${FlowCore.STATES[F.state]}</span>` : '') + gauge +
-        `<span class="date">${F.asOf} 기준${F.todayDates?.length ? ` (${F.todayDates.map(md).join(', ')} 외국인은 당일 집계)` : ''}</span></div>` +
-        (S.head ? `<div class="fx-head">${esc(S.head)}</div>` : '') +
-        (S.action ? `<div class="fx-act"><b>그래서</b>${esc(S.action)}</div>` : '') +
-        (S.notes.length ? `<div class="fx-notes">${S.notes.map(n => `<div class="${n.tone}">${esc(n.text)}</div>`).join('')}</div>` : '') +
-        `<div class="fx-sigs">${F.signals.map(s => `<span class="${s.on ? 'on' : ''}">${s.on ? '✓' : '✗'} ${s.name}</span>`).join('')}</div></div>`;
-      box.innerHTML = diag + `<div class="fx-grid">${F.themes.map(themeCard).join('')}</div>` + FLOW_GUIDE;
-      for (const t of F.themes) {
-        if (t.chart?.dates.length) fxChart(document.getElementById('fxChart' + t.key), document.getElementById('fxLegend' + t.key), t.chart, t.key === 'FUEL');
+    async function loadChannels() {
+      try {
+        const since = new Date(Date.now() - 8 * 86400e3).toISOString();
+        const [r1, r2] = await Promise.all([
+          db.from('yt_runs').select('id,run_at,slot,window_start,window_end,missed_hours,common_flow,channel_moods,video_count').order('run_at', { ascending: false }).limit(60),
+          db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,summary,direction,mood,stocks,reports,short_form,transcript,created_at')
+            .gte('created_at', since).order('uploaded_at', { ascending: false, nullsFirst: false }).limit(400),
+        ]);
+        if (r1.error) throw r1.error;
+        if (r2.error) throw r2.error;
+        VIEW.chRuns = r1.data || []; VIEW.chVideos = r2.data || []; VIEW.chErr = null;
+        VIEW.ch = DashCore.channelView(VIEW.chRuns, VIEW.chVideos);
+      } catch (e) {
+        console.error('채널 요약 로드 실패:', e);
+        VIEW.ch = null; VIEW.chErr = e.message || String(e);
       }
+      renderChannels(); renderOpChannels(); renderMenu(); renderHead();
+    }
+    function itemHtml(v, c) {
+      const st = (v.stocks || []).map(s => `<span class="d-stk ${stanceTone(s.stance)}" title="${escAttr(s.reason || '')}">${esc(s.name)}</span>`).join(' ');
+      const reps = c === '체슬리TV' ? (v.reports || []).map(r => `<div class="rep"><b>${esc([r.broker, r.analyst].filter(Boolean).join(' '))}</b> ${esc(r.title || '')}` +
+        `${r.claim ? `<br>${esc(r.claim)}` : ''}${r.panel ? `<br><span class="t3">출연자: ${esc(r.panel)}</span>` : ''}</div>`).join('') : '';
+      return `<div class="d-it"><div class="meta">${v.uploaded_at ? hm(v.uploaded_at) : ''}${v.kind === 'post' ? ', 텔레그램 글' : ''}${v.guests ? ', ' + esc(v.guests) : ''}</div>` +
+        `<div>${v.url ? `<a href="${escAttr(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}</div>` +
+        (v.summary ? `<div>${esc(v.summary)}</div>` : '') +
+        (v.direction || v.mood ? `<div class="meta">방향 ${esc(v.direction || '–')}, 분위기 ${esc(v.mood || '–')}</div>` : '') +
+        (st ? `<div class="d-stocks" style="margin-top:4px">${st}</div>` : '') + reps + '</div>';
+    }
+    function renderChannels() {
+      const st = document.getElementById('chStatus'), fl = document.getElementById('chFlow'), cards = document.getElementById('chCards');
+      if (!st) return;
+      const V = VIEW.ch, L = V?.latest;
+      if (VIEW.chErr) {
+        st.innerHTML = `<div class="d-ct">채널 요약을 불러오지 못했어요</div><div class="d-cs">${esc(VIEW.chErr)}</div>`;
+      } else if (!L) {
+        st.innerHTML = `<div class="d-ch"><div><div class="d-ct">아직 저장된 정리가 없습니다</div><div class="d-cs">데스크탑 앱 예약 '주식채널 요약'이 정리할 때마다 여기 쌓입니다(하루 5번, 아침 8시 정리부터). 노트북이 오래 꺼져 있었으면 최근 48시간만 정리되고, 그 앞 기간은 '요약 없는 기간'으로 표시합니다.</div></div><span class="vchip ph">첫 정리 대기</span></div>`;
+      } else {
+        const gaps = V.gaps.slice(-3).reverse();
+        st.innerHTML = `<div class="d-ch"><div><div class="d-ct">마지막 정리: ${esc(L.slot || hm(L.run_at))}</div>` +
+          `<div class="d-cs">${L.window_start && L.window_end ? `구간 ${hm(L.window_start)} ~ ${hm(L.window_end)}` : ''}${L.missed_hours ? `, 꺼져 있던 시간 약 ${Math.round(L.missed_hours)}시간` : ''}. 최근 8일 영상과 글 ${VIEW.chVideos.length}개</div></div>` +
+          `<span class="vchip info">${esc(L.slot || '')} 정리</span></div>` +
+          (gaps.length ? `<div class="d-now">요약 없는 기간 (노트북 꺼짐): ${gaps.map(g => `${hm(g.from)} ~ ${hm(g.to)} (약 ${g.hours}시간)`).join(', ')}</div>` : '');
+      }
+      if (fl) {
+        if (L?.common_flow) { fl.style.display = ''; fl.innerHTML = `<div class="d-ct">이번 구간 공통 흐름 <span class="d-cc">(${esc(L.slot || '')} 정리)</span></div><div class="d-pre" style="margin-top:8px">${esc(L.common_flow)}</div>`; }
+        else fl.style.display = 'none';
+      }
+      cards.innerHTML = DashCore.CHANNELS.map(c => {
+        const [tag, desc] = CH_INFO[c] || ['', ''];
+        const mood = V?.moods?.[c];
+        const items = (V?.byCh?.[c] || []).slice(0, 3);
+        const body = items.length ? `<div class="items">${items.map(v => itemHtml(v, c)).join('')}</div>`
+          : L ? '<div class="d-cs" style="margin-top:8px">최근 8일 정리된 영상이나 글 없음</div>'
+          : '<div class="d-bars"><span style="width:88%"></span><span style="width:64%"></span></div>';
+        return `<div class="d-card d-chc"><div class="d-ch" style="margin-bottom:6px"><div class="d-ct" style="font-size:14.5px">${c}${tag ? ` <span class="d-cc t3" style="font-size:12px">${tag}</span>` : ''}</div>` +
+          `${mood ? `<span class="vchip sm ${moodTone(mood.text)}">${esc(mood.text)}</span>` : '<span class="vchip sm ph">방향 대기</span>'}</div>` +
+          `${desc ? `<div class="d-cs">${desc}</div>` : ''}${body}</div>`;
+      }).join('');
+    }
+    function renderOpChannels() {
+      const V = VIEW.ch;
+      const tbl = document.getElementById('opCh');
+      if (tbl) tbl.innerHTML = '<tr><th>채널</th><th>방향</th><th>특이점 종목</th></tr>' + DashCore.CHANNELS.map(c => {
+        const m = V?.moods?.[c];
+        const names = [...new Set((V?.byCh?.[c] || []).flatMap(v => (v.stocks || []).map(s => s.name)))].slice(0, 3);
+        return `<tr><td>${c}</td><td>${m ? `<span class="vchip sm ${moodTone(m.text)}">${esc(m.text)}</span>` : '<span class="vchip sm ph">대기</span>'}</td>` +
+          `<td>${names.length ? esc(names.join(', ')) : '<span class="t3">–</span>'}</td></tr>`;
+      }).join('');
+      const week = V?.stocks || [];
+      const dayAgo = Date.now() - 86400e3;
+      const recent = V ? DashCore.channelView([], VIEW.chVideos.filter(v => Date.parse(v.uploaded_at || v.created_at) >= dayAgo)).stocks : [];
+      const wait = V?.latest ? '' : '채널 정리가 쌓이면 채워집니다';
+      const put = (id, list, n, emptyMsg) => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = list.length ? stockChips(list, n) : `<span class="t3" style="font-size:12.5px">${wait || emptyMsg}</span>`;
+      };
+      put('opNewStocks', recent, 8, '최근 24시간 언급 종목 없음');
+      put('opStocks', week, 10, '최근 7일 언급 종목 없음');
+      put('stTop', week, 14, '최근 7일 언급 종목 없음');
+      put('stOverlap', week.filter(s => s.n >= 2), 12, '두 채널 이상 겹친 종목 없음');
+      const row = document.getElementById('opChRow');
+      if (row) row.innerHTML = `<td>5 채널 8곳</td><td colspan="3" class="t3">${V?.latest ? `${esc(V.latest.slot || '')} 정리까지, 최근 7일 두 채널 이상 겹친 종목 ${week.filter(s => s.n >= 2).length}개` : '첫 정리 대기'}</td>`;
     }
 
     // 선행지수 차트의 값 표시줄. 지표마다 발표 시점이 달라 비어 있으면 직전 값을 쓴다.
@@ -2414,8 +3168,11 @@
     //  세션은 Supabase가 브라우저에 저장하고 자동 갱신 → 기기마다 1회만 로그인.
     // ════════════════════════════════════════════════════════
     function startApp() {
-      loadCalendarDb().finally(renderCalendar);
+      showPage((location.hash || '#op').slice(1));
+      renderUpcoming(); // 내장 일정으로 먼저, DB 일정이 오면 다시
+      loadCalendarDb().finally(() => { renderCalendar(); renderUpcoming(); });
       loadRates();
+      loadChannels();
       // 자유노트 두 개 초기화
       initNote('free-note',  'note-status',  'freenote');
       initNote('free-note2', 'note-status2', 'freenote2');
