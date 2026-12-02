@@ -1,0 +1,38 @@
+# 평일 매일 저녁(한국 18:30) KRX에서 코스피 공매도 거래(외국인, 전체)와 공매도 잔고 합계를 받아 data/short.json을 갱신한다.
+# KRX 로그인은 저장소 비밀값 KRX_ID, KRX_PW. 깃허브 Actions 화면에서 "Run workflow"로 언제든 바로 돌릴 수 있다.
+# 처음 한 번은 2022년부터 잔고를 하루씩 채우느라 오래 걸린다(20분 안팎).
+name: KRX 공매도 수집
+
+on:
+  schedule:
+    - cron: "30 9 * * 1-5"   # UTC 09:30 = 한국 18:30, 월~금
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: krx-short
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scanner/scan_short.py
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+      - name: 결과 저장
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/short.json
+          git diff --cached --quiet && exit 0
+          git commit -m "KRX 공매도 수집 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git pull --rebase
+          git push
