@@ -110,6 +110,20 @@ def fetch_balance(d):
     return round(total / 1e8, 1) if rows and total > 0 else None
 
 
+def save(dates, trades, bal):
+    result = {
+        "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
+        "unit": "억 원",
+        "note": "코스피. forShort 외국인 공매도 거래대금, totShort 전체 공매도 거래대금, bal 공매도 순보유잔고 합계(이틀쯤 늦게 나옴)",
+        "dates": dates,
+        "forShort": [trades[d][0] for d in dates],
+        "totShort": [trades[d][1] for d in dates],
+        "bal": [bal.get(d) for d in dates],
+    }
+    OUT.parent.mkdir(exist_ok=True)
+    OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+
+
 def main():
     old = json.loads(OUT.read_text()) if OUT.exists() else {"dates": [], "forShort": [], "totShort": [], "bal": []}
     bal = {d: v for d, v in zip(old["dates"], old["bal"]) if v is not None}
@@ -125,27 +139,35 @@ def main():
     recent = set(dates[-REFRESH_DAYS:])
     todo = [d for d in dates if d >= BAL_START and (d not in bal or d in recent)]
     print(f"공매도 잔고 받을 날: {len(todo)}일")
+    # 하루 실패는 건너뛰고(다음 실행 때 다시 받음), 연속 실패하면 다시 로그인, 그래도 안 되면 받은 데까지 저장하고 끝낸다
+    fails = 0
     for k, d in enumerate(todo, 1):
-        v = fetch_balance(d)
+        try:
+            v = fetch_balance(d)
+            fails = 0
+        except Exception as e:  # noqa: BLE001
+            fails += 1
+            print(f"  {d} 잔고 실패: {type(e).__name__}")
+            if fails == 3:
+                print("  연속 실패, 다시 로그인")
+                try:
+                    login()
+                except SystemExit as e2:
+                    print(" ", e2)
+            if fails >= 6:
+                print("  KRX 응답 없음, 받은 데까지 저장하고 끝냄(다음 실행 때 이어서 받음)")
+                break
+            continue
         if v is None:
             bal.pop(d, None)
         else:
             bal[d] = v
         if k % 100 == 0:
             print(f"  {k}/{len(todo)} ({d})")
+            save(dates, trades, bal)
         time.sleep(0.4)
 
-    result = {
-        "updated": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
-        "unit": "억 원",
-        "note": "코스피. forShort 외국인 공매도 거래대금, totShort 전체 공매도 거래대금, bal 공매도 순보유잔고 합계(이틀쯤 늦게 나옴)",
-        "dates": dates,
-        "forShort": [trades[d][0] for d in dates],
-        "totShort": [trades[d][1] for d in dates],
-        "bal": [bal.get(d) for d in dates],
-    }
-    OUT.parent.mkdir(exist_ok=True)
-    OUT.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")))
+    save(dates, trades, bal)
     last = next((d for d in reversed(dates) if bal.get(d) is not None), None)
     print(f"저장: {OUT.name}, 최근 잔고 {last} {bal.get(last)}억 원")
 
