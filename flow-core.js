@@ -1,6 +1,7 @@
 // 외국인 유동성 계산과 해석 (index.html '외국인 유동성: 지금 늘고 있나' 칸이 쓴다).
 // 자료: kr-flow 함수(ECOS 외국인 순매수·시총·환율, iShares EWY·EEM·IEMG 일별 주식 수와 NAV),
 //       data/short.json(KRX 코스피 공매도 거래·순보유잔고 합계, 예탁결제원 대차거래추이. 매일 저녁 자동 수집).
+//       data/foreign_today.json(네이버 증권 코스피 외국인 순매수 당일 집계. ECOS가 하루 늦어서 그 사이 날만 채운다).
 //
 // [방아쇠] 돈이 지금 늘고 있나: 오늘, 이번 주(최근 5거래일), 이번 달(최근 20거래일) 합계를 지난주, 지난달과 비교한다.
 //  모든 흐름은 '하루에 얼마나 늘고 줄었나(조 원)'로 맞춘다.
@@ -58,6 +59,18 @@
       while (j + 1 < base.dates.length && base.dates[j + 1] <= d) j++;
       return j < 0 ? null : base.values[j];
     };
+  }
+
+  // ECOS는 외국인 순매수를 다음 영업일에야 올린다. 그 사이 날은 네이버 증권 당일 집계(data/foreign_today.json)로 채운다.
+  // ECOS 마지막 날보다 뒤인 날만 붙이고, ECOS에 그날이 들어오면 ECOS 값을 쓴다. extra = 당일 집계로 채운 날.
+  function withToday(fnb, today) {
+    const last = fnb.dates[fnb.dates.length - 1] || '';
+    const dates = [...fnb.dates], values = [...fnb.values], extra = [];
+    (today?.dates || []).forEach((d, i) => {
+      const v = today.foreign?.[i];
+      if (d > last && v != null) { dates.push(d); values.push(v); extra.push(d); }
+    });
+    return { dates, values, extra };
   }
 
   // 펀드 순유입(달러): 주식 수와 NAV가 다 있는 날끼리 앞날과의 주식 수 차이 × 그날 NAV × 한국 비중
@@ -383,8 +396,9 @@
     return { dates: r.dates.slice(from), values: r.values.slice(from).map(v => (s += v)) };
   }
 
-  function build(data, short) {
-    const fnb = pick(data, 'FNB');
+  // today: data/foreign_today.json(없어도 됨). ECOS에 아직 없는 최근 날의 외국인 순매수를 채운다.
+  function build(data, short, today) {
+    const fnb = withToday(pick(data, 'FNB'), today);
     const asOf = fnb.dates[fnb.dates.length - 1];
     const weights = { EWY: 1, EEM: (data.korea?.EEM ?? 0) / 100, IEMG: (data.korea?.IEMG ?? 0) / 100 };
     const fund = fundFlows(data, ['EWY', 'EEM', 'IEMG'], weights);
@@ -508,10 +522,11 @@
       themeFx(by.FX, ma20[ma20.length - 1]),
     ].filter(Boolean).map((t, k) => ({ ...t, no: k + 1, chart: charts[t.key] }));
 
-    return { asOf, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy) };
+    // todayDates: ECOS 반영 전이라 네이버 증권 당일 집계로 채운 외국인 순매수 날짜(화면에 표시)
+    return { asOf, todayDates: fnb.extra, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy) };
   }
 
-  const api = { build, STATES, fundFlows, toWon, shortFlows, lendFlows, interpretRow, fmt };
+  const api = { build, STATES, withToday, fundFlows, toWon, shortFlows, lendFlows, interpretRow, fmt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FlowCore = api;
 })(this);

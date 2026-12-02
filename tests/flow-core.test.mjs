@@ -132,3 +132,25 @@ test('연료 표: 공매도와 대차도 기간 누적 순증(조), 지금 잔�
   assert.equal(l.note.badge, '숏 쌓임');
   assert.equal(r.fuel.find(x => x.key === 'FOREIGN').note.badge, '연료 큼');
 });
+
+test('당일 집계: ECOS에 아직 없는 날만 외국인 순매수에 붙이고, 겹치는 날은 ECOS 값을 쓴다', () => {
+  const last = days[N - 1];
+  const next = new Date(Date.parse(last) + 86400000).toISOString().slice(0, 10);
+  const today = { dates: [last, next], foreign: [99999, 30000] }; // last는 ECOS에 이미 있으므로 무시
+  const r = FC.build(base(), null, today);
+  const f = row(r, 'FOREIGN');
+  assert.deepEqual(r.todayDates, [next]);
+  assert.equal(r.asOf, next);
+  near(f.today, 3); // 당일 집계 3만 억 원 = 3조
+  near(f.week, 2 * 4 + 3); // 최근 5거래일 = ECOS 2조 4일 + 당일 3조
+  assert.equal(f.dates[f.dates.length - 2], last);
+  near(f.values[f.values.length - 2], 2); // 겹친 날은 ECOS 2조 그대로
+});
+
+test('당일 집계가 없거나 비어 있으면 ECOS만 쓴다', () => {
+  for (const today of [undefined, null, { dates: [] }]) {
+    const r = FC.build(base(), null, today);
+    assert.deepEqual(r.todayDates, []);
+    assert.equal(r.asOf, days[N - 1]);
+  }
+});
