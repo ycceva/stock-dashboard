@@ -35,7 +35,8 @@ KST = timezone(timedelta(hours=9))
 OUT = Path(__file__).resolve().parent.parent / "data" / "short.json"
 
 TRADE_START = date(2017, 1, 1)  # 투자자별 공매도 거래는 2017년 5월부터 나온다
-BAL_START = "2022-01-01"        # 잔고는 하루에 한 번씩 받아야 해서 처음엔 여기서부터 채운다
+BAL_START = "2025-06-01"        # 잔고는 하루에 한 번씩 받아야 한다. 연료 차트(최근 1년)에 필요한 만큼만
+MAX_PER_RUN = 150               # 한 번 실행에 받을 잔고 날짜 수. 한꺼번에 많이 받으면 KRX가 막는다(2026-12-02 900번쯤에서 막힘)
 REFRESH_DAYS = 6                # 잔고가 늦게 나오므로 최근 며칠은 매번 다시 받는다
 
 jar = http.cookiejar.CookieJar()
@@ -137,7 +138,9 @@ def main():
 
     # 잔고: 아직 없는 날 + 최근 며칠
     recent = set(dates[-REFRESH_DAYS:])
-    todo = [d for d in dates if d >= BAL_START and (d not in bal or d in recent)]
+    # 최근 며칠을 먼저, 그다음 빠진 날을 최근 쪽부터
+    todo = sorted(recent, reverse=True) + [d for d in reversed(dates) if d >= BAL_START and d not in bal and d not in recent]
+    todo = todo[:MAX_PER_RUN]
     print(f"공매도 잔고 받을 날: {len(todo)}일")
     # 하루 실패는 건너뛰고(다음 실행 때 다시 받음), 연속 실패하면 다시 로그인, 그래도 안 되면 받은 데까지 저장하고 끝낸다
     fails = 0
@@ -165,7 +168,7 @@ def main():
         if k % 100 == 0:
             print(f"  {k}/{len(todo)} ({d})")
             save(dates, trades, bal)
-        time.sleep(0.4)
+        time.sleep(1)
 
     save(dates, trades, bal)
     last = next((d for d in reversed(dates) if bal.get(d) is not None), None)
