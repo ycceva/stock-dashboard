@@ -819,13 +819,13 @@
         <div class="d-card">
           <div class="d-ch">
             <div><div class="d-ct">이번 주 투자의견 <span class="d-cc" id="opWeekLabel"></span></div>
-              <div class="d-cs" id="opWeekSub">매주 월요일 21시 채널 정리 직후 작성. 18:30 공매도, 대차, 외국인 당일 값 수집이 반영된 뒤입니다. 월요일을 놓치면 다음 첫 정리 직후.</div></div>
+              <div class="d-cs" id="opWeekSub">월요일과 수요일 21:20 작성. 수요일은 월요일 의견을 숫자로 중간 점검해 고쳐 씁니다.</div></div>
             <span class="vchip info" id="opWeekChip">작성 대기</span>
           </div>
           <div id="opWeekBody">
             <div class="d-hero">
               <div class="box"><div class="lb">이번 주 시장 판정</div><span></span><span></span><span></span></div>
-              <div class="box"><div class="lb">지난주보다 달라진 흐름</div><span></span><span></span><span></span></div>
+              <div class="box"><div class="lb">직전 의견보다 달라진 흐름</div><span></span><span></span><span></span></div>
               <div class="box"><div class="lb">주목할 섹터와 종목</div><span></span><span></span><span></span></div>
               <div class="box"><div class="lb">경계할 점과 그래서</div><span></span><span></span><span></span></div>
             </div>
@@ -849,7 +849,7 @@
           <div class="d-ct">근거별 판정, 지난주 대비</div>
           <div class="d-cs">점검할 때마다 판정을 쌓아 두고 비교합니다. 안 바뀐 것도 적습니다.</div>
           <table class="d-tbl">
-            <tr><th>근거</th><th>지난주</th><th>이번 주</th><th>변화</th></tr>
+            <tr><th>근거</th><th>직전 의견</th><th>최신 의견</th><th>변화</th></tr>
             <tr id="opG1"><td>1 물가와 금리</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opG2"><td>2 경기와 밸류에이션</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opFlowRow"><td>3 외국인 수급</td><td colspan="3" class="t3">불러오는 중</td></tr>
@@ -1126,7 +1126,7 @@
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261203"></script>
   <script src="price-core.js?v=20261203"></script>
-  <script src="dash-core.js?v=20261203e"></script>
+  <script src="dash-core.js?v=20261204e"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2824,7 +2824,7 @@
       verdicts: {}, ops: [], opv: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 8곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 이번 주 의견은 월요일 21시 정리 직후, 오늘 업데이트는 평일 아침 8시 정리 직후.' },
+      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 8곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 주간 의견은 월요일과 수요일 21:20, 오늘 업데이트는 매일 아침 8:20.' },
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '외국인 수급', q: '외국인 돈이 지금 들어오나' },
@@ -2874,7 +2874,7 @@
     // 근거별 판정 칩: 가장 최근 이번 주 의견이 매긴 것
     function gradeChip(no) {
       const W = VIEW.opv?.week, g = no && W?.row?.body?.grades?.[no];
-      return g?.v ? [g.v, g.tone || 'mid', W.current ? '이번 주 의견' : '지난주 의견'] : null;
+      return g?.v ? [g.v, g.tone || 'mid', W.current ? '최신 주간 의견' : '지난주 의견'] : null;
     }
     function menuLine(id) {
       const R = VIEW.rates;
@@ -3501,7 +3501,7 @@
         if (!a?.v && !b?.v && auto) { row.innerHTML = `<td>${title}</td><td class="t3">–</td><td>${chip(auto)}<div class="t3" style="font-size:11.5px;margin-top:3px;line-height:1.4">차트 규칙: ${esc(auto.why)}</div></td><td class="t3">–</td>`; return; }
         if (!a?.v && !b?.v) { row.innerHTML = `<td>${title}</td><td colspan="3" class="t3">${fallback}</td>`; return; }
         const now = b?.v ? chip(b) + (b.why ? `<div class="t3" style="font-size:11.5px;margin-top:3px;line-height:1.4">${esc(b.why)}</div>` : '')
-          : `<span class="t3">${W?.current ? '–' : '월 21시 정리 뒤'}</span>`;
+          : `<span class="t3">${W?.current ? '–' : '월요일 21:20 뒤'}</span>`;
         const chg = !a?.v || !b?.v ? '<td class="t3">–</td>' : a.v === b.v ? '<td class="t3">그대로</td>' : `<td class="${toneCls(b.tone)}">바뀜</td>`;
         row.innerHTML = `<td>${title}</td><td>${chip(a)}</td><td>${now}</td>${chg}`;
       };
@@ -3584,10 +3584,10 @@
       if (!W) { if (VIEW.opsErr) { chip.className = 'vchip ph'; chip.textContent = '불러오기 실패'; } return; }
       const r = W.row, b = r.body || {};
       chip.className = `vchip ${toneCls(r.tone)}`; chip.textContent = r.stance || '의견';
-      body.innerHTML = (W.current ? '' : `<div class="d-op-old">이번 주 의견은 월요일 21시 정리 직후에 씁니다. 아래는 ${md(r.for_date)} 주 의견입니다.</div>`) +
+      body.innerHTML = (W.current ? '' : `<div class="d-op-old">이번 주 의견은 월요일 21:20에 씁니다. 아래는 ${md(r.for_date)} 의견입니다.</div>`) +
         `<div class="d-op-head">${esc(r.headline)}</div>` + viewHtml(b.view) + `<div class="d-hero">` +
         `<div class="box"><div class="lb">이번 주 시장 판정</div><span class="vchip ${toneCls(r.tone)}">${esc(r.stance || '–')}</span>${liList(b.evidence, 6) || '<div class="t3">적힌 근거 없음</div>'}</div>` +
-        `<div class="box"><div class="lb">지난주보다 달라진 흐름</div>${liList(b.changes, 4) || '<div class="t3">적힌 변화 없음</div>'}</div>` +
+        `<div class="box"><div class="lb">직전 의견보다 달라진 흐름</div>${liList(b.changes, 4) || '<div class="t3">적힌 변화 없음</div>'}</div>` +
         `<div class="box"><div class="lb">주목할 섹터와 종목</div>${picksHtml(pickList(b.picks).slice(0, 6)) || '<div class="t3">없음</div>'}</div>` +
         `<div class="box"><div class="lb">경계할 점과 그래서</div>${liList(b.risks, 3)}` +
         (strList(b.watch).length ? `<div class="d-op-sub">이번 주 확인할 것</div>${liList(b.watch, 4)}` : '') +
@@ -3601,8 +3601,7 @@
       if (!T) { if (VIEW.opsErr) { chip.className = 'vchip ph'; chip.textContent = '불러오기 실패'; } return; }
       const r = T.row, b = r.body || {};
       chip.className = `vchip ${toneCls(r.tone)}`; chip.textContent = r.stance || '의견';
-      const wkday = DashCore.isWeekday(todayKey());
-      body.innerHTML = (T.current ? '' : `<div class="d-op-old">${wkday ? '오늘 업데이트는 다음 정리 직후에 씁니다' : '주말에는 쓰지 않습니다'}. 아래는 ${dayLabel(r.for_date)} 업데이트입니다.</div>`) +
+      body.innerHTML = (T.current ? '' : `<div class="d-op-old">오늘 업데이트는 아침 8:20에 씁니다. 아래는 ${dayLabel(r.for_date)} 업데이트입니다.</div>`) +
         `<div class="d-op-head">${esc(r.headline)}</div>` + viewHtml(b.view) +
         (strList(b.changes).length ? `<div class="d-op-sub">달라진 점</div>${liList(b.changes, 3)}` : '') +
         (strList(b.watch).length ? `<div class="d-op-sub">오늘 볼 것</div>${liList(b.watch, 3)}` : '') +
@@ -3615,7 +3614,7 @@
       const el = document.getElementById('opHist'), chip = document.getElementById('opHistChip');
       if (!el) return;
       if (!VIEW.ops.length) {
-        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 오늘 업데이트는 평일 아침 8시 정리 직후, 이번 주 의견은 월요일 21시 정리 직후에 처음 쌓입니다.' : '불러오는 중'}</div>`;
+        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 오늘 업데이트는 매일 아침 8:20, 주간 의견은 월요일과 수요일 21:20에 쌓입니다.' : '불러오는 중'}</div>`;
         return;
       }
       chip.className = 'vchip info'; chip.textContent = `의견 ${VIEW.ops.length}개`;
