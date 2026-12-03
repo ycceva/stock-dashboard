@@ -100,7 +100,7 @@ test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 
   assert.equal(v.moods['효친클럽'].text, '조심스러운 낙관'); // 최근 정리의 '새 글 없음'은 건너뜀
   assert.equal(v.moods['삼프로TV'].text, '중립');
   assert.equal(v.moods['김열매TV'], null);
-  assert.deepEqual(v.stocks[0], { name: '삼성전자', channels: ['효친클럽', '체슬리TV'], n: 2, reasons: ['실적', '목표주가 상향'], stance: '긍정', last: '2026-12-02T23:00:00Z' });
+  assert.deepEqual(v.stocks[0], { name: '삼성전자', channels: ['효친클럽', '체슬리TV'], n: 2, reasons: ['실적', '목표주가 상향'], stance: '긍정', last: '2026-12-02T23:00:00Z', shifts: [], scope: 'stock', signaled: false });
   assert.equal(v.gaps.length, 1); // 12/3 00시 ~ 12/8 23시: 노트북 꺼짐
   assert.equal(v.gaps[0].hours, 143);
   assert.equal(v.byCh['체슬리TV'].length, 1);
@@ -194,4 +194,65 @@ test('gcSummary: 이번 주 새 돌파, 찜 종목, 채널 언급 종목의 주�
 
 test('lastPts: 끝에서 값이 있는 n개', () => {
   assert.deepEqual(DC.lastPts(['a', 'b', 'c', 'd'], [1, null, 3.14159, null], 2), [['a', 1], ['c', 3.14]]);
+});
+
+test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 업종과 시장은 따로, 단순 언급은 뺌', async () => {
+  const fs = await import('node:fs');
+  const vm = await import('node:vm');
+  const ctx = {};
+  vm.createContext(ctx);
+  vm.runInContext(fs.readFileSync(new URL('../gc-core.js', import.meta.url), 'utf8') + '\n;this.GC = GC;', ctx);
+  const W = 52;
+  const dates = Array.from({ length: W }, (_, i) => new Date(Date.UTC(2025, 11, 12 + i * 7)).toISOString().slice(0, 10).replace(/-/g, ''));
+  const alpha = Array.from({ length: W }, (_, i) => (i < 30 ? 100 : i < 50 ? 100 - (i - 30) * 2 : i === 50 ? 62 : 200));
+  const D = { dates, stocks: [
+    { c: 'A', n: '알파', cap: 50000, p: alpha, r: alpha.map((_, i) => (i === W - 1 ? 2 : 1)) }, // 이번 주 돌파
+    { c: 'C', n: '감마', cap: 10000, p: Array.from({ length: W }, (_, i) => 200 - i), r: [] },  // 내림세
+    { c: 'E', n: '델타', cap: 20000, p: Array.from({ length: W }, (_, i) => 50 + i), r: [] },
+  ] };
+  const videos = [
+    { channel: '삼프로TV', uploaded_at: '2026-12-03T22:00:00Z', stocks: [
+      { name: '알파·감마', reason: '언급', stance: '중립', signal: 'mention' },
+      { name: '포드', reason: '리콜', stance: '부정', signal: 'shift', scope: 'stock', dir: 'down', shift: '유럽 판매 둔화 지속' },
+      { name: '델타', reason: '시황', stance: '긍정', signal: 'mention' },
+      { name: '메모리 반도체', signal: 'shift', scope: 'sector', dir: 'up', shift: 'D램 고정가 하락 멈춤, 재고 4주로 줄어 업황 바닥 통과' }] },
+    { channel: '체슬리TV', uploaded_at: '2026-12-03T23:00:00Z', stocks: [
+      { name: '알파', reason: '보고서', stance: '긍정', signal: 'shift', scope: 'stock', dir: 'up', shift: '이익 추정치가 3개월 만에 상향으로 돌아섬' },
+      { name: '감마', reason: '실적', stance: '부정', signal: 'shift', scope: 'stock', dir: 'down', shift: '수주 잔고가 처음 줄어듦' }] },
+    { channel: '효친클럽', uploaded_at: '2026-12-03T21:00:00Z', stocks: [
+      { name: '외국인 수급', signal: 'shift', scope: 'market', dir: 'up', shift: '외국인 코스피 순매도가 4주 만에 순매수로' },
+      { name: '알파', reason: '증설', stance: '긍정', signal: 'shift', scope: 'stock', dir: 'up', shift: '기판 증설로 점유율 반등' }] },
+  ];
+  const V = DC.channelView([], videos);
+  assert.deepEqual(V.stocks.find(s => s.name === '감마').channels, ['삼프로TV', '체슬리TV']); // 묶어 적은 이름도 나눠 셈
+  const out = DC.shiftView(ctx.GC, D, V.stocks);
+  assert.deepEqual(out.stocks.map(s => [s.name, s.dir]), [['알파', 'up'], ['감마', 'down']]); // 델타는 단순 언급, 포드는 해외
+  assert.equal(out.stocks[0].text, '이익 추정치가 3개월 만에 상향으로 돌아섬'); // 가장 최근 판정
+  assert.deepEqual(out.stocks[0].channels, ['체슬리TV', '효친클럽']);
+  assert.deepEqual(out.stocks[0].chart, ['주봉 이번 주 돌파', '4주 +203%']);
+  assert.deepEqual(out.stocks[1].chart, ['주봉 20주선 아래', '4주 −2.6%']);
+  assert.deepEqual(out.sectors.map(s => [s.name, s.dir]), [['메모리 반도체', 'up']]);
+  assert.deepEqual(out.market.map(s => s.text), ['외국인 코스피 순매도가 4주 만에 순매수로']);
+  assert.deepEqual(out.overseas, ['포드']);
+  assert.equal(out.pending, false);
+  // 판정 칸이 없는 예전 자료뿐이면 pending
+  assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '삼프로TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);
+});
+
+test('차트 판정 칩: 금리, 선행지수, 수출, 뉴스심리, 적정 시총 규칙', () => {
+  assert.deepEqual(DC.verdictRates(0.61, 3.6), ['안정', 'up', '미국 10년−3개월 +0.61%p, 하이일드 3.60%p']);
+  assert.equal(DC.verdictRates(-0.1, 3.6)[0], '장단기 역전');
+  assert.equal(DC.verdictRates(0.5, 5.3)[0], '신용 경고');
+  assert.equal(DC.verdictRates(0.5, 4.6)[0], '신용 주의');
+  const cyc = vs => vs.map((v, i) => [`2026-0${i + 4}-01`, v]);
+  assert.deepEqual(DC.verdictCycle(cyc([100.5, 100.8, 101.0, 101.2])), ['확장 지속', 'up', '2026-07 101.2, 3개월 +0.7']);
+  assert.equal(DC.verdictCycle(cyc([101.4, 101.3, 101.1, 101.0]))[0], '정점 통과');
+  assert.equal(DC.verdictCycle(cyc([98.0, 98.2, 98.4, 98.5]))[0], '회복 중');
+  assert.equal(DC.verdictCycle(cyc([99.0, 99.1, 99.0, 99.05]))[0], '횡보');
+  assert.deepEqual(DC.verdictExport([['2025-11-01', 25], ['2026-10-01', 27], ['2026-11-01', 28]]), ['증가', 'up', '2026-11 일평균 28.0억$, 전년 같은 달 +12.0%']);
+  assert.equal(DC.verdictExport([['2026-11-01', 28]]), null); // 전년 같은 달이 없으면 판정 안 함
+  assert.equal(DC.verdictNews(104, 105)[0], '낙관 약해짐');
+  assert.equal(DC.verdictNews(96, 95)[0], '비관 누그러짐');
+  assert.deepEqual(DC.verdictValuation([-15.5, -14.8, -16.4]), ['추세보다 쌈', 'up', '기준 3개 평균, 시총이 적정보다 −16%']);
+  assert.equal(DC.verdictValuation([20, 18, null])[0], '추세보다 비쌈');
 });
