@@ -44,6 +44,14 @@ test('해외 펀드 자금: 주식 수 변화 × NAV × 한국 비중을 더한�
   near(f.prevWeek, -0.06 * 5);
 });
 
+test('해외 펀드 자금: 신흥국 ETF의 과거 한국 비중은 상대 성과로 추정', () => {
+  // EWY NAV가 마지막 5일에만 25 → 50으로 두 배. 그 전에는 한국이 지금보다 상대적으로 쌌으니 IEMG의 한국 비중도 절반(0.1 → 0.05)
+  const r = FC.build(base({ EWY_NAV: days.map((_, i) => (i < 40 ? 25 : 50)) }));
+  const f = row(r, 'FUND');
+  near(f.today, 0.44); // 오늘은 오늘 비중 그대로
+  near(f.prevWeek, -0.03 * 5); // IEMG −100만 주 × 60달러 × 0.05 = −300만$ 하루
+});
+
 test('원/달러: 기간 동안의 변화, 내리면 들어오는 쪽', () => {
   const x = row(FC.build(base()), 'FX');
   near(x.now, 1400 - 44);
