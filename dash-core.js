@@ -3,7 +3,7 @@
 //  - 차트 일정 표시: 달력 일정 중 핵심만 골라, 미국 발표는 한국 장이 처음 반응하는 다음 거래일로 옮긴다.
 //  - 트리거: 규칙에 걸린 변화(판정 바뀜, 외국인 연속 순매수와 순매도, 원/달러 3개월 끝자리, 대차 1년 최고, 숏커버링 전환).
 //  - 다음 일정: 앞으로 며칠 안의 달력 일정과 영향을 주는 근거 번호.
-//  - 채널 8곳: 최근 정리에서 채널별 방향, 채널별 영상과 글, 여러 채널에서 겹친 종목, 요약 없는 기간.
+//  - 채널 6곳: 최근 정리에서 채널별 방향, 채널별 영상과 글, 여러 채널에서 겹친 종목, 요약 없는 기간.
 //  - 투자의견: 이번 주 의견과 오늘 업데이트 고르기, 지난 의견 목록과 의견 없는 날, 의견 뒤 코스피와 주목 종목 변화.
 //  - 판단 재료(window.DASH_SNAPSHOT)에 들어가는 골든크로스 요약과 차트 끝 값.
 (function (root) {
@@ -140,14 +140,14 @@
     return { date: day, days: Math.round((Date.parse(day) - Date.parse(todayKey)) / DAY), sep: /점도표/.test(f.t) };
   }
 
-  // ── 채널 8곳 ───────────────────────────────────────
+  // ── 채널 6곳 ───────────────────────────────────────
   // 채널이 한 칸에 묶어 적은 이름(예: 삼성전자·SK하이닉스)을 종목 하나씩으로 나눈다
   const splitNames = s => String(s || '').split(/[·,/、]|\s+및\s+/).map(x => x.trim()).filter(Boolean);
-  const CHANNELS = ['효친클럽', '삼프로TV', '체슬리TV', '엔지니어TV', '깨비증권 마블TV', '김열매TV', '한국경제TV', '메리츠증권'];
+  const CHANNELS = ['효친클럽', '삼프로TV', '체슬리TV', '깨비증권 마블TV', '한국경제TV', '메리츠증권'];
   const NONE = /새 (영상|글) 없음|컴퓨터 꺼짐/;
   // runs: yt_runs(최근 것부터), videos: yt_videos(최근 것부터)
   function channelView(runs, videos) {
-    runs = runs || []; videos = videos || [];
+    runs = runs || []; videos = (videos || []).filter(v => CHANNELS.includes(v.channel)); // 목록에서 뺀 채널의 지난 영상은 세지 않는다
     const moods = {};
     for (const c of CHANNELS) {
       const r = runs.find(x => x.channel_moods?.[c] && !NONE.test(x.channel_moods[c]));
@@ -304,11 +304,12 @@
 
   // 특이점 = 인사이트 있는 흐름 변화. 요약 단계가 언급마다 signal(shift 흐름 변화, mention 단순 언급), scope(stock 종목, sector 업종, market 시장),
   //  dir(up 좋아지는 쪽, down 나빠지는 쪽), shift(무엇이 어떻게 바뀌나와 근거)를 적는다. 단순 언급은 몇 곳에서 나와도 뺀다.
-  //  종목은 국내 상장(주봉 자료에 있는 종목)만 남기고 주봉 흐름과 4주 주가를 근거로 붙인다. 주가가 같은 쪽으로 움직이면 점수를 더한다.
-  //  돌려주는 값: stocks, sectors, market(점수 순), overseas(해외 종목 흐름 변화 이름), pending(아직 판정 없는 자료뿐)
+  //  국내 종목(주봉 자료에 있는 종목)은 주봉 흐름과 4주 주가를 근거로 붙이고, 주가가 같은 쪽으로 움직이면 점수를 더한다.
+  //  주봉 자료에 없는 종목은 해외 종목으로 따로 둔다. 이름에 영문 티커가 있으면 미국(예: 엔비디아(NVDA)). 주가 근거는 아직 없다.
+  //  돌려주는 값: stocks(국내), us(미국과 해외), sectors, market(점수 순), pending(아직 판정 없는 자료뿐)
   function shiftView(GC, D, stocks) {
     const byName = new Map((D?.stocks || []).map(st => [normName(st.n), st]));
-    const items = [], overseas = [];
+    const items = [];
     const latestOf = arr => arr.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0];
     for (const s of stocks || []) {
       const sh = s.shifts || [];
@@ -320,7 +321,8 @@
       const it = { name: s.name, scope, dir, text: last.t, all: [...new Set(sh.map(x => x.t))].slice(0, 3), channels: chs, chart: [], score: chs.length * 3 + (hyo ? 3 : 0) };
       if (scope === 'stock') {
         const st = byName.get(normName(s.name));
-        if (!st) { overseas.push(s.name); continue; }
+        if (!st) { it.mkt = /\([A-Z][A-Z.]{0,5}\)/.test(s.name) ? '미국' : '해외'; items.push(it); continue; }
+        it.mkt = '국내';
         const a = GC.analyze(st), t = GC.recentStory(a, a.last - GC.RECENT + 1);
         const flow = !!t && t.expiredAt == null && a.above;
         const p = st.p, L = p.length - 1;
@@ -335,8 +337,8 @@
     }
     items.sort((x, y) => y.score - x.score || (y.capJo || 0) - (x.capJo || 0));
     return {
-      stocks: items.filter(x => x.scope === 'stock'), sectors: items.filter(x => x.scope === 'sector'), market: items.filter(x => x.scope === 'market'),
-      overseas: [...new Set(overseas)], pending: (stocks || []).length > 0 && (stocks || []).every(s => !s.signaled),
+      stocks: items.filter(x => x.scope === 'stock' && x.mkt === '국내'), us: items.filter(x => x.scope === 'stock' && x.mkt !== '국내'), sectors: items.filter(x => x.scope === 'sector'), market: items.filter(x => x.scope === 'market'),
+      pending: (stocks || []).length > 0 && (stocks || []).every(s => !s.signaled),
     };
   }
 

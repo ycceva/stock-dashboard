@@ -95,11 +95,13 @@ test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 
   const videos = [
     { channel: '효친클럽', uploaded_at: '2026-12-02T22:00:00Z', stocks: [{ name: '삼성전자', reason: '실적', stance: '긍정' }] },
     { channel: '체슬리TV', uploaded_at: '2026-12-02T23:00:00Z', stocks: [{ name: '삼성전자', reason: '목표주가 상향', stance: '긍정' }, { name: 'SK하이닉스', stance: '중립' }] },
+    { channel: '김열매TV', uploaded_at: '2026-12-02T21:00:00Z', stocks: [{ name: '삼성전자', reason: '뺀 채널', stance: '긍정' }] },
   ];
   const v = DC.channelView(runs, videos);
   assert.equal(v.moods['효친클럽'].text, '조심스러운 낙관'); // 최근 정리의 '새 글 없음'은 건너뜀
   assert.equal(v.moods['삼프로TV'].text, '중립');
-  assert.equal(v.moods['김열매TV'], null);
+  assert.equal(v.moods['한국경제TV'], null);
+  assert.equal(v.moods['김열매TV'], undefined); // 목록에서 뺀 채널
   assert.deepEqual(v.stocks[0], { name: '삼성전자', channels: ['효친클럽', '체슬리TV'], n: 2, reasons: ['실적', '목표주가 상향'], stance: '긍정', last: '2026-12-02T23:00:00Z', shifts: [], scope: 'stock', signaled: false });
   assert.equal(v.gaps.length, 1); // 12/3 00시 ~ 12/8 23시: 노트북 꺼짐
   assert.equal(v.gaps[0].hours, 143);
@@ -236,14 +238,15 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
   const V = DC.channelView([], videos);
   assert.deepEqual(V.stocks.find(s => s.name === '감마').channels, ['삼프로TV', '체슬리TV']); // 묶어 적은 이름도 나눠 셈
   const out = DC.shiftView(ctx.GC, D, V.stocks);
-  assert.deepEqual(out.stocks.map(s => [s.name, s.dir]), [['알파', 'up'], ['감마', 'down']]); // 델타는 단순 언급, 포드는 해외
+  assert.deepEqual(out.stocks.map(s => [s.name, s.dir]), [['알파', 'up'], ['감마', 'down']]); // 델타는 단순 언급, 포드는 해외 종목 칸으로
   assert.equal(out.stocks[0].text, '이익 추정치가 3개월 만에 상향으로 돌아섬'); // 가장 최근 판정
   assert.deepEqual(out.stocks[0].channels, ['체슬리TV', '효친클럽']);
   assert.deepEqual(out.stocks[0].chart, ['주봉 이번 주 돌파', '4주 +203%']);
   assert.deepEqual(out.stocks[1].chart, ['주봉 20주선 아래', '4주 −2.6%']);
   assert.deepEqual(out.sectors.map(s => [s.name, s.dir]), [['메모리 반도체', 'up']]);
   assert.deepEqual(out.market.map(s => s.text), ['외국인 코스피 순매도가 4주 만에 순매수로']);
-  assert.deepEqual(out.overseas, ['포드']);
+  assert.deepEqual(out.us.map(s => [s.name, s.mkt, s.dir]), [['포드', '해외', 'down']]); // 티커 없는 해외 이름
+  assert.deepEqual(out.us[0].chart, []);
   assert.equal(out.pending, false);
   // 판정 칸이 없는 예전 자료뿐이면 pending
   assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '삼프로TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);

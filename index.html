@@ -702,7 +702,7 @@
     .d-stk small { font-size: 11px; color: var(--tx3); }
     .d-stk.up { border-color: rgba(52,211,153,.4); } .d-stk.dn { border-color: rgba(251,113,133,.4); }
 
-    /* 채널 8곳 */
+    /* 채널 6곳 */
     .d-chc .items { display: grid; gap: 8px; margin-top: 8px; }
     .d-it { border-top: 1px solid var(--line); padding-top: 8px; font-size: 12.5px; color: var(--tx2); line-height: 1.5; }
     .d-it a { color: var(--tx); font-weight: 700; text-decoration: none; }
@@ -794,7 +794,7 @@
         <div class="d-logo">KR</div>
         <div>
           <div class="d-bn">주식 대시보드 <span class="d-pill" id="topPill">자료 불러오는 중</span></div>
-          <div class="d-bs">채널 8곳, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
+          <div class="d-bs">채널 6곳, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
         </div>
       </div>
       <div class="d-tbr">
@@ -854,7 +854,7 @@
             <tr id="opG2"><td>2 경기와 밸류에이션</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opFlowRow"><td>3 외국인 수급</td><td colspan="3" class="t3">불러오는 중</td></tr>
             <tr id="opG4"><td>4 종목과 섹터</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
-            <tr id="opChRow"><td>5 채널 8곳</td><td colspan="3" class="t3">불러오는 중</td></tr>
+            <tr id="opChRow"><td>5 채널 6곳</td><td colspan="3" class="t3">불러오는 중</td></tr>
             <tr id="opG6"><td>6 매크로</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
           </table>
           <div class="d-src">수급은 같은 계산을 5거래일 전까지 자료로 다시 돌려 비교합니다. 나머지는 이번 주 의견이 매긴 판정입니다</div>
@@ -867,11 +867,11 @@
       <div class="d-g-2">
         <div class="d-card">
           <div class="d-ct">흐름이 바뀌는 섹터와 종목</div>
-          <div class="d-cs">최근 7일 채널 요약이 인사이트 있는 흐름 변화로 판정한 것만 올립니다. 단순 언급과 하루 등락 소개는 뺍니다. ▲ 좋아지는 쪽, ▼ 나빠지는 쪽. 종목은 국내 상장만, 주봉과 4주 주가를 붙입니다</div>
+          <div class="d-cs">최근 7일 채널 요약이 인사이트 있는 흐름 변화로 판정한 것만 올립니다. 단순 언급과 하루 등락 소개는 뺍니다. ▲ 좋아지는 쪽, ▼ 나빠지는 쪽. 국내 종목은 주봉과 4주 주가를 붙이고, 미국 종목은 티커와 함께 보입니다(미국 주가 자료는 준비 중)</div>
           <div class="d-stocks" id="opStocks"></div>
         </div>
         <div class="d-card">
-          <div class="d-ct">채널 8곳 이번 주 분위기</div>
+          <div class="d-ct">채널 6곳 이번 주 분위기</div>
           <div class="d-cs">채널별 최근 방향과 특이점 종목</div>
           <table class="d-tbl" id="opCh"></table>
         </div>
@@ -1005,8 +1005,8 @@
     <section class="d-page" id="p-stock">
       <div class="d-g-2">
         <div class="d-sk"><div class="d-ct">1. 특이점 알림함 <span class="d-cc t3">(준비 중, 매일 쌓임)</span></div><div class="d-cs">주 1회 점검 사이에 생긴 신호를 놓치지 않게, 생길 때마다 날짜와 함께 쌓습니다. 읽지 않은 수가 맨 위 종 모양에 뜹니다.</div>
-          <ul><li>채널 8곳의 특이점 종목 (하루 5번)</li><li>주봉 골든크로스 새 돌파, 찜 종목 변화 (평일 17시, 금요일 확정)</li><li>시장 트리거: 수급 판정 바뀜, 하이일드 5.2 근접, 원/달러 급변 등 (매일)</li></ul></div>
-        <div class="d-card"><div class="d-ct">2. 흐름이 바뀌는 종목</div><div class="d-cs">최근 7일 채널 요약이 흐름 변화로 판정한 국내 종목. ▲ 좋아지는 쪽, ▼ 나빠지는 쪽</div><div class="d-stocks" id="stOverlap"></div></div>
+          <ul><li>채널 6곳의 특이점 종목 (하루 5번)</li><li>주봉 골든크로스 새 돌파, 찜 종목 변화 (평일 17시, 금요일 확정)</li><li>시장 트리거: 수급 판정 바뀜, 하이일드 5.2 근접, 원/달러 급변 등 (매일)</li></ul></div>
+        <div class="d-card"><div class="d-ct">2. 흐름이 바뀌는 종목</div><div class="d-cs">최근 7일 채널 요약이 흐름 변화로 판정한 국내와 미국 종목. ▲ 좋아지는 쪽, ▼ 나빠지는 쪽</div><div class="d-stocks" id="stOverlap"></div></div>
       </div>
       <div class="d-g-2">
         <div class="d-card">
@@ -1056,7 +1056,7 @@
       </div>
     </section>
 
-    <!-- ───────── 5. 채널 8곳 ───────── -->
+    <!-- ───────── 5. 채널 6곳 ───────── -->
     <section class="d-page" id="p-ch">
       <div class="d-card d-mb" id="chStatus"><div class="rates-msg" style="height:60px">채널 요약 불러오는 중...</div></div>
       <div class="d-card d-mb" id="chFlow" style="display:none"></div>
@@ -2817,19 +2817,19 @@
     const tone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
 
     // ════════════════════════════════════════════════════════
-    //  새 화면 (2026-12 재구성): 대메뉴, 쪽 넘기기, 투자의견, 외국인 수급, 채널 8곳
+    //  새 화면 (2026-12 재구성): 대메뉴, 쪽 넘기기, 투자의견, 외국인 수급, 채널 6곳
     //  계산은 dash-core.js(DashCore)와 flow-core.js(FlowCore). 여기는 화면만 그린다.
     // ════════════════════════════════════════════════════════
     const VIEW = { F: null, prev: null, raw: null, flowErr: null, ch: null, chRuns: [], chVideos: [], chErr: null, chLoaded: false, rates: null, fomc: null, next: null,
       verdicts: {}, ops: [], opv: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 8곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 주간 의견은 월요일과 수요일 21:20, 오늘 업데이트는 매일 아침 8:20.' },
+      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 6곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 주간 의견은 월요일과 수요일 21:20, 오늘 업데이트는 매일 아침 8:20.' },
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '외국인 수급', q: '외국인 돈이 지금 들어오나' },
       stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '어떤 종목과 섹터에 특이점이 생겼나' },
-      ch: { grp: '근거', no: 5, title: '채널 8곳', q: '효친클럽과 유튜브 7곳은 지금 무엇을 말하나, 어디서 겹치나' },
+      ch: { grp: '근거', no: 5, title: '채널 6곳', q: '효친클럽과 유튜브 5곳은 지금 무엇을 말하나, 어디서 겹치나' },
       cal: { grp: '일정', no: 6, title: '연간 캘린더', q: '앞으로 12개월, 판정을 바꿀 일정은 언제인가' },
     };
     const MENU_ORDER = ['op', 'price', 'cycle', 'flow', 'stock', 'ch', 'cal'];
@@ -2887,7 +2887,7 @@
         case 'cycle': return '선행지수, 수출, 심리, 적정 시총';
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'); return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` : '외국인, ETF, 공매도, 환율'; }
         case 'stock': return '특이점, 골든크로스, 내 메모';
-        case 'ch': return '효친클럽과 유튜브 7곳';
+        case 'ch': return '효친클럽과 유튜브 5곳';
         case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
       }
       return '';
@@ -3380,12 +3380,12 @@
         `<td class="${P?.state && P.state !== F.state ? STATE_TONE[F.state] : 't3'}">${!P?.state ? '–' : P.state === F.state ? '그대로' : '바뀜'}</td>`;
     }
 
-    // ── 5. 채널 8곳 (Supabase yt_runs, yt_videos. 예약 작업이 정리할 때마다 씀) ──
+    // ── 5. 채널 6곳 (Supabase yt_runs, yt_videos. 예약 작업이 정리할 때마다 씀) ──
     const CH_INFO = {
       '효친클럽': ['텔레그램, 가장 중요', '대표 의견과 질문, 공지, 모닝효와 나잇효 요약. 글에 걸린 유튜브 라이브는 자막 전체로 자세히. 네이버 프리미엄 링크는 제목과 미리보기만'],
       '삼프로TV': ['아침 방송만', '[글로벌 인터뷰], [뉴스3], [마켓 인사이드]까지'],
       '체슬리TV': ['모닝브리프와 보고서 토론', '다룬 증권사 보고서마다 증권사, 연구원, 핵심 주장과 숫자, 출연자들의 동의와 반박'],
-      '엔지니어TV': ['', ''], '깨비증권 마블TV': ['KB증권', ''], '김열매TV': ['', ''],
+      '깨비증권 마블TV': ['KB증권', ''],
       '한국경제TV': ['당잠사, 윤지호만', '당잠사 새벽 라이브 다시보기와 윤지호 출연 방송만'],
       '메리츠증권': ['리서치', '연구원 전망과 산업 분석만'],
     };
@@ -3394,7 +3394,7 @@
     // 흐름 변화 한 줄: ▲ 좋아지는 쪽, ▼ 나빠지는 쪽, 무엇이 어떻게 바뀌나, 출처 채널과 주봉, 4주 주가
     const shiftHtml = (items, max) => items.slice(0, max).map(x =>
       `<div class="d-pick" title="${escAttr((x.all || []).join(' / '))}"><b><span class="${x.dir === 'down' ? 'dn' : 'up'}">${x.dir === 'down' ? '▼' : '▲'}</span> ${esc(x.name)}</b>` +
-      (x.scope !== 'stock' ? `<span class="vchip sm ph">${x.scope === 'market' ? '시장' : '업종'}</span> ` : '') +
+      (x.scope !== 'stock' ? `<span class="vchip sm ph">${x.scope === 'market' ? '시장' : '업종'}</span> ` : x.mkt && x.mkt !== '국내' ? `<span class="vchip sm info">${esc(x.mkt)}</span> ` : '') +
       `${esc(x.text)}<small>${esc([x.channels.join(', '), ...x.chart].filter(Boolean).join(', '))}</small></div>`).join('');
     const stockChips = (list, max) => list.slice(0, max).map(s =>
       `<span class="d-stk ${stanceTone(s.stance)}" title="${escAttr((s.reasons || []).join(' / '))}">${esc(s.name)}<small>${s.n}곳${s.n > 1 ? ': ' + esc(s.channels.join(', ')) : ', ' + esc(s.channels[0])}</small></span>`).join('');
@@ -3476,14 +3476,14 @@
         const el = document.getElementById(id);
         if (el) el.innerHTML = html || `<span class="t3" style="font-size:12.5px">${wait || emptyMsg}</span>`;
       };
-      // 특이점 = 채널 요약이 판정한 흐름 변화(dash-core.js shiftView). 종목은 주봉 자료로 국내 상장인지 가린다
+      // 특이점 = 채널 요약이 판정한 흐름 변화(dash-core.js shiftView). 주봉 자료에 있으면 국내, 없으면 미국과 해외
       const D = VIEW.gcData, noGc = VIEW.gcErr ? '주봉 자료를 못 불러와 판단 보류' : '주봉 자료 불러오는 중';
       const S = D ? DashCore.shiftView(GC, D, week) : null, S24 = D ? DashCore.shiftView(GC, D, recent) : null;
       const pend = S?.pending ? '흐름 변화 판정이 붙은 채널 정리부터 채워집니다' : '';
       const byScore = arr => arr.slice().sort((a, b) => b.score - a.score);
-      put('opNewStocks', S24 ? shiftHtml(byScore([...S24.market, ...S24.sectors, ...S24.stocks]), 6) : '', S24 ? (pend || '최근 24시간 새 흐름 변화 없음') : noGc);
-      put('opStocks', S ? shiftHtml(byScore([...S.sectors, ...S.stocks]), 10) : '', S ? (pend || '최근 7일 흐름 변화로 판정된 업종과 종목 없음') : noGc);
-      put('stOverlap', S ? shiftHtml(S.stocks, 14) : '', S ? (pend || '흐름 변화로 판정된 국내 종목 없음') : noGc);
+      put('opNewStocks', S24 ? shiftHtml(byScore([...S24.market, ...S24.sectors, ...S24.stocks, ...S24.us]), 6) : '', S24 ? (pend || '최근 24시간 새 흐름 변화 없음') : noGc);
+      put('opStocks', S ? shiftHtml(byScore([...S.sectors, ...S.stocks, ...S.us]), 12) : '', S ? (pend || '최근 7일 흐름 변화로 판정된 업종과 종목 없음') : noGc);
+      put('stOverlap', S ? shiftHtml(byScore([...S.stocks, ...S.us]), 16) : '', S ? (pend || '흐름 변화로 판정된 종목 없음') : noGc);
       put('stTop', S ? shiftHtml([...S.market, ...S.sectors], 12) : '', S ? (pend || '업종과 시장의 흐름 변화 없음') : noGc);
       renderGrades();
     }
@@ -3511,7 +3511,7 @@
       put('opG4', '4', '4 종목과 섹터', wait);
       const V = VIEW.ch;
       put('opG6', '6', '6 매크로', wait);
-      put('opChRow', '5', '5 채널 8곳', V?.latest ? `${esc(V.latest.slot || '')} 정리까지, 최근 7일 두 채널 이상 겹친 종목 ${V.stocks.filter(s => s.n >= 2).length}개` : '첫 정리 대기');
+      put('opChRow', '5', '5 채널 6곳', V?.latest ? `${esc(V.latest.slot || '')} 정리까지, 최근 7일 두 채널 이상 겹친 종목 ${V.stocks.filter(s => s.n >= 2).length}개` : '첫 정리 대기');
     }
 
     // ── 투자의견 (Supabase market_opinions. 예약 '주식채널 요약'이 정리 직후 씀) ──
@@ -3811,13 +3811,13 @@
       const L = V.latest, dayAgo = Date.now() - 86400e3;
       const recent = DashCore.channelView([], VIEW.chVideos.filter(v => Date.parse(v.uploaded_at || v.created_at) >= dayAgo)).stocks;
       const S = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, V.stocks) : null, S24 = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, recent) : null;
-      const slim = x => ({ name: x.name, dir: x.dir, text: x.text, all: x.all, channels: x.channels, chart: x.chart.length ? x.chart : undefined });
+      const slim = x => ({ name: x.name, mkt: x.mkt, dir: x.dir, text: x.text, all: x.all, channels: x.channels, chart: x.chart.length ? x.chart : undefined });
       return {
         latestRun: L ? { slot: L.slot, runAt: L.run_at, windowStart: L.window_start, windowEnd: L.window_end, missedHours: L.missed_hours, videos: L.video_count } : null,
         moods: Object.fromEntries(DashCore.CHANNELS.map(c => [c, V.moods[c]?.text || null])),
-        shifts: S ? { pending: S.pending, market: S.market.slice(0, 8).map(slim), sectors: S.sectors.slice(0, 10).map(slim), stocks: S.stocks.slice(0, 12).map(slim) } : null,
-        shifts24h: S24 ? [...S24.market, ...S24.sectors, ...S24.stocks].slice(0, 10).map(slim) : null,
-        shiftRule: '채널 요약이 흐름 변화(signal shift)로 판정한 것만. dir up은 좋아지는 쪽, down은 나빠지는 쪽. 종목은 국내 상장만, chart는 주봉과 4주 주가. 단순 언급은 판단에 쓰지 않는다. 투자의견 picks는 dir up인 stocks와 sectors에서만, down은 risks와 changes에',
+        shifts: S ? { pending: S.pending, market: S.market.slice(0, 8).map(slim), sectors: S.sectors.slice(0, 10).map(slim), stocks: S.stocks.slice(0, 12).map(slim), us: S.us.slice(0, 10).map(slim) } : null,
+        shifts24h: S24 ? [...S24.market, ...S24.sectors, ...S24.stocks, ...S24.us].slice(0, 12).map(slim) : null,
+        shiftRule: '채널 요약이 흐름 변화(signal shift)로 판정한 것만. dir up은 좋아지는 쪽, down은 나빠지는 쪽. stocks는 국내(chart는 주봉과 4주 주가), us는 미국과 해외(주가 자료 아직 없음, 사용자는 미국 주식도 투자함). 단순 언급은 판단에 쓰지 않는다. 투자의견 picks는 dir up인 stocks와 sectors에서만, down은 risks와 changes에',
         gaps: V.gaps.slice(-3),
         note: '요약 원문은 DB yt_runs, yt_videos. 효친클럽이 가장 중요',
       };
