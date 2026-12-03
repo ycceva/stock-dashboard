@@ -141,6 +141,8 @@
   }
 
   // ── 채널 8곳 ───────────────────────────────────────
+  // 채널이 한 칸에 묶어 적은 이름(예: 삼성전자·SK하이닉스)을 종목 하나씩으로 나눈다
+  const splitNames = s => String(s || '').split(/[·,/、]|\s+및\s+/).map(x => x.trim()).filter(Boolean);
   const CHANNELS = ['효친클럽', '삼프로TV', '체슬리TV', '엔지니어TV', '깨비증권 마블TV', '김열매TV', '한국경제TV', '메리츠증권'];
   const NONE = /새 (영상|글) 없음|컴퓨터 꺼짐/;
   // runs: yt_runs(최근 것부터), videos: yt_videos(최근 것부터)
@@ -155,11 +157,12 @@
     // 여러 채널에서 겹친 종목: 이름으로 묶어 언급 채널 수가 많은 순
     const map = new Map();
     for (const v of videos) {
-      for (const s of v.stocks || []) {
-        const name = String(s.name || '').trim();
-        if (!name) continue;
-        const e = map.get(name) || { name, channels: new Set(), reasons: [], stances: {}, last: v.uploaded_at || '' };
+      for (const s of v.stocks || []) for (const name of splitNames(s.name)) {
+        const e = map.get(name) || { name, channels: new Set(), reasons: [], stances: {}, last: v.uploaded_at || '', shifts: [], scope: '', signaled: false };
         e.channels.add(v.channel);
+        if (s.signal) e.signaled = true;
+        if (s.scope) e.scope = s.scope;
+        if (s.signal === 'shift') e.shifts.push({ ch: v.channel, dir: s.dir === 'down' ? 'down' : 'up', t: String(s.shift || s.reason || '').trim(), at: v.uploaded_at || '' });
         if (s.reason && e.reasons.length < 3) e.reasons.push(s.reason);
         if (s.stance) e.stances[s.stance] = (e.stances[s.stance] || 0) + 1;
         if ((v.uploaded_at || '') > e.last) e.last = v.uploaded_at;
@@ -169,6 +172,7 @@
     const stocks = [...map.values()].map(e => ({
       name: e.name, channels: [...e.channels], n: e.channels.size, reasons: e.reasons,
       stance: Object.entries(e.stances).sort((a, b) => b[1] - a[1])[0]?.[0] || '', last: e.last,
+      shifts: e.shifts, scope: e.scope || 'stock', signaled: e.signaled,
     })).sort((a, b) => b.n - a.n || b.last.localeCompare(a.last));
     // 요약 없는 기간: 앞 정리 구간 끝과 다음 정리 구간 시작 사이가 6시간 넘게 빈 곳
     const asc = [...runs].filter(r => r.window_start && r.window_end).sort((a, b) => a.run_at.localeCompare(b.run_at));
@@ -298,6 +302,91 @@
     };
   }
 
+  // 특이점 = 인사이트 있는 흐름 변화. 요약 단계가 언급마다 signal(shift 흐름 변화, mention 단순 언급), scope(stock 종목, sector 업종, market 시장),
+  //  dir(up 좋아지는 쪽, down 나빠지는 쪽), shift(무엇이 어떻게 바뀌나와 근거)를 적는다. 단순 언급은 몇 곳에서 나와도 뺀다.
+  //  종목은 국내 상장(주봉 자료에 있는 종목)만 남기고 주봉 흐름과 4주 주가를 근거로 붙인다. 주가가 같은 쪽으로 움직이면 점수를 더한다.
+  //  돌려주는 값: stocks, sectors, market(점수 순), overseas(해외 종목 흐름 변화 이름), pending(아직 판정 없는 자료뿐)
+  function shiftView(GC, D, stocks) {
+    const byName = new Map((D?.stocks || []).map(st => [normName(st.n), st]));
+    const items = [], overseas = [];
+    const latestOf = arr => arr.slice().sort((x, y) => String(y.at).localeCompare(String(x.at)))[0];
+    for (const s of stocks || []) {
+      const sh = s.shifts || [];
+      if (!sh.length) continue;
+      const scope = ['sector', 'market'].includes(s.scope) ? s.scope : 'stock';
+      const last = latestOf(sh), chs = [...new Set(sh.map(x => x.ch))], hyo = chs.includes('효친클럽');
+      const downs = sh.filter(x => x.dir === 'down').length, ups = sh.length - downs;
+      const dir = ups === downs ? last.dir : ups > downs ? 'up' : 'down';
+      const it = { name: s.name, scope, dir, text: last.t, all: [...new Set(sh.map(x => x.t))].slice(0, 3), channels: chs, chart: [], score: chs.length * 3 + (hyo ? 3 : 0) };
+      if (scope === 'stock') {
+        const st = byName.get(normName(s.name));
+        if (!st) { overseas.push(s.name); continue; }
+        const a = GC.analyze(st), t = GC.recentStory(a, a.last - GC.RECENT + 1);
+        const flow = !!t && t.expiredAt == null && a.above;
+        const p = st.p, L = p.length - 1;
+        const m4 = L >= 4 && p[L - 4] && p[L] ? Math.round((p[L] / p[L - 4] - 1) * 1000) / 10 : null;
+        it.chart.push(flow ? '주봉 ' + String(GC.stateLabel(t)).replace(/ · /g, ', ') : a.above ? '주봉 20주선 위' : '주봉 20주선 아래');
+        if (m4 != null) it.chart.push(`4주 ${m4 > 0 ? '+' : m4 < 0 ? '−' : ''}${Math.abs(m4)}%`);
+        it.capJo = Math.round(st.cap / 1e3) / 10; it.m4 = m4; it.flow = flow;
+        // 주가가 판정과 같은 쪽으로 움직이면 확인된 변화
+        it.score += dir === 'up' ? (flow ? 2 : 0) + (m4 > 0 ? 1 : 0) : (!a.above ? 2 : 0) + (m4 < 0 ? 1 : 0);
+      }
+      items.push(it);
+    }
+    items.sort((x, y) => y.score - x.score || (y.capJo || 0) - (x.capJo || 0));
+    return {
+      stocks: items.filter(x => x.scope === 'stock'), sectors: items.filter(x => x.scope === 'sector'), market: items.filter(x => x.scope === 'market'),
+      overseas: [...new Set(overseas)], pending: (stocks || []).length > 0 && (stocks || []).every(s => !s.signaled),
+    };
+  }
+
+  // ── 차트 판정 칩: 규칙으로 계산한 [글, 색, 근거] ──
+  const sg = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d);
+  // 금리와 신용: 하이일드 5.2%p 이상 경고, 미국 장단기 역전 경계, 하이일드 4.5%p 이상 주의
+  function verdictRates(usSpread, hy) {
+    if (usSpread == null && hy == null) return null;
+    const why = [usSpread != null ? `미국 10년−3개월 ${sg(usSpread, 2)}%p` : '', hy != null ? `하이일드 ${hy.toFixed(2)}%p` : ''].filter(Boolean).join(', ');
+    if (hy != null && hy >= 5.2) return ['신용 경고', 'dn', why];
+    if (usSpread != null && usSpread < 0) return ['장단기 역전', 'dn', why];
+    if (hy != null && hy >= 4.5) return ['신용 주의', 'mid', why];
+    return ['안정', 'up', why];
+  }
+  // 선행지수: 3개월 전보다 0.2 넘게 오르면 확장이나 회복, 0.2 넘게 내리면 정점 통과나 수축, 100선 기준
+  function verdictCycle(pts) {
+    if (!pts || pts.length < 4) return null;
+    const n = pts.length, now = pts[n - 1][1], d3 = now - pts[n - 4][1];
+    const why = `${pts[n - 1][0].slice(0, 7)} ${now.toFixed(1)}, 3개월 ${sg(d3)}`;
+    if (d3 >= 0.2) return [now >= 100 ? '확장 지속' : '회복 중', 'up', why];
+    if (d3 <= -0.2) return [now >= 100 ? '정점 통과' : '수축 중', 'dn', why];
+    return ['횡보', 'mid', why];
+  }
+  // 일평균 수출: 최근 달이 전년 같은 달보다 3% 넘게 많으면 증가, 3% 넘게 적으면 감소
+  function verdictExport(pts) {
+    if (!pts?.length) return null;
+    const [d, v] = pts[pts.length - 1];
+    const prev = pts.find(x => x[0].slice(0, 7) === `${+d.slice(0, 4) - 1}${d.slice(4, 7)}`);
+    if (!prev || !prev[1]) return null;
+    const yoy = (v / prev[1] - 1) * 100;
+    const why = `${d.slice(0, 7)} 일평균 ${v.toFixed(1)}억$, 전년 같은 달 ${sg(yoy)}%`;
+    return yoy >= 3 ? ['증가', 'up', why] : yoy <= -3 ? ['감소', 'dn', why] : ['보합', 'mid', why];
+  }
+  // 뉴스심리: 3개월 평균이 100 위면 낙관, 한 달 새 0.5 넘게 내리면 약해짐
+  function verdictNews(ma, maAgo) {
+    if (ma == null) return null;
+    const d = maAgo == null ? 0 : ma - maAgo;
+    const why = `3개월 평균 ${ma.toFixed(1)}, 한 달 ${sg(d)}`;
+    if (ma >= 100) return d >= -0.5 ? ['낙관', 'up', why] : ['낙관 약해짐', 'mid', why];
+    return d > 0.5 ? ['비관 누그러짐', 'mid', why] : ['비관', 'dn', why];
+  }
+  // 적정 시총: 기준별 괴리 평균이 +15% 이상이면 추세보다 비쌈, −10% 이하면 쌈
+  function verdictValuation(gaps) {
+    const g = (gaps || []).filter(x => x != null && isFinite(x));
+    if (!g.length) return null;
+    const avg = g.reduce((a, b) => a + b, 0) / g.length;
+    const why = `기준 ${g.length}개 평균, 시총이 적정보다 ${sg(avg, 0)}%`;
+    return avg >= 15 ? ['추세보다 비쌈', 'dn', why] : avg <= -10 ? ['추세보다 쌈', 'up', why] : ['추세 수준', 'mid', why];
+  }
+
   // 차트 자료 끝에서 값이 있는 n개 [날짜, 값(소수 둘째 자리)]
   const r2 = v => (v == null || !isFinite(v) ? null : Math.round(v * 100) / 100);
   function lastPts(dates, values, n) {
@@ -307,7 +396,8 @@
   }
 
   const api = { cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
-    kst, weekMonday, isWeekday, opinionsView, sinceMove, picksMove, gcSummary, lastPts, r2 };
+    kst, weekMonday, isWeekday, opinionsView, sinceMove, picksMove, gcSummary, shiftView, splitNames, lastPts, r2,
+    verdictRates, verdictCycle, verdictExport, verdictNews, verdictValuation };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DashCore = api;
 })(this);
