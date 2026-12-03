@@ -196,16 +196,16 @@
   const isWeekday = key => { const w = dowOf(key); return w >= 1 && w <= 5; };
 
   // rows: market_opinions 줄들(순서 무관), todayKey: 오늘(한국 날짜)
-  //  week: 이번 주 의견. 아직 없으면 가장 최근 주간 의견(current false). prevWeek: 그 앞 주간 의견
+  //  week: 가장 최근 주간 의견(월요일, 수요일에 씀). 이번 주(월요일 이후)에 쓴 것이면 current true. prevWeek: 그 앞 주간 의견
   //  today: 오늘 업데이트. 아직 없으면 가장 최근 것(current false)
   //  history: 최근 maxDays일, 날짜 내림차순 [{date, items, missing, missingWeek}]
-  //    missing: 첫 의견 뒤 지난 평일인데 오늘 업데이트가 없음. missingWeek: 지난 주 월요일인데 그 주 의견이 없음
+  //    missing: 첫 의견 뒤 지난 날인데 오늘 업데이트가 없음(매일 씀). missingWeek: 지난 주 월요일인데 그 주 의견이 없음
   //  reviews: 주간 의견 id → 다음 주간 의견이 쓴 돌아보기 {by, hit, miss}
   function opinionsView(rows, todayKey, maxDays = 21) {
     const sorted = [...(rows || [])].sort((a, b) => b.for_date.localeCompare(a.for_date) || String(b.written_at || '').localeCompare(String(a.written_at || '')));
     const weeklies = sorted.filter(r => r.kind === 'weekly'), dailies = sorted.filter(r => r.kind === 'daily');
     const mon = weekMonday(todayKey);
-    const wi = weeklies.findIndex(r => r.for_date <= mon);
+    const wi = weeklies.findIndex(r => r.for_date <= todayKey);
     const di = dailies.findIndex(r => r.for_date <= todayKey);
     const reviews = {};
     for (let i = 1; i < weeklies.length; i++) {
@@ -222,14 +222,14 @@
       const stop = cut > first ? cut : first;
       for (let d = todayKey; d >= stop; d = addDays(d, -1)) {
         const items = (byDate.get(d) || []).slice().sort((a, b) => (a.kind === 'weekly' ? 0 : 1) - (b.kind === 'weekly' ? 0 : 1));
-        const missing = d < todayKey && isWeekday(d) && !items.some(r => r.kind === 'daily');
+        const missing = d < todayKey && !items.some(r => r.kind === 'daily');
         const missingWeek = dowOf(d) === 1 && d < mon && !items.some(r => r.kind === 'weekly');
         if (items.length || missing || missingWeek) history.push({ date: d, items, missing, missingWeek });
       }
       older = sorted.filter(r => r.for_date < stop).length;
     }
     return {
-      week: wi >= 0 ? { row: weeklies[wi], current: weeklies[wi].for_date === mon } : null,
+      week: wi >= 0 ? { row: weeklies[wi], current: weeklies[wi].for_date >= mon } : null,
       prevWeek: wi >= 0 ? weeklies[wi + 1] || null : null,
       today: di >= 0 ? { row: dailies[di], current: dailies[di].for_date === todayKey } : null,
       history, older, reviews, monday: mon,

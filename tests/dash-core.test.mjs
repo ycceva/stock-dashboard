@@ -132,7 +132,8 @@ test('opinionsView: 이번 주 의견, 오늘 업데이트, 의견 없는 날, �
   assert.equal(v.today.row.id, 5);
   assert.equal(v.today.current, true);
   assert.deepEqual(v.reviews[1], { by: '2026-12-07', hit: '반도체 강세 맞음', miss: '환율 급등 놓침' });
-  assert.deepEqual(v.history.map(h => h.date), ['2026-12-10', '2026-12-09', '2026-12-08', '2026-12-07', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01', '2026-11-30']);
+  assert.deepEqual(v.history.map(h => h.date), ['2026-12-10', '2026-12-09', '2026-12-08', '2026-12-07', '2026-12-06', '2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01', '2026-11-30']);
+  assert.equal(v.history[4].missing, true); // 오늘 업데이트는 주말에도 씀
   assert.equal(v.history[1].missing, true); // 12/9 수요일 오늘 업데이트 없음
   assert.deepEqual(v.history[3].items.map(r => r.id), [2, 3]); // 같은 날은 이번 주 의견 먼저
   assert.equal(v.history[0].missing, false); // 오늘은 없음 표시 안 함
@@ -142,6 +143,15 @@ test('opinionsView: 이번 주 의견, 오늘 업데이트, 의견 없는 날, �
   assert.equal(m.week.current, false);
   assert.equal(m.today.row.id, 5);
   assert.equal(m.today.current, false);
+  // 수요일 주간 의견: 그날부터 최신 주간 의견, 직전 의견은 월요일 것
+  const wed = [...rows, { id: 7, kind: 'weekly', for_date: '2026-12-09', written_at: '2026-12-09T12:20:00Z', body: { review: { hit: '월 조건 유지', miss: '' } } }];
+  const w = DC.opinionsView(wed, '2026-12-10');
+  assert.equal(w.week.row.id, 7);
+  assert.equal(w.week.current, true);
+  assert.equal(w.prevWeek.id, 2);
+  assert.equal(w.reviews[2].by, '2026-12-09');
+  assert.equal(DC.opinionsView(wed, '2026-12-08').week.row.id, 2); // 수요일 전에는 월요일 의견
+  assert.equal(DC.opinionsView(wed, '2026-12-14').week.current, false); // 다음 주 월요일 아침
   // 의견이 없으면 빈 목록
   assert.deepEqual(DC.opinionsView([], '2026-12-10').history, []);
 });
