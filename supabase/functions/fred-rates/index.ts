@@ -1,6 +1,9 @@
 // FRED 미국 국채 금리(10년·2년·3개월)를 대시보드에 넘겨주는 함수.
 // 본문에 lead: true를 주면 OECD 경기선행지수(미국·한국, 월별)와 S&P500(일별, FRED에는 최근 10년치만 있다)을 준다.
 // risk: true를 주면 하이일드 스프레드·하이일드 금리(최근 3년치만 있다)·10년물·달러 인덱스(일별, 2006년~)를 준다.
+// price: true를 주면 1번 물가 칸의 월별 자료(CPI, PCE와 근원, 시간당 임금, 미시간대 기대인플레, 2000년~)와
+//   다음 발표일(CPI, PCE, 고용보고서, 미시간대)을 준다.
+// macro: true를 주면 1번 칸의 일별 자료(2년물, 10년물, 기준금리 범위, 5Y5Y와 10년 기대인플레, WTI, 달러 인덱스, 엔/달러, 최근 3년)를 준다.
 // FRED는 브라우저 직접 호출(CORS)을 막고, API 키를 공개 페이지에 둘 수 없어서 여기서 대신 받아온다.
 // 키는 Supabase 함수 비밀값 FRED_API_KEY에 둔다. 로그인한 사용자만 부를 수 있다.
 // (verify_jwt는 페이지에 공개된 anon 키도 통과시키므로 사용자 세션을 따로 확인한다)
@@ -21,6 +24,32 @@ const RISK: Record<string, string> = {
   DOLLAR: "DTWEXBGS", // 광의 달러 인덱스(교역 상대국 통화 대비, 2006=100)
 };
 const RISK_START = "2006-01-01";
+// 물가(월별, 지수 수준이라 전년비는 화면에서 계산한다)
+const PRICE: Record<string, string> = {
+  CPI: "CPIAUCSL", // 소비자물가(계절조정)
+  CORECPI: "CPILFESL", // 근원 소비자물가(식품과 에너지 제외)
+  PCE: "PCEPI", // 개인소비지출 물가
+  COREPCE: "PCEPILFE", // 근원 PCE(연준 목표 기준)
+  AHE: "CES0500000003", // 민간 시간당 평균 임금(달러)
+  MICH: "MICH", // 미시간대 1년 기대인플레(%, FRED에는 한 달 늦게 올라온다)
+};
+const PRICE_START = "2000-01-01";
+// 다음 발표일을 볼 FRED 발표 번호
+const RELEASES: Record<string, number> = { CPI: 10, PCE: 54, JOBS: 50, MICH: 91 };
+// 금리 경로, 기대인플레, 유가, 달러(일별)
+const MACRO: Record<string, string> = {
+  DGS2: "DGS2",
+  DGS10: "DGS10",
+  FEDU: "DFEDTARU", // 기준금리 범위 상단
+  FEDL: "DFEDTARL", // 기준금리 범위 하단
+  B5Y5Y: "T5YIFR", // 5년 뒤 5년 기대인플레(국채와 물가연동채 차이)
+  BEI10: "T10YIE", // 10년 기대인플레(BEI)
+  WTI: "DCOILWTICO", // 서부텍사스유(달러/배럴)
+  DOLLAR: "DTWEXBGS", // 광의 달러 인덱스(연준, 교역 상대국 통화 대비)
+  JPY: "DEXJPUS", // 엔/달러(1달러당 엔)
+};
+// 화면은 최근 2년만 그리고 1년 범위를 계산하므로 3년치면 된다
+const macroStart = () => new Date(Date.now() - 3 * 365 * 86400000).toISOString().slice(0, 10);
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -46,6 +75,29 @@ async function fetchSeries(id: string, key: string, start?: string) {
   );
 }
 
+// 오늘 이후 가장 가까운 발표일(없으면 null). 못 받아도 자료는 그대로 준다.
+async function nextRelease(id: number, key: string) {
+  const today = new Date().toISOString().slice(0, 10);
+  const url = new URL("https://api.stlouisfed.org/fred/release/dates");
+  url.searchParams.set("release_id", String(id));
+  url.searchParams.set("api_key", key);
+  url.searchParams.set("file_type", "json");
+  url.searchParams.set("realtime_start", today);
+  url.searchParams.set("realtime_end", "9999-12-31");
+  url.searchParams.set("include_release_dates_with_no_data", "true");
+  url.searchParams.set("sort_order", "asc");
+  url.searchParams.set("limit", "5");
+  try {
+    const res = await fetch(url);
+    if (!res.ok) return null;
+    const json = await res.json();
+    const d = (json.release_dates as { date: string }[]).map((x) => x.date).find((x) => x >= today);
+    return d ?? null;
+  } catch {
+    return null;
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
@@ -64,12 +116,19 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("FRED_API_KEY")?.trim().replace(/^["']|["']$/g, "");
     if (!key) throw new Error("FRED_API_KEY 비밀값이 없습니다");
     const body = await req.json().catch(() => ({}));
-    const risk = body?.risk === true;
-    const start = /^\d{4}-\d{2}-\d{2}$/.test(body?.start ?? "") ? body.start : risk ? RISK_START : undefined;
-    const table = body?.lead === true ? LEAD : risk ? RISK : RATES;
+    const risk = body?.risk === true, price = body?.price === true, macro = body?.macro === true;
+    const start = /^\d{4}-\d{2}-\d{2}$/.test(body?.start ?? "")
+      ? body.start
+      : risk ? RISK_START : price ? PRICE_START : macro ? macroStart() : undefined;
+    const table = body?.lead === true ? LEAD : risk ? RISK : price ? PRICE : macro ? MACRO : RATES;
     const ids = Object.keys(table);
 
-    const all = await Promise.all(ids.map((id) => fetchSeries(table[id], key, start)));
+    const [all, rel] = await Promise.all([
+      Promise.all(ids.map((id) => fetchSeries(table[id], key, start))),
+      price
+        ? Promise.all(Object.entries(RELEASES).map(async ([k, n]) => [k, await nextRelease(n, key)] as const))
+        : Promise.resolve(null),
+    ]);
 
     // 날짜를 하나로 맞춘 표: dates[i]일 때 각 금리 값
     const dates = [...new Set(all.flatMap((s) => s.map(([d]) => d)))].sort();
@@ -81,7 +140,9 @@ Deno.serve(async (req) => {
       series[id] = arr;
     });
 
-    return new Response(JSON.stringify({ dates, series }), {
+    const out: Record<string, unknown> = { dates, series };
+    if (rel) out.releases = Object.fromEntries(rel);
+    return new Response(JSON.stringify(out), {
       headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" },
     });
   } catch (e) {
