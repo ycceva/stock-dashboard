@@ -73,17 +73,25 @@
     return { dates, values, extra };
   }
 
-  // 펀드 순유입(달러): 주식 수와 NAV가 다 있는 날끼리 앞날과의 주식 수 차이 × 그날 NAV × 한국 비중
-  function fundFlows(data, names, weights) {
+  // 펀드 순유입(달러): 주식 수와 NAV가 다 있는 날끼리 앞날과의 주식 수 차이 × 그날 NAV × 그날 한국 비중
+  //  한국 비중은 오늘 값만 공개된다. 과거 비중은 상대 성과로 거꾸로 추정한다:
+  //  그날 비중 = 오늘 비중 × (EWY NAV 그날/오늘) ÷ (그 펀드 NAV 그날/오늘). 한국이 신흥국보다 더 오르면 비중이 커진 만큼.
+  //  MSCI 분기 조정은 반영하지 못한다. EWY는 한국 100%라 그대로.
+  function fundFlows(data, names, weights, anchor = 'EWY') {
     const byDate = new Map();
+    const lastOf = id => { const a = data.series[id] || []; for (let i = a.length - 1; i >= 0; i--) if (a[i] != null) return a[i]; return null; };
+    const ankNav = data.series[anchor + '_NAV'] || [], ankLast = lastOf(anchor + '_NAV');
     for (const n of names) {
       const w = weights[n];
       if (!w) continue;
-      let prev = null;
+      const navLast = lastOf(n + '_NAV'), drift = n !== anchor && ankLast && navLast;
+      let prev = null, ank = null;
       data.dates.forEach((d, i) => {
+        if (ankNav[i] != null) ank = ankNav[i];
         const s = data.series[n + '_SH']?.[i], nav = data.series[n + '_NAV']?.[i];
         if (s == null || nav == null) return;
-        if (prev != null) byDate.set(d, (byDate.get(d) || 0) + (s - prev) * nav * w);
+        const wd = drift && ank ? w * (ank / ankLast) / (nav / navLast) : w;
+        if (prev != null) byDate.set(d, (byDate.get(d) || 0) + (s - prev) * nav * wd);
         prev = s;
       });
     }
