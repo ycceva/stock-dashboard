@@ -12,7 +12,7 @@ KRX 정보데이터시스템에 로그인해서(저장소 비밀값 KRX_ID, KRX_
 
 공개 저장소라 실행 기록이 공개되므로 아이디·비밀번호·쿠키는 출력하지 않는다.
 로그인 순서는 pykrx(pykrx/website/comm/auth.py)와 같다. 파이썬 기본 기능만 쓴다.
-평일 매일 저녁(한국 18:30) 깃허브 Actions가 자동 실행(.github/workflows/krx-short.yml).
+평일 저녁(한국 18:37, 21:07, 다음 날 07:07) 깃허브 Actions가 자동 실행(.github/workflows/krx-short.yml).
 
 실행: KRX_ID=... KRX_PW=... DATA_GO_KR_KEY=... python3 scanner/scan_short.py
 """

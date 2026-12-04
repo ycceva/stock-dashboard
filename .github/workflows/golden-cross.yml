@@ -1,15 +1,20 @@
-# 평일 매일 장 마감 뒤(한국 시간 17:00) 전 종목 주봉을 다시 받아 data/weekly.json을 갱신한다.
+# 평일 매일 장 마감 뒤(한국 시간 17:07, 빠질 때 대비 20:13에 한 번 더) 전 종목 주봉을 다시 받아 data/weekly.json을 갱신한다.
 # 월~목은 진행 중인 주봉이라 화면에 '잠정'으로, 금요일 결과가 확정.
 # 깃허브 Actions 화면에서 "Run workflow"를 누르면 언제든 바로 돌릴 수 있다.
 name: 주봉 골든크로스 스캔
 
 on:
   schedule:
-    - cron: "0 8 * * 1-5"   # UTC 08:00 = 한국 17:00, 월~금
+    # 깃허브 예약은 붐비면 늦거나 빠진다(17시 예약이 2~10시간 늦게 돌았음). 정각을 피하고 저녁에 한 번 더 둔다.
+    - cron: "7 8 * * 1-5"    # UTC 08:07 = 한국 17:07 월~금
+    - cron: "13 11 * * 1-5"  # UTC 11:13 = 한국 20:13 월~금
   workflow_dispatch:
 
 permissions:
   contents: write
+
+concurrency:
+  group: golden-cross
 
 jobs:
   scan:
@@ -25,5 +30,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/weekly.json
-          git diff --cached --quiet || git commit -m "주봉 골든크로스 스캔 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git diff --cached --quiet && exit 0
+          git commit -m "주봉 골든크로스 스캔 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git pull --rebase
           git push
