@@ -44,10 +44,18 @@ def val(s):
 
 
 def fetch(s, e):
-    data = {"bld": BLD, "indIdx": "1", "indIdx2": "001", "strtDd": s.strftime("%Y%m%d"), "endDd": e.strftime("%Y%m%d"),
-            "locale": "ko_KR", "share": "1", "money": "1", "csvxls_isNo": "false"}
-    body = json.loads(req(JSON_URL, data, referer=REFERER, ajax=True))
+    data = {"bld": BLD, "searchType": "P", "indIdx": "1", "indIdx2": "001", "strtDd": s.strftime("%Y%m%d"),
+            "endDd": e.strftime("%Y%m%d"), "locale": "ko_KR", "share": "1", "money": "1", "csvxls_isNo": "false"}
+    text = req(JSON_URL, data, referer=REFERER, ajax=True)
+    try:
+        body = json.loads(text)
+    except ValueError:
+        print(f"  {s}~{e} 응답이 JSON이 아님: {text[:120]!r}")
+        return []
     rows = body.get("output") or body.get("OutBlock_1") or []
+    if not rows:
+        # 빈 응답이면 모양만 남긴다(로그인 정보는 응답에 없다)
+        print(f"  {s}~{e} 빈 응답. 칸: {list(body)[:8]}, 앞부분: {text[:160]!r}")
     return rows
 
 
