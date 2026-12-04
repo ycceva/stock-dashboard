@@ -1,7 +1,7 @@
 """코스피 지수 PER, 선행 PER, PBR, 배당수익률 수집 (경기와 밸류 탭의 '적정 코스피' 잣대용).
 
 KRX 정보데이터시스템 [11009] 'PER/PBR/배당수익률(개별지수)' dbms/MDC/STAT/standard/MDCSTAT00702,
-코스피 지수(indIdx=1, indIdx2=001)를 날짜별로 받아 data/kospi_val.json에 저장한다.
+코스피 지수(indTpCd=1, indTpCd2=001. 지수 시세의 indIdx와 칸 이름이 다르다, pykrx와 같음)를 날짜별로 받아 data/kospi_val.json에 저장한다.
   - PER: 지난 실적(최근 4분기 순이익) 기준, PBR: 최근 순자산 기준, 선행 PER: 앞으로 12개월 예상 이익 기준(KRX가 주는 날만)
 로그인은 scan_short.py와 같다(저장소 비밀값 KRX_ID, KRX_PW). 아이디·비밀번호·쿠키는 출력하지 않는다.
 처음 실행 때는 2000년부터 1년씩 나눠 몰아 받고, 그다음부터는 최근 40일만 다시 받아 합친다.
@@ -44,7 +44,7 @@ def val(s):
 
 
 def fetch(s, e):
-    data = {"bld": BLD, "searchType": "P", "indIdx": "1", "indIdx2": "001", "strtDd": s.strftime("%Y%m%d"),
+    data = {"bld": BLD, "indTpCd": "1", "indTpCd2": "001", "strtDd": s.strftime("%Y%m%d"),
             "endDd": e.strftime("%Y%m%d"), "locale": "ko_KR", "share": "1", "money": "1", "csvxls_isNo": "false"}
     text = req(JSON_URL, data, referer=REFERER, ajax=True)
     try:
