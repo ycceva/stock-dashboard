@@ -801,6 +801,8 @@
         <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
         <span class="d-bell" title="특이점 알림함은 준비 중입니다"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>특이점 알림 <b>준비 중</b></span>
         <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
+        <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받고, 맥이 켜져 있으면 채널 요약과 오늘 의견도 다시 돌립니다">🔄 전부 다시 돌리기</button>
+        <span class="save-status" id="runAllStat"></span>
         <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
         <span class="save-status" id="saveStatus">● 로딩 중...</span>
       </div>
@@ -819,7 +821,7 @@
         <div class="d-card">
           <div class="d-ch">
             <div><div class="d-ct">이번 주 투자의견 <span class="d-cc" id="opWeekLabel"></span></div>
-              <div class="d-cs" id="opWeekSub">월요일과 수요일 21:20 작성. 수요일은 월요일 의견을 숫자로 중간 점검해 고쳐 씁니다.</div></div>
+              <div class="d-cs" id="opWeekSub">월요일과 수요일 19:20 작성. 수요일은 월요일 의견을 숫자로 중간 점검해 고쳐 씁니다.</div></div>
             <span class="vchip info" id="opWeekChip">작성 대기</span>
           </div>
           <div id="opWeekBody">
@@ -2824,7 +2826,7 @@
       verdicts: {}, ops: [], opv: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 6곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 주간 의견은 월요일과 수요일 21:20, 오늘 업데이트는 매일 아침 8:20.' },
+      op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 6곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 주간 의견은 월요일과 수요일 19:20, 오늘 업데이트는 매일 10:20.' },
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '외국인 수급', q: '외국인 돈이 지금 들어오나' },
@@ -3500,7 +3502,7 @@
         if (!a?.v && !b?.v && auto) { row.innerHTML = `<td>${title}</td><td class="t3">–</td><td>${chip(auto)}<div class="t3" style="font-size:11.5px;margin-top:3px;line-height:1.4">차트 규칙: ${esc(auto.why)}</div></td><td class="t3">–</td>`; return; }
         if (!a?.v && !b?.v) { row.innerHTML = `<td>${title}</td><td colspan="3" class="t3">${fallback}</td>`; return; }
         const now = b?.v ? chip(b) + (b.why ? `<div class="t3" style="font-size:11.5px;margin-top:3px;line-height:1.4">${esc(b.why)}</div>` : '')
-          : `<span class="t3">${W?.current ? '–' : '월요일 21:20 뒤'}</span>`;
+          : `<span class="t3">${W?.current ? '–' : '월요일 19:20 뒤'}</span>`;
         const chg = !a?.v || !b?.v ? '<td class="t3">–</td>' : a.v === b.v ? '<td class="t3">그대로</td>' : `<td class="${toneCls(b.tone)}">바뀜</td>`;
         row.innerHTML = `<td>${title}</td><td>${chip(a)}</td><td>${now}</td>${chg}`;
       };
@@ -3583,7 +3585,7 @@
       if (!W) { if (VIEW.opsErr) { chip.className = 'vchip ph'; chip.textContent = '불러오기 실패'; } return; }
       const r = W.row, b = r.body || {};
       chip.className = `vchip ${toneCls(r.tone)}`; chip.textContent = r.stance || '의견';
-      body.innerHTML = (W.current ? '' : `<div class="d-op-old">이번 주 의견은 월요일 21:20에 씁니다. 아래는 ${md(r.for_date)} 의견입니다.</div>`) +
+      body.innerHTML = (W.current ? '' : `<div class="d-op-old">이번 주 의견은 월요일 19:20에 씁니다. 아래는 ${md(r.for_date)} 의견입니다.</div>`) +
         `<div class="d-op-head">${esc(r.headline)}</div>` + viewHtml(b.view) + `<div class="d-hero">` +
         `<div class="box"><div class="lb">이번 주 시장 판정</div><span class="vchip ${toneCls(r.tone)}">${esc(r.stance || '–')}</span>${liList(b.evidence, 6) || '<div class="t3">적힌 근거 없음</div>'}</div>` +
         `<div class="box"><div class="lb">직전 의견보다 달라진 흐름</div>${liList(b.changes, 4) || '<div class="t3">적힌 변화 없음</div>'}</div>` +
@@ -3600,7 +3602,7 @@
       if (!T) { if (VIEW.opsErr) { chip.className = 'vchip ph'; chip.textContent = '불러오기 실패'; } return; }
       const r = T.row, b = r.body || {};
       chip.className = `vchip ${toneCls(r.tone)}`; chip.textContent = r.stance || '의견';
-      body.innerHTML = (T.current ? '' : `<div class="d-op-old">오늘 업데이트는 아침 8:20에 씁니다. 아래는 ${dayLabel(r.for_date)} 업데이트입니다.</div>`) +
+      body.innerHTML = (T.current ? '' : `<div class="d-op-old">오늘 업데이트는 10:20에 씁니다. 아래는 ${dayLabel(r.for_date)} 업데이트입니다.</div>`) +
         `<div class="d-op-head">${esc(r.headline)}</div>` + viewHtml(b.view) +
         (strList(b.changes).length ? `<div class="d-op-sub">달라진 점</div>${liList(b.changes, 3)}` : '') +
         (strList(b.watch).length ? `<div class="d-op-sub">오늘 볼 것</div>${liList(b.watch, 3)}` : '') +
@@ -3613,7 +3615,7 @@
       const el = document.getElementById('opHist'), chip = document.getElementById('opHistChip');
       if (!el) return;
       if (!VIEW.ops.length) {
-        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 오늘 업데이트는 매일 아침 8:20, 주간 의견은 월요일과 수요일 21:20에 쌓입니다.' : '불러오는 중'}</div>`;
+        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 오늘 업데이트는 매일 10:20, 주간 의견은 월요일과 수요일 19:20에 쌓입니다.' : '불러오는 중'}</div>`;
         return;
       }
       chip.className = 'vchip info'; chip.textContent = `의견 ${VIEW.ops.length}개`;
@@ -3885,6 +3887,8 @@
         document.getElementById('authView').classList.remove('on');
         document.getElementById('appRoot').style.display = '';
         logoutBtn.style.display = '';
+        document.getElementById('runAllBtn').style.display = '';
+        setTimeout(showCollect, 0);
         if (!appStarted) {
           appStarted = true;
           // onAuthStateChange 콜백 안에서 바로 DB를 부르면 막힐 수 있어 한 틱 뒤에 시작
@@ -3919,6 +3923,52 @@
         errEl.textContent = '';
         // 성공하면 onAuthStateChange가 화면 전환을 처리한다.
       } catch (e) { errEl.textContent = '로그인 실패: ' + (e.message || e); }
+    }
+
+    // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
+    //    평소엔 Supabase 예약이 한국 09:50(월~토), 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스' };
+    const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+
+    async function showCollect() {
+      const el = document.getElementById('runAllStat');
+      const c = await fetch('data/collect.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      if (!c) { el.textContent = ''; return null; }
+      const bad = Object.entries(c.steps || {}).filter(([, v]) => v !== 'success').map(([k]) => COLLECT_NAMES[k] || k);
+      el.textContent = `자료 수집 ${kstShort(c.at)}` + (bad.length ? ` · ⚠ 실패: ${bad.join(', ')}` : '');
+      el.className = 'save-status' + (bad.length ? ' error' : '');
+      el.title = Object.entries(c.steps || {}).map(([k, v]) => `${COLLECT_NAMES[k] || k}: ${v === 'success' ? '성공' : v === 'skipped' ? '건너뜀' : '실패'}`).join('\n');
+      return c;
+    }
+
+    async function runAll(btn) {
+      if (!confirm('자료 다섯 가지를 새로 받습니다(10~30분).\n맥이 켜져 있으면 채널 요약과 오늘 의견도 이어서 다시 돌립니다.\n진행할까요?')) return;
+      const el = document.getElementById('runAllStat');
+      btn.disabled = true;
+      el.className = 'save-status saving';
+      el.textContent = '수집 부르는 중...';
+      try {
+        const r = await invokeRates('run-all', {});
+        el.textContent = r.started ? '수집 중 (깃허브)' : (r.note || '이미 수집 중');
+        // 30초마다 깃허브 실행 상태를 본다. 끝나면 사이트 반영(1~2분)을 기다렸다가 결과를 다시 읽는다.
+        const t0 = Date.now();
+        const poll = async () => {
+          if (Date.now() - t0 > 60 * 60_000) { btn.disabled = false; el.textContent = '수집이 오래 걸립니다. 깃허브 Actions 화면을 확인하세요'; return; }
+          const s = await invokeRates('run-all', { action: 'status' }).catch(() => null);
+          const last = s?.last;
+          if (last && last.status === 'completed' && Date.parse(last.created_at) >= t0 - 5 * 60_000) {
+            el.textContent = `수집 끝 (${last.conclusion === 'success' ? '성공' : '확인 필요'}) · 사이트 반영 기다리는 중`;
+            setTimeout(async () => { btn.disabled = false; await showCollect(); el.textContent += ' · 새로고침하면 반영'; }, 120_000);
+            return;
+          }
+          setTimeout(poll, 30_000);
+        };
+        setTimeout(poll, 30_000);
+      } catch (e) {
+        btn.disabled = false;
+        el.className = 'save-status error';
+        el.textContent = '실패: ' + (e.message || e);
+      }
     }
 
     async function logout() {

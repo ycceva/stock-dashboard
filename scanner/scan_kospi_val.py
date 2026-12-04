@@ -6,7 +6,7 @@ KRX 정보데이터시스템 [11009] 'PER/PBR/배당수익률(개별지수)' dbm
 로그인은 scan_short.py와 같다(저장소 비밀값 KRX_ID, KRX_PW). 아이디·비밀번호·쿠키는 출력하지 않는다.
 처음 실행 때는 2000년부터 1년씩 나눠 몰아 받고, 그다음부터는 최근 40일만 다시 받아 합친다.
 칸 이름이 예상과 다르면 틀린 숫자를 저장하지 않고 받은 칸 이름을 출력한 뒤 멈춘다.
-krx-short.yml에서 공매도 수집 다음 단계로 돈다.
+.github/workflows/collect.yml(매일 자료 수집)에서 공매도 수집 다음 단계로 돈다.
 
 실행: KRX_ID=... KRX_PW=... python3 scanner/scan_kospi_val.py
 """
