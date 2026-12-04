@@ -6,7 +6,7 @@
   {bizdate, personalValue, foreignValue, institutionalValue}, 단위 억 원
 옛 네이버 금융 '투자자별 매매동향' 페이지는 2026년에 닫혀서 이 API를 쓴다. 여러 날을 한 번에 주는 주소는 없어
 평일마다 하루씩 쌓는다. 대시보드는 ECOS에 아직 없는 최근 날만 이 값으로 채운다(flow-core.js withToday).
-장 마감 뒤(평일 18:37, 21:07, 다음 날 07:07, .github/workflows/krx-short.yml)에 돌린다. 장중에 돌리면 그날 값은 잠정이라 저장하지 않는다.
+.github/workflows/collect.yml(한국 09:50 월~토, 18:50 월~금)에서 돈다. 장중에 돌리면 그날 값은 잠정이라 저장하지 않는다.
 최근 60일만 남긴다. 파이썬 기본 기능만 쓴다.
 
 실행: python3 scanner/scan_foreign_today.py

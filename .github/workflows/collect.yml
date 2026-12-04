@@ -1,0 +1,91 @@
+# 매일 자료 수집: 대시보드가 읽는 data/ 파일 다섯 개를 한 번에 새로 받는다.
+#   외국인 순매수 당일(네이버) → data/foreign_today.json
+#   공매도 거래와 잔고(KRX, 공공데이터포털) → data/short.json
+#   코스피 PER, PBR, 배당(KRX) → data/kospi_val.json
+#   증권사 종목 리포트(네이버 리서치) → data/research.json
+#   주봉 골든크로스(전 종목) → data/weekly.json
+# 깃허브 자체 예약은 붐비면 몇 시간 늦거나 빠져서 쓰지 않는다. 대신 Supabase가 정해진 시각에 이 작업을 부른다
+# (한국 09:50 월~토, 18:50 월~금, Edge Function run-all). 대시보드의 "전부 다시 돌리기" 버튼도 같은 함수를 부른다.
+# 단계마다 따로 돈다: 하나가 실패해도 나머지는 받고 저장한다. 결과는 data/collect.json에 남겨 화면에 보인다.
+# 버튼으로 부르면(run_all=true) data/run-all.json도 바꿔 올린다. 이 파일이 바뀌면 맥의 채널 요약과 오늘 의견 예약이 깨어난다.
+name: 매일 자료 수집
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_all:
+        description: "버튼으로 부름(맥의 채널 요약, 오늘 의견도 깨움)"
+        type: boolean
+        default: false
+      by:
+        description: "부른 곳(cron, button)"
+        type: string
+        default: manual
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 외국인 순매수 당일 (네이버)
+        id: foreign
+        run: python scanner/scan_foreign_today.py
+        continue-on-error: true
+      - name: 공매도 (KRX, 공공데이터포털)
+        id: short
+        run: python scanner/scan_short.py
+        continue-on-error: true
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 코스피 PER, PBR (KRX)
+        id: kospi_val
+        run: python scanner/scan_kospi_val.py
+        continue-on-error: true
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
+      - name: 증권사 리포트 (네이버 리서치)
+        id: research
+        run: python scanner/scan_research.py
+        continue-on-error: true
+      - name: 주봉 골든크로스
+        id: weekly
+        run: python scanner/scan_golden_cross.py
+        continue-on-error: true
+      - name: 결과 저장
+        if: always()
+        env:
+          RUN_ALL: ${{ inputs.run_all }}
+          BY: ${{ inputs.by }}
+          S_FOREIGN: ${{ steps.foreign.outcome }}
+          S_SHORT: ${{ steps.short.outcome }}
+          S_KOSPI_VAL: ${{ steps.kospi_val.outcome }}
+          S_RESEARCH: ${{ steps.research.outcome }}
+          S_WEEKLY: ${{ steps.weekly.outcome }}
+        run: |
+          NOW=$(TZ=Asia/Seoul date +%Y-%m-%dT%H:%M:%S+09:00)
+          cat > data/collect.json <<EOF
+          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY"}}
+          EOF
+          if [ "$RUN_ALL" = "true" ]; then
+            echo "{\"at\":\"$NOW\"}" > data/run-all.json
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/collect.json $(ls data/foreign_today.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/run-all.json 2>/dev/null)
+          git diff --cached --quiet && exit 0
+          git commit -m "매일 자료 수집 $(TZ=Asia/Seoul date +%Y-%m-%d\ %H:%M) ($BY)"
+          git pull --rebase
+          git push
