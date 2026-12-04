@@ -3389,7 +3389,6 @@
       '한국경제TV': ['당잠사, 윤지호만', '당잠사 새벽 라이브 다시보기와 윤지호 출연 방송만'],
       '메리츠증권': ['리서치', '연구원 전망과 산업 분석만'],
     };
-    const moodTone = t => (/낙관|긍정|매수|강세/.test(t) ? 'up' : /비관|부정|매도|약세|경계|신중|축소/.test(t) ? 'dn' : /중립|관망|혼조|엇갈/.test(t) ? 'mid' : 'info');
     const stanceTone = s => (s === '긍정' ? 'up' : s === '부정' ? 'dn' : '');
     // 흐름 변화 한 줄: ▲ 좋아지는 쪽, ▼ 나빠지는 쪽, 무엇이 어떻게 바뀌나, 출처 채널과 주봉, 4주 주가
     const shiftHtml = (items, max) => items.slice(0, max).map(x =>
@@ -3455,7 +3454,7 @@
           : L ? '<div class="d-cs" style="margin-top:8px">최근 8일 정리된 영상이나 글 없음</div>'
           : '<div class="d-bars"><span style="width:88%"></span><span style="width:64%"></span></div>';
         return `<div class="d-card d-chc"><div class="d-ch" style="margin-bottom:6px"><div class="d-ct" style="font-size:14.5px">${c}${tag ? ` <span class="d-cc t3" style="font-size:12px">${tag}</span>` : ''}</div>` +
-          `${mood ? `<span class="vchip sm ${moodTone(mood.text)}">${esc(mood.text)}</span>` : '<span class="vchip sm ph">방향 대기</span>'}</div>` +
+          `${mood ? `<span class="vchip sm ${mood.cls}">${esc(mood.text)}</span>` : '<span class="vchip sm ph">방향 대기</span>'}</div>` +
           `${desc ? `<div class="d-cs">${desc}</div>` : ''}${body}</div>`;
       }).join('');
     }
@@ -3465,7 +3464,7 @@
       if (tbl) tbl.innerHTML = '<tr><th>채널</th><th>방향</th><th>흐름 변화</th></tr>' + DashCore.CHANNELS.map(c => {
         const m = V?.moods?.[c];
         const names = [...new Set((V?.byCh?.[c] || []).flatMap(v => (v.stocks || []).filter(s => s.signal === 'shift').map(s => (s.dir === 'down' ? '▼ ' : '▲ ') + s.name)))].slice(0, 3);
-        return `<tr><td>${c}</td><td>${m ? `<span class="vchip sm ${moodTone(m.text)}">${esc(m.text)}</span>` : '<span class="vchip sm ph">대기</span>'}</td>` +
+        return `<tr><td>${c}</td><td>${m ? `<span class="vchip sm ${m.cls}">${esc(m.text)}</span>` : '<span class="vchip sm ph">대기</span>'}</td>` +
           `<td>${names.length ? esc(names.join(', ')) : '<span class="t3">–</span>'}</td></tr>`;
       }).join('');
       const week = V?.stocks || [];
