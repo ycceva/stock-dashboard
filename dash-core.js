@@ -144,14 +144,27 @@
   // 채널이 한 칸에 묶어 적은 이름(예: 삼성전자·SK하이닉스)을 종목 하나씩으로 나눈다
   const splitNames = s => String(s || '').split(/[·,/、]|\s+및\s+/).map(x => x.trim()).filter(Boolean);
   const CHANNELS = ['효친클럽', '삼프로TV', '체슬리TV', '깨비증권 마블TV', '한국경제TV', '메리츠증권'];
-  const NONE = /새 (영상|글) 없음|컴퓨터 꺼짐/;
+  // 채널 태도: 채널요약 지시문 v7부터 "태도: 주제" 형식(다섯 가지 중 하나). 그 전 자유 문장은 낱말로 어림한다(old)
+  const TONE_CLS = { '낙관': 'up', '조심스러운 낙관': 'up', '중립': 'mid', '신중': 'dn', '경계': 'dn' };
+  const NONE = /^\s*(새 (영상|글|의견) 없음|의견 없음|컴퓨터 꺼짐|텔레그램 로그인 필요)/;
+  function moodOf(text) {
+    const s = String(text || '').trim();
+    if (!s || NONE.test(s)) return null;
+    const m = s.match(/^(조심스러운 낙관|낙관|중립|신중|경계)\s*:\s*(.*)$/);
+    if (m) return { tone: m[1], topic: m[2], cls: TONE_CLS[m[1]], old: false };
+    const cls = /낙관|긍정|매수|강세/.test(s) ? 'up' : /비관|부정|매도|약세|경계|신중|축소/.test(s) ? 'dn' : /중립|관망|혼조|엇갈/.test(s) ? 'mid' : 'info';
+    return { tone: '', topic: s, cls, old: true };
+  }
   // runs: yt_runs(최근 것부터), videos: yt_videos(최근 것부터)
   function channelView(runs, videos) {
-    runs = runs || []; videos = (videos || []).filter(v => CHANNELS.includes(v.channel)); // 목록에서 뺀 채널의 지난 영상은 세지 않는다
+    // 같은 회차(slot)가 두 번 저장됐으면(실행이 겹침) 나중 것만 쓴다
+    const seen = new Set();
+    runs = (runs || []).filter(r => !r.slot || (seen.has(r.slot) ? false : seen.add(r.slot)));
+    videos = (videos || []).filter(v => CHANNELS.includes(v.channel)); // 목록에서 뺀 채널의 지난 영상은 세지 않는다
     const moods = {};
     for (const c of CHANNELS) {
-      const r = runs.find(x => x.channel_moods?.[c] && !NONE.test(x.channel_moods[c]));
-      moods[c] = r ? { text: r.channel_moods[c], at: r.run_at, slot: r.slot } : null;
+      const r = runs.find(x => moodOf(x.channel_moods?.[c]));
+      moods[c] = r ? { text: r.channel_moods[c], at: r.run_at, slot: r.slot, ...moodOf(r.channel_moods[c]) } : null;
     }
     const byCh = Object.fromEntries(CHANNELS.map(c => [c, videos.filter(v => v.channel === c)]));
     // 여러 채널에서 겹친 종목: 이름으로 묶어 언급 채널 수가 많은 순
@@ -397,7 +410,7 @@
     return out;
   }
 
-  const api = { cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
+  const api = { moodOf, cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
     kst, weekMonday, isWeekday, opinionsView, sinceMove, picksMove, gcSummary, shiftView, splitNames, lastPts, r2,
     verdictRates, verdictCycle, verdictExport, verdictNews, verdictValuation };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

@@ -108,6 +108,25 @@ test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 
   assert.equal(v.byCh['체슬리TV'].length, 1);
 });
 
+test('moodOf와 channelView: 태도 형식(v7), 의견 없음, 겹친 회차', () => {
+  assert.deepEqual(DC.moodOf('중립: PQC 보안 강조, FOMC 매파 경계'), { tone: '중립', topic: 'PQC 보안 강조, FOMC 매파 경계', cls: 'mid', old: false }); // 주제 속 '경계'에 끌리지 않음
+  assert.equal(DC.moodOf('조심스러운 낙관: 5,500 안착').cls, 'up');
+  assert.equal(DC.moodOf('신중: 현금 병행').cls, 'dn');
+  assert.equal(DC.moodOf('새 의견 없음'), null);
+  assert.equal(DC.moodOf('의견 없음'), null);
+  assert.equal(DC.moodOf('텔레그램 로그인 필요'), null);
+  assert.equal(DC.moodOf('새 영상 없음(아침 방송 진행 중)'), null);
+  assert.deepEqual(DC.moodOf('반등 우호, FOMC 확인'), { tone: '', topic: '반등 우호, FOMC 확인', cls: 'info', old: true }); // 옛 자유 문장
+  const runs = [
+    { run_at: '2026-12-04T02:57:00Z', slot: '12/4 11시', channel_moods: { 효친클럽: '새 의견 없음' } },
+    { run_at: '2026-12-04T00:08:39Z', slot: '12/4 09시', channel_moods: { 효친클럽: '중립: FOMC 경계', 한국경제TV: '중립: FOMC 확인 후' } },
+    { run_at: '2026-12-04T00:07:59Z', slot: '12/4 09시', channel_moods: { 효친클럽: '경계: 겹친 실행', 메리츠증권: '낙관: 겹친 실행' } },
+  ];
+  const v = DC.channelView(runs, []);
+  assert.equal(v.moods['효친클럽'].tone, '중립'); // '새 의견 없음'은 건너뜀
+  assert.equal(v.moods['메리츠증권'], null); // 같은 회차의 앞선 줄은 버림
+});
+
 // ── 투자의견 ──
 test('kst, weekMonday, isWeekday: 한국 날짜와 그 주 월요일', () => {
   assert.deepEqual(DC.kst('2026-12-02T23:05:00Z'), { key: '2026-12-03', dow: 4, min: 485 });
