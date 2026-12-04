@@ -4,6 +4,8 @@
 # 잔고는 한 번에 150일까지만 받는다(KRX가 많이 받으면 막음). 처음 며칠은 실행할 때마다 빠진 날을 채운다.
 # 같이 네이버 증권에서 그날 코스피 외국인 순매수(당일 집계)를 받아 data/foreign_today.json에 쌓는다.
 # ECOS가 외국인 순매수를 하루 늦게 올려서, 대시보드는 그 사이 날만 이 값으로 채운다. KRX가 실패해도 이건 저장한다.
+# 마지막으로 같은 KRX 로그인으로 코스피 PER, 선행 PER, PBR, 배당수익률을 받아 data/kospi_val.json에 쌓는다(경기와 밸류 탭).
+# 처음 한 번은 2000년부터 몰아 받고, 그다음부터는 최근 40일만 다시 받는다. 실패해도 다른 자료 저장은 막지 않는다.
 name: KRX 공매도 수집
 
 on:
@@ -37,13 +39,19 @@ jobs:
           KRX_ID: ${{ secrets.KRX_ID }}
           KRX_PW: ${{ secrets.KRX_PW }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+      - name: 코스피 PER, PBR (KRX)
+        run: python scanner/scan_kospi_val.py
+        continue-on-error: true
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}
       - name: 결과 저장
         if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/short.json data/foreign_today.json
+          git add data/short.json data/foreign_today.json $(ls data/kospi_val.json 2>/dev/null)
           git diff --cached --quiet && exit 0
-          git commit -m "KRX 공매도, 외국인 당일 수집 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
+          git commit -m "KRX 공매도, 외국인 당일, 코스피 PER PBR 수집 갱신 $(TZ=Asia/Seoul date +%Y-%m-%d)"
           git pull --rebase
           git push
