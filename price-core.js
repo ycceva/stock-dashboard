@@ -169,8 +169,233 @@
       .sort((a, b) => (a.d < b.d ? -1 : 1));
   }
 
+  // ══ 1층과 2층 (시안 docs/구성안/2026-12-03_물가금리_시안.html) ══
+  // 사슬: ① 물가 → ② 연준(점도표) ≠ ③ 시장 기대(단기 국채로 만든 선도금리) → ④ 장기금리 → ⑤ 달러 → ⑥ 신용
+  // 판정 기준 중 시안에 없던 것은 내가 정함(주석에 적음). 색: up 주식에 우호, dn 부담, mid 엇갈림이나 보합.
+  const KN = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟'];
+  const times = n => `${KN[n] || n} 번`;
+  const ser = (src, k) => src?.series?.[k] || [];
+  // 시장이 보는 앞으로 2년 기준금리 길: 3개월물은 1.5개월 자리, 그다음은 구간 선도금리를 구간 가운데 자리에 둔다
+  // (국채 수익률 그대로라 기간 프리미엄이 섞인 근사. CME FedWatch는 무료 자동 수집이 어려워 대신함)
+  function marketPath(macro, key) {
+    const at = k => atOrBefore(macro.dates, ser(macro, k), key);
+    const m3 = at('DGS3MO'), m6 = at('DGS6MO'), y1 = at('DGS1'), y2 = at('DGS2'), fu = at('FEDU'), fl = at('FEDL');
+    if ([m3, m6, y1, y2, fu, fl].some(v => v == null)) return null;
+    const mid = (fu + fl) / 2;
+    const pts = [[0, mid], [1.5, m3], [4.5, (m6 * 6 - m3 * 3) / 3], [9, (y1 * 12 - m6 * 6) / 6], [18, (y2 * 24 - y1 * 12) / 12]];
+    const fw = pts.slice(1).map(p => p[1]);
+    return { d: key, mid, pts, peak: Math.max(...fw), low: Math.min(...fw) };
+  }
+  // 하루 값 시계열에서 from 이후만 [날짜, 값]
+  const pairs = (src, k, from) => (src?.dates || []).map((d, i) => [d, ser(src, k)[i]]).filter(x => x[0] >= from && x[1] != null);
+  // 한 달에 한 점(그달 마지막 값)
+  const monthly = ps => { const m = new Map(); ps.forEach(x => m.set(x[0].slice(0, 7), x)); return [...m.values()]; };
+  // 막대가 찰수록 기준선에 가까움: 1 − 남은 거리 ÷ 눈금
+  const near = (gap, scale) => Math.max(0, Math.min(1, 1 - Math.max(0, gap) / scale));
+
+  function top(out, price, macro, kr, today) {
+    const { L, W, b5, mich, oil, dollar, yen, v } = out, C = L.COREPCE;
+    const lastD = lastOf(macro?.dates, ser(macro, 'DGS2'))?.d;
+
+    // ── ② 연준: 정책금리와 점도표 ──
+    let fed = null;
+    const fu = daily(macro, 'FEDU'), fl = daily(macro, 'FEDL');
+    if (fu && fl) {
+      const mid = (fu.v + fl.v) / 2, U = ser(macro, 'FEDU'), Lo = ser(macro, 'FEDL'), D = macro.dates;
+      // 마지막 변경: 지금과 다른 값이 마지막으로 있던 날 다음, 지금 값이 처음 나온 날
+      let last = null;
+      for (let j = U.length - 1; j >= 0; j--) if (U[j] != null && U[j] !== fu.v) {
+        const i = U.findIndex((x, n) => n > j && x === fu.v);
+        last = { d: D[i], dir: fu.v > U[j] ? 'up' : 'dn' };
+        break;
+      }
+      const S = price?.sep, y0 = +(today || '').slice(0, 4);
+      const dots = (S?.years || []).filter(([y]) => y >= y0);
+      const near2 = dots.filter(([y]) => y <= y0 + 1); // 앞으로 1~2년(올해 말, 내년 말)
+      const peak = near2.length ? Math.max(...near2.map(x => x[1])) : null;
+      const k = peak == null ? null : Math.round((peak - mid) / 0.25);
+      const cutFrom = peak == null ? null : dots.find(([y, x]) => y > y0 && x < peak - 0.05)?.[0] ?? null;
+      // 칩(내가 정함): 남은 인상 둘 이상 '긴축 더', 하나 '완만', 0 '동결', 인하 '인하 예고'
+      const chip = k == null ? null : k >= 2 ? ['긴축 더', 'dn'] : k === 1 ? ['완만', 'mid'] : k === 0 ? ['동결', 'mid'] : ['인하 예고', 'up'];
+      const steps = k == null ? '' : k > 0 ? `${times(k)} 더 인상` : k < 0 ? `${times(-k)} 인하` : '동결';
+      const realPce = L.PCE ? mid - L.PCE.yoy : null;
+      fed = { mid, lo: fl.v, hi: fu.v, d: fu.d, last, dots, longRun: S?.longRun ?? null, sepDate: S?.date ?? null, peak, k, steps, chip, cutFrom,
+        real: realPce, realYm: L.PCE?.ym || null,
+        hist: D.map((d, i) => [d, U[i] != null && Lo[i] != null ? (U[i] + Lo[i]) / 2 : null]).filter(x => x[0] >= '2024-01-01' && x[1] != null) };
+      fed.meaning = k == null ? `점도표 자료가 없어 연준이 말한 길은 비어 있다` :
+        `연준 스스로는 ${k > 0 ? `${times(k)} 더 올리고 멈춘 뒤` : k < 0 ? `${times(-k)} 내린 뒤` : '지금 수준에서 멈춘 뒤'} ` +
+        (cutFrom ? `${cutFrom}년부터 내린다고 말한다` : '그 수준을 이어 간다고 말한다');
+    }
+
+    // ── ③ 시장 기대: 지금, 1, 3, 6개월 전 ──
+    let mkt = null;
+    if (lastD) {
+      const now = marketPath(macro, lastD);
+      if (now) {
+        const ago = n => marketPath(macro, addDays(lastD, -n));
+        const m1 = ago(30), m3 = ago(91), m6 = ago(182);
+        const ch = b => (b ? now.peak - b.peak : null), c1 = ch(m1), c3 = ch(m3), c6 = ch(m6);
+        const weekly = [];
+        for (let n = 182; n >= 0; n -= 7) { const p = marketPath(macro, addDays(lastD, -n)); if (p) weekly.push([p.d, p.peak]); }
+        const ps = [m6, m3, m1, now].map(x => x?.peak);
+        const rising = ps.every((x, i) => x != null && (i === 0 || x > ps[i - 1])), falling = ps.every((x, i) => x != null && (i === 0 || x < ps[i - 1]));
+        const k = Math.round((now.peak - now.mid) / 0.25);
+        const cuts = now.low < now.mid - 0.125;
+        // 칩(내가 정함): 3개월 새 정점 +0.25%p 넘게 오르고 한 달도 오르면 매파로 이동, 반대면 비둘기로 이동
+        const chip = c3 != null && c3 >= 0.25 && (c1 ?? 0) >= 0 ? ['매파로 이동', 'dn'] : c3 != null && c3 <= -0.25 && (c1 ?? 0) <= 0 ? ['비둘기로 이동', 'up']
+          : c1 != null && c1 >= 0.1 ? ['다시 오름', 'mid'] : c1 != null && c1 <= -0.1 ? ['조금 내려옴', 'mid'] : ['큰 변화 없음', 'mid'];
+        mkt = { now, m1, m3, m6, c1, c3, c6, weekly, rising, falling, k, cuts, chip,
+          steps: k > 0 ? `${times(k)} 안팎 더` : k < 0 ? `${times(-k)} 안팎 인하` : '동결 안팎',
+          trend: rising ? '↑ 계속 높아짐' : falling ? '↓ 계속 낮아짐' : c1 >= 0.05 ? '↑ 한 달 새 오름' : c1 <= -0.05 ? '↓ 한 달 새 내림' : '→ 제자리' };
+        mkt.meaning = `시장은 2년 안 ${cuts ? `인하도 보며(가장 낮은 곳 ${f2(now.low)}%)` : '인하 없이'} ${f2(now.peak)}%까지 보고` +
+          (rising ? ', 그 기대가 6개월째 높아지고 있다' : falling ? ', 그 기대가 6개월째 낮아지고 있다' : c1 != null ? `, 한 달 새 ${sg(c1, 2)}%p 움직였다` : '');
+      }
+    }
+    const gap = fed?.peak != null && mkt ? mkt.now.peak - fed.peak : null;
+
+    // ── ④ 장기금리 ──
+    let long = null;
+    const y10 = daily(macro, 'DGS10');
+    if (y10) {
+      const T = ser(macro, 'DGS10'), D = macro.dates;
+      let since = null;
+      if (y10.v >= 5) for (let i = D.indexOf(y10.d); i >= 0; i--) { if (T[i] == null) continue; if (T[i] < 5) break; since = D[i]; }
+      const sp = k => { const o = atOrBefore(D, ser(macro, k), y10.d); return o == null ? null : y10.v - o; };
+      const s3 = sp('DGS3MO'), s2 = sp('DGS2');
+      // 2년 안 역전이 있었나(10년 − 3개월)
+      const from2 = addDays(y10.d, -730);
+      const inv3 = D.some((d, i) => d >= from2 && T[i] != null && ser(macro, 'DGS3MO')[i] != null && T[i] < ser(macro, 'DGS3MO')[i]);
+      const lab = (s, inv) => (s == null ? '' : s < 0 ? '역전' : inv ? '역전 해소' : s < 0.5 ? '평탄' : '가팔라짐');
+      const chip = y10.v >= 5 ? ['부담', 'dn'] : y10.v >= 4.5 ? ['주의', 'mid'] : ['양호', 'up'];
+      long = { ...y10, since, s3, s2, s3lab: lab(s3, inv3), s2lab: lab(s2, false), chip, hist: pairs(macro, 'DGS10', addDays(y10.d, -730)),
+        zone: y10.v >= 5 ? '5% 위' : y10.v >= 4.5 ? '4.5~5%' : '4.5% 아래' };
+      long.meaning = (y10.v >= 5 ? '5% 위에서는 이익이 먼 미래에 몰린 성장주가 먼저 눌린다' : y10.v >= 4.5 ? '4.5~5%는 성장주 밸류에이션 부담이 쌓이는 구간이다' : '4.5% 아래라 장기금리가 주식을 누르는 힘은 크지 않다') +
+        (since ? `. ${md(since)}부터 5% 위` : '');
+    }
+
+    // ── ⑤ 달러와 엔 ──
+    let fx = null;
+    if (dollar || yen) {
+      const pos = dollar && dollar.hi > dollar.lo ? Math.round((dollar.v - dollar.lo) / (dollar.hi - dollar.lo) * 100) : null;
+      const strong = v.dollar?.[0] === '달러 강세' || (pos != null && pos >= 85), weak = v.dollar?.[0] === '달러 약세';
+      const yHot = yen && (yen.v >= 158 || v.yen?.[0] === '엔 급강세');
+      // 칩(내가 정함): 달러 강세나 1년 최고권, 또는 엔 158 위나 엔 급강세면 부담. 달러 약세이고 엔 155 아래면 우호
+      const chip = strong || yHot ? ['부담', 'dn'] : weak && (!yen || yen.v < 155) ? ['우호', 'up'] : ['보합', 'mid'];
+      fx = { pos, chip, hist: dollar ? pairs(macro, 'DOLLAR', addDays(dollar.d, -365)) : [],
+        small: [dollar && (strong ? '달러 강세' : weak ? '달러 약세' : '달러 보합'), yen && (yen.v >= 155 ? `엔 ${yen.v >= 160 ? '160 위' : '160 근처'}` : `엔 ${f1(yen.v)}`)].filter(Boolean).join(', '),
+        nodeText: pos == null ? '' : pos >= 80 ? '1년 최고권' : pos <= 20 ? '1년 최저권' : `1년 범위 ${pos}% 자리` };
+      fx.meaning = [dollar && `달러는 한 달 ${dollar.m1.pct == null ? '–' : sg(dollar.m1.pct)}%로 ${fx.nodeText}`,
+        yen && `엔은 ${f2(yen.v)}엔으로 ${yen.v >= 160 ? '개입선 위' : yen.v >= 158 ? '개입선 바로 아래' : yen.v >= 155 ? '개입 경계 구간' : '개입선과 거리가 있다'}`].filter(Boolean).join(', ');
+    }
+
+    // ── ⑥ 신용: 하이일드 스프레드 ──
+    let credit = null;
+    const hy = daily(macro, 'HY');
+    if (hy) {
+      const m3 = hy.m3.abs;
+      // 칩: 시안의 주의 4.5, 위험 5.2(김영익 장기 평균). 3개월 +0.5%p 넘게 벌어지면 '주의'는 내가 정함
+      const chip = hy.v >= 5.2 ? ['위험', 'dn'] : hy.v >= 4.5 ? ['경계', 'dn'] : m3 != null && m3 >= 0.5 ? ['주의', 'mid'] : ['안정', 'up'];
+      const dir = m3 == null ? '→' : m3 > 0.2 ? '↑' : m3 < -0.2 ? '↓' : '→';
+      credit = { ...hy, chip, dir, hist: pairs(macro, 'HY', addDays(hy.d, -365)) };
+      credit.meaning = `수준은 ${hy.v < 4.5 ? '안전하고' : hy.v < 5.2 ? '경계 구간이고' : '위험 구간이고'} 3개월 새 ${m3 == null ? '–' : sg(m3, 2)}%p로 방향은 ` +
+        (dir === '↑' ? '나빠지는 중' : dir === '↓' ? '좋아지는 중' : '제자리');
+    }
+
+    // ── 한국은행: 기준금리, 소비자물가, 실질정책금리 ──
+    let bok = null;
+    if (kr?.dates?.length) {
+      const R = monthMap(kr.dates, ser(kr, 'BOKRATE')), P = monthMap(kr.dates, ser(kr, 'KCPI'));
+      const rs = [...R.entries()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      const cpi = yoySeries(kr.dates, ser(kr, 'KCPI'));
+      if (rs.length && cpi.length) {
+        const [rYm, rate] = rs.at(-1), c = cpi.at(-1);
+        const from = addMonths(rYm, -11), moves = [];
+        rs.forEach(([ym, x], i) => { if (i && ym >= from && x !== rs[i - 1][1]) moves.push({ ym, dir: x > rs[i - 1][1] ? 'up' : 'dn' }); });
+        // 실질정책금리(월별) = 그달 기준금리 − 그달 CPI 전년비. 부호가 마지막으로 바뀐 달
+        const real = cpi.filter(x => R.has(x.ym)).map(x => [x.ym, R.get(x.ym) - x.v]);
+        const rNow = rate - c.v;
+        let flip = null;
+        for (let i = real.length - 1; i > 0; i--) if ((real[i][1] >= 0) !== (real[i - 1][1] >= 0)) { flip = real[i][0]; break; }
+        const ups = moves.filter(m => m.dir === 'up'), dns = moves.filter(m => m.dir === 'dn');
+        const lastMove = moves.at(-1);
+        const chip = !lastMove ? ['동결', 'mid'] : lastMove.dir === 'up' ? ['인상 중', 'mid'] : ['인하 중', 'up'];
+        bok = { rate, rYm, cpi: c.v, cpiYm: c.ym, real: rNow, flip, moves, chip,
+          small: [ups.length && `${times(ups.length)} 인상`, dns.length && `${times(dns.length)} 인하`, `실질 ${rNow >= 0 ? '플러스' : '마이너스'}`].filter(Boolean).join(', '),
+          movesText: moves.length ? `${moves.map(m => +m.ym.slice(5, 7)).join(', ')}월 ${ups.length && dns.length ? '변경' : ups.length ? '인상' : '인하'}` : '1년 동안 그대로' };
+        bok.meaning = rNow >= 0
+          ? `물가(${f2(c.v)}%)보다 기준금리가 높아 실질 플러스다${ups.length ? '. 물가보다 금리를 먼저 올렸다' : ''}. 미국(실질 ${fed?.real == null ? '–' : sg(fed.real, 2) + '%p'})과 성격이 다르다`
+          : `물가(${f2(c.v)}%)가 기준금리보다 높아 실질 마이너스다. 한국은행이 더 올릴 압력이 남아 있다`;
+      }
+    }
+
+    // ── ① 물가 2층: 다섯 줄 속도(전년비와 최근 3개월 연율), 근원 PCE 흐름, 힘 셋 ──
+    let infl = null;
+    if (C) {
+      const rows = [['CPI', L.CPI], ['근원 CPI', L.CORECPI], ['PCE', L.PCE], ['근원 PCE', C], ['시간당 임금', W]]
+        .filter(x => x[1] && x[1].ann3 != null).map(([name, x]) => ({ name, yoy: x.yoy, ann3: x.ann3, est: x.est }));
+      const st = v.infl?.[3];
+      const short = { hot: '재가속', sticky: '고착', cool: '둔화', near: '목표 근접' }[st] || '';
+      const d3 = C.prev3 == null ? 0 : C.yoy - C.prev3;
+      const forces = [
+        oil?.y1.pct != null && { name: '유가', val: `${sg(oil.y1.pct, 0)}%`, tone: oil.y1.pct <= -5 ? 'up' : oil.y1.pct >= 5 ? 'dn' : 'mid', what: oil.y1.pct <= -5 ? '낮추는 힘' : oil.y1.pct >= 5 ? '올리는 힘' : '영향 작음', note: '1년 전 대비' },
+        W && { name: '임금', val: `${f1(W.yoy)}%`, tone: W.yoy >= 3.5 ? 'dn' : 'up', what: W.yoy >= 3.5 ? '받치는 힘' : '약한 힘', note: '시간당 임금 전년비' },
+        (b5 || mich) && { name: '기대인플레', val: [b5 && f1(b5.v), mich && f1(mich.v)].filter(Boolean).join('/') + '%', tone: v.exp?.[1] || 'mid', what: v.exp?.[0] || '', note: '5Y5Y / 미시간대 1년' },
+      ].filter(Boolean);
+      const oilPart = oil?.y1.pct != null && oil.y1.pct <= -10 ? '헤드라인은 유가 하락이 누르고 있다. ' : oil?.y1.pct != null && oil.y1.pct >= 10 ? '헤드라인은 유가가 밀어 올리고 있다. ' : '';
+      infl = { rows, short, d3, forces, chip: v.infl ? [short, v.infl[1]] : null,
+        hist: (C.series || []).filter(x => x.ym >= addMonths(C.ym, -46)).map(x => [x.ym + '-01', x.v]),
+        meaning: `${oilPart}${st === 'hot' || st === 'sticky' ? '문제는 근원이다. ' : ''}근원 PCE는 석 달 새 ${f2(C.prev3)}% → ${f2(C.yoy)}%` +
+          (d3 >= 0.05 ? '로 다시 오른다' : d3 <= -0.05 ? '로 내려온다' : '에서 머문다') + (W && W.yoy >= 3.5 ? `. 임금(${f1(W.yoy)}%)도 받치고 있다` : '') };
+    }
+
+    // ── 1층 사슬 6칸 ──
+    const spk = ps => ps.map(x => x[1]);
+    const chain = [
+      C && { no: '①', name: '물가', tone: v.infl?.[1] || 'mid', big: infl?.short || '–', sub: `근원 PCE ${f2(C.yoy)}%`,
+        spark: spk((C.series || []).slice(-13).map(x => [x.ym, x.v])), note: infl.d3 >= 0.05 ? '↑ 다시 오름' : infl.d3 <= -0.05 ? '↓ 내려옴' : '→ 제자리' },
+      fed && { no: '②', name: '연준', tone: fed.chip?.[1] || 'mid', big: fed.peak != null ? `목표 ${f1(fed.peak)}%` : `${f2(fed.mid)}%`, sub: `지금 ${f2(fed.mid)}%`,
+        spark: spk(monthly(fed.hist).slice(-13)), note: fed.steps || '점도표 없음' },
+      mkt && { no: '③', name: '시장 기대', tone: mkt.chip[1], big: `정점 ${f2(mkt.now.peak)}%`, sub: `한 달 ${mkt.c1 == null ? '–' : sg(mkt.c1, 2)}%p`, spark: spk(mkt.weekly), note: mkt.trend },
+      long && { no: '④', name: '장기금리', tone: long.chip[1], big: `${f2(long.v)}%`, sub: '미 10년', spark: spk(long.hist.filter(x => x[0] >= addDays(long.d, -365))), note: long.zone },
+      dollar && { no: '⑤', name: '달러', tone: v.dollar?.[1] === 'dn' || (fx.pos ?? 0) >= 85 ? 'dn' : v.dollar?.[1] || 'mid', big: f1(dollar.v), sub: '달러 인덱스', spark: spk(fx.hist), note: fx.nodeText },
+      credit && { no: '⑥', name: '신용', tone: credit.chip[1], big: `${f2(credit.v)}%p`, sub: '하이일드', spark: spk(credit.hist), note: `${credit.v < 4.5 ? '안전' : credit.v < 5.2 ? '경계' : '위험'}, 방향은 ${credit.dir}` },
+    ];
+
+    // ── 판정이 바뀌는 신호 여섯 (막대가 찰수록 기준선에 가까움, 눈금은 내가 정함) ──
+    const sig = (side, name, cur, thr, met, prog, unit = '') => {
+      const st = met ? '닿음' : prog >= 0.85 ? '가까움' : '아직';
+      return { side, name, cur, thr, unit, met, prog, st, tone: st === '아직' ? 'grey' : side === 'good' ? 'up' : 'dn' };
+    };
+    const triggers = [
+      mkt?.c1 != null && sig('good', '시장 기대 정점 꺾임', mkt.c1, 0, mkt.c1 < 0, near(mkt.c1, 0.4), '%p 한 달'),
+      C?.ann3 != null && sig('good', '근원 PCE 속도 < 전년비', C.ann3, C.yoy, C.ann3 < C.yoy, near(C.ann3 - C.yoy, 1.5), '%'),
+      long && sig('good', '미 10년 4.5% 아래', long.v, 4.5, long.v < 4.5, near(long.v - 4.5, 1), '%'),
+      credit && sig('bad', '하이일드 4.5%p 위', credit.v, 4.5, credit.v >= 4.5, near(4.5 - credit.v, 2), '%p'),
+      fed?.real != null && sig('bad', '실질정책금리 0 아래', fed.real, 0, fed.real < 0, near(fed.real, 1), '%p'),
+      yen && sig('bad', '엔 160 돌파', yen.v, 160, yen.v >= 160, near(160 - yen.v, 10), '엔'),
+    ].filter(Boolean);
+
+    // ── 자동 판정 한 줄과 칩 (주간의견 grades["1"]이 있으면 그쪽이 화면에 나옴) ──
+    let verdict = null;
+    if (mkt || C) {
+      const hot = ['hot', 'sticky'].includes(v.infl?.[3]), cool = ['cool', 'near'].includes(v.infl?.[3]);
+      const hawk = (gap != null && gap >= 0.25) || (mkt?.c3 != null && mkt.c3 >= 0.25);
+      // 칩(내가 정함): 하이일드 5.2 위면 신용 위험. 시장이 더 올릴 쪽이고 (10년 4.5 위나 물가 재가속, 고착)이면 금리 부담.
+      // 시장이 인하를 보고 물가가 식고 10년이 4.5 아래면 금리 우호. 나머지 엇갈림
+      const [cv, ct] = credit?.v >= 5.2 ? ['신용 위험', 'dn'] : hawk && ((long?.v ?? 0) >= 4.5 || hot) ? ['금리 부담', 'dn']
+        : mkt?.cuts && cool && long && long.v < 4.5 ? ['금리 우호', 'up'] : ['엇갈림', 'mid'];
+      const trend = !mkt?.c1 ? '' : mkt.rising ? ', 그 기대가 계속 높아진다' : mkt.falling ? ', 그 기대가 계속 낮아진다' : mkt.c1 >= 0.1 ? ', 그 기대가 한 달 새 높아졌다' : mkt.c1 <= -0.1 ? ', 그 기대가 한 달 새 누그러졌다' : '';
+      const head = gap == null ? [C && `근원 PCE ${f2(C.yoy)}%, 물가는 ${infl.short}`, mkt && `시장은 2년 안 금리 정점을 ${f2(mkt.now.peak)}%로 본다`].filter(Boolean).join('. ')
+        : gap >= 0.25 ? `시장이 연준보다 더 올릴 거라고 보고${trend}`
+        : gap <= -0.25 ? `시장이 연준보다 덜 올리거나 더 내릴 거라고 보고${trend}`
+        : `연준과 시장이 보는 금리 길이 비슷하다(차이 ${sg(gap, 2)}%p)${trend}`;
+      verdict = { v: cv, tone: ct, why: head };
+    }
+    Object.assign(out, { fed, mkt, gap, long, fx, credit, bok, infl, chain: chain.filter(Boolean), triggers, verdict });
+  }
+
   // ── 화면 하나에 필요한 것 전부 ──
-  function build(price, macro, todayKey) {
+  function build(price, macro, todayKey, kr) {
     const today = todayKey || new Date().toISOString().slice(0, 10);
     const L = {};
     for (const k of ['CPI', 'CORECPI', 'PCE', 'COREPCE']) L[k] = inflLine(price, k);
@@ -258,28 +483,7 @@
         `${yen.v >= 155 ? '160엔 가까이 가면 일본 정부 개입 가능성이 커져요. ' : ''}엔이 갑자기 강해지면 싼 엔을 빌려 투자하던 돈(엔 캐리)이 빠지며 세계 증시가 흔들릴 수 있어요.`;
     }
 
-    // ── 물가 핵심 진단 ──
-    const st = v.infl?.[3];
-    const n = next('CPI');
-    if (v.infl) {
-      const d3 = C.prev3 == null ? 0 : C.yoy - C.prev3;
-      const head = {
-        hot: `근원 PCE가 ${f2(C.yoy)}%로 3개월 전보다 ${f2(Math.abs(d3))}%p ${d3 >= 0 ? '올랐어요' : '내렸지만 최근 속도는 다시 빨라졌어요'}. 연준 목표 2%에서 멀어지는 중이에요.`,
-        sticky: `근원 PCE가 ${f2(C.yoy)}%에서 잘 안 내려와요. 연준 목표 2%까지 아직 ${f2(C.yoy - 2)}%p 남았어요.`,
-        cool: `근원 PCE가 ${f2(C.yoy)}%로 3개월 전보다 ${f2(-d3)}%p 내려왔어요. 물가는 식는 쪽이에요.`,
-        near: `근원 PCE ${f2(C.yoy)}%, 연준 목표 2%에 가까워요.`,
-      }[st];
-      const hike = v.path?.[0] === '인상 반영', cutP = v.path?.[0] === '인하 반영';
-      const nx = n ? ` 다음 CPI는 ${md(n.d)}(${n.of}분)이에요.` : '';
-      const action = st === 'hot' || st === 'sticky'
-        ? `${hike ? '시장도 인상 쪽을 보고 있어 금리 인하 기대는 접어 두는 게 맞아요' : '금리 인하가 늦어질 수 있어요'}. 금리에 민감한 고PER 성장주는 비중을 조심하고, 근원 물가 전월비가 0.2% 안팎으로 내려오는지 확인하세요.${nx}`
-        : `${cutP ? '시장도 인하를 반영하고 있어' : '물가가'} 금리 인하를 막는 힘은 약해지는 중이에요. 다음 발표에서 근원 둔화가 이어지면 금리 민감주에 우호적이에요.${nx}`;
-      const notes = [];
-      if (W) notes.push({ tone: v.wage?.[1] || 'mid', text: `시간당 임금 전년비 ${f1(W.yoy)}%${W.ann3 != null ? `, 3개월 연율 ${f1(W.ann3)}%` : ''}. ${v.wage?.[0] === '임금 압력' ? '서비스 물가를 밀어 올리는 속도예요' : v.wage?.[0] === '임금 다시 오름' ? '최근 석 달 속도가 다시 붙어 지켜볼 대목이에요' : v.wage?.[0] === '임금 안정' ? '임금발 물가 압력은 약해요' : '임금 압력은 중간이에요'}.` });
-      if (b5) notes.push({ tone: v.exp?.[1] || 'mid', text: `5Y5Y 기대인플레 ${f2(b5.v)}%${mich ? `, 미시간대 1년 ${f1(mich.v)}%` : ''}. ${b5.v >= 2.6 ? '시장의 장기 물가 기대까지 흔들려요' : mich && mich.v >= 4 ? '시장은 차분하지만 소비자 체감 물가는 높아요' : '장기 물가 기대는 묶여 있어요'}.` });
-      if (oil) { const dir = oilDir(oil); notes.push({ tone: dir > 0 ? 'dn' : dir < 0 ? 'up' : 'mid', text: `WTI 한 달 ${oil.m1.pct == null ? '–' : sg(oil.m1.pct)}%, 3개월 ${oil.m3.pct == null ? '–' : sg(oil.m3.pct)}%. ${dir > 0 ? '다음 CPI 에너지 항목을 올려요' : dir < 0 ? '다음 CPI 에너지 항목을 낮춰요' : '에너지 물가 영향은 작아요'}.` }); }
-      out.summary = { label: v.infl[0], tone: v.infl[1], why: v.infl[2], head, action, notes };
-    }
+    top(out, price, macro, kr, today);
     return out;
   }
 
