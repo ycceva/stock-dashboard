@@ -2,7 +2,7 @@
 //  - 여섯 증권사만: 신한투자증권, KB증권, 삼성증권, 메리츠증권, 대신증권, 미래에셋증권. 종목 리포트와 산업 리포트.
 //  - 부르는 곳: 자료 수집 예약(collect-morning, collect-evening)의 call_run_all()이 call_ingest_research()로 함께 부른다
 //    (x-cron-key = 금고 run_all_cron_key). 또는 로그인한 사용자.
-//  - body {from, to}(YYYY-MM-DD)로 기간을 줄 수 있다. 없으면 한국 날짜로 최근 3일(빠진 날을 다시 채움).
+//  - body {from, to}(YYYY-MM-DD)로 기간을 줄 수 있다. 없으면 한국 날짜로 최근 5일(빠진 날을 다시 채움. 월요일 아침에도 금요일 저녁 리포트를 받게).
 //  - 목표가가 있는 종목 리포트는 상세에서 직전 목표가(prev)와 쓴 날 주가(px)를 받는다. 이미 받은 것은 다시 받지 않는다.
 //  - 산업 리포트 indepth는 제목으로만 거른 1차 값이다. 짧은 이슈 노트까지는 못 거른다(주간의견 예약이 읽고 판단).
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
     const body = await req.json().catch(() => ({}));
     const kst = new Date(Date.now() + 9 * 3600_000);
     const to = body?.to ?? kst.toISOString().slice(0, 10);
-    const from = body?.from ?? new Date(kst.getTime() - 2 * 86400_000).toISOString().slice(0, 10);
+    const from = body?.from ?? new Date(kst.getTime() - 4 * 86400_000).toISOString().slice(0, 10);
     const counts: Record<string, { company: number; industry: number }> = {};
     for (const day of days(from, to)) {
       const comp = (await list("company", day)).filter((x) => SIX.has(x.brokerName));
