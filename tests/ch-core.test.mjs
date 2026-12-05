@@ -63,3 +63,15 @@ test('흐름 변화: 여러 곳이 말한 것과 한 곳만, 코스피는 일별
   assert.equal(sh.multi[0].react.d1, -5);
   assert.equal(sh.single[0].name, '조선');
 });
+
+test('스냅샷: 화면 1층과 2층 글, 30일 태도 흐름, 흐름 변화의 시장 반응', () => {
+  const vids = [v('체슬리TV', '2026-12-03', 18, '낙관'), v('체슬리TV', '2026-12-04', 18, '조심스러운 낙관'), v('효친클럽', '2026-12-05', 11, '신중')];
+  const S = { market: [{ name: '코스피', scope: 'market', dir: 'up', channels: ['효친클럽', '체슬리TV'], all: ['반등'], text: '반등', score: 9 }], sectors: [], stocks: [], us: [], pending: false };
+  const kospi = [['2026-11-27', 5000], ['2026-11-28', 5100], ['2026-12-01', 5200], ['2026-12-02', 5300], ['2026-12-03', 5518], ['2026-12-04', 5241]];
+  const T = CC.snapshot(CC.build({ today: '2026-12-05', videos: vids, shiftView: S, kospi, weekly: null }));
+  assert.match(T.head, /효친클럽은 신중/);
+  assert.ok(T.sideLine && T.shiftLine);
+  assert.deepEqual(T.toneFlow30d['체슬리TV'], ['12/3 낙관', '12/4 조심스러운 낙관']);
+  assert.deepEqual(T.shiftsMulti[0].channels, ['효친', '체슬리']);
+  assert.equal(T.shiftsMulti[0].market, '코스피 12/4 -5%, 5일 4.8%');
+});

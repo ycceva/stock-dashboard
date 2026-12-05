@@ -113,14 +113,21 @@
     return { today, G, Q, cur, cnt, chip, hyo, moved, careful, head, sideLine, shifts: sh, shiftLine, splits: sp };
   }
 
-  // 예약이 읽는 요약(DASH_SNAPSHOT.channels에 덧붙임)
+  // 예약이 읽는 요약(DASH_SNAPSHOT.channels에 덧붙임): 5번 탭 1층과 2층에 나온 글과 숫자 전부(12/6 대조)
   function snapshot(M) {
     const last7 = M.G.days.slice(-7);
+    const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+    const react = r => (!r ? undefined : r.d1 != null ? `코스피 ${md(r.at)} ${r.d1}%, 5일 ${r.d5}%` : r.w4 != null ? `${(r.chart || [])[0] || ''} 4주 ${r.w4}%`.trim() : undefined);
+    const mk = m => (!m ? undefined : m.kind === 'kospi' ? `코스피 ${md(m.at)} ${m.d1}%, 5일 ${m.d5}%` : `이번 주 ${m.w1}%, 4주 ${m.w4}%`);
     return {
+      head: M.head, chip: M.chip?.[0] || null, sideLine: M.sideLine, shiftLine: M.shiftLine,
       toneDays: Object.fromEntries(CHANNELS.map(c => [c, last7.map(d => M.G.grid[c][d]?.tone || null)])), toneDates: last7,
+      toneFlow30d: Object.fromEntries(CHANNELS.map(c => [c, M.Q[c].flow.map(x => `${md(x.d)} ${x.tone}`)])),
       sides: M.cnt, hyoTone: M.hyo?.tone || null, moved: M.moved,
-      splits: M.splits.map(s => ({ name: s.name, pos: s.pos.map(x => `${SHORT[x.ch]}: ${x.t}`), neg: s.neg.map(x => `${SHORT[x.ch]}: ${x.t}`), market: s.mk })),
-      toneRule: '하루 태도 = 그날 가장 늦게 올라온 영상이나 글이 시장 전체에 대해 권한 것(낙관, 조심스러운 낙관, 중립, 신중, 경계). 판단 없는 방송은 null',
+      shiftsMulti: M.shifts.multi.map(x => ({ name: x.name, dir: x.dir, channels: x.channels.map(c => SHORT[c] || c), texts: x.texts, market: react(x.react) })),
+      shiftsSingle: M.shifts.single.map(x => ({ name: x.name, dir: x.dir, ch: SHORT[x.ch] || x.ch, text: x.text })),
+      splits: M.splits.map(s => ({ name: s.name, n: s.n, pos: s.pos.map(x => `${SHORT[x.ch]} ${md(kday(x.at))}: ${x.t}`), neg: s.neg.map(x => `${SHORT[x.ch]} ${md(kday(x.at))}: ${x.t}`), market: mk(s.mk) })),
+      toneRule: '하루 태도 = 그날 가장 늦게 올라온 영상이나 글이 시장 전체에 대해 권한 것(낙관, 조심스러운 낙관, 중립, 신중, 경계). 판단 없는 방송은 null. toneFlow30d는 30일 칸에서 태도가 바뀐 순서. market은 시장 반응(%)',
     };
   }
 

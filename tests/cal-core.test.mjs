@@ -37,4 +37,7 @@ test('큰 일정 고르기: 전략 회의 FOMC와 경기 지표는 금색 아님
   assert.ok(CC.BIG.test('일본은행(전망 보고서)'));
   const S = CC.snapshot(CC.build({ today: '2026-12-05', cal, events: [] }), [{ d: '2026-12-17', end: '2026-12-18', t: '일본은행' }, { d: '2027-09-01', t: '美 CPI' }], '2026-12-05');
   assert.deepEqual(S.bigNext7m.map(e => e.t), ['일본은행']);
+  // 화면 세 칸 본문도 같이(12/6 대조)
+  assert.equal(S.cells.length, CC.build({ today: '2026-12-05', cal, events: [] }).cells.length);
+  if (S.cells.length) { assert.ok('one' in S.cells[0]); assert.ok(Array.isArray(S.cells[0].items)); }
 });

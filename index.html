@@ -1351,11 +1351,11 @@
   <script src="ai-tracker.js?v=20261205i"></script>
   <script src="kchart.js?v=20261206"></script>
   <script src="flow-view.js?v=20261206op"></script>
-  <script src="stock-core.js?v=20261206op"></script>
+  <script src="stock-core.js?v=20261206snap"></script>
   <script src="stock-view.js?v=20261206op"></script>
-  <script src="ch-core.js?v=20261206"></script>
+  <script src="ch-core.js?v=20261206snap"></script>
   <script src="ch-view.js?v=20261206op"></script>
-  <script src="cal-core.js?v=20261206op"></script>
+  <script src="cal-core.js?v=20261206snap"></script>
   <script src="cal-view.js?v=20261206op"></script>
   <script src="op-core.js?v=20261206b"></script>
   <script src="op-view.js?v=20261206b"></script>
@@ -3871,9 +3871,75 @@
       put('channels', snapChannels);
       put('gc', snapGc);
       put('stock', () => (SK.M ? StockCore.snapshot(SK.M) : SK.err ? { error: SK.err } : null));
+      out.screen = SNAP_SCREEN;
       return out;
     }
     Object.defineProperty(window, 'DASH_SNAPSHOT', { get: buildSnapshot, configurable: true });
+    // 탭 화면 칸 목록(12/6 대조): 탭에 글자나 숫자로 나온 칸(접힌 칸 포함)을 어디서 읽나. 투자의견은 칸마다 읽었는지 check에 적고, 비었으면 miss.
+    // 탭에 칸을 새로 만들면 여기에도 넣는다. 값은 스냅숏 경로, 'db:표 이름'(지시문이 직접 읽음), 'skip:까닭'(판단에 안 씀)
+    const SNAP_SCREEN = {
+      '1 물가와 금리': {
+        '1층 판정 한 줄과 사슬 여섯 고리': 'price.verdict, price.chain, price.fedVsMarketGap',
+        '판정이 바뀌는 신호': 'price.triggers',
+        '2층 연준은 어디로 가겠다고 하나': 'price.fed',
+        '2층 시장은 어디로 갈 거라고 보나': 'price.market, price.ratePath',
+        '2층 장기금리가 주식을 누르나': 'price.long10y, rates',
+        '2층 달러와 엔': 'price.fxRead, price.dollarIndex, price.usdjpy',
+        '2층 신용은 괜찮나': 'price.credit, rates.usHighYieldSpread',
+        '2층 한국은행은': 'price.korea, rates.kr10y',
+        '2층 물가가 다시 붙나(4선 속도, 미는 힘)': 'price.inflation, price.corePCE, price.coreCPI, price.pce, price.cpi, price.hourlyWage',
+        '3층 차트 아홉 장과 칩': 'price.verdicts, price.breakeven5y5y, price.breakeven10y, price.michigan1y, price.wti, rates, price.ratePath, price.dollarIndex, price.usdjpy',
+        '다음 발표': 'price.nextReleases',
+        '3층 이 탭 보는 법': 'skip:계산법과 칩 규칙 설명. 규칙은 price.note에 있음',
+      },
+      '2 경기와 밸류': {
+        '1층 판정과 규칙': 'cycle.verdict, cycle.rules, cycle.meaning',
+        '2층 확장인가 침체인가(급락 조건 9줄)': 'cycle.phase, cycle.crashChecks',
+        '2층 빨라지나 느려지나(선행지수, 수출, 미국 선행, 뉴스심리)': 'cycle.speed, cycle.direction',
+        '2층 적정 코스피는 어디인가(잣대 표, 2년 밴드)': 'cycle.price, cycle.fairKospi',
+        '2층 AI 추적': 'cycle.aiTracker',
+        '3층 차트 다섯 장(한국 경기 방향, 수출, 심리, 미국 경기, 코스피가 비싼가)': 'cycle.direction[].recent12, cycle.fairKospi.hist24m, kospi',
+      },
+      '3 수급과 차트': {
+        '1층 판정 한 줄': 'flow.verdictAuto',
+        '1층 수급 바둑판 20거래일': 'flow.dailyGrid',
+        '1층 차트 세 칸': 'flow.chart.tiles',
+        '1층 그래서 네 줄': 'flow.sowhat',
+        '2층 코스피 차트와 차트 분석 표': 'flow.chart',
+        '2층 외국인은 몇 주째': 'flow.foreignRun, flow.foreignWeeks, flow.foreign',
+        '2층 숏 세력은 물러나나': 'flow.shortDetail, flow.shortBalance, flow.lending, flow.foreignShortSelling',
+        '2층 해외 ETF로 들어오는 돈': 'flow.etfDetail, flow.etf',
+        '2층 원화는 우호적인가': 'flow.fx3m, flow.usdkrw',
+        '수급 신호와 연료(옛 판정 재료)': 'flow.signals, flow.fuel, triggers',
+        '이 탭 보는 법': 'skip:계산법과 출처 설명',
+      },
+      '4 종목과 섹터': {
+        '1층 판정 줄': 'stock.head, stock.sub, stock.lines',
+        '1층 내 관심섹터': 'stock.sectors[].word, stock.sectors[].one',
+        '1층 내 관심종목(신호, 소식, 목표가)': 'stock.stocks',
+        '1층 새 후보': 'stock.candidates',
+        '2층 섹터 상세(판단, 늘릴 때와 줄일 때, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
+        '2층 지난 관심': 'stock.removed',
+        '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',
+        '3층 좋은 종목 리포트(원문 요약은 접힌 칸)': 'stock.reportPicks, db:research_reports(nid로 요약)',
+        '3층 산업 리포트(요약은 접힌 칸)': 'stock.industryThisWeek, stock.industryLastWeek, db:research_reports(요약)',
+        '4층 내 메모': 'skip:화면에 섹터 판단에 쓰지 않는다고 밝힌 기록',
+      },
+      '5 채널 6곳': {
+        '1층 판정과 어느 쪽인가(30일 칸)': 'channels.top.head, channels.top.chip, channels.top.toneDays, channels.top.toneFlow30d, channels.top.sideLine',
+        '1층 무엇이 바뀐다고 하나': 'channels.top.shiftsMulti, channels.top.shiftsSingle, channels.top.shiftLine, channels.shifts',
+        '2층 효친클럽 대표 의견 48시간': 'db:yt_videos(효친클럽 48시간)',
+        '2층 채널마다 왜 그렇게 봤나': 'channels.top.toneFlow30d, channels.moods',
+        '2층 어디서 갈리나': 'channels.top.splits',
+        '3층 마지막 정리와 공통 흐름': 'channels.latestRun, channels.gaps',
+        '3층 채널별 최근 영상과 글': 'db:yt_videos',
+      },
+      '6 경제 일정': {
+        '판정 한 줄': 'calendar.top.head',
+        '세 칸(이달, 다음 달, 몇 달 후의 결론, 일정과 왜, 준비)': 'calendar.top.cells',
+        '12개월 전체 일정': 'calendar.next14days, calendar.top.bigNext7m, calendar.fomc',
+      },
+    };
 
     function snapKospi() {
       if (!VIEW.kospi) return VIEW.kospiErr ? { error: VIEW.kospiErr } : null;
@@ -3927,12 +3993,13 @@
         dailyGrid: { days: D.grid.days, rule: '하루치 값. + = 주가를 받치는 쪽(외국인, ETF는 들어온 돈, 공매도와 대차는 갚은 금액), hol = 그 시장 휴장, wait = 아직 안 나옴',
           rows: D.grid.rows.map(r => ({ name: r.name, unit: r.unit, values: r.cells.map(v => (typeof v === 'number' ? r2(v) : v)) })) },
         foreignRun: run(D.foreign.run),
-        foreignWeeks: { thisWeek: D.foreign.thisWeek && [D.foreign.thisWeek[0], r2(D.foreign.thisWeek[1])], last10: D.foreign.weeks.slice(-10).map(([d, v]) => [d, r2(v)]), negWeeksOf10: D.foreign.neg10, cum26: r2(D.foreign.cum26.at(-1)), note: '주는 월요일 날짜, 조 원' },
-        etfDetail: D.etf && { sum5: r2(D.etf.sum5), sum20: r2(D.etf.sum20), sum60: r2(D.etf.sum60), sum250: r2(D.etf.sum250), streakWeeks: D.etf.streakWeeks, streakInflow: D.etf.streakUp, y1Won: r2(D.etf.y1Won), unit: '억$(y1Won은 조 원)' },
-        shortDetail: D.shorts && { shortBalance: side(D.shorts.bal), lending: side(D.shorts.lend), chip: D.shorts.chip[0], unit: '잔고 조 원, last5와 prev5는 순증(+ 쌓임, − 갚음)' },
-        fx3m: D.fx && { now: r2(D.fx.now), low: r2(D.fx.lo), high: r2(D.fx.hi), place: D.fx.place, last5: r2(D.fx.week) },
+        foreignWeeks: { thisWeek: D.foreign.thisWeek && [D.foreign.thisWeek[0], r2(D.foreign.thisWeek[1])], last10: D.foreign.weeks.slice(-10).map(([d, v]) => [d, r2(v)]), negWeeksOf10: D.foreign.neg10, cum26: r2(D.foreign.cum26.at(-1)), chip: D.foreign.chip?.[0] || null, insight: D.foreign.insight || null, note: '주는 월요일 날짜, 조 원' },
+        etfDetail: D.etf && { sum5: r2(D.etf.sum5), sum20: r2(D.etf.sum20), sum60: r2(D.etf.sum60), sum250: r2(D.etf.sum250), streakWeeks: D.etf.streakWeeks, streakInflow: D.etf.streakUp, y1Won: r2(D.etf.y1Won), last5: r2(D.etf.week), asOf: D.etf.asOf,
+          weeks26: (D.etf.weeks || []).map(([d, v]) => [d, r2(v)]), chip: D.etf.chip?.[0] || null, insight: D.etf.insight || null, unit: '억$(y1Won은 조 원)' },
+        shortDetail: D.shorts && { shortBalance: side(D.shorts.bal), lending: side(D.shorts.lend), chip: D.shorts.chip[0], title: D.shorts.title || null, insight: D.shorts.insight || null, unit: '잔고 조 원, last5와 prev5는 순증(+ 쌓임, − 갚음)' },
+        fx3m: D.fx && { now: r2(D.fx.now), asOf: D.fx.asOf, low: r2(D.fx.lo), high: r2(D.fx.hi), highDate: D.fx.hiDate, place: D.fx.place, last5: r2(D.fx.week), chip: D.fx.chip?.[0] || null, insight: D.fx.insight || null },
         sowhat: { money: D.money, risk: D.risk, otherRisks: D.risks.slice(1), price: CH?.price || null, watch: CH?.watch || null },
-        chart: CH ? { asOf: CH.asOf, close: CH.close, chg1dPct: r2(CH.chg1dPct),
+        chart: CH ? { asOf: CH.asOf, close: CH.close, chg1dPct: r2(CH.chg1dPct), tiles: CH.tiles.map(t => `${t.l}: ${t.v} (${String(t.s).replace(/<[^>]+>/g, '')})`),
           trend: { name: CH.trend.name, order: CH.trend.order, ma20: Math.round(CH.trend.ma20), ma60: Math.round(CH.trend.ma60), ma120: Math.round(CH.trend.ma120), ma20Rising5d: CH.trend.ma20Rising5d, gap20Pct: r2(CH.trend.gap20Pct), to60Pct: r2(CH.trend.to60Pct) },
           position: { low60d: { date: CH.pos.low60.d, v: Math.round(CH.pos.low60.v), fromPct: r2(CH.pos.low60.fromPct) }, high1y: { date: CH.pos.high250.d, v: Math.round(CH.pos.high250.v), fromPct: r2(CH.pos.high250.fromPct) } },
           temperature: { label: CH.temp.label, pctB: r2(CH.temp.pctB), rsi: r2(CH.temp.rsi), lastHot: CH.temp.lastHot, lastCold: CH.temp.lastCold },
@@ -3981,7 +4048,7 @@
         fxRead: fx && { chip: fx.chip[0], dollarPosIn1yPct: fx.pos, text: fx.small, meaning: fx.meaning },
         credit: credit && { asOf: credit.d, highYield: r2(credit.v), chg3m: r2(credit.m3.abs), lo1y: r2(credit.lo), hi1y: r2(credit.hi), chip: credit.chip[0], meaning: credit.meaning },
         korea: bok && { baseRate: bok.rate, baseRateMonth: bok.rYm, moves12m: bok.moves, cpiYoy: r2(bok.cpi), cpiMonth: bok.cpiYm, realPolicyRate: r2(bok.real), signFlip: bok.flip, chip: bok.chip[0], meaning: bok.meaning },
-        inflation: infl && { chip: infl.short, speeds: infl.rows.map(r => ({ name: r.name, yoy: r2(r.yoy), ann3m: r2(r.ann3) })), forces: infl.forces.map(f => `${f.name} ${f.val} ${f.what}`), meaning: infl.meaning },
+        inflation: infl && { chip: infl.short, speeds: infl.rows.map(r => ({ name: r.name, yoy: r2(r.yoy), ann3m: r2(r.ann3), ...(r.est ? { estimated: true } : {}) })), forces: infl.forces.map(f => ({ name: f.name, v: f.val, what: f.what, tone: f.tone, note: f.note })), meaning: infl.meaning },
         triggers: P.triggers.map(t => ({ side: t.side === 'good' ? '좋아지는 신호' : '나빠지는 신호', name: t.name, now: r2(t.cur), line: r2(t.thr), state: t.st, closenessPct: Math.round(t.prog * 100) })),
         verdicts: Object.fromEntries(Object.entries(P.v).map(([k, x]) => [k, x ? { v: x[0], tone: x[1], why: x[2] } : null])),
         corePCE: ln(P.L.COREPCE), coreCPI: ln(P.L.CORECPI), pce: ln(P.L.PCE), cpi: ln(P.L.CPI), hourlyWage: ln(P.W),
@@ -3993,13 +4060,14 @@
         note: '1층은 사슬(① 물가 → ② 연준 점도표 ≠ ③ 시장 기대 → ④ 장기금리 → ⑤ 달러 → ⑥ 신용). market은 단기 국채(3개월, 6개월, 1년, 2년)로 만든 선도금리 근사로, points는 [몇 개월 뒤, %]이고 peak가 시장이 보는 정점(기간 프리미엄이 섞여 조금 높게 나올 수 있음). fed.fedTarget은 점도표 중간값 중 올해 말과 내년 말의 높은 쪽, fedVsMarketGap = 시장 정점 − 연준 목표. 실질정책금리가 0 아래면 물가가 금리보다 높아 더 올릴 압력. triggers는 판정이 바뀌는 신호와 기준선까지 얼마나 왔나(closenessPct). verdicts는 3층 차트 칩. 물가는 전년비 %, ann3m은 최근 3개월 연율, mom은 전월비 %. 연준 목표는 근원 PCE 2%. estimated는 2025년 10월 CPI 미발표로 앞뒤 달 사이 값을 쓴 추정. 기대인플레와 금리는 %, chg1m은 %p. gap2yVsFedMid가 +0.25 넘으면 시장이 인상, −0.25 밑이면 인하를 반영. 달러 인덱스는 연준 광의 지수(DXY와 숫자 다름). usdjpy는 1달러당 엔, 오르면 엔 약세. 달러와 엔은 FRED가 주 1회 올려 5~10일 늦음',
       };
     }
-    // 2 경기와 밸류: 화면 1, 2층과 같은 숫자(cycle-core.js). 차트용 긴 기록(series, hist)은 빼고 판단 재료만
+    // 2 경기와 밸류: 화면 1, 2층과 같은 숫자(cycle-core.js). 긴 차트 기록은 줄여서(방향 최근 12개 값, 적정 밴드 최근 24개월)
     function snapCycle() {
       const V = VIEW.cycle;
       if (!V) return null;
       if (V.err) return { error: V.err };
       const C = V.C, D = C.direction, Y = C.yard;
-      const dir = x => x && Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'series'));
+      const dir = x => x && { ...Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'series')), recent12: (x.series || []).slice(-12).map(([d, v]) => [d, r2(v)]) };
+      const fr = v => Math.round(v);
       return {
         asOf: C.asOf, verdict: C.verdict, rules: C.rules,
         phase: C.phase && { chip: C.phase.chip, type: C.phase.type, text: C.phase.text, alarms: C.phase.alarms, tightAlarms: C.phase.tightAlarms, recessionAlarms: C.phase.recAlarms, warns: C.phase.warns },
@@ -4008,7 +4076,8 @@
           recent: (r.series || []).slice(-6).map(x => [x[0], r2(x[1])]) })),
         direction: { krLeadingCycle: dir(D.krLead), exportDailyAvg: dir(D.exports), usLeading: dir(D.usLead), newsSentiment3m: dir(D.news) },
         fairKospi: Y && { asOf: Y.asOf, kospi: Y.kospi, chip: Y.chip, bodyRange: Y.body, earnRange: Y.earn, bodySide: Y.bodySide, earnSide: Y.earnSide, medians: Y.medians,
-          yardsticks: Y.rows.map(r => ({ group: r.groupName, name: r.name, how: r.how, now: r.now, std: r.std, fairKospi: r.fair, kospiVsFairPct: r.gapPct })) },
+          yardsticks: Y.rows.map(r => ({ group: r.groupName, name: r.name, how: r.how, now: r.now, std: r.std, fairKospi: r.fair, kospiVsFairPct: r.gapPct, note: r.note })),
+          hist24m: (Y.hist || []).slice(-24).map(h => ({ d: h.d, kospi: fr(h.k), fair: Object.fromEntries(Object.entries(h.f).map(([k, v]) => [k, fr(v)])) })) },
         aiTracker: V.ai && { updated: V.ai.updated, cards: V.ai.cards.map(c => c.labs ? { name: c.name, unit: c.unit, asOf: c.asOf, labs: c.labs.map(l => ({ name: l.name, now: l.big, chg4wPct: l.chg == null ? null : r2(l.chg), end2026: l.e26 == null ? undefined : r2(l.e26), end2027: l.e27 == null ? undefined : r2(l.e27), pctOfOnDemand: l.ofOd == null ? undefined : r2(l.ofOd) })) }
           : { name: c.name, now: c.big, unit: c.unit, sub: c.sub, chg4wPct: c.chg == null ? null : r2(c.chg), asOf: c.asOf }) },
         failed: V.fail.length ? V.fail : undefined,
@@ -4034,7 +4103,7 @@
       const S = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, V.stocks) : null, S24 = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, recent) : null;
       const slim = x => ({ name: x.name, mkt: x.mkt, dir: x.dir, text: x.text, all: x.all, channels: x.channels, chart: x.chart.length ? x.chart : undefined });
       return {
-        latestRun: L ? { slot: L.slot, runAt: L.run_at, windowStart: L.window_start, windowEnd: L.window_end, missedHours: L.missed_hours, videos: L.video_count } : null,
+        latestRun: L ? { slot: L.slot, runAt: L.run_at, windowStart: L.window_start, windowEnd: L.window_end, missedHours: L.missed_hours, videos: L.video_count, commonFlow: L.common_flow || null } : null,
         moods: Object.fromEntries(DashCore.CHANNELS.map(c => [c, V.moods[c]?.text || null])),
         shifts: S ? { pending: S.pending, market: S.market.slice(0, 8).map(slim), sectors: S.sectors.slice(0, 10).map(slim), stocks: S.stocks.slice(0, 12).map(slim), us: S.us.slice(0, 10).map(slim) } : null,
         shifts24h: S24 ? [...S24.market, ...S24.sectors, ...S24.stocks, ...S24.us].slice(0, 12).map(slim) : null,

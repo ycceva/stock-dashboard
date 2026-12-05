@@ -39,13 +39,15 @@
     };
   }
 
-  // 예약이 읽는 요약(DASH_SNAPSHOT.calendar에 덧붙임): 지금 세 칸 기록 날짜와 앞으로 7달 큰 일정
+  // 예약이 읽는 요약(DASH_SNAPSHOT.calendar에 덧붙임): 화면의 판정 한 줄, 세 칸 본문(결론, 일정과 왜, 준비), 앞으로 7달 큰 일정
   function snapshot(M, events, today) {
     const end = addDays(today, 213);
     const bigs = (events || []).filter(e => (e.end || e.d) >= today && e.d <= end && BIG.test(e.t || ''))
       .sort((a, b) => a.d.localeCompare(b.d))
       .map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.a ? { approx: true } : {}) }));
-    return { calAsOf: M.asof, head: M.head, bigNext7m: bigs, rule: '큰 일정은 세 칸에서 왜 중요한지 설명할 종류(FOMC, CPI, 일본은행, 금통위, AI 실적, 만기, 지수 재구성, 펀드 결산 등)' };
+    const cellsOut = M.cells.map(c => ({ when: c.when, month: c.month, one: c.one, prep: c.prep || undefined,
+      items: c.items.map(x => ({ d: x.d, t: x.t, ...(x.sub ? { sub: x.sub } : {}), ...(x.w ? { why: x.w } : {}), ...(x.past ? { past: true } : {}) })) }));
+    return { calAsOf: M.asof, by: M.by || undefined, stale: M.stale || undefined, ageDays: M.age, head: M.head, cells: cellsOut, bigNext7m: bigs, rule: '큰 일정은 세 칸에서 왜 중요한지 설명할 종류(FOMC, CPI, 일본은행, 금통위, AI 실적, 만기, 지수 재구성, 펀드 결산 등)' };
   }
 
   const api = { BIG, cells, build, snapshot, ymDiff };
