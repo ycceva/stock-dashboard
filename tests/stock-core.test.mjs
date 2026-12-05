@@ -124,4 +124,9 @@ test('스냅샷: 종목마다 상태와 신호, 섹터 방향', () => {
   assert.equal(S.stocks[0].name, '돌다');
   assert.match(S.stocks[0].state, /^(위|아래) /);
   assert.equal(S.sectorWeek, '20261130');
+  // 화면 1층 판정 줄과 2층 섹터 상세, 3층 목록도 같이(12/6 대조)
+  assert.equal(S.head, M.head);
+  assert.deepEqual(S.lines, ['갈림: AI']);
+  assert.deepEqual(S.sectors[0].log8w, ['11/30 갈림: x']);
+  assert.ok(Array.isArray(S.freshAll) && Array.isArray(S.reportPicks) && Array.isArray(S.industryThisWeek));
 });

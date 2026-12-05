@@ -149,17 +149,34 @@
       indThis, indPrev, wk, compWeek, removed, chip, asOf: o.weekly?.dates?.at(-1) || null, partial: !!o.weekly?.partialWeek };
   }
 
-  // 예약이 읽는 요약(DASH_SNAPSHOT.stock): 미국 종목 주봉 상태도 여기서 처음 읽는다
+  // 예약이 읽는 요약(DASH_SNAPSHOT.stock): 화면 1~3층에 글자와 숫자로 나온 것 전부(12/6 대조). 리포트 요약 전문은 research_reports에서 직접
   function snapshot(M) {
+    const tg = r => (r.mk === 'US' || r.tg === undefined ? undefined : !r.tg ? '1년 안 리포트 없음'
+      : { goal: r.tg.goal || null, broker: r.tg.broker || null, d: r.tg.d ? md(ymd(r.tg.d)) : null });
     const st = r => ({ name: r.n, mk: r.mk, code: r.c, sector: r.s || null, state: stateText(r), thisWeek: r.thisWeek || null,
-      chgWeekPct: r.chg ?? null, gap20Pct: r.gap20 ?? null, volX: r.vr ?? null, partial: r.partial || undefined, signals: r.sig, week: r.week || null });
+      price: r.px ?? null, chgWeekPct: r.chg ?? null, gap20Pct: r.gap20 ?? null, volX: r.vr ?? null, partial: r.partial || undefined, signals: r.sig, week: r.week || null,
+      news: r.news || undefined, reports: r.reps?.length ? r.reps.map(x => `${x.broker} ${md(ymd(x.d))} ${x.title}`) : undefined, target: tg(r),
+      crosses: r.ev?.length ? r.ev.map(e => `${md(e.d)} ${e.up ? '돌파' + (e.vr != null ? ` 거래량 ${e.vr.toFixed(1)}배` : '') : '이탈'}`) : undefined });
+    const sec = s => {
+      const c = s.cur || {};
+      return { name: s.name, dir: s.dir, word: s.word, one: c.one || null, view: c.view || undefined,
+        ifUp: c.ifs?.up || undefined, ifDown: c.ifs?.down || undefined,
+        next: Array.isArray(c.next) && c.next.length ? c.next.map(x => `${x.d || ''} ${x.what || ''}`.trim()) : undefined,
+        evidence: Array.isArray(c.why) && c.why.length ? c.why.map(w => ({ item: w.item, fact: w.fact, dir: w.dir || '모름', src: w.src || '' })) : undefined,
+        reps: s.reps.map(st), log8w: s.hist.filter(h => h.dir).map(h => `${md(h.d)} ${h.dir}${h.one ? ': ' + h.one : ''}`) };
+    };
     return {
+      head: M.head, sub: M.sub, lines: M.groups.map(g => `${g.word}: ${g.items.map(s => s.name).join(', ')}`),
       sectorWeek: M.weekOf, asOfKr: M.asOf, partialKr: M.partial,
-      sectors: M.sectors.map(s => ({ name: s.name, dir: s.dir, one: s.cur?.one || null })),
+      sectors: M.sectors.map(sec),
       stocks: M.stocks.map(st),
-      candidates: M.cands.map(c => ({ kind: c.kind, name: c.name })),
-      freshInMySectors: M.fresh.filter(f => f.s).map(f => ({ name: f.n, sector: f.s, chgWeekPct: f.chg, volX: f.vr })),
-      note: '주봉 5주선과 20주선(골든크로스 화면과 같은 기준). state는 5주선이 20주선 위 또는 아래, 몇 주째. 신호: 돌파, 이탈, 큰 등락(주 ±15%), 20주선 바로 아래(주가가 20주선 아래 5% 안), 리포트(여섯 증권사 이번 주), 소식(지난 주간 기록). 미국은 Yahoo 주봉, partial이면 그 주 진행 중. 섹터 dir은 지난 월요일 주간의견이 쓴 것',
+      candidates: M.cands.map(c => ({ kind: c.kind, name: c.name, why: c.why || undefined, judge: c.judge || undefined })),
+      freshAll: M.fresh.map(f => ({ name: f.n, market: f.m === 'P' ? '코스피' : '코스닥', capEok: f.cap, price: f.px, chgWeekPct: f.chg, volX: f.vr, reCross12w: f.reX || undefined, sector: f.s || undefined, mine: f.mine || undefined })),
+      reportPicks: M.picks.map(p => ({ d: p.d ? md(ymd(p.d)) : null, name: p.name, sector: p.sector || undefined, broker: p.broker, goal: p.goal_text || undefined, one: p.one || '', title: p.rep?.title || undefined, nid: p.nid || undefined })),
+      reportPicksSkip: M.W?.picks_skip || undefined, companyReportsThisWeek: M.compWeek,
+      industryThisWeek: M.indThis.map(r => `${md(ymd(r.d))} ${r.broker} ${r.title}`), industryLastWeek: M.indPrev.map(r => `${md(ymd(r.d))} ${r.broker} ${r.title}`),
+      removed: M.removed.length ? M.removed.map(r => ({ name: r.n, off: r.off || null, sincePct: r.since })) : undefined,
+      note: '4번 탭 1층(판정 줄, 관심섹터, 관심종목, 새 후보), 2층(섹터 상세: 이번 주 판단 view, 늘릴 때 ifUp, 줄일 때 ifDown, 다음 확인 next, 근거 표 evidence, 대표 종목 reps, 8주 기록 log8w), 3층(골든크로스 새 돌파 전체 freshAll, 좋은 종목 리포트 reportPicks, 인뎁스 산업 리포트 제목). 리포트 요약 전문은 research_reports(nid)에서 읽는다. 주봉 5주선과 20주선(골든크로스 화면과 같은 기준). state는 5주선이 20주선 위 또는 아래, 몇 주째. 신호: 돌파, 이탈, 큰 등락(주 ±15%), 20주선 바로 아래(주가가 20주선 아래 5% 안), 리포트(여섯 증권사 이번 주), 소식(지난 주간 기록). target은 여섯 증권사 1년 안 최근 목표가(원). 미국은 Yahoo 주봉, partial이면 그 주 진행 중. 섹터 판단과 새 후보, 리포트 고르기는 일요일 주간 인사이트(12/6 전에는 월요일 주간의견)가 쓴 것. 4층 내 메모는 판단에 쓰지 않아 넣지 않았다',
     };
   }
 
