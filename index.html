@@ -783,6 +783,19 @@
     .cy-ctyh { font-size: 14px; font-weight: 800; margin-bottom: 4px; } .cy-cty + .cy-cty { margin-top: 10px; }
     /* 문남중 미국 6줄: 줄 사이와 글자를 넉넉하게 (사용자 12/5 가독성) */
     /* 문남중 미국 6줄: 김영익 칸과 아래 끝을 맞춘다. 칸을 옆 높이까지 늘리고 남는 높이는 줄마다 고르게 나눔 */
+    .ai-box { border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px 12px; margin: 14px 0; background: var(--tile); }
+    .ai-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; } .ai-h > b { font-size: 15px; } .ai-h .t3 { font-size: 11.5px; } .ai-h a { color: var(--tx2); }
+    .ai-cards { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; } .ai-cards.no-rev { grid-template-columns: 1fr; }
+    .ai-legend.ai-col { flex-direction: column; } .ai-ln { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin: 0 4px 0 6px; }
+    .ai-legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 4px 0 2px; } .ai-chart svg { width: 100%; height: auto; display: block; }
+    .ai-duo text { fill: var(--tx3); font-size: 12px; } .ai-duo .ai-gl { stroke: var(--line); stroke-width: 1; }
+    .ai-duo .ai-proj { fill: var(--tx3); opacity: .08; } .ai-duo .ai-w4t { fill: var(--tx2); }
+    .ai-c { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+    .ai-ct { font-size: 12.5px; font-weight: 800; color: var(--tx2); } .ai-ct small { font-weight: 500; color: var(--tx3); font-size: 11px; }
+    .ai-lab { font-size: 13px; line-height: 1.6; white-space: nowrap; } .ai-lab i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+    .ai-lv { font-size: 15px; font-weight: 800; }
+    .ai-sub { font-size: 11.5px; }
+    @media (max-width: 900px) { .ai-cards { grid-template-columns: 1fr; } }
     .cy-mn { display: flex; flex-direction: column; } .cy-mn .cy-roomy { flex: 1; display: flex; flex-direction: column; }
     .cy-roomy { padding: 10px 14px; } .cy-roomy .cy-ctyh { margin-bottom: 4px; }
     .cy-roomy .f-ck.viz { flex: 1; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1.3fr) 64px; gap: 12px; padding: 7px 0; font-size: 13px; line-height: 1.45; }
@@ -1194,7 +1207,8 @@
   <script src="dash-core.js?v=20261205"></script>
   <script src="frame.js?v=20261205b"></script>
   <script src="cycle-core.js?v=20261205b"></script>
-  <script src="cycle-view.js?v=20261205b"></script>
+  <script src="cycle-view.js?v=20261205c"></script>
+  <script src="ai-tracker.js?v=20261205i"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2490,6 +2504,7 @@
       ['macro', '미국 금리(FRED)', () => fetchOnce('fred-rates', 'macro', { macro: true })],
       ['price', '미국 물가(FRED)', () => fetchOnce('fred-rates', 'price', { price: true })],
       ['cape', '미국 CAPE', () => fetch('data/cape.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })],
+      ['ai', 'AI 트래커(06.ai)', () => fetch('data/ai_tracker.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })],
       ['uslead', '미국 선행지수', () => fetchOnce('fred-rates', 'lead', { lead: true })],
       ['krm', '한국 월별 지표(ECOS)', krMonthly],
       ['krRates', '국고채(조업일수용)', () => fetchRates(RATE_SOURCES.KR, true)],
@@ -2506,7 +2521,9 @@
         got.forEach((r, i) => { if (r.status === 'fulfilled') inp[CYCLE_SRC[i][0]] = r.value; else { fail.push(CYCLE_SRC[i][1]); console.error('경기 탭 자료 실패:', CYCLE_SRC[i][0], r.reason); } });
         if (inp.krm && inp.krRates) inp.exp = ExportCore.dailyAvg(inp.krm, inp.krRates);
         // 함수 배포 전에는 cycle 묶음에 10년−2년, CCC가 없다: 금리차는 10년물−2년물로, 신용은 하이일드만으로 본다
-        VIEW.cycle = { C: CycleCore.build({ ...inp, today: todayKey() }), fail };
+        let ai = null;
+        try { ai = AiTracker.build(inp.ai); } catch (e) { console.error('AI 트래커 계산 실패:', e); }
+        VIEW.cycle = { C: CycleCore.build({ ...inp, today: todayKey() }), ai, fail };
         renderCycle(); renderGrades(); renderMenu(); renderHead();
       }).catch(e => { VIEW.cycle = { err: String(e.message || e) }; console.error('경기 탭 계산 실패:', e); renderCycle(); }));
     }
@@ -2516,7 +2533,7 @@
       if (VIEW.cycle.err) { el.innerHTML = `<div class="d-card"><div class="rates-msg" style="height:100px">경기 탭 계산 실패 (${esc(VIEW.cycle.err)})</div></div>`; return; }
       const W = VIEW.opv?.week, g = W?.row?.body?.grades?.['2'];
       const src = g?.why ? `${W.current ? '이번 주' : '지난주'} 의견(${md(W.row.for_date)})의 2번 근거 판단` : '';
-      el.innerHTML = CycleView.render(VIEW.cycle.C, g?.why ? g : null, src, VIEW.cycle.fail);
+      el.innerHTML = CycleView.render(VIEW.cycle.C, g?.why ? g : null, src, VIEW.cycle.fail, AiTracker.render(VIEW.cycle.ai));
     }
 
     // 미국 하이일드 신용 스프레드: 금리차 차트 범례에 같이 보여 준다. 김영익 교수가 말한 장기 평균 5.2%p까지 남은 폭.
@@ -3870,8 +3887,10 @@
         direction: { krLeadingCycle: dir(D.krLead), exportDailyAvg: dir(D.exports), usLeading: dir(D.usLead), newsSentiment3m: dir(D.news) },
         fairKospi: Y && { asOf: Y.asOf, kospi: Y.kospi, chip: Y.chip, bodyRange: Y.body, earnRange: Y.earn, bodySide: Y.bodySide, earnSide: Y.earnSide, medians: Y.medians,
           yardsticks: Y.rows.map(r => ({ group: r.groupName, name: r.name, how: r.how, now: r.now, std: r.std, fairKospi: r.fair, kospiVsFairPct: r.gapPct })) },
+        aiTracker: V.ai && { updated: V.ai.updated, cards: V.ai.cards.map(c => c.labs ? { name: c.name, unit: c.unit, asOf: c.asOf, labs: c.labs.map(l => ({ name: l.name, now: l.big, chg4wPct: l.chg == null ? null : r2(l.chg), end2026: l.e26 == null ? undefined : r2(l.e26), end2027: l.e27 == null ? undefined : r2(l.e27), pctOfOnDemand: l.ofOd == null ? undefined : r2(l.ofOd) })) }
+          : { name: c.name, now: c.big, unit: c.unit, sub: c.sub, chg4wPct: c.chg == null ? null : r2(c.chg), asOf: c.asOf }) },
         failed: V.fail.length ? V.fail : undefined,
-        note: '국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 9줄 그대로: 긴축과 밸류 쪽 다섯(긴축, 장기금리, 인플레이션, CAPE, 선행 PER)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). 선행 PER은 무료 자료가 없어 비어 있다. now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
+        note: 'aiTracker는 06.ai 차트 둘(AI 회사 매출은 Anthropic과 OpenAI 각각의 ARR로 06.ai 추정, end2026과 end2027은 06.ai의 연말 ARR 예측(10억 달러). GPU 스팟 가격은 Nebius 스팟의 지역 전체 7일 평균(달러/GPU 1시간), pctOfOnDemand는 on-demand 값 대비 %), chg4wPct는 4주 전 대비. 국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 9줄 그대로: 긴축과 밸류 쪽 다섯(긴축, 장기금리, 인플레이션, CAPE, 선행 PER)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). 선행 PER은 무료 자료가 없어 비어 있다. now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
       };
     }
     function snapCal() {
@@ -4005,7 +4024,7 @@
 
     // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
     //    평소엔 Supabase 예약이 한국 09:50(월~토), 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
-    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE' };
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커' };
     const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
     async function showCollect() {

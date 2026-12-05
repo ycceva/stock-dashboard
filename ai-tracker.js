@@ -1,0 +1,82 @@
+// 2 경기와 밸류 탭 1층 맨 위 'AI 트래커'. 06.ai 트래커 목록의 차트 두 개를 그대로 옮긴다(사용자 12/5):
+//  왼쪽 'Anthropic & OpenAI ARR Forecast 2026–2027'(2025년부터 ARR, 2027년 말까지 예측), 오른쪽 'GPU spot prices'(Nebius B300, H100 7일 평균). 둘 다 로그 눈금
+// 자료는 data/ai_tracker.json(scanner/scan_ai06.py가 매일 06.ai CSV에서 뽑음). 숫자는 나온 그대로.
+(function (root) {
+  const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
+  const DAY = 864e5;
+  const back = (s, days) => { if (!s?.length) return null; const t = Date.parse(s.at(-1)[0]) - days * DAY; for (let i = s.length - 1; i >= 0; i--) if (Date.parse(s[i][0]) <= t) return s[i]; return null; };
+  const pct = (a, b) => (a != null && b ? (a / b - 1) * 100 : null);
+  const dirOf = p => (p == null ? null : p > 3 ? 'up' : p < -3 ? 'dn' : 'flat');
+  const LAB = { Anthropic: '#f2994a', OpenAI: '#60a5fa', B300: '#f2994a', H100: '#60a5fa' };   // 06.ai처럼 두 색
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const bn = v => `$${Math.round(v)}B`, bn5 = v => `$${Math.round(v / 5) * 5}B`;   // 06.ai 표기: 지금은 정수, 예측은 5 단위
+  const one = (key, name, s, big, unit, sub) => { const [d, v] = s.at(-1), p = pct(v, back(s, 28)?.[1]); return { key, name, big: big(v), unit, sub, chg: p, dir: dirOf(p), asOf: d, series: s }; };
+
+  function build(j) {
+    if (!j) return null;
+    const cards = [];
+    // AI 회사 매출(ARR, 06.ai 추정): est 2025년부터 주별, fc 2027년 말까지 월별 예측
+    const yEnd = (fc, y) => fc.find(x => x[0] === `${y}-12-31`)?.[1];
+    const labs = [['Anthropic', j.revenue?.anthropic, LAB.Anthropic], ['OpenAI', j.revenue?.openai, LAB.OpenAI]]
+      .filter(([, r]) => r?.est?.length && r?.fc?.length)
+      .map(([nm, r, col]) => ({ ...one('lab', nm, r.est, bn), col, fc: r.fc, e26: yEnd(r.fc, 2026), e27: yEnd(r.fc, 2027) }));
+    if (labs.length) cards.push({ key: 'revenue', name: 'AI 회사 매출', unit: 'ARR, 06.ai 추정', labs, asOf: labs.map(l => l.asOf).sort().at(-1), sub: '06.ai 추정' });
+    // GPU 스팟 가격(Nebius, 지역 전체 7일 평균): B300과 H100, 범례는 최근 7일 평균과 on-demand 대비 %
+    const gpus = ['B300', 'H100'].map(g => [g, j.spot?.[g]]).filter(([, r]) => r?.avg7?.length)
+      .map(([g, r]) => ({ ...one('gpu', g, r.avg7, v => `$${v.toFixed(2)}`), col: LAB[g], od: r.on_demand, ofOd: r.on_demand ? r.avg7.at(-1)[1] / r.on_demand * 100 : null }));
+    if (gpus.length) cards.push({ key: 'spot', name: 'GPU 스팟 가격', unit: 'Nebius, 7일 평균', labs: gpus, asOf: gpus.map(l => l.asOf).sort().at(-1) });
+    return { cards, updated: j.updated };
+  }
+
+  function render(A) {
+    if (!A?.cards?.length) return '';
+    const esc = F.esc;
+    // 06.ai 차트 그대로: 2025년부터 2027년 말까지, 로그 눈금, 지금까지는 실선, 그 뒤 예측은 음영 구간에 점선
+    const duo = L => {
+      const W = 720, H = 240, l0 = 46, r0 = W - 10, t0p = 10, b0 = H - 22;
+      const v = L.flatMap(l => [...l.series, ...l.fc]).map(x => x[1]), lg = Math.log10;
+      const t0 = Date.parse('2025-01-01'), t1 = Date.parse('2027-12-31');
+      const lo = lg(Math.min(...v) * 0.9), hi = lg(Math.max(...v) * 1.1);
+      const ticks = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter(y => lg(y) >= lo && lg(y) <= hi);
+      const X = d => F.sc(Date.parse(d), t0, t1, l0, r0), Y = y => F.sc(lg(y), lo, hi, b0, t0p);
+      const xn = X(L.map(l => l.asOf).sort().at(-1));
+      let g = `<rect x="${xn.toFixed(1)}" y="${t0p}" width="${(r0 - xn).toFixed(1)}" height="${b0 - t0p}" class="ai-proj"/>` +
+        `<text x="${(xn + 6).toFixed(1)}" y="${t0p + 12}" class="ai-w4t">예측</text>`;
+      g += ticks.map(y => `<line x1="${l0}" x2="${r0}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" class="ai-gl"/><text x="${l0 - 6}" y="${(Y(y) + 4).toFixed(1)}" text-anchor="end">$${y}B</text>`).join('');
+      g += ['2025', '2026', '2027'].map(y => `<text x="${(X(y + '-01-01') + 2).toFixed(1)}" y="${H - 6}">${y}</text>`).join('');
+      const line = (s, dash) => `<path d="${F.path(s.map(x => X(x[0])), s.map(x => Y(x[1])))}" fill="none" stroke="currentColor" stroke-width="2.2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+      return `<svg viewBox="0 0 ${W} ${H}" class="f-svg ai-duo">` + g + L.map(l => `<g style="color:${l.col}">` +
+        line(l.series) + line([l.series.at(-1), ...l.fc], true) + F.dot(X(l.series.at(-1)[0]), Y(l.series.at(-1)[1]), 4, l.col) + `</g>`).join('') + `</svg>`;
+    };
+    // GPU spot prices 그대로: 10/7부터 7일 평균, 로그 눈금, 두 선
+    const spotSvg = L => {
+      const W = 360, H = 240, l0 = 40, r0 = W - 8, t0p = 10, b0 = H - 22;
+      const all = L.flatMap(l => l.series), v = all.map(x => x[1]), lg = Math.log10;
+      const t = all.map(x => Date.parse(x[0])), t0 = Math.min(...t), t1 = Math.max(...t);
+      const lo = lg(Math.min(...v) * 0.85), hi = lg(Math.max(...v) * 1.15);
+      const ticks = [0.5, 1, 2, 5, 10, 20].filter(y => lg(y) >= lo && lg(y) <= hi);
+      const X = d => F.sc(Date.parse(d), t0, t1, l0, r0), Y = y => F.sc(lg(y), lo, hi, b0, t0p);
+      let g = ticks.map(y => `<line x1="${l0}" x2="${r0}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" class="ai-gl"/><text x="${l0 - 5}" y="${(Y(y) + 4).toFixed(1)}" text-anchor="end">$${y}</text>`).join('');
+      const months = [...new Set(all.map(x => x[0].slice(0, 7)))].map(m => m + '-01').filter(d => Date.parse(d) >= t0);
+      g += [all.map(x => x[0]).sort()[0], ...months].filter((d, i, a) => a.indexOf(d) === i && (i === 0 || X(d) - X(a[0]) > 30))
+        .map(d => `<text x="${X(d).toFixed(1)}" y="${H - 6}">${md(d)}</text>`).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" class="f-svg ai-duo">` + g + L.map(l => `<path d="${F.path(l.series.map(x => X(x[0])), l.series.map(x => Y(x[1])))}" fill="none" stroke="${l.col}" stroke-width="2.2"/>` +
+        F.dot(X(l.series.at(-1)[0]), Y(l.series.at(-1)[1]), 4, l.col)).join('') + `</svg>`;
+    };
+    // 매출은 왼쪽 큰 칸, GPU 스팟 가격은 오른쪽(범례 위, 차트, 선 범례 아래: 06.ai 그대로)
+    const rev = A.cards.find(c => c.key === 'revenue'), sp = A.cards.find(c => c.key === 'spot');
+    const spot = sp ? `<div class="ai-c"><div class="ai-ct">${esc(sp.name)} <small>${esc(sp.unit)}</small></div>` +
+      `<div class="ai-legend ai-col">${sp.labs.map(l => `<span class="ai-lab"><i style="background:${l.col}"></i><b>${esc(l.name)}</b> <span class="t3">최근 7일</span> <span class="ai-lv">${esc(l.big)}</span> <small class="t3">GPU 1시간${l.ofOd != null ? ` · on-demand의 ${Math.round(l.ofOd)}%` : ''}</small></span>`).join('')}</div>` +
+      `<div class="ai-chart">${spotSvg(sp.labs)}</div>` +
+      `<div class="ai-sub t3">${sp.labs.map(l => `<span class="ai-ln" style="background:${l.col}"></span>${esc(l.name)}`).join(' ')} · ${md(sp.asOf)}까지, 로그 눈금</div></div>` : '';
+    const big = rev ? `<div class="ai-c ai-wide"><div class="ai-ct">${esc(rev.name)} <small>${esc(rev.unit)}</small></div>` +
+      `<div class="ai-legend">${rev.labs.map(l => `<span class="ai-lab"><i style="background:${l.col}"></i><b>${esc(l.name)}</b> <span class="ai-lv">${esc(l.big)}</span> <small class="t3">지금${l.e26 != null ? ` · 2026년 말 ${bn5(l.e26)}` : ''}${l.e27 != null ? ` · 2027년 말 ${bn5(l.e27)}` : ''}</small></span>`).join('')}</div>` +
+      `<div class="ai-chart">${duo(rev.labs)}</div><div class="ai-sub t3">${md(rev.asOf)}까지 추정, 점선은 06.ai 예측(로그 눈금)</div></div>` : '';
+    return `<div class="ai-box"><div class="ai-h"><b>AI 트래커</b><span class="t3">출처 <a href="https://06.ai/trackers/" target="_blank" rel="noopener">06.ai</a></span></div>` +
+      `<div class="ai-cards${rev && sp ? '' : ' no-rev'}">${big}${spot}</div></div>`;
+  }
+
+  const api = { build, render };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.AiTracker = api;
+})(this);
