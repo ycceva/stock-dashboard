@@ -959,7 +959,49 @@
       .sk-row > .sk-tg { text-align: left; }
       .sk-mr { grid-template-columns: minmax(0, 1fr) auto 24px; grid-template-areas: "n g x" "s t t" "c c c"; }
     }
-</style>
+
+    /* ── 5 채널 6곳 (ch-view.js, 시안 3판) ── */
+    .ch5-pnl { background: #0f1726; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
+    .ch5-qh { display: flex; justify-content: space-between; align-items: center; gap: 8px; } .ch5-qt { font-size: 15.5px; font-weight: 800; }
+    .ch5-qq { font-size: 12px; color: var(--tx3); margin: 2px 0 10px; }
+    .ch5-ql { font-size: 13.5px; line-height: 1.55; padding-top: 12px; }
+    .ch5-tgd { width: 100%; border-collapse: separate; border-spacing: 3px 5px; font-size: 12.5px; table-layout: fixed; }
+    .ch5-tgd th { font-size: 10.5px; color: var(--tx3); font-weight: 600; padding: 0 0 2px; text-align: left; white-space: nowrap; overflow: visible; }
+    .ch5-tgd td { padding: 0; text-align: center; } .ch5-tgd th:first-child, .ch5-tgd .n { width: 118px; } .ch5-tgd .n { text-align: left; font-weight: 700; white-space: nowrap; padding-left: 8px; }
+    .ch5-tgd tr.hyo .n { color: #f2c94c; } .ch5-tgd tr.hyo td { background: #17160d; } .ch5-tgd tr.hyo td:first-child { border-radius: 6px 0 0 6px; } .ch5-tgd tr.hyo td:last-child { border-radius: 0 6px 6px 0; }
+    .ch5-tgd .tc { display: block; height: 20px; border-radius: 4px; cursor: help; opacity: .9; } .ch5-tgd .tc.none { border: 1px solid #2a3852; } .ch5-tgd .tc.pre { background: #141d2e; cursor: default; }
+    .ch5-lg { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 11.5px; color: var(--tx3); margin: 12px 0 0; }
+    .ch5-lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; } .ch5-lg b { margin-right: 3px; }
+    .ch5-lg i.none { border: 1px solid #2a3852; } .ch5-lg i.pre { background: #141d2e; }
+    .ch5-ssg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0 18px; }
+    .ch5-ss { padding: 10px 0 10px 12px; border-left: 3px solid transparent; } .ch5-ss.sup { border-left-color: #22c55e; } .ch5-ss.sdn { border-left-color: #ef5350; }
+    .ch5-ss .h { display: flex; align-items: center; gap: 8px; font-size: 15px; flex-wrap: wrap; } .ch5-ss .h > span:not(.vchip) { font-size: 12px; font-weight: 800; }
+    .ch5-ss .w { font-size: 11.5px; color: var(--tx3); font-weight: 600; margin-top: 2px; }
+    .ch5-ss .r { font-size: 13px; color: var(--tx2); margin-top: 4px; line-height: 1.5; } .ch5-ss .a { font-size: 12.5px; color: var(--tx3); margin-top: 4px; }
+    .ch5-ss1 { font-size: 12.5px; color: var(--tx2); padding: 9px 0 9px 12px; border-top: 1px solid var(--line); border-left: 3px solid transparent; line-height: 1.7; }
+    .ch5-ss1.sup { border-left-color: #22c55e; } .ch5-ss1.sdn { border-left-color: #ef5350; } .ch5-ss1 small { color: var(--tx3); margin-left: 2px; }
+    .ch5-ss1 .l { display: inline-block; font-weight: 800; font-size: 12px; margin-right: 8px; } .ch5-ss1.sup .l { color: #4ade80; } .ch5-ss1.sdn .l { color: #ff7b7b; }
+    .ch5-hyo { background: #1b1a10; border: 1px solid #5c4a14; border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
+    .ch5-hyo .h { font-size: 13.5px; font-weight: 800; color: #f2c94c; margin-bottom: 6px; } .ch5-hyo .h .t3 { font-weight: 600; font-size: 12px; margin-left: 6px; }
+    .ch5-hyo .q { display: grid; grid-template-columns: 150px 1fr; gap: 14px; font-size: 13.5px; padding: 8px 0; border-top: 1px solid #3a3214; color: var(--tx2); line-height: 1.55; } .ch5-hyo .q b { color: var(--tx); }
+    .ch5-hyo .w { font-weight: 700; color: var(--tx); } .ch5-hyo .w small { display: block; font-size: 11.5px; color: var(--tx3); font-weight: 600; }
+    .ch5-wt { display: grid; grid-template-columns: 140px 220px 1fr; gap: 14px; font-size: 13px; padding: 9px 0; border-top: 1px solid var(--line); align-items: baseline; }
+    .ch5-wt.hd { font-size: 11.5px; color: var(--tx3); font-weight: 700; border-top: none; padding: 0 0 4px; }
+    .ch5-note { font-size: 12px; margin-top: 8px; line-height: 1.6; }
+    .ch5-sp { display: grid; grid-template-columns: 130px 1fr 1fr 210px; gap: 14px; background: #0f1726; border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 10px; align-items: start; }
+    .ch5-sp.hd { background: none; border: none; padding: 0 16px 2px; margin-bottom: 4px; font-size: 11.5px; font-weight: 700; color: var(--tx3); }
+    .ch5-sp .n { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .ch5-sps { display: grid; gap: 8px; padding-left: 12px; } .ch5-sps.l { border-left: 3px solid #22c55e; } .ch5-sps.r { border-left: 3px solid #ef5350; }
+    .ch5-sps .i { font-size: 13px; line-height: 1.45; } .ch5-sps .i b { display: block; font-size: 12px; color: var(--tx3); font-weight: 700; }
+    .ch5-sp .m { font-size: 13px; line-height: 1.5; }
+    @media (max-width: 1100px) {
+      .ch5-ssg { grid-template-columns: repeat(2, 1fr); } .ch5-tgd th:first-child, .ch5-tgd .n { width: 64px; } .ch5-tgd .n { font-size: 11px; padding-left: 4px; overflow: hidden; text-overflow: ellipsis; }
+      .ch5-wt { grid-template-columns: 110px 1fr; } .ch5-wt > span:last-child { grid-column: 1 / -1; }
+      .ch5-sp { grid-template-columns: 1fr 1fr; } .ch5-sp > div:first-child, .ch5-sp .m { grid-column: 1 / -1; } .ch5-sp.hd { display: none; }
+      .ch5-hyo .q { grid-template-columns: 1fr; gap: 2px; }
+    }
+    @media (max-width: 640px) { .ch5-ssg, .ch5-sp { grid-template-columns: 1fr; } }
+  </style>
 </head>
 <body>
 
@@ -1236,6 +1278,7 @@
 
     <!-- ───────── 5. 채널 6곳 ───────── -->
     <section class="d-page" id="p-ch">
+      <div id="chTop"></div>
       <div class="d-card d-mb" id="chStatus"><div class="rates-msg" style="height:60px">채널 요약 불러오는 중...</div></div>
       <div class="d-card d-mb" id="chFlow" style="display:none"></div>
       <div class="d-g-4" id="chCards"></div>
@@ -1315,6 +1358,8 @@
   <script src="flow-view.js?v=20261206"></script>
   <script src="stock-core.js?v=20261206"></script>
   <script src="stock-view.js?v=20261206"></script>
+  <script src="ch-core.js?v=20261206"></script>
+  <script src="ch-view.js?v=20261206"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -3070,7 +3115,7 @@
       if (id === 'cal') return null;
       if (id === 'stock') { const g = gradeChip('4'), M = SK.M; return g || (M?.chip ? [M.chip[0], M.chip[1], `${StockCore.md(M.weekOf)} 관심섹터 기록`] : [M ? '기록 전' : '불러오는 중', 'ph', '']); }
       const g = gradeChip(String(PAGES[id]?.no || ''));
-      if (id === 'ch') { const L = VIEW.ch?.latest; if (g) return [g[0], g[1], L ? `${L.slot || hm(L.run_at)} 정리까지` : g[2]]; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
+      if (id === 'ch') { const L = VIEW.ch?.latest, M = VIEW.CHM; if (g) return [g[0], g[1], L ? `${L.slot || hm(L.run_at)} 정리까지` : g[2]]; if (M?.chip) return [M.chip[0], M.chip[1], '최근 7일 태도, 이번 주 의견이 오면 바뀜']; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
       const auto = id === 'price' ? priceAuto() : id === 'cycle' ? VIEW.cycle?.C.verdict : null;
       return g || (auto ? [auto.v, auto.tone, '차트 규칙 판정, 이번 주 의견이 오면 바뀜'] : ['판정 대기', 'ph', '이번 주 의견과 함께']);
     }
@@ -3104,7 +3149,7 @@
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'), T = VIEW.CH?.trend;
           return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` + (T ? `, 20일선 ${T.above20 ? '위' : '아래'} ${dSgn(T.gap20Pct, '%', 1)}` : '') : '외국인, ETF, 공매도, 차트'; }
         case 'stock': { const M = SK.M; return M ? `내 종목 신호 ${M.sig.length}개` + (M.W ? `, 새 후보 ${M.cands.length}` : '') : '관심섹터, 관심종목, 골든크로스'; }
-        case 'ch': return '효친클럽과 유튜브 5곳';
+        case 'ch': { const M = VIEW.CHM; return M?.chip ? `효친 ${M.hyo?.tone || '판단 없음'}, 낙관 쪽 ${M.cnt.up}곳` : '효친클럽과 유튜브 5곳'; }
         case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
       }
       return '';
@@ -3526,21 +3571,24 @@
     async function loadChannels() {
       try {
         const since = new Date(Date.now() - 8 * 86400e3).toISOString();
-        const [r1, r2] = await Promise.all([
+        const since31 = new Date(Date.now() - 31 * 86400e3).toISOString();
+        const [r1, r2, r3] = await Promise.all([
           db.from('yt_runs').select('id,run_at,slot,window_start,window_end,missed_hours,common_flow,channel_moods,video_count').order('run_at', { ascending: false }).limit(60),
           db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,summary,direction,mood,stocks,reports,short_form,transcript,created_at')
             .gte('created_at', since).order('uploaded_at', { ascending: false, nullsFirst: false }).limit(400),
+          // 5번 탭 '어느 쪽인가' 30일 칸: 태도만 가볍게
+          db.from('yt_videos').select('channel,uploaded_at,mood,title').gte('uploaded_at', since31).order('uploaded_at', { ascending: false }).limit(3000),
         ]);
         if (r1.error) throw r1.error;
         if (r2.error) throw r2.error;
-        VIEW.chRuns = r1.data || []; VIEW.chVideos = r2.data || []; VIEW.chErr = null;
+        VIEW.chRuns = r1.data || []; VIEW.chVideos = r2.data || []; VIEW.chTone = r3.error ? null : r3.data || []; VIEW.chErr = null;
         VIEW.ch = DashCore.channelView(VIEW.chRuns, VIEW.chVideos);
       } catch (e) {
         console.error('채널 요약 로드 실패:', e);
         VIEW.ch = null; VIEW.chErr = e.message || String(e);
       }
       VIEW.chLoaded = true;
-      renderChannels(); renderOpChannels(); renderMenu(); renderHead();
+      renderChannels(); renderChTop(); renderOpChannels(); renderMenu(); renderHead();
     }
     function itemHtml(v, c) {
       const st = (v.stocks || []).map(s => `<span class="d-stk ${stanceTone(s.stance)}" title="${escAttr(s.reason || '')}">${esc(s.name)}</span>`).join(' ');
@@ -3582,6 +3630,18 @@
           `${mood ? `<span class="vchip sm ${mood.cls}">${esc(mood.text)}</span>` : '<span class="vchip sm ph">방향 대기</span>'}</div>` +
           `${desc ? `<div class="d-cs">${desc}</div>` : ''}${body}</div>`;
       }).join('');
+    }
+    // 5번 1층과 2층 (계산 ch-core.js, 그리기 ch-view.js). 채널, 주봉, 코스피, 의견 중 무엇이 와도 다시 그린다
+    function renderChTop() {
+      const el = document.getElementById('chTop');
+      if (!el || !VIEW.ch) return;
+      const S = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, VIEW.ch.stocks) : null;
+      const kp = VIEW.kospi ? DashCore.lastPts(VIEW.kospi.dates, VIEW.kospi.series?.KOSPI || [], 30) : null;
+      VIEW.CHM = ChCore.build({ today: todayKey(), videos: VIEW.chVideos, toneVideos: VIEW.chTone || VIEW.chVideos, shiftView: S, kospi: kp, weekly: VIEW.gcData });
+      const W = VIEW.opv?.week, g = W?.row?.body?.grades?.['5'];
+      const src = g?.why ? `${W.current ? '이번 주' : '지난주'} 의견(${md(W.row.for_date)})의 5번 근거 판단` : '';
+      const hyo = VIEW.chVideos.filter(v => v.channel === '효친클럽' && Date.parse(v.uploaded_at) >= Date.now() - 48 * 3600e3).slice(0, 8);
+      el.innerHTML = ChView.render(VIEW.CHM, g?.why ? g : null, { src, hyoItems: hyo, moods: VIEW.ch.moods });
     }
     function renderOpChannels() {
       const V = VIEW.ch;
@@ -3656,7 +3716,7 @@
       fetchOnce('kr-rates', 'kospi', { kospi: true })
         .then(k => { VIEW.kospi = k; VIEW.kospiErr = null; })
         .catch(e => { console.error('코스피 로드 실패:', e); VIEW.kospiErr = e.message || String(e); })
-        .finally(renderOpinions);
+        .finally(() => { renderChTop(); renderOpinions(); });
     }
     async function loadGc() {
       try {
@@ -3666,7 +3726,7 @@
         console.error('주봉 자료 로드 실패:', e);
         VIEW.gcErr = e.message || String(e);
       }
-      renderOpChannels(); renderOpinions();
+      renderOpChannels(); renderChTop(); renderOpinions();
     }
 
     const strList = x => (Array.isArray(x) ? x : x ? [x] : []).map(s => (typeof s === 'string' ? s : s?.t || s?.text || '')).filter(s => s && s.trim());
@@ -3696,7 +3756,7 @@
     }
     function renderOpinions() {
       const O = VIEW.opv = DashCore.opinionsView(VIEW.ops, todayKey(), VIEW.histDays);
-      renderWeekOp(O); renderTodayOp(O); renderHistory(O); renderGrades(); renderPriceTop(); renderCycle(); renderFlowPage();
+      renderWeekOp(O); renderTodayOp(O); renderHistory(O); renderGrades(); renderPriceTop(); renderCycle(); renderFlowPage(); renderChTop();
       renderMenu(); renderHead();
     }
     function renderWeekOp(O) {
@@ -4069,7 +4129,8 @@
         shifts24h: S24 ? [...S24.market, ...S24.sectors, ...S24.stocks, ...S24.us].slice(0, 12).map(slim) : null,
         shiftRule: '채널 요약이 흐름 변화(signal shift)로 판정한 것만. dir up은 좋아지는 쪽, down은 나빠지는 쪽. stocks는 국내(chart는 주봉과 4주 주가), us는 미국과 해외(주가 자료 아직 없음, 사용자는 미국 주식도 투자함). 단순 언급은 판단에 쓰지 않는다. 투자의견 picks는 dir up인 stocks와 sectors에서만, down은 risks와 changes에',
         gaps: V.gaps.slice(-3),
-        note: '요약 원문은 DB yt_runs, yt_videos. 효친클럽이 가장 중요',
+        top: VIEW.CHM ? ChCore.snapshot(VIEW.CHM) : null,
+        note: '요약 원문은 DB yt_runs, yt_videos. 효친클럽이 가장 중요. top은 5번 탭 1층과 2층(하루 태도 7일, 쪽 세기, 바뀐 곳, 채널끼리 갈린 대상)',
       };
     }
     function snapGc() {
