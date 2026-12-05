@@ -366,42 +366,6 @@
     if (hy != null && hy >= 4.5) return ['신용 주의', 'mid', why];
     return ['안정', 'up', why];
   }
-  // 선행지수: 3개월 전보다 0.2 넘게 오르면 확장이나 회복, 0.2 넘게 내리면 정점 통과나 수축, 100선 기준
-  function verdictCycle(pts) {
-    if (!pts || pts.length < 4) return null;
-    const n = pts.length, now = pts[n - 1][1], d3 = now - pts[n - 4][1];
-    const why = `${pts[n - 1][0].slice(0, 7)} ${now.toFixed(1)}, 3개월 ${sg(d3)}`;
-    if (d3 >= 0.2) return [now >= 100 ? '확장 지속' : '회복 중', 'up', why];
-    if (d3 <= -0.2) return [now >= 100 ? '정점 통과' : '수축 중', 'dn', why];
-    return ['횡보', 'mid', why];
-  }
-  // 일평균 수출: 최근 달이 전년 같은 달보다 3% 넘게 많으면 증가, 3% 넘게 적으면 감소
-  function verdictExport(pts) {
-    if (!pts?.length) return null;
-    const [d, v] = pts[pts.length - 1];
-    const prev = pts.find(x => x[0].slice(0, 7) === `${+d.slice(0, 4) - 1}${d.slice(4, 7)}`);
-    if (!prev || !prev[1]) return null;
-    const yoy = (v / prev[1] - 1) * 100;
-    const why = `${d.slice(0, 7)} 일평균 ${v.toFixed(1)}억$, 전년 같은 달 ${sg(yoy)}%`;
-    return yoy >= 3 ? ['증가', 'up', why] : yoy <= -3 ? ['감소', 'dn', why] : ['보합', 'mid', why];
-  }
-  // 뉴스심리: 3개월 평균이 100 위면 낙관, 한 달 새 0.5 넘게 내리면 약해짐
-  function verdictNews(ma, maAgo) {
-    if (ma == null) return null;
-    const d = maAgo == null ? 0 : ma - maAgo;
-    const why = `3개월 평균 ${ma.toFixed(1)}, 한 달 ${sg(d)}`;
-    if (ma >= 100) return d >= -0.5 ? ['낙관', 'up', why] : ['낙관 약해짐', 'mid', why];
-    return d > 0.5 ? ['비관 누그러짐', 'mid', why] : ['비관', 'dn', why];
-  }
-  // 적정 시총: 기준별 괴리 평균이 +15% 이상이면 추세보다 비쌈, −10% 이하면 쌈
-  function verdictValuation(gaps) {
-    const g = (gaps || []).filter(x => x != null && isFinite(x));
-    if (!g.length) return null;
-    const avg = g.reduce((a, b) => a + b, 0) / g.length;
-    const why = `기준 ${g.length}개 평균, 시총이 적정보다 ${sg(avg, 0)}%`;
-    return avg >= 15 ? ['추세보다 비쌈', 'dn', why] : avg <= -10 ? ['추세보다 쌈', 'up', why] : ['추세 수준', 'mid', why];
-  }
-
   // 차트 자료 끝에서 값이 있는 n개 [날짜, 값(소수 둘째 자리)]
   const r2 = v => (v == null || !isFinite(v) ? null : Math.round(v * 100) / 100);
   function lastPts(dates, values, n) {
@@ -412,7 +376,7 @@
 
   const api = { moodOf, cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
     kst, weekMonday, isWeekday, opinionsView, sinceMove, picksMove, gcSummary, shiftView, splitNames, lastPts, r2,
-    verdictRates, verdictCycle, verdictExport, verdictNews, verdictValuation };
+    verdictRates };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DashCore = api;
 })(this);
