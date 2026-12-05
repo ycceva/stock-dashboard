@@ -1,0 +1,54 @@
+// 6 경제 일정 계산 (2026-12-06, 시안 docs/구성안/2026-12-05_캘린더_시안.html)
+// 사용자 목적: 앞으로 어떤 경제 일정이 있고 왜 중요한지, 이달, 다음 달, 몇 달 후에 무엇을 준비할지. 복잡하게 만들지 않는다.
+// 재료: 세 칸 글은 sector_weekly.cal(주간의견 월요일이 씀, 첫 기록은 시안 글), 일정은 calendar_events.
+// cal = { asof, head, cells: [{ ym: '2026-12', to: '2026-12', one, items: [{ d, end, t, sub, w }], prep }] }
+(function (root) {
+  // 큰 일정: 세 칸에서 '왜 중요'를 설명하는 종류. 12개월 달력에서 금색
+  const BIG = /FOMC(?!\(전략)|美 CPI|일본은행|금통위|엔비디아|브로드컴|마이크론|M7|삼성전자 잠정|CES|양회|잭슨홀|MSCI|네마녀|리밸런싱|정기변경|재구성|북클로징|윈도드레싱|펀드 결산/;
+  const ymOf = d => d.slice(0, 7);
+  const ymDiff = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
+  const mon = ym => `${+ym.slice(5, 7)}월`;
+  const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+
+  // 세 칸: 기록의 달을 오늘 기준으로 다시 이름 붙인다(달이 바뀌면 지난 칸은 빠지고 다음 칸이 '이달'이 된다)
+  function cells(cal, today) {
+    const now = ymOf(today);
+    return (cal?.cells || []).filter(c => (c.to || c.ym) >= now).map(c => {
+      const k = ymDiff(now, c.ym);
+      const to = c.to || c.ym;
+      const items = (c.items || []).map(x => ({ ...x, past: !!x.end && x.end < today }));
+      return {
+        when: k <= 0 ? '이달' : k === 1 ? '다음 달' : '몇 달 후',
+        month: to === c.ym ? mon(c.ym) : `${+c.ym.slice(5, 7)}~${mon(to)}`,
+        one: c.one || '', prep: c.prep || '', items,
+      };
+    }).slice(0, 3);
+  }
+
+  function build(o) {
+    const today = o.today, cal = o.cal || null;
+    const ev = (o.events || []).filter(e => e && e.d);
+    const big = e => BIG.test(e.t || '');
+    const upcoming = ev.filter(e => (e.end || e.d) >= today).sort((a, b) => a.d.localeCompare(b.d));
+    const next = upcoming.find(big) || null;
+    const age = cal?.asof ? Math.round((Date.parse(today) - Date.parse(cal.asof)) / 86400e3) : null;
+    return {
+      today, asof: cal?.asof || null, by: o.by || '', head: cal?.head || '', cells: cells(cal, today), next,
+      stale: age != null && age > 9,  // 월요일 주간의견이 한 번 빠지면 알림
+      age,
+    };
+  }
+
+  // 예약이 읽는 요약(DASH_SNAPSHOT.calendar에 덧붙임): 지금 세 칸 기록 날짜와 앞으로 7달 큰 일정
+  function snapshot(M, events, today) {
+    const end = addDays(today, 213);
+    const bigs = (events || []).filter(e => (e.end || e.d) >= today && e.d <= end && BIG.test(e.t || ''))
+      .sort((a, b) => a.d.localeCompare(b.d))
+      .map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.a ? { approx: true } : {}) }));
+    return { calAsOf: M.asof, head: M.head, bigNext7m: bigs, rule: '큰 일정은 세 칸에서 왜 중요한지 설명할 종류(FOMC, CPI, 일본은행, 금통위, AI 실적, 만기, 지수 재구성, 펀드 결산 등)' };
+  }
+
+  const api = { BIG, cells, build, snapshot, ymDiff };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.CalCore = api;
+})(this);
