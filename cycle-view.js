@@ -120,11 +120,11 @@
   }
 
   // ── 쪽 전체 ──
-  // fail = 못 받은 자료 이름 목록
-  // 1층: 판정 한 줄 → 두 사람 나란히(왼쪽 김영익 방향 차트 넷과 코스피는 비싼가, 오른쪽 문남중 급락 조건 점검 9줄)
+  // fail = 못 받은 자료 이름 목록, top = 두 사람 칸 위에 넣을 HTML(AI 트래커, ai-tracker.js)
+  // 1층: 판정 한 줄 → AI 트래커(사용자 12/5) → 두 사람 나란히(왼쪽 김영익 방향 차트 넷과 코스피는 비싼가, 오른쪽 문남중 급락 조건 점검 9줄)
   // (판단 틀 설명, 1층 뜻, 늘릴 때와 줄일 때, 그래서는 사용자 12/5 지움. meaning.cycle과 rules는 DASH_SNAPSHOT에만 남김)
   // 2층: 적정 코스피 다섯 잣대. 3층 원래 차트는 index.html
-  function render(C, g, gSrc, fail) {
+  function render(C, g, gSrc, fail, top = '') {
     const D = C.direction, Yd = C.yard, wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
     const head = g?.why || C.verdict?.why || '자료를 불러오는 중입니다';
     const dirs = [D.krLead && dcard('한국 선행지수 순환변동치', D.krLead, 'kr', `${D.krLead.text}. 구성지표에 코스피가 들어 있어 주가 급락이 섞인 몫이 있다`),
@@ -134,7 +134,7 @@
     const colh = (who, q, c, sub) => `<div class="cy-colh"><div><b>${who}</b>${q ? ` <span class="cy-colq">${q}</span>` : ''}<div class="t3 f-sm">${sub}</div></div>${c ? F.chip(c.chip, c.tone) : ''}</div>`;
     const price = `<div class="cy-price">${colh('코스피는 비싼가', '', C.price, '잣대 다섯 개의 기준대로면 코스피 몇인가. 계산은 아래 2층')}` +
       (Yd ? `${kospiLine(Yd)}<div class="f-ql">${esc(C.price.text)}</div>` : wait) + '</div>';
-    const body = `<div class="cy-two">` +
+    const body = top + `<div class="cy-two">` +
       `<div class="cy-col">${colh('김영익', '빨라지나 느려지나', C.speed, '선행지수가 오르면 비중을 늘리고, 꺾이면 줄인다. 2023년부터')}<div class="cy-d4">${dirs}</div>${price}</div>` +
       `<div class="cy-col cy-mn">${colh('문남중', '확장인가 침체인가', C.phase, '대신증권 2026년 11월 영상의 표 9줄 그대로. 위 다섯 줄은 긴축과 밸류 쪽, 아래 넷은 침체 쪽. 붉은 점선이 경보선')}${crashTable(C.checks, C.phase)}</div></div>`;
     let h = F.hero({
