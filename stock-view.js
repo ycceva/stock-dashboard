@@ -41,7 +41,7 @@
     const lines = M.groups.map(g => `<div><span class="${g.cls}">${esc(g.word)}</span>` +
       (g.items.length === 1 && g.items[0].cur?.one ? `${esc(g.items[0].name)}: ${esc(g.items[0].cur.one)}` : esc(g.items.map(s => s.name).join(', '))) + `</div>`).join('');
     const src = M.W ? (/시안/.test(M.W.coverage || '') ? M.W.coverage : `${md(M.weekOf)}(월) 주간의견의 관심섹터 기록`)
-      : '섹터 방향과 한 줄, 새 후보는 월요일 19:20 주간의견이 쓴다. 종목 신호는 지금도 자동 계산';
+      : '섹터 방향과 한 줄, 새 후보는 일요일 주간 인사이트가 쓴다. 종목 신호는 지금도 자동 계산';
     return `<div class="f-headbox"><div class="f-h1">${esc(M.head)}</div><div class="f-src">${esc(src)}</div></div>` +
       (lines ? `<div class="sk-hls">${lines}</div>` : '') + `<div class="sk-hl2">${esc(M.sub)}</div>`;
   }
@@ -69,7 +69,7 @@
     return `<form class="sk-add" data-act="add-stock"><input name="q" placeholder="국내 종목명 또는 미국 티커" autocomplete="off"><select name="s"><option value="">섹터 없음</option>${opts}</select><button>추가</button></form>`;
   }
   function cands(M) {
-    if (!M.W) return `<div class="t3 sk-note">월요일 주간의견 기록 뒤에 채워진다</div>`;
+    if (!M.W) return `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 채워진다</div>`;
     if (!M.cands.length) return `<div class="t3 sk-note">이번 주 새 후보 없음. 대부분의 주는 없음이 정상</div>`;
     return `<div class="sk-cds">` + M.cands.map(c => {
       const isSec = c.kind === '섹터';
@@ -99,7 +99,7 @@
       (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${s.cls}">${esc(s.word)}</span></div><div class="sk-one">${esc(c.view || c.one || '')}</div>` +
         (c.ifs?.up ? `<div class="sk-ifl up"><b>늘릴 때</b>${esc(c.ifs.up)}</div>` : '') + (c.ifs?.down ? `<div class="sk-ifl dn"><b>줄일 때</b>${esc(c.ifs.down)}</div>` : '') + `</div>` +
         `<div><div class="f-mini">다음 확인할 것</div>${nxt.length ? nxt.map(x => `<div class="sk-nx"><b>${esc(x.d || '')}</b>${esc(x.what || '')}</div>`).join('') : '<div class="t3 sk-nx">재료에 날짜 있는 일정 없음</div>'}</div></div>`
-        : `<div class="t3 sk-note">월요일 주간의견 기록 뒤에 이번 주 판단, 늘릴 때와 줄일 때, 다음 확인할 것이 채워진다</div>`) +
+        : `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 이번 주 판단, 늘릴 때와 줄일 때, 다음 확인할 것이 채워진다</div>`) +
       `<div class="f-mini" style="margin-top:12px">대표 종목 <span class="t3">주봉 30주, 5주선 노랑과 20주선 파랑. 목표가는 여섯 증권사의 1년 안 최근 리포트(미국은 네이버에 없어 비움). ★는 내 관심종목</span></div>` +
       (reps || mineRows ? reps + mineRows : '<div class="t3 sk-note">대표 종목 없음</div>') +
       (why.length ? `<div class="f-mini" style="margin-top:14px">이번 주 근거 <span class="t3">여섯 증권사 리포트와 채널</span></div>` +
@@ -122,7 +122,7 @@
   }
   const naver = (kind, nid) => `<a class="sk-src" href="https://stock.naver.com/research/${kind}/${esc(nid)}" target="_blank" rel="noopener">원문(PDF) ↗</a>`;
   function picks(M) {
-    if (!M.W) return '<div class="t3 sk-note">월요일 주간의견이 이번 주 종목 리포트 중 좋은 것(신규 커버, 근거 있는 목표가 변화, 깊은 분석)을 고르면 채워진다</div>';
+    if (!M.W) return '<div class="t3 sk-note">일요일 주간 인사이트가 지난주 종목 리포트 중 좋은 것(신규 커버, 근거 있는 목표가 변화, 깊은 분석)을 고르면 채워진다</div>';
     if (!M.picks.length) return '<div class="t3 sk-note">이번 주 고른 종목 리포트 없음</div>';
     return `<table class="f-t sk-rt"><tr><th style="width:26px"></th><th style="width:52px">날짜</th><th style="width:170px">종목</th><th>정리와 원문 요약</th></tr>` +
       M.picks.map(p => `<tr><td>${p.code ? star({ mk: 'KR', c: p.code, n: p.name, s: p.sector || '', on: p.mine }) : ''}</td><td class="t3">${p.d ? md(ymd(p.d)) : ''}</td>` +

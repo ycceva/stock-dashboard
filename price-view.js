@@ -188,7 +188,7 @@
         `<div class="f-mini" style="margin-top:6px">③ 시장 기대 정점은 어떻게 움직였나</div>${peakBars(P)}${sepLine}` : wait) +
       `</div><div class="pr-pn">${P.triggers.length ? triggers(P) : wait}</div></div>`;
     let h = F.hero({
-      head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 이번 주 의견이 쓰면 그 문장으로 바뀜',
+      head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 투자의견이 쓰면 그 문장으로 바뀜',
       body, so: g?.so || '',
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;

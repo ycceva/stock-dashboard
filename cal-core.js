@@ -1,6 +1,6 @@
 // 6 경제 일정 계산 (2026-12-06, 시안 docs/구성안/2026-12-05_캘린더_시안.html)
 // 사용자 목적: 앞으로 어떤 경제 일정이 있고 왜 중요한지, 이달, 다음 달, 몇 달 후에 무엇을 준비할지. 복잡하게 만들지 않는다.
-// 재료: 세 칸 글은 sector_weekly.cal(주간의견 월요일이 씀, 첫 기록은 시안 글), 일정은 calendar_events.
+// 재료: 세 칸 글은 sector_weekly.cal(일요일 주간 인사이트가 씀, 12/6 전에는 월요일 주간의견), 일정은 calendar_events.
 // cal = { asof, head, cells: [{ ym: '2026-12', to: '2026-12', one, items: [{ d, end, t, sub, w }], prep }] }
 (function (root) {
   // 큰 일정: 세 칸에서 '왜 중요'를 설명하는 종류. 12개월 달력에서 금색
@@ -34,7 +34,7 @@
     const age = cal?.asof ? Math.round((Date.parse(today) - Date.parse(cal.asof)) / 86400e3) : null;
     return {
       today, asof: cal?.asof || null, by: o.by || '', head: cal?.head || '', cells: cells(cal, today), next,
-      stale: age != null && age > 9,  // 월요일 주간의견이 한 번 빠지면 알림
+      stale: age != null && age > 9,  // 주간 인사이트가 한 번 빠지면 알림
       age,
     };
   }
