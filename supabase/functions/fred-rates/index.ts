@@ -2,10 +2,11 @@
 // 본문에 lead: true를 주면 OECD 경기선행지수(미국·한국, 월별)와 S&P500(일별, FRED에는 최근 10년치만 있다)을 준다.
 // risk: true를 주면 하이일드 스프레드·하이일드 금리(최근 3년치만 있다)·10년물·달러 인덱스(일별, 2006년~)를 준다.
 // price: true를 주면 1번 물가 칸의 월별 자료(CPI, PCE와 근원, 시간당 임금, 미시간대 기대인플레, 2000년~)와
-//   다음 발표일(CPI, PCE, 고용보고서, 미시간대)을 준다.
+//   다음 발표일(CPI, PCE, 고용보고서, 미시간대)과 최신 점도표(sep: 연말별 중간값과 장기, 발표일)를 준다.
 // cycle: true를 주면 2번 경기 탭 급락 조건 점검(문남중)의 자료(삼의 법칙, 성장률 연율, 10년−3개월과 10년−2년 금리차, CCC 이하 스프레드, 2018년~)를 준다.
 //   같은 점검의 기준금리, 10년물, 2년물은 macro, 물가는 price, 하이일드는 risk에서 받는다.
-// macro: true를 주면 1번 칸의 일별 자료(2년물, 10년물, 기준금리 범위, 5Y5Y와 10년 기대인플레, WTI, 달러 인덱스, 엔/달러, 최근 3년)를 준다.
+// macro: true를 주면 1번 칸의 일별 자료(3개월, 6개월, 1년, 2년, 10년물, 기준금리 범위, 5Y5Y와 10년 기대인플레, WTI, 달러 인덱스, 엔/달러,
+//   하이일드 스프레드, 최근 3년)를 준다. 단기 국채 넷으로 시장이 보는 앞으로 2년 금리 길(선도금리 근사)을 만든다.
 // FRED는 브라우저 직접 호출(CORS)을 막고, API 키를 공개 페이지에 둘 수 없어서 여기서 대신 받아온다.
 // 키는 Supabase 함수 비밀값 FRED_API_KEY에 둔다. 로그인한 사용자만 부를 수 있다.
 // (verify_jwt는 페이지에 공개된 anon 키도 통과시키므로 사용자 세션을 따로 확인한다)
@@ -40,6 +41,9 @@ const PRICE_START = "2000-01-01";
 const RELEASES: Record<string, number> = { CPI: 10, PCE: 54, JOBS: 50, MICH: 91 };
 // 금리 경로, 기대인플레, 유가, 달러(일별)
 const MACRO: Record<string, string> = {
+  DGS3MO: "DGS3MO",
+  DGS6MO: "DGS6MO",
+  DGS1: "DGS1",
   DGS2: "DGS2",
   DGS10: "DGS10",
   FEDU: "DFEDTARU", // 기준금리 범위 상단
@@ -49,7 +53,15 @@ const MACRO: Record<string, string> = {
   WTI: "DCOILWTICO", // 서부텍사스유(달러/배럴)
   DOLLAR: "DTWEXBGS", // 광의 달러 인덱스(연준, 교역 상대국 통화 대비)
   JPY: "DEXJPUS", // 엔/달러(1달러당 엔)
+  HY: "BAMLH0A0HYM2", // 하이일드 스프레드(%p)
 };
+// 점도표(FOMC 경제전망) 중간값: 연말별(FEDTARMD, 최신 발표 것만 나온다)과 장기(FEDTARMDLR, 날짜가 발표일)
+async function fetchSep(key: string) {
+  const y = new Date().getFullYear();
+  const [md, lr] = await Promise.all([fetchSeries("FEDTARMD", key, `${y - 1}-01-01`), fetchSeries("FEDTARMDLR", key, `${y - 2}-01-01`)]);
+  const last = lr.filter(([, v]) => v != null).at(-1);
+  return { years: md.filter(([, v]) => v != null).map(([d, v]) => [+d.slice(0, 4), v]), longRun: last?.[1] ?? null, date: last?.[0] ?? null };
+}
 // 2번 경기 탭 급락 조건 점검(문남중, 영상 표 9줄) 중 다른 묶음에 없는 것
 const CYCLE: Record<string, string> = {
   SAHM: "SAHMREALTIME", // 삼의 법칙(실시간, %p), 월별
@@ -134,11 +146,12 @@ Deno.serve(async (req) => {
     const table = body?.lead === true ? LEAD : risk ? RISK : price ? PRICE : macro ? MACRO : cycle ? CYCLE : RATES;
     const ids = Object.keys(table);
 
-    const [all, rel] = await Promise.all([
+    const [all, rel, sep] = await Promise.all([
       Promise.all(ids.map((id) => fetchSeries(table[id], key, start))),
       price
         ? Promise.all(Object.entries(RELEASES).map(async ([k, n]) => [k, await nextRelease(n, key)] as const))
         : Promise.resolve(null),
+      price ? fetchSep(key).catch(() => null) : Promise.resolve(null),
     ]);
 
     // 날짜를 하나로 맞춘 표: dates[i]일 때 각 금리 값
@@ -153,6 +166,7 @@ Deno.serve(async (req) => {
 
     const out: Record<string, unknown> = { dates, series };
     if (rel) out.releases = Object.fromEntries(rel);
+    if (sep) out.sep = sep;
     return new Response(JSON.stringify(out), {
       headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" },
     });

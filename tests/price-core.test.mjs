@@ -86,14 +86,75 @@ test('build: 자료 일부가 없어도 멈추지 않는다', () => {
   const flat = v => days.map(() => v);
   const macro = { dates: days, series: { DGS2: flat(4), DGS10: flat(4.5), FEDU: flat(4), FEDL: flat(3.75), B5Y5Y: flat(2.2), BEI10: flat(2.3), WTI: flat(70), DOLLAR: flat(120), JPY: flat(150) } };
   const o = PC.build(price, macro, '2026-07-01');
-  assert.equal(o.summary.label, '물가 고착'); // 3.0%대에서 그대로
+  assert.equal(o.infl.short, '고착'); // 3.0%대에서 그대로
+  assert.equal(o.verdict.v, '엇갈림');
   assert.equal(o.v.path[0], '동결 반영');
   assert.ok(o.charts.infl.dates.length > 0 && o.charts.exp.dates.length > 0);
   assert.ok(o.text.infl && o.text.yen);
   const noMacro = PC.build(price, null, '2026-07-01');
   assert.equal(noMacro.path, null);
-  assert.ok(noMacro.summary);
+  assert.ok(noMacro.infl && noMacro.mkt === null && noMacro.chain.length === 1);
   const noPrice = PC.build(null, macro, '2026-07-01');
-  assert.equal(noPrice.summary, undefined);
+  assert.equal(noPrice.infl, null);
   assert.equal(noPrice.v.path[0], '동결 반영');
+});
+
+// ── 1층, 2층 (top) ──
+const days2 = Array.from({ length: 400 }, (_, i) => new Date(Date.UTC(2025, 10, 1) + i * 86400000).toISOString().slice(0, 10));
+const line = (a, b) => days2.map((_, i) => a + (b - a) * i / (days2.length - 1));
+const flat2 = v => days2.map(() => v);
+const priceM = { dates: months, series: { CPI: idx, CORECPI: idx, PCE: idx, COREPCE: idx, AHE: idx },
+  sep: { years: [[2026, 4.1], [2027, 4.1], [2028, 3.9]], longRun: 3.2, date: '2026-09-16' } };
+// 단기 금리가 1년 새 올라 시장 기대 정점이 계속 높아지는 경우
+const macroUp = { dates: days2, series: { DGS3MO: line(3.9, 4.34), DGS6MO: line(4, 4.52), DGS1: line(4, 4.71), DGS2: line(3.8, 4.86), DGS10: line(4.2, 5.08),
+  FEDU: days2.map(d => (d >= '2026-09-17' ? 4 : 3.75)), FEDL: days2.map(d => (d >= '2026-09-17' ? 3.75 : 3.5)), HY: line(3, 3.5), DOLLAR: line(115, 124), JPY: flat2(159.3), WTI: flat2(70) } };
+
+test('시장 기대: 단기 국채 선도금리의 정점, 1, 3, 6개월 전과 비교', () => {
+  const o = PC.build(priceM, macroUp, '2026-12-05');
+  const last = days2.at(-1), m = o.mkt;
+  assert.equal(m.now.d, last);
+  assert.deepEqual(m.now.pts.map(p => p[0]), [0, 1.5, 4.5, 9, 18]);
+  // 1~2년 선도 = 2 × 2년물 − 1년물
+  assert.ok(Math.abs(m.now.pts[4][1] - (2 * 4.86 - 4.71)) < 1e-9);
+  assert.ok(Math.abs(m.now.peak - 5.01) < 1e-9);
+  assert.ok(m.rising && m.c3 > 0.25);
+  assert.equal(m.chip[0], '매파로 이동');
+  assert.equal(m.cuts, false);
+});
+
+test('연준: 마지막 변경, 점도표 목표와 남은 인상, 실질정책금리', () => {
+  const o = PC.build(priceM, macroUp, '2026-12-05'), f = o.fed;
+  assert.deepEqual(f.last, { d: '2026-09-17', dir: 'up' });
+  assert.equal(f.peak, 4.1);
+  assert.equal(f.steps, '한 번 더 인상');
+  assert.equal(f.cutFrom, 2028);
+  assert.ok(Math.abs(f.real - (3.875 - o.L.PCE.yoy)) < 1e-9);
+  assert.ok(Math.abs(o.gap - (o.mkt.now.peak - 4.1)) < 1e-9);
+  assert.equal(o.verdict.v, '금리 부담');
+  assert.match(o.verdict.why, /^시장이 연준보다 더 올릴 거라고 보고, 그 기대가 계속 높아진다/);
+});
+
+test('장기금리, 신용, 판정이 바뀌는 신호', () => {
+  const o = PC.build(priceM, macroUp, '2026-12-05');
+  assert.equal(o.long.chip[0], '부담');
+  assert.ok(o.long.since && o.long.since > '2026-10-01');
+  assert.equal(o.credit.chip[0], '안정');
+  const yen = o.triggers.find(t => t.name === '엔 160 돌파');
+  assert.equal(yen.st, '가까움');
+  assert.ok(Math.abs(yen.prog - 0.93) < 1e-9);
+  assert.equal(o.triggers.find(t => t.name === '미 10년 4.5% 아래').st, '아직');
+  assert.equal(o.chain.length, 6);
+});
+
+test('한국은행: 1년 안 변경, 소비자물가 전년비, 실질정책금리 부호가 바뀐 달', () => {
+  const km = Array.from({ length: 24 }, (_, i) => PC.addMonths('2025-01', i) + '-01');
+  const rate = km.map(d => (d >= '2026-11' ? 3.25 : d >= '2026-08' ? 3 : d >= '2026-07' ? 2.75 : 2.5));
+  const cpi = km.map((_, i) => 100 * 1.0024 ** i); // 전년비 약 2.9%
+  const o = PC.build(priceM, macroUp, '2026-12-05', { dates: km, series: { BOKRATE: rate, KCPI: cpi } });
+  const B = o.bok;
+  assert.equal(B.rate, 3.25);
+  assert.deepEqual(B.moves.map(m => m.ym), ['2026-07', '2026-08', '2026-11']);
+  assert.equal(B.movesText, '7, 8, 11월 인상');
+  assert.equal(B.flip, '2026-08');
+  assert.ok(B.real > 0 && B.chip[0] === '인상 중');
 });
