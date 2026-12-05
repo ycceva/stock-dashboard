@@ -35,6 +35,8 @@ KEEP_DAYS = 60
 PAGE = 50
 PAUSE = 1.0
 SUM_MAX = 700      # 요약 본문 최대 글자 수
+# 사용자가 보는 여섯 증권사만 받는다(사용자 12/5). 누적은 Supabase research_reports(ingest-research 함수)가 따로 한다
+BROKERS = {"신한투자증권", "KB증권", "삼성증권", "메리츠증권", "대신증권", "미래에셋증권"}
 
 # 증권사마다 다른 의견 표기를 셋으로 모은다. 모르는 표기는 원문 그대로 둔다.
 OP_MAP = {
@@ -143,10 +145,10 @@ def main():
     days = [(now - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(DAYS_BACK)]
     fresh = []
     for day in days:
-        fresh += [from_list(x) for x in fetch_day(day)]
+        fresh += [from_list(x) for x in fetch_day(day) if (x.get("brokerName") or "") in BROKERS]
 
     old = json.loads(OUT.read_text()) if OUT.exists() else {}
-    old_items = old.get("items", [])
+    old_items = [it for it in old.get("items", []) if it.get("broker") in BROKERS]
     known = {it["nid"]: it for it in old_items}
     details, failed = {}, 0
     for it in fresh:
@@ -163,7 +165,7 @@ def main():
     items = build(old_items, fresh, details, today)
     out = {
         "updated": now.strftime("%Y-%m-%d %H:%M"),
-        "source": "네이버 증권 리서치 종목분석(증권사 리포트 제목, 의견, 목표가, 요약). 비공식 주소",
+        "source": "네이버 증권 리서치 종목분석 중 신한투자증권, KB증권, 삼성증권, 메리츠증권, 대신증권, 미래에셋증권(제목, 의견, 목표가, 요약). 비공식 주소",
         "fields": "d 작성일, op 의견(Buy, Hold, Sell, 빈칸은 의견 없음), goal 목표가, prev 직전 목표가(없으면 신규 커버), px 작성일 주가, sum 요약",
         "items": items,
     }
