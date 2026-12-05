@@ -222,50 +222,11 @@
 
 
     /* ── 연간 캘린더 ── */
-    .cal-wrap {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      border: 0.5px solid #2e2e2e;
-      border-radius: 6px;
-      background: #1c1c1c;
-    }
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(122px, 1fr));
-      min-width: 1464px;
-    }
-    .cal-cell { border-right: 0.5px solid #242424; min-width: 0; padding-bottom: 6px; }
-    .cal-cell:last-child { border-right: none; }
-    .cal-head {
-      display: flex; justify-content: space-between; align-items: baseline;
-      background: #252525; padding: 6px 8px; margin-bottom: 4px;
-      font-size: 13px; font-weight: 500; color: #e0e0e0;
-      border-bottom: 0.5px solid #2e2e2e;
-    }
-    .cal-head small { font-size: 11px; font-weight: 400; color: #666; }
-    .cal-cell.now .cal-head { background: #1a3050; color: #9cc8f0; }
-    .cal-cell.now .cal-head small { color: #6a9fd8; }
-    .cal-ev {
-      font-size: 12px; line-height: 1.45; color: #c8c8c8;
-      margin: 3px 6px 3px 6px; padding: 1px 0 1px 6px;
-      border-left: 2px solid #444; word-break: keep-all;
-    }
-    .cal-ev .d { font-weight: 500; margin-right: 4px; font-variant-numeric: tabular-nums; }
-    .cal-ev.m { border-left-color: #3a6a9a; } .cal-ev.m .d { color: #7ab0e0; }
-    .cal-ev.x { border-left-color: #b8692e; } .cal-ev.x .d { color: #e8924a; }
-    .cal-ev.e { border-left-color: #2f8a4a; } .cal-ev.e .d { color: #52c46e; }
-    .cal-ev.f { border-left-color: #7a5aa8; } .cal-ev.f .d { color: #b48ae0; }
-    .cal-ev { cursor: pointer; }
-    .cal-ev:hover { background: #222; }
     .cal-modal-row { display: flex; gap: 8px; margin-top: 8px; }
     .cal-modal-row > * { flex: 1; min-width: 0; }
     .cal-modal-lbl { font-size: 11px; color: #777; margin: 8px 0 3px; display: block; }
     .cal-modal .auth-input { color-scheme: dark; }
     .cal-modal-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 14px; }
-    .cal-ev.past { opacity: 0.38; }
-    .cal-ev.today { background: #262626; font-weight: 600; }
-    .cal-legend { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; font-size: 11px; color: #666; }
-    .cal-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 4px; }
 
     /* ── 금리차·경기선행 차트 (두 칸씩 두 줄) ── */
     .rates-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
@@ -704,16 +665,6 @@
     .cell-view { color: #c9d2df; }
     .cell-view.placeholder::before { color: #3b4a66; }
 
-    /* 연간 캘린더 */
-    .cal-wrap { background: var(--tile); border-color: var(--line); border-radius: 10px; }
-    .cal-cell { border-right-color: var(--line); }
-    .cal-head { background: #16213a; border-bottom-color: var(--line); color: var(--tx); }
-    .cal-head small { color: var(--tx3); }
-    .cal-cell.now .cal-head { background: rgba(58,142,240,.18); color: #93c5fd; }
-    .cal-ev { color: #c9d2df; }
-    .cal-ev:hover { background: #16213a; }
-    .cal-ev.today { background: #1b2944; }
-    .cal-legend { color: var(--tx3); margin-top: 8px; }
 
     /* 로그인, 일정 창, 그림 도구 */
     .auth-overlay { background: var(--bg); }
@@ -1001,6 +952,35 @@
       .ch5-hyo .q { grid-template-columns: 1fr; gap: 2px; }
     }
     @media (max-width: 640px) { .ch5-ssg, .ch5-sp { grid-template-columns: 1fr; } }
+  
+    /* ── 6 경제 일정 (cal-view.js, 시안 12/5) ── */
+    .cl6-hero { border: 1.5px solid #f2c94c; background: linear-gradient(180deg,#1b1a10 0%,#111829 80%); border-radius: 16px; padding: 16px 22px; margin-bottom: 12px; }
+    .cl6-hero .k1 { font-size: 12.5px; color: #f2c94c; font-weight: 800; }
+    .cl6-hero .h { font-size: 21px; font-weight: 800; line-height: 1.45; margin-top: 6px; letter-spacing: -.3px; }
+    .cl6-hero .src { font-size: 12px; color: var(--tx3); margin-top: 6px; }
+    .cl6-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .cl6-col { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; }
+    .cl6-col .when { font-size: 12.5px; font-weight: 800; color: var(--tx3); } .cl6-col .when b { color: #f2c94c; font-size: 15px; margin-right: 6px; }
+    .cl6-col .one { font-size: 16px; font-weight: 800; line-height: 1.45; margin: 6px 0 12px; }
+    .cl6-ev { display: grid; grid-template-columns: 62px 1fr; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
+    .cl6-ev .d { font-size: 13px; font-weight: 800; color: var(--tx2); font-variant-numeric: tabular-nums; }
+    .cl6-ev .n { font-size: 14px; font-weight: 700; } .cl6-ev .n small { font-size: 12px; color: var(--tx3); font-weight: 600; margin-left: 4px; }
+    .cl6-ev .w { grid-column: 2; font-size: 13px; color: var(--tx2); line-height: 1.5; } .cl6-ev.past { opacity: .4; }
+    .cl6-col .prep { margin-top: auto; padding-top: 12px; }
+    .cl6-col .prep div { background: #1f1a0b; border: 1px solid #5c4a14; border-radius: 10px; padding: 10px 13px; font-size: 14px; line-height: 1.55; }
+    .cl6-col .prep b { display: block; font-size: 12px; color: #f2c94c; margin-bottom: 3px; }
+    .cl6-legend { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12.5px; color: var(--tx3); margin: 0 2px 8px; flex-wrap: wrap; }
+    .cl6-legend .big { color: #f2c94c; font-weight: 800; }
+    .cl6-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .cl6-mon { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; } .cl6-mon.now { border-color: #5c4a14; }
+    .cl6-mon h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; } .cl6-mon h3 small { font-size: 11.5px; color: var(--tx3); font-weight: 600; margin-left: 6px; }
+    .cl6-ce { display: grid; grid-template-columns: 52px 1fr; gap: 6px; font-size: 12.5px; color: var(--tx2); padding: 2px 4px; margin: 0 -4px; line-height: 1.45; border-radius: 4px; word-break: keep-all; }
+    .cl6-ce[data-cal] { cursor: pointer; } .cl6-ce[data-cal]:hover { background: #16213a; }
+    .cl6-ce .d { color: var(--tx3); font-variant-numeric: tabular-nums; }
+    .cl6-ce.big { color: #f2c94c; font-weight: 700; } .cl6-ce.big .d { color: #c9a53c; }
+    .cl6-ce.today { background: #1b2944; } .cl6-ce.past { opacity: .4; }
+    @media (max-width: 1100px) { .cl6-three { grid-template-columns: 1fr; } .cl6-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 640px) { .cl6-grid { grid-template-columns: 1fr; } .cl6-hero .h { font-size: 18px; } }
   </style>
 </head>
 <body>
@@ -1286,20 +1266,11 @@
 
     <!-- ───────── 6. 연간 캘린더 ───────── -->
     <section class="d-page" id="p-cal">
-      <div class="d-card">
-        <div class="d-ch">
-          <div><div class="d-ct">12개월 달력</div><div class="d-cs">이번 달부터 12개월. 일정을 누르면 수정, ~ 표시는 예상 일정, 흐린 글씨는 지난 일정. 매월 1일 예약 작업이 일정 DB를 갱신합니다</div></div>
-          <button class="backup-btn" onclick="openCalEditor(null)">＋ 일정 추가</button>
-        </div>
-        <div class="cal-wrap"><div class="cal-grid" id="calGrid"></div></div>
-        <div class="cal-legend">
-          <span><i style="background:#3a6a9a"></i>매크로와 통화</span>
-          <span><i style="background:#b8692e"></i>만기와 리밸런싱</span>
-          <span><i style="background:#2f8a4a"></i>실적과 기업행사</span>
-          <span><i style="background:#7a5aa8"></i>펀드, 휴장, 기타</span>
-          <span id="calSrc"></span>
-        </div>
-      </div>
+      <div id="calTop"></div>
+      <div class="f-sec">12개월 전체 일정<span>매월 1일 예약 작업이 일정 DB를 갱신한다. 일정을 누르면 고침</span></div>
+      <div class="cl6-legend"><span><span class="big">금색</span>은 큰 일정(위 세 칸에서 왜 중요한지 보는 종류). ~는 날짜 예상, 흐린 글씨는 지난 일정. 미국 일정은 미국 날짜. <span id="calSrc"></span></span>
+        <button class="backup-btn" onclick="openCalEditor(null)">＋ 일정 추가</button></div>
+      <div id="calGrid"></div>
     </section>
 
     <footer class="d-gfoot"><span id="footLeft">주식 대시보드</span><span id="footRight"></span></footer>
@@ -1360,6 +1331,8 @@
   <script src="stock-view.js?v=20261206"></script>
   <script src="ch-core.js?v=20261206"></script>
   <script src="ch-view.js?v=20261206"></script>
+  <script src="cal-core.js?v=20261206"></script>
+  <script src="cal-view.js?v=20261206"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2140,34 +2113,36 @@
       const now = new Date();
       const todayKey = calKey(now.getFullYear(), now.getMonth(), now.getDate());
       calStamp = todayKey;
-      grid.innerHTML = '';
+      const list = [];
       for (let i = 0; i < 12; i++) {
         const dt = new Date(now.getFullYear(), now.getMonth() + i, 1);
-        const y = dt.getFullYear(), m = dt.getMonth();
-        const cell = document.createElement('div');
-        cell.className = 'cal-cell' + (i === 0 ? ' now' : '');
-        const head = document.createElement('div');
-        head.className = 'cal-head';
-        head.textContent = `${m + 1}월`;
-        const yr = document.createElement('small');
-        yr.textContent = i === 0 ? `${y} 이번 달` : String(y);
-        head.appendChild(yr);
-        cell.appendChild(head);
-        calEventsView(y, m).forEach(e => {
-          const row = document.createElement('div');
-          const last = e.end || e.d;
-          row.className = `cal-ev ${e.c}` + (last < todayKey ? ' past' : '') + (e.d <= todayKey && todayKey <= last ? ' today' : '');
-          row.addEventListener('click', () => openCalEditor(e));
-          const d = document.createElement('span');
-          d.className = 'd';
-          d.textContent = calDateLabel(e);
-          row.appendChild(d);
-          row.appendChild(document.createTextNode(e.t));
-          cell.appendChild(row);
-        });
-        grid.appendChild(cell);
+        list.push({ y: dt.getFullYear(), m: dt.getMonth(), events: calEventsView(dt.getFullYear(), dt.getMonth()) });
       }
+      grid.innerHTML = CalView.months(list, todayKey, calDateLabel);
+      renderCalTop();
     }
+    // 위 판정과 세 칸: sector_weekly.cal(주간의견 월요일이 씀, 첫 기록은 시안 글)
+    async function loadCalView() {
+      try {
+        const { data, error } = await db.from('sector_weekly').select('for_date,cal').not('cal', 'is', null).order('for_date', { ascending: false }).limit(1);
+        if (error) throw error;
+        VIEW.calRec = data?.[0] || null;
+      } catch (e) { console.error('세 칸 판단 로드 실패:', e); VIEW.calRec = null; }
+    }
+    function renderCalTop() {
+      const el = document.getElementById('calTop');
+      if (!el) return;
+      const t = todayKey(), R = VIEW.calRec;
+      const ev = CAL_DB || calEventsBetween(t, DashCore.addDays(t, 365), true);
+      VIEW.CALM = CalCore.build({ today: t, cal: R ? { asof: R.for_date, ...R.cal } : null, by: R?.cal?.by, events: ev });
+      el.innerHTML = CalView.top(VIEW.CALM);
+    }
+    document.addEventListener('click', e => {
+      const r = e.target.closest('[data-cal]');
+      if (!r || !CAL_DB) return;
+      const ev = CAL_DB.find(x => String(x.id) === r.dataset.cal);
+      if (ev) openCalEditor(ev);
+    });
     // 앱을 켜둔 채 날짜가 바뀌거나, 1분 넘게 자리를 비웠다 돌아오면 일정을 다시 불러와 그림
     document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState !== 'visible' || !calStamp) return;
@@ -4112,7 +4087,8 @@
         source: CAL_DB ? '연간 캘린더 DB' : '내장 일정',
         fomc: VIEW.fomc ? { decisionDate: VIEW.fomc.date, daysLeft: VIEW.fomc.days, dotPlot: VIEW.fomc.sep } : null,
         next14days: up.slice(0, 16).map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.tag ? { affects: e.tag } : {}), ...(e.a ? { approx: true } : {}) })),
-        note: 'affects는 영향을 주는 근거 번호: 1 물가와 금리, 3 외국인 수급, 4 종목과 섹터',
+        top: VIEW.CALM ? CalCore.snapshot(VIEW.CALM, CAL_DB || [], t) : null,
+        note: 'affects는 영향을 주는 근거 번호: 1 물가와 금리, 3 외국인 수급, 4 종목과 섹터. top은 6번 탭 세 칸(calAsOf = 지금 세 칸을 쓴 주, head = 그 판정)과 앞으로 7달 큰 일정. 주간의견은 이것을 보고 sector_weekly.cal을 새로 쓴다',
       };
     }
     function snapChannels() {
@@ -4176,7 +4152,7 @@
       SNAP.t0 = Date.now();
       showPage((location.hash || '#op').slice(1));
       renderUpcoming(); // 내장 일정으로 먼저, DB 일정이 오면 다시
-      loadCalendarDb().finally(() => { renderCalendar(); renderUpcoming(); renderPriceTop(); });
+      Promise.all([loadCalendarDb(), loadCalView()]).finally(() => { renderCalendar(); renderUpcoming(); renderPriceTop(); });
       loadRates();
       loadChannels();
       loadOpinions();
