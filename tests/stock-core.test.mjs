@@ -1,0 +1,127 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const require = createRequire(import.meta.url);
+const SC = require('../stock-core.js');
+const ctx = {}; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(new URL('../gc-core.js', import.meta.url), 'utf8') + '\n;this.GC = GC;', ctx);
+const GC = ctx.GC;
+
+// 주봉 40주: 30주 동안 100에서 천천히 내리다가 마지막 10주 오른다. 마지막 주 거래량 3배
+const dates = Array.from({ length: 40 }, (_, i) => { const d = new Date(Date.UTC(2026, 1, 27 + 7 * i)); return d.toISOString().slice(0, 10).replace(/-/g, ''); });
+const down = i => 100 - i * 0.5;
+function kr(c, n, p, r) { return { c, n, m: 'Q', cap: 5000, p, r: r || p.map(() => 1) }; }
+const pFlat = dates.map((_, i) => 100 + i * 0.3);  // 꾸준히 오름: 5주선이 늘 20주선 위, 주가도 20주선 위(약 +2.7%)
+const pTurn = dates.map((_, i) => (i < 30 ? down(i) : down(30) + (i - 29) * 3));
+const weekly = { dates, partialWeek: false, stocks: [kr('000001', '조용', pFlat), kr('000002', '돌다', pTurn)] };
+weekly.byCode = new Map(weekly.stocks.map(s => [s.c, s]));
+
+test('월요일과 날짜 모양', () => {
+  assert.equal(SC.monday('20261204'), '20261130');
+  assert.equal(SC.monday('2026-11-30'), '20261130');
+  assert.equal(SC.monday('20261206'), '20261130');
+  assert.equal(SC.md('20261204'), '12/4');
+});
+
+test('관심종목 신호: 큰 등락, 리포트, 소식이 있으면 펼치고 조용한 종목은 접는다', () => {
+  const p = pFlat.slice(); p[39] = p[38] * 1.2;  // 마지막 주 +20%
+  const w = { ...weekly, stocks: [kr('000001', '조용', pFlat.map(x => x + 50)), kr('000003', '급등', p)] };
+  w.byCode = new Map(w.stocks.map(s => [s.c, s]));
+  const M = SC.build(GC, {
+    weekly: w, extra: {},
+    follow: { sectors: ['AI'], stocks: [{ mk: 'KR', c: '000001', n: '조용', s: 'AI' }, { mk: 'KR', c: '000003', n: '급등', s: 'AI' }] },
+    weeks: [], reports: [],
+  });
+  assert.deepEqual(M.sig.map(r => r.n), ['급등']);
+  assert.ok(M.sig[0].sig.includes('큰 등락'));
+  assert.equal(M.quiet[0].n, '조용');
+  assert.equal(M.head, '관심섹터 기록 전');
+});
+
+test('주가가 20주선 아래 5% 안이면 신호(위에서는 아님), 리포트와 소식도 신호', () => {
+  const p = pFlat.slice(); p[39] = 106.5;  // 20주선(약 108.7) 아래 약 2%, 5주선은 아직 위
+  const w = { ...weekly, stocks: [kr('000001', '조용', p), kr('000004', '위', pFlat)] };
+  w.byCode = new Map(w.stocks.map(s => [s.c, s]));
+  const M0 = SC.build(GC, { weekly: w, extra: {}, follow: { stocks: [{ mk: 'KR', c: '000004', n: '위' }] }, weeks: [], reports: [] });
+  assert.ok(!M0.stocks[0].hasSig);
+  const M = SC.build(GC, {
+    weekly: w, extra: {},
+    follow: { sectors: [], stocks: [{ mk: 'KR', c: '000001', n: '조용' }] },
+    weeks: [{ for_date: '2026-11-30', sectors: [], stock_news: [{ name: '조용', news: '12/3 계약 발표' }] }],
+    reports: [{ kind: 'company', code: '000001', d: dates[39], broker: '신한투자증권', title: 't' }],
+  });
+  const r = M.stocks[0];
+  assert.ok(r.sig.includes('20주선 바로 아래'));
+  assert.ok(r.sig.includes('소식'));
+  assert.equal(r.news, '12/3 계약 발표');
+});
+
+test('미국 종목은 stock_extra 주봉으로 같은 판정, 없으면 자료 없음', () => {
+  const M = SC.build(GC, {
+    weekly, extra: { 'US:AAA': { name: 'A', dates, p: pTurn, r: pTurn.map((_, i) => (i === 39 ? 3 : 1)), partial: true } },
+    follow: { sectors: [], stocks: [{ mk: 'US', c: 'AAA', n: '에이' }, { mk: 'US', c: 'ZZZ', n: '없음' }] },
+    weeks: [], reports: [],
+  });
+  const a = M.stocks.find(r => r.c === 'AAA'), z = M.stocks.find(r => r.c === 'ZZZ');
+  assert.ok(a.above);
+  assert.equal(a.partial, true);
+  assert.equal(z.missing, true);
+  assert.equal(SC.stateText(z), '주가 자료 없음');
+});
+
+test('섹터: 달라진 곳이 앞, 판정 줄은 방향마다 묶고, 8주 기록은 오른쪽이 최근', () => {
+  const weeks = [
+    { for_date: '2026-11-30', sectors: [{ name: '전력', dir: '강화', one: '송전망 법' }, { name: 'AI', dir: '갈림', one: '메모리 좋고 돈줄 걱정' }, { name: '로봇', dir: '그대로', one: '새 근거 없음' }],
+      candidates: [{ kind: '섹터', name: 'K뷰티' }, { kind: '종목', name: 'B' }, { kind: '종목', name: 'C' }, { kind: '종목', name: 'D' }] },
+    { for_date: '2026-11-16', sectors: [{ name: '전력', dir: '약화', one: '' }] },
+  ];
+  const M = SC.build(GC, { weekly, extra: {}, follow: { sectors: ['로봇', 'AI', '전력'], stocks: [] }, weeks, reports: [] });
+  assert.deepEqual(M.sectors.map(s => s.name), ['전력', 'AI', '로봇']);
+  assert.equal(M.head, '이번 주 달라진 섹터 2곳');
+  assert.deepEqual(M.groups.map(g => g.word), ['강해짐', '갈림']);
+  assert.equal(M.cands.length, 3);  // 많아야 3개
+  const h = M.sectors[0].hist;
+  assert.equal(h.length, 8);
+  assert.equal(h[7].d, '20261130'); assert.equal(h[7].dir, '강화');
+  assert.equal(h[6].dir, null);     // 11/23 기록 없음
+  assert.equal(h[5].dir, '약화');   // 11/16
+  assert.deepEqual(M.chip, ['전력 강화', 'up']);
+});
+
+test('골든크로스 새 돌파: 거래량 동반만, 내 섹터 표시', () => {
+  const r = pTurn.map((_, i) => (i >= 30 ? 3 : 1));
+  const w = { ...weekly, stocks: [kr('000002', '돌다', pTurn, r)] };
+  w.byCode = new Map(w.stocks.map(s => [s.c, s]));
+  // 마지막 주에 막 돌파하도록 맞춘 자료가 아니면 비어 있을 수 있어, 돌파 주를 직접 찾는다
+  const a = GC.analyze(w.stocks[0]), e = a.events.at(-1);
+  const M = SC.build(GC, { weekly: w, extra: {}, follow: { sectors: ['AI'], stocks: [], reps: { AI: [['KR', '000002', '돌다']] } }, weeks: [], reports: [] });
+  if (e && e.up && e.i === a.last) { assert.equal(M.fresh.length, 1); assert.equal(M.fresh[0].s, 'AI'); }
+  else assert.equal(M.fresh.length, 0);
+});
+
+test('산업 리포트: 인뎁스만, 주간의견이 뺀 nid는 빼고, 이번 주와 지난주로', () => {
+  const reports = [
+    { kind: 'industry', nid: '1', d: '2026-12-03', indepth: true, title: '깊은 것' },
+    { kind: 'industry', nid: '2', d: '2026-12-02', indepth: false, title: 'Weekly' },
+    { kind: 'industry', nid: '3', d: '2026-12-01', indepth: true, title: '이슈 노트' },
+    { kind: 'industry', nid: '4', d: '2026-11-25', indepth: true, title: '지난주' },
+    { kind: 'company', nid: '9', d: '2026-12-04', code: '000001', title: 'c' },
+  ];
+  const M = SC.build(GC, { weekly, extra: {}, follow: {}, weeks: [{ for_date: '2026-11-30', sectors: [], ind_skip: ['3'], picks: [{ nid: '9', name: 'x' }] }], reports });
+  assert.deepEqual(M.indThis.map(r => r.nid), ['1']);
+  assert.deepEqual(M.indPrev.map(r => r.nid), ['4']);
+  assert.equal(M.picks[0].rep.title, 'c');
+  assert.equal(M.compWeek, 1);
+});
+
+test('스냅샷: 종목마다 상태와 신호, 섹터 방향', () => {
+  const M = SC.build(GC, { weekly, extra: {}, follow: { sectors: ['AI'], stocks: [{ mk: 'KR', c: '000002', n: '돌다', s: 'AI' }] },
+    weeks: [{ for_date: '2026-11-30', sectors: [{ name: 'AI', dir: '갈림', one: 'x' }] }], reports: [] });
+  const S = SC.snapshot(M);
+  assert.equal(S.sectors[0].dir, '갈림');
+  assert.equal(S.stocks[0].name, '돌다');
+  assert.match(S.stocks[0].state, /^(위|아래) /);
+  assert.equal(S.sectorWeek, '20261130');
+});

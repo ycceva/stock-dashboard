@@ -1,13 +1,14 @@
 // 주봉 골든크로스 계산·찜 목록 (screener.html, index.html 공용)
 // data/weekly.json(전 종목 52주 주봉 종가·거래량 배수)으로 5주선·20주선과 돌파·이탈 이력을 계산한다.
-// 찜 목록은 study_notes의 id 'gc_watch' 한 줄에 JSON으로 둔다(백업 버튼이 함께 챙긴다).
+// 찜 목록은 4 종목과 섹터의 관심종목과 하나다(사용자 12/5 합침): study_notes id 'follow'의 stocks 중 국내(mk 'KR').
+// 옛 'gc_watch' 줄은 합치기 전 기록으로 남겨 둔다(백업 버튼이 함께 챙긴다).
 const GC = (() => {
   const SHORT = 5, LONG = 20;
   const VOL_X = 1.5;   // 돌파 주 거래량이 직전 20주 평균의 몇 배 이상이어야 돌파로 인정하는지
   const REBOUND = 4;   // 이탈 뒤 이 주 수 안에 다시 돌파 못 하면 제외
   const RECENT = 12;   // "12주 안 재돌파" 표시 기준(주)
   const CHART = 30;    // 미니차트에 그릴 주 수
-  const WATCH_ID = 'gc_watch';
+  const FOLLOW_ID = 'follow';
   let PARTIAL = false;  // 마지막 주봉이 진행 중(금요일 마감 전)이면 true — 그 주 돌파·이탈은 잠정
 
   function sma(p, n) {
@@ -96,17 +97,30 @@ const GC = (() => {
     return dataPromise;
   }
 
-  // ── 찜 목록 [{c, n, at:'YYYYMMDD'}] ──
-  async function loadWatch(db) {
-    const { data, error } = await db.from('study_notes').select('content').eq('id', WATCH_ID).maybeSingle();
+  // ── 찜 목록 [{c, n, at:'YYYYMMDD'}] = follow.stocks의 국내 종목. 저장할 때 미국 종목과 섹터, 대표 종목은 그대로 둔다 ──
+  async function loadFollow(db) {
+    const { data, error } = await db.from('study_notes').select('content').eq('id', FOLLOW_ID).maybeSingle();
     if (error) throw error;
-    try { return JSON.parse(data?.content || '[]'); } catch { return []; }
+    try { return JSON.parse(data?.content || '{}'); } catch { return {}; }
+  }
+  async function saveFollow(db, F) {
+    const { error } = await db.from('study_notes')
+      .upsert({ id: FOLLOW_ID, content: JSON.stringify(F), updated_at: new Date().toISOString() });
+    if (error) throw error;
+  }
+  async function loadWatch(db) {
+    const F = await loadFollow(db);
+    return (F.stocks || []).filter(x => x.mk === 'KR').map(x => ({ c: x.c, n: x.n, at: x.at }));
   }
   async function saveWatch(db, list) {
-    const { error } = await db.from('study_notes')
-      .upsert({ id: WATCH_ID, content: JSON.stringify(list), updated_at: new Date().toISOString() });
-    if (error) throw error;
+    const F = await loadFollow(db), old = new Map((F.stocks || []).filter(x => x.mk === 'KR').map(x => [x.c, x]));
+    const kr = list.map(w => ({ ...(old.get(w.c) || {}), mk: 'KR', c: w.c, n: w.n, at: w.at }));
+    const gone = [...old.values()].filter(x => !list.some(w => w.c === x.c)).map(x => ({ ...x, off: ymdToday() }));
+    F.stocks = [...kr, ...(F.stocks || []).filter(x => x.mk !== 'KR')];
+    if (gone.length) F.removed = [...gone, ...(F.removed || [])].slice(0, 40);
+    await saveFollow(db, F);
   }
+  const ymdToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');
   // 찜한 날이 데이터 범위 밖이면 가장 오래된 주로
   function indexOf(dates, ymd) {
     let i = dates.findIndex(d => d >= ymd);
@@ -160,5 +174,6 @@ const GC = (() => {
     } catch (e) { console.warn('골든크로스 표시 실패', e); }
   }
 
-  return { RECENT, VOL_X, REBOUND, analyze, track, recentStory, stateLabel, loadData, loadWatch, saveWatch, indexOf, mini, badge };
+  return { RECENT, VOL_X, REBOUND, analyze, track, recentStory, stateLabel, loadData, loadWatch, saveWatch, loadFollow, saveFollow, indexOf, mini, badge,
+    isPartial: () => PARTIAL };
 })();

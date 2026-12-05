@@ -1,0 +1,169 @@
+// 4 종목과 섹터 계산 (2026-12-06, 시안 4판 docs/구성안/2026-12-04_종목섹터_시안.html)
+// 목표: 내 관심섹터와 관심종목을 매주 따라가며 흐름을 보다가 빅사이클을 잡는다. 달라진 것만 눈에 띄게, 조용한 것은 흐리게.
+// 재료
+//  - follow: study_notes 'follow' {sectors: [이름], stocks: [{mk, c, n, s(섹터), at}], reps: {섹터: [[mk, c, n]]}, removed: [{..., off}]}
+//  - weekly: data/weekly.json(국내 전 종목 주봉, GC.loadData 결과), extra: stock_extra {'US:MU': {dates, p, r, partial}, 'KR:005930': {tg}}
+//  - weeks: sector_weekly 최근 행들(for_date 내림차순): 섹터 방향과 한 줄, 근거, 늘릴 때와 줄일 때, 다음, 종목 소식, 새 후보, 좋은 리포트
+//  - reports: research_reports 최근 3주(종목과 산업, 여섯 증권사)
+// 판단(섹터 방향, 한 줄, 새 후보, 리포트 고르기, 종목 소식)은 주간의견 월요일이 쓴다. 여기서는 주가 신호와 정렬, 묶기만 한다.
+(function (root) {
+  const DIRS = {  // sector_weekly dir → 화면 말과 색 class
+    '강화': ['강해짐', 'gup'], '약화': ['약해짐', 'gdn'], '바뀜': ['논리 바뀜', 'gau'], '갈림': ['갈림', 'gmid'],
+    '그대로': ['그대로', 'gn'], '자료 없음': ['근거 없음', 'gn'] };
+  const ORDER = ['강화', '약화', '바뀜', '갈림', '자료 없음', '그대로'];
+  const QUIET = new Set(['그대로', '자료 없음']);  // 1층 판정 줄에 올리지 않는 방향
+  const BIG = 15, NEAR = 5;  // 이번 주 ±15% 이상, 주가가 20주선 아래 5% 안(아래에서 붙음, 시안 4판)
+  const pct = (a, b) => (a && b ? Math.round((b / a - 1) * 1000) / 10 : null);
+  const md = d => { const s = String(d).replace(/\D/g, ''); return `${+s.slice(4, 6)}/${+s.slice(6, 8)}`; };
+  const ymd = d => String(d || '').replace(/\D/g, '').slice(0, 8);
+  // 한 주의 월요일(YYYYMMDD)
+  function monday(d) {
+    const s = ymd(d), t = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8)));
+    t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7));
+    return t.toISOString().slice(0, 10).replace(/-/g, '');
+  }
+  const addDays = (d, n) => { const s = ymd(d), t = new Date(Date.UTC(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8) + n)); return t.toISOString().slice(0, 10).replace(/-/g, ''); };
+
+  // 종목 하나의 주봉(국내는 weekly.json, 미국은 stock_extra). 없으면 null
+  function series(mk, c, weekly, extra) {
+    if (mk === 'KR') { const st = weekly?.byCode?.get(c); return st ? { st: { ...st, dates: weekly.dates }, dates: weekly.dates, partial: !!weekly.partialWeek } : null; }
+    const u = extra?.['US:' + c];
+    return u?.p?.length > 25 ? { st: { c, n: u.name, p: u.p, r: u.r || [], dates: u.dates }, dates: u.dates, partial: !!u.partial } : null;
+  }
+
+  // 종목 한 줄: 주봉 상태, 이번 주 등락, 신호. at(별을 누른 날)부터의 돌파와 이탈 기록
+  function stockRow(GC, x, ctx) {
+    const row = { mk: x.mk, c: x.c, n: x.n, s: x.s || '', at: x.at || null, tg: ctx.extra?.['KR:' + x.c]?.tg ?? null };
+    const S = series(x.mk, x.c, ctx.weekly, ctx.extra);
+    if (!S) return { ...row, missing: true, sig: [], hasSig: false, news: ctx.news.get(x.n) || '' };
+    const a = GC.analyze(S.st), L = a.last, D = S.dates;
+    let from = x.at ? D.findIndex(d => d >= ymd(x.at)) : -1;
+    if (from < 0) from = Math.max(0, L - 11);
+    const t = GC.track(a, from), lastEv = a.events[a.events.length - 1];
+    const px = S.st.p[L], chg = pct(S.st.p[L - 1], px), ma20 = a.l[L];
+    const gap20 = ma20 ? pct(ma20, px) : null;
+    const wk = monday(D[L]);
+    const reps = x.mk === 'KR' ? ctx.reports.filter(r => r.kind === 'company' && r.code === x.c && ymd(r.d) >= wk) : [];
+    const news = ctx.news.get(x.n) || '';
+    const sig = [];
+    if (t.thisWeek === 'up') sig.push('돌파');
+    if (t.thisWeek === 'down') sig.push('이탈');
+    if (chg != null && Math.abs(chg) >= BIG) sig.push('큰 등락');
+    if (gap20 != null && gap20 < 0 && gap20 >= -NEAR) sig.push('20주선 바로 아래');
+    if (reps.length) sig.push('리포트');
+    if (news) sig.push('소식');
+    return { ...row, a, from, px, chg, gap20, above: a.above, weeks: t.weeks, thisWeek: t.thisWeek,
+      vr: lastEv && lastEv.i === L ? lastEv.vr : null, ev: t.ev.map(e => ({ d: D[e.i], up: e.up, vol: e.vol, vr: e.vr })),
+      week: D[L], partial: S.partial, reps, news, sig, hasSig: sig.length > 0 };
+  }
+  // 상태 칩 글: 위 3주째, 아래 2주째
+  function stateText(r) {
+    if (r.missing) return '주가 자료 없음';
+    return `${r.above ? '위' : '아래'} ${r.weeks ? r.weeks + '주째' : '(상장 뒤 20주 안 됨)'}`;
+  }
+
+  // 섹터 방향의 8주 기록: 최근 기록 주부터 거꾸로 8칸(왼쪽이 오래된 주)
+  function history(name, weeks) {
+    const byWeek = new Map(weeks.map(w => [ymd(w.for_date), (w.sectors || []).find(s => s.name === name)]));
+    if (!weeks.length) return [];
+    const last = ymd(weeks[0].for_date), out = [];
+    for (let k = 7; k >= 0; k--) {
+      const d = addDays(last, -7 * k), s = byWeek.get(d);
+      out.push({ d, dir: s?.dir || null, one: s?.one || '' });
+    }
+    return out;
+  }
+
+  function build(GC, o) {
+    const F = o.follow || {}, weeks = (o.weeks || []).slice().sort((x, y) => (ymd(y.for_date) > ymd(x.for_date) ? 1 : -1));
+    const W = weeks[0] || null;
+    const news = new Map((W?.stock_news || []).filter(n => n?.name).map(n => [n.name, String(n.news || '').trim()]));
+    const ctx = { weekly: o.weekly, extra: o.extra || {}, reports: o.reports || [], news };
+    const followed = new Set((F.stocks || []).map(x => `${x.mk}:${x.c}`));
+
+    // 관심종목: 신호 있는 것(큰 등락 순)과 조용한 것
+    const stocks = (F.stocks || []).map(x => stockRow(GC, x, ctx));
+    const sig = stocks.filter(r => r.hasSig).sort((p, q) => Math.abs(q.chg ?? 0) - Math.abs(p.chg ?? 0));
+    const quiet = stocks.filter(r => !r.hasSig);
+
+    // 관심섹터: 이번 기록의 방향, 한 줄, 근거. 달라진 곳이 앞, 조용한 곳은 뒤
+    const repsOf = F.reps || {};
+    const sectors = (F.sectors || []).map(name => {
+      const cur = (W?.sectors || []).find(s => s.name === name) || null;
+      const dir = cur?.dir && DIRS[cur.dir] ? cur.dir : null;
+      return { name, cur, dir, word: dir ? DIRS[dir][0] : '기록 전', cls: dir ? DIRS[dir][1] : 'gn',
+        quiet: !dir || QUIET.has(dir), mine: stocks.filter(r => r.s === name).sort((p, q) => Math.abs(q.chg ?? 0) - Math.abs(p.chg ?? 0)),
+        reps: (repsOf[name] || []).map(([mk, c, n]) => stockRow(GC, { mk, c, n, s: name }, ctx)).map(r => ({ ...r, mine: followed.has(`${r.mk}:${r.c}`) })),
+        hist: history(name, weeks) };
+    }).sort((p, q) => (p.dir ? ORDER.indexOf(p.dir) : 9) - (q.dir ? ORDER.indexOf(q.dir) : 9));
+
+    // 1층 판정 줄: 달라진 섹터(방향마다 이름 묶음)
+    const changed = sectors.filter(s => !s.quiet);
+    const groups = ORDER.filter(d => !QUIET.has(d)).map(d => ({ dir: d, word: DIRS[d][0], cls: DIRS[d][1], items: changed.filter(s => s.dir === d) })).filter(g => g.items.length);
+    const cands = (W?.candidates || []).filter(c => c?.name).slice(0, 3);
+    const head = !W ? '관심섹터 기록 전' : changed.length ? `이번 주 달라진 섹터 ${changed.length}곳` : '이번 주 달라진 관심섹터 없음';
+    const sub = `내 종목 ${stocks.length}개 중 신호나 소식 있는 종목 ${sig.length}개` + (W ? `, 새 후보 ${cands.length}개` : '');
+
+    // 3층 ① 주봉 골든크로스 이번 주 새 돌파(거래량 동반), 시총순. 내 섹터(관심종목, 대표 종목) 종목 표시
+    const secOfCode = new Map();
+    for (const [name, arr] of Object.entries(repsOf)) for (const [mk, c] of arr) if (mk === 'KR') secOfCode.set(c, name);
+    for (const x of F.stocks || []) if (x.mk === 'KR' && x.s) secOfCode.set(x.c, x.s);
+    const fresh = [];
+    if (o.weekly?.stocks) {
+      for (const st of o.weekly.stocks) {
+        const a = GC.analyze(st), e = a.events[a.events.length - 1];
+        if (!(e && e.up && e.vol && e.i === a.last)) continue;
+        const reX = a.events.filter(x => x.up && x.i > a.last - GC.RECENT).length > 1;
+        fresh.push({ mk: 'KR', c: st.c, n: st.n, m: st.m, cap: st.cap, px: st.p[a.last], chg: pct(st.p[a.last - 1], st.p[a.last]), vr: e.vr, reX,
+          s: secOfCode.get(st.c) || '', mine: followed.has('KR:' + st.c), a });
+      }
+      fresh.sort((x, y) => y.cap - x.cap);
+    }
+
+    // 3층 ② 좋은 종목 리포트: 주간의견이 고른 것(nid로 원문 요약을 붙임). ③ 인뎁스 산업 리포트: 이번 주와 지난주
+    const byNid = new Map((o.reports || []).map(r => [`${r.kind}:${r.nid}`, r]));
+    const picks = (W?.picks || []).map(p => ({ ...p, rep: byNid.get('company:' + p.nid) || null, mine: p.code ? followed.has('KR:' + p.code) : false }));
+    const skip = new Set((W?.ind_skip || []).map(String));
+    const lastDay = (o.reports || []).reduce((m, r) => (ymd(r.d) > m ? ymd(r.d) : m), '');
+    const wk = lastDay ? monday(lastDay) : '', pwk = wk ? addDays(wk, -7) : '';
+    const ind = (o.reports || []).filter(r => r.kind === 'industry' && r.indepth !== false && !skip.has(String(r.nid)))
+      .sort((x, y) => (ymd(y.d) > ymd(x.d) ? 1 : -1));
+    const indThis = ind.filter(r => ymd(r.d) >= wk), indPrev = ind.filter(r => ymd(r.d) >= pwk && ymd(r.d) < wk);
+    const compWeek = (o.reports || []).filter(r => r.kind === 'company' && ymd(r.d) >= wk).length;
+
+    // 지난 관심: 해제한 종목(해제한 날, 그 뒤 등락)
+    const removed = (F.removed || []).slice(0, 12).map(x => {
+      const r = stockRow(GC, x, ctx), S = series(x.mk, x.c, o.weekly, o.extra);
+      let since = null;
+      if (S && x.off) { const i = S.dates.findIndex(d => d >= ymd(x.off)); if (i > 0) since = pct(S.st.p[i - 1], S.st.p[S.st.p.length - 1]); }
+      return { ...r, off: x.off, since };
+    });
+
+    // 메뉴 칩: 강해진 섹터 먼저, 없으면 약해진, 없으면 바뀐 곳
+    const pick = d => sectors.filter(s => s.dir === d).map(s => s.name);
+    const chip = !W ? null : pick('강화').length ? [pick('강화').slice(0, 2).join(', ') + ' 강화', 'up']
+      : pick('약화').length ? [pick('약화').slice(0, 2).join(', ') + ' 약화', 'dn']
+      : changed.length ? [changed[0].name + ' ' + changed[0].word, 'mid'] : ['그대로', 'ph'];
+
+    return { W, weekOf: W ? ymd(W.for_date) : null, head, sub, groups, sectors, stocks, sig, quiet, cands, fresh, picks,
+      indThis, indPrev, wk, compWeek, removed, chip, asOf: o.weekly?.dates?.at(-1) || null, partial: !!o.weekly?.partialWeek };
+  }
+
+  // 예약이 읽는 요약(DASH_SNAPSHOT.stock): 미국 종목 주봉 상태도 여기서 처음 읽는다
+  function snapshot(M) {
+    const st = r => ({ name: r.n, mk: r.mk, code: r.c, sector: r.s || null, state: stateText(r), thisWeek: r.thisWeek || null,
+      chgWeekPct: r.chg ?? null, gap20Pct: r.gap20 ?? null, volX: r.vr ?? null, partial: r.partial || undefined, signals: r.sig, week: r.week || null });
+    return {
+      sectorWeek: M.weekOf, asOfKr: M.asOf, partialKr: M.partial,
+      sectors: M.sectors.map(s => ({ name: s.name, dir: s.dir, one: s.cur?.one || null })),
+      stocks: M.stocks.map(st),
+      candidates: M.cands.map(c => ({ kind: c.kind, name: c.name })),
+      freshInMySectors: M.fresh.filter(f => f.s).map(f => ({ name: f.n, sector: f.s, chgWeekPct: f.chg, volX: f.vr })),
+      note: '주봉 5주선과 20주선(골든크로스 화면과 같은 기준). state는 5주선이 20주선 위 또는 아래, 몇 주째. 신호: 돌파, 이탈, 큰 등락(주 ±15%), 20주선 바로 아래(주가가 20주선 아래 5% 안), 리포트(여섯 증권사 이번 주), 소식(지난 월요일 기록). 미국은 Yahoo 주봉, partial이면 그 주 진행 중. 섹터 dir은 지난 월요일 주간의견이 쓴 것',
+    };
+  }
+
+  const api = { DIRS, ORDER, BIG, NEAR, build, snapshot, stockRow, stateText, history, monday, md, ymd, pct };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.StockCore = api;
+})(this);
