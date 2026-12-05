@@ -778,6 +778,34 @@
     .f-t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; } .f-t .up { color: #34d399; } .f-t .dn { color: #fb7185; } .f-t .mid { color: #fbbf24; }
     .f-t tr.f-now td { background: rgba(251,191,36,.08); font-weight: 800; } .f-t tr.f-now td:first-child { color: #fbbf24; }
     .f-warn { margin: -4px 0 12px; font-size: 12.5px; color: #fcd34d; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 7px 11px; }
+    /* 3 수급과 차트 (flow-view.js, kchart.js). 시안 4판 그대로 */
+    .fl-pnl { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-top: 14px; }
+    .fl-qh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .fl-qt { font-size: 15.5px; font-weight: 800; } .fl-qt.up { color: #4ade80 !important; } .fl-qt.gold { color: #fcd34d; } .fl-qt small { font-size: 12px; color: var(--tx3); font-weight: 600; margin-left: 6px; }
+    .fl-lg { display: flex; gap: 14px; font-size: 12px; color: var(--tx3); flex-wrap: wrap; } .fl-lg span { display: inline-flex; align-items: center; gap: 5px; } .fl-lg i { display: inline-block; width: 14px; height: 11px; border-radius: 3px; }
+    .fl-rule { font-size: 12.5px; color: var(--tx2); margin: -2px 0 8px; }
+    .fl-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .fl-big3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+    .fl-b3 { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-width: 0; }
+    .fl-b3 .l { font-size: 12px; color: var(--tx3); font-weight: 700; } .fl-b3 .v { font-size: 18px; font-weight: 800; margin: 2px 0; white-space: nowrap; }
+    .fl-b3 .s { font-size: 12.5px; line-height: 1.5; color: var(--tx2); font-variant-numeric: tabular-nums; }
+    .fl-so { margin-top: 14px; font-size: 14.5px; line-height: 1.6; background: #1b1a10; border: 1px solid #4a3f14; border-radius: 10px; padding: 12px 18px; }
+    .fl-so .sh { color: #fbbf24; font-weight: 800; font-size: 13px; margin-bottom: 6px; } .fl-so p { margin: 4px 0; display: grid; grid-template-columns: 84px 1fr; } .fl-so p b { color: var(--tx3); font-size: 13px; }
+    .fl-an { display: grid; grid-template-columns: 150px 150px 1fr; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); font-size: 13.5px; }
+    .fl-an .rk { font-weight: 800; color: var(--tx2); font-size: 13px; } .fl-an .t { color: var(--tx2); line-height: 1.5; font-variant-numeric: tabular-nums; } .fl-an .t b { color: var(--tx); }
+    .fl-anh { font-size: 14px; font-weight: 800; margin: 14px 0 2px; } .fl-anh .t3 { font-size: 12px; font-weight: 600; margin-left: 6px; }
+    .fl-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .fl-two > .f-card { margin-bottom: 14px; }
+    .fl-role { font-size: 12.5px; color: var(--tx2); margin: 2px 0 8px; line-height: 1.5; } .fl-role b { color: var(--tx); }
+    .fl-rng { display: flex; align-items: center; gap: 8px; font-size: 11.5px; margin-top: 8px; } .fl-rng .bar { flex: 1; height: 6px; background: var(--line2); border-radius: 3px; position: relative; }
+    .fl-rng .bar i { position: absolute; top: -3px; width: 4px; height: 12px; margin-left: -2px; border-radius: 2px; }
+    .fl-guide { margin: 6px 0 0 16px; padding: 0; font-size: 12.5px; color: var(--tx2); line-height: 1.6; } .fl-guide li { margin: 4px 0; } .fl-guide b { color: var(--tx); }
+    .kc-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    .kc-seg { display: flex; background: var(--tile); border: 1px solid var(--line2); border-radius: 8px; overflow: hidden; }
+    .kc-seg button { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--tx2); background: none; border: none; padding: 5px 12px; cursor: pointer; }
+    .kc-seg button.on { background: #22304d; color: var(--tx); }
+    .kc-lg { display: flex; gap: 12px; font-size: 11.5px; color: var(--tx3); margin-left: auto; flex-wrap: wrap; } .kc-lg i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: 3px; } .kc-lg em { font-style: normal; }
+    .kc-info { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12.5px; color: var(--tx2); background: var(--tile); border-radius: 8px; padding: 7px 12px; margin-bottom: 6px; min-height: 34px; align-items: center; font-variant-numeric: tabular-nums; } .kc-info b { color: var(--tx); }
+    @media (max-width: 1000px) { .fl-two, .fl-big3 { grid-template-columns: 1fr; } .fl-an { grid-template-columns: 1fr; gap: 4px; } }
     /* 2 경기와 밸류 (cycle-view.js) */
     .cy-cty, .cy-dc, .cy-m5c { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-width: 0; }
     .cy-ctyh { font-size: 14px; font-weight: 800; margin-bottom: 4px; } .cy-cty + .cy-cty { margin-top: 10px; }
@@ -928,7 +956,7 @@
             <tr><th>근거</th><th>직전 의견</th><th>최신 의견</th><th>변화</th></tr>
             <tr id="opG1"><td>1 물가와 금리</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opG2"><td>2 경기와 밸류에이션</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
-            <tr id="opFlowRow"><td>3 외국인 수급</td><td colspan="3" class="t3">불러오는 중</td></tr>
+            <tr id="opFlowRow"><td>3 수급과 차트</td><td colspan="3" class="t3">불러오는 중</td></tr>
             <tr id="opG4"><td>4 종목과 섹터</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
             <tr id="opChRow"><td>5 채널 6곳</td><td colspan="3" class="t3">불러오는 중</td></tr>
             <tr id="opG6"><td>6 매크로</td><td colspan="3" class="t3">이번 주 의견과 함께 채워집니다</td></tr>
@@ -1055,28 +1083,10 @@
       </div>
     </section>
 
-    <!-- ───────── 3. 외국인 수급 ───────── -->
+    <!-- ───────── 3. 수급과 차트 (그리기 flow-view.js, 계산 flow-core.js, chart-core.js) ───────── -->
     <section class="d-page" id="p-flow">
-      <div class="d-card d-mb" id="flowPanel"><div class="rates-msg" style="height:140px">외국인 수급 불러오는 중...</div></div>
-      <div class="d-g-main">
-        <div class="d-card" id="flowMain"></div>
-        <div class="d-card" id="flowSig"></div>
-      </div>
-      <div class="d-g-2" id="flowCards"></div>
+      <div id="flowTop"><div class="d-card"><div class="rates-msg" style="height:140px">수급과 차트 불러오는 중...</div></div></div>
       <div class="d-tabfoot" id="flowFoot"></div>
-      <details class="d-guide">
-        <summary>이 근거 보는 법</summary>
-        <ul>
-          <li>맨 위 <b>체크 패널</b>은 지금 속도와 쌓인 잔고를 한 줄씩, 오른쪽 <b>신호 5개</b>가 이 근거의 판정입니다. 절반 넘게 켜지면 돈이 들어오는 쪽이고, 이번 달 외국인 합계가 아직 마이너스면 유입 전환(초기), 플러스면 유입(추세)입니다.</li>
-          <li>카드 제목 괄호가 그 카드의 답, 오른쪽 칩이 판정, 맨 아래 해석이 무슨 뜻인지입니다.</li>
-          <li>최근 5일은 최근 5거래일 합계, 이번 달은 최근 20거래일 합계입니다. 해외 ETF는 EPFR(유료) 대신 EWY 전체와 EEM, IEMG의 한국 몫을 직접 계산합니다.</li>
-          <li>외국인 순매수는 한국은행 ECOS가 하루 늦게 올려서, 그 사이 날은 네이버 증권 당일 집계로 채웁니다.</li>
-          <li>공매도와 대차는 주가가 올라 금액만 커진 부분을 뺀 순증입니다. 공매도는 이틀, 대차는 하루 늦게 나옵니다.</li>
-          <li>큰 차트의 노란 점선은 일정입니다. 미국 발표는 한국 장이 처음 반응하는 다음 날에 표시합니다.</li>
-          <li>색: 초록은 한국으로 돈이 들어오는 쪽, 빨강은 나가는 쪽, 노랑은 엇갈림입니다. 막대는 위아래 위치와 +, − 숫자로도 구분됩니다.</li>
-          <li>한계: 지금 돈의 방향을 빨리 보는 용도이고, 이후 수익률을 맞히는 지표는 아닙니다. 판정 문장은 규칙으로 만든 참고용입니다.</li>
-        </ul>
-      </details>
     </section>
 
     <!-- ───────── 4. 종목과 섹터 ───────── -->
@@ -1202,13 +1212,16 @@
   <script src="gc-core.js?v=20261203"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
-  <script src="flow-core.js?v=20261203"></script>
+  <script src="flow-core.js?v=20261206"></script>
+  <script src="chart-core.js?v=20261206"></script>
   <script src="price-core.js?v=20261203"></script>
   <script src="dash-core.js?v=20261205"></script>
   <script src="frame.js?v=20261205b"></script>
   <script src="cycle-core.js?v=20261205b"></script>
   <script src="cycle-view.js?v=20261205c"></script>
   <script src="ai-tracker.js?v=20261205i"></script>
+  <script src="kchart.js?v=20261206"></script>
+  <script src="flow-view.js?v=20261206"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2860,8 +2873,8 @@
 
 
     // ════════════════════════════════════════════════════════
-    //  외국인 유동성 칸 (계산은 flow-core.js)
-    //  자료: kr-flow 함수(ECOS, iShares EWY·EEM·IEMG) + data/short.json(KRX 공매도, 매일 저녁 자동 수집).
+    //  3 수급과 차트 (계산은 flow-core.js, chart-core.js, 그리기는 flow-view.js, kchart.js)
+    //  자료: kr-flow 함수(ECOS, iShares EWY, EEM, IEMG) + data/short.json(KRX 공매도) + data/kospi_chart.json(네이버 코스피 봉과 투자자별).
     //  공매도 파일이 없거나 못 받아도 나머지로 그린다. 기간 버튼과는 관계없이 한 번만 그린다.
     // ════════════════════════════════════════════════════════
     let flowOnce = null;
@@ -2872,13 +2885,15 @@
           fetch('data/short.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
           // ECOS가 하루 늦게 올리는 외국인 순매수의 최근 날(네이버 증권 당일 집계, 평일 18:30 수집)
           fetch('data/foreign_today.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([flow, short, today]) => renderFlow(FlowCore.build(flow, short, today), { flow, short, today }))
+          // 코스피 일봉, 주봉, 투자자별 순매수(네이버, 매일 수집). 없어도 수급은 그린다
+          fetch('data/kospi_chart.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([flow, short, today, kc]) => renderFlow(FlowCore.build(flow, short, today), { flow, short, today, kc }))
           .catch(e => {
             flowOnce = null;
             VIEW.flowErr = e.message || String(e);
             console.error('외국인 유동성 로드 실패:', e);
-            document.getElementById('flowPanel').innerHTML =
-              `<div class="rates-msg" style="height:140px">외국인 수급 자료를 불러오지 못했어요 (${esc(e.message || e)})</div>`;
+            document.getElementById('flowTop').innerHTML =
+              `<div class="d-card"><div class="rates-msg" style="height:140px">수급 자료를 불러오지 못했어요 (${esc(e.message || e)})</div></div>`;
           });
       }
     }
@@ -2930,7 +2945,7 @@
       op: { grp: '종합', title: '투자의견', q: '이번 주 시장 흐름은 어떻고, 오늘은 무엇이 달라졌나', note: '근거 5개의 판정, 채널 6곳 요약, 종목 신호, 연간 캘린더를 합쳐 씁니다. 주간 의견은 월요일과 수요일 19:20, 오늘 업데이트는 매일 10:20.' },
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
-      flow: { grp: '근거', no: 3, title: '외국인 수급', q: '외국인 돈이 지금 들어오나' },
+      flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
       stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '어떤 종목과 섹터에 특이점이 생겼나' },
       ch: { grp: '근거', no: 5, title: '채널 6곳', q: '효친클럽과 유튜브 5곳은 지금 무엇을 말하나, 어디서 겹치나' },
       cal: { grp: '일정', no: 6, title: '연간 캘린더', q: '앞으로 12개월, 판정을 바꿀 일정은 언제인가' },
@@ -2951,7 +2966,11 @@
     // ── 대메뉴와 쪽 머리 ──
     function pageChip(id) { // [글, 색, 덧붙임]
       if (id === 'op') return opChip();
-      if (id === 'flow') return VIEW.F ? [FlowCore.STATES[VIEW.F.state] || '판정 없음', STATE_TONE[VIEW.F.state] || 'ph', `신호 ${VIEW.F.on}/${VIEW.F.n}` + (VIEW.prev?.label ? `, 지난주 ${VIEW.prev.label}` : '')] : ['불러오는 중', 'ph', ''];
+      if (id === 'flow') {
+        if (!VIEW.F) return ['불러오는 중', 'ph', ''];
+        const g = gradeChip('3'), a = FlowView.verdict(VIEW.F, VIEW.CH);
+        return g || [a.v, a.tone, `수급 ${FlowCore.STATES[VIEW.F.state] || '–'}, 차트 ${VIEW.CH ? VIEW.CH.trend.name : '없음'}. 규칙 판정, 이번 주 의견이 오면 바뀜`];
+      }
       if (id === 'cal') return null;
       const g = gradeChip(String(PAGES[id]?.no || ''));
       if (id === 'ch') { const L = VIEW.ch?.latest; if (g) return [g[0], g[1], L ? `${L.slot || hm(L.run_at)} 정리까지` : g[2]]; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
@@ -2988,7 +3007,8 @@
           if (C) return `근원 PCE ${C.yoy.toFixed(1)}%` + (y2 ? `, 미 2년 ${y2.v.toFixed(2)}%` : '');
           return R?.us10 != null ? `미 10년 ${R.us10.toFixed(2)}%` + (R.hy != null ? `, 하이일드 ${R.hy.toFixed(2)}%p` : '') : '물가, 금리차, 신용'; }
         case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 쪽 경고 ${C.phase.recAlarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '급락 조건, 선행지수, 적정 코스피'; }
-        case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'); return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` : '외국인, ETF, 공매도, 환율'; }
+        case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'), T = VIEW.CH?.trend;
+          return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` + (T ? `, 20일선 ${T.above20 ? '위' : '아래'} ${dSgn(T.gap20Pct, '%', 1)}` : '') : '외국인, ETF, 공매도, 차트'; }
         case 'stock': return '특이점, 골든크로스, 내 메모';
         case 'ch': return '효친클럽과 유튜브 5곳';
         case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
@@ -3187,120 +3207,38 @@
       return `<div class="d-gauge"><div class="gl"><span>${lb}</span><b>${fl(now)}</b></div><div class="tr"><span class="mk" style="left:${p(now)}%"></span>${tick != null ? `<span class="tk" style="left:${p(tick)}%"></span>` : ''}</div><div class="gv"><span>${fl(lo)}</span><span>${fl(hi)}</span></div></div>`;
     };
     const SIG_SHORT = ['외국인 순매수', '해외 ETF 유입', '원/달러 하락', '공매도 감소', '대차 감소'];
-    const SIG_DESC = ['코스피 현물, 산 금액 − 판 금액', 'EWY와 신흥국 ETF의 한국 몫', '원화 강세면 환차익 기대', '줄면 되사서 갚는 중 (숏커버링)', '늘면 공매도 대기 물량이 쌓임'];
     const SIG_KEYS = [['FOREIGN', 1, '조'], ['FUND', 1, '억$'], ['FX', -1, '원'], ['BAL', -1, '조'], ['LEND', -1, '조']];
 
     function renderFlow(F, raw) {
       VIEW.F = F; VIEW.raw = raw; VIEW.flowErr = null;
       try { VIEW.prev = DashCore.prevWeek(FlowCore, raw.flow, raw.short, raw.today, F); } catch (e) { console.error('지난주 판정 계산 실패:', e); VIEW.prev = null; }
-      const R = Object.fromEntries(F.rows.map(r => [r.key, r]));
-      const FU = Object.fromEntries((F.fuel || []).map(r => [r.key, r]));
-      const T = Object.fromEntries(F.themes.map(t => [t.key, t]));
-      const label = FlowCore.STATES[F.state] || '판정 없음', tone = STATE_TONE[F.state] || 'ph';
-      const miss = r => !r || r.missing;
-      const balNow = (R.BAL?.sub?.match(/잔고 ([\d.,]+조)/) || [])[1];
-      const lendNow = (R.LEND?.sub?.match(/잔고 ([\d.,]+조)/) || [])[1];
-      const fxc = T.FX?.chart;
-      const fxVals = (fxc?.series?.[0]?.values || []).filter(v => v != null);
-      const ma20 = fxc?.series?.[1]?.values?.filter(v => v != null).slice(-1)[0];
-
-      // 체크 패널: 이번 달 속도와 쌓인 잔고 (맨 위)
-      const fo = R.FOREIGN, fd = R.FUND, fs = R.FSHORT;
-      const ratio = fo.prevMonth ? Math.round((fo.month / fo.prevMonth) * 100) : null;
-      const pts = [
-        { lb: '외국인 이번 달', vl: dSgn(fo.month, '조', 1), t: dTone(fo.month, 1), sb: `지난달 ${dSgn(fo.prevMonth, '조', 1)}` + (ratio != null && fo.month < 0 && fo.prevMonth < 0 ? `, 매도 속도 ${ratio}% 수준` : '') },
-        { lb: '해외 ETF 이번 달', vl: dSgn(fd.month, '억$', 1), t: dTone(fd.month, 1), sb: `지난달 ${dSgn(fd.prevMonth, '억$', 1)}, 유입 속도 ${fd.month > fd.prevMonth ? '빨라짐' : '둔화'}` },
-        miss(fs) ? { lb: '외국인 공매도 하루 평균', vl: '수집 중', t: '', sb: 'KRX 자료' }
-          : { lb: '외국인 공매도 하루 평균', vl: dFmt(fs.week, 0) + '억', t: '', sb: fs.weekPct == null ? '' : `지난주보다 ${Math.abs(Math.round(fs.weekPct))}% ${fs.weekPct < 0 ? '감소' : '증가'}` },
-        miss(R.BAL) ? { lb: '공매도 잔고', vl: '수집 중', t: '', sb: 'KRX 자료' }
-          : { lb: `공매도 잔고 (${md(R.BAL.asOf)})`, vl: balNow || '–', t: '', sb: FU.BAL ? `6개월 ${dSgn(FU.BAL.m6, '조', 1)}, 반등 때 되사야 할 물량` : '' },
-        miss(R.LEND) ? { lb: '대차 잔고', vl: '수집 중', t: '', sb: '공공데이터 자료' }
-          : { lb: `대차 잔고 (${md(R.LEND.asOf)})`, vl: lendNow || '–', t: FU.LEND?.fromHi === 0 ? 'dn' : '', hl: FU.LEND?.fromHi === 0 && FU.LEND?.y1 > 0, sb: FU.LEND?.fromHi === 0 && FU.LEND?.y1 > 0 ? '1년 누적 순증이 1년 중 최고, 공매도 대기 물량' : `1년 누적 ${dSgn(FU.LEND?.y1 ?? 0, '조', 1)}` },
-        { lb: '원/달러 20일 평균', vl: ma20 != null ? dFmt(ma20, 1) + '원' : '–', t: '', sb: R.FX?.now != null && ma20 != null ? `지금 ${dFmt(R.FX.now, 1)}원, 평균 ${R.FX.now < ma20 ? '아래' : '위'}` : '' },
-      ];
-      const warn = FU.LEND?.fromHi === 0 && FU.LEND?.y1 > 0;
-      document.getElementById('flowPanel').innerHTML =
-        `<div class="d-ch"><div><div class="d-ct">수급 체크 패널 <span class="d-cc">(속도와 쌓인 잔고)</span></div><div class="d-cs">이번 달 속도는 지난달과, 잔고는 1년 흐름과 비교한 한 줄씩</div></div>` +
-        `<span class="vchip ${warn ? 'mid' : tone}">${esc(label)}${warn ? ', 대차 경계' : ''}</span></div>` +
-        `<div class="d-ptiles">${pts.map(p => `<div class="d-pt${p.hl ? ' hl' : ''}"><div class="lb">${p.lb}</div><div class="vl ${p.t}">${p.vl}</div><div class="sb">${esc(p.sb)}</div></div>`).join('')}</div>`;
-
-      // 1. 큰 차트: 외국인 하루 순매수 + 최근 5일 합계 + 일정
-      const FL = T.FLOW;
-      const chartDates = FL?.chart?.dates || [];
-      const events = chartDates.length ? DashCore.chartEvents(calEventsBetween(chartDates[0], chartDates[chartDates.length - 1], false), chartDates, FL.chart.series[0].values, 25) : [];
-      const t0 = todayKey();
-      const nx = DashCore.upcoming(calEventsBetween(t0, DashCore.addDays(t0, 14), true), t0, 14).filter(e => /FOMC|CPI|고용|금통위|만기|네마녀|MSCI|KOSPI200/.test(e.t)).slice(0, 5);
-      const todayTxt = F.todayDates?.length ? `ECOS에 아직 없는 ${F.todayDates.map(md).join(', ')}은 네이버 증권 당일 집계` : '외국인은 ECOS가 하루 늦게 올립니다';
-      document.getElementById('flowMain').innerHTML =
-        dHead(1, FL.title, FL.conclusion, `코스피 외국인 하루 순매수와 최근 5일 합계, 주요 일정 표시. ${todayTxt}`, FL.chip) +
-        dTiles(FL.tiles) +
-        dLegend([['bar', '', '하루 순매수 (+ 매수, − 매도)'], ['', FCH.blue, '최근 5일 합계'], ['ev', '', '일정']]) +
-        `<div class="d-chart big" id="cFlowBig"></div>` +
-        `<div class="d-evs">${events.length ? events.map(e => `<div><b>${md(e.d)}</b> ${esc(e.long)} <span class="${dTone(e.v, 1)}">${e.v == null ? '–' : dSgn(e.v, '조', 2)}</span></div>`).join('') : '<div class="t3">최근 5주 안 표시할 일정 없음</div>'}` +
-        (nx.length ? `<div class="nx">다음: ${nx.map(e => `${md(e.d)} ${esc(e.t)}`).join(', ')}</div>` : '') + `</div>` +
-        `<div class="d-ins"><b>해석</b>${esc(FL.insight)}</div>`;
-
-      // 오른쪽: 신호 5개와 핵심 진단
-      const sum = F.summary, P = VIEW.prev;
-      const sigRows = SIG_KEYS.map(([key, good, unit], i) => {
-        const r = R[key];
-        if (miss(r) || r.week == null) return `<div class="d-sig"><span class="nm">${SIG_SHORT[i]}</span><span class="v t3">–</span><span class="vchip sm ph">수집 중</span><span class="ds">${SIG_DESC[i]}</span></div>`;
-        const on = good > 0 ? r.week > 0 : r.week < 0;
-        return `<div class="d-sig"><span class="nm">${SIG_SHORT[i]}</span><span class="v ${dTone(r.week, good)}">${unit === '원' ? dSgn(r.week, '원', 1) : dSgn(r.week, unit, unit === '억$' ? 1 : 2)}</span>` +
-          `<span class="vchip sm ${on ? 'up' : 'dn'}">${on ? '켜짐' : '꺼짐'}</span><span class="ds">${SIG_DESC[i]}</span></div>`;
-      }).join('');
-      document.getElementById('flowSig').innerHTML =
-        `<div class="d-ch"><div><div class="d-ct">이번 주 수급 신호</div><div class="d-cs">켜진 신호가 절반을 넘으면 들어오는 쪽</div></div><span class="vchip ${tone}">${esc(label)}</span></div>` +
-        `<div class="d-seg">${F.signals.map(s => `<i class="${s.on ? 'on' : ''}"></i>`).join('')}</div>` +
-        `<div class="d-segl"><span>신호 <b style="color:var(--tx)">${F.on}/${F.n}</b> 켜짐</span>${P?.label ? `<span>지난주 <b class="${STATE_TONE[P.state] || ''}">${esc(P.label)} ${P.on}/${P.n}</b></span>` : ''}</div>` +
-        sigRows +
-        `<div class="d-callout"><div class="h"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2z"/></svg>수급 핵심 진단: ${esc(label)}</div>` +
-        (sum.head ? `<p>${esc(sum.head)}</p>` : '') + (sum.action ? `<p class="act"><b>그래서</b>${esc(sum.action)}</p>` : '') +
-        `<div class="d-notes">${(sum.notes || []).map(n => `<div class="${n.tone}">${esc(n.text)}</div>`).join('')}</div></div>`;
-
-      // 2~5. 카드 네 장
-      const fe = FU.ETF || {};
-      const etfTiles = [
-        { label: '해외 ETF 최근 5일', value: dSgn(fd.week, '억$', 1), sub: `지난주 ${dSgn(fd.prevWeek, '억$', 2)}`, tone: dTone(fd.week, 1), hl: true },
-        { label: '이번 달 (20거래일)', value: dSgn(fd.month, '억$', 1), sub: `지난달 ${dSgn(fd.prevMonth, '억$', 1)}`, tone: dTone(fd.month, 1) },
-        { label: '1년 누적 (원화)', value: fe.y1 != null ? dSgn(fe.y1, '조', 1) : '–', sub: fe.m1 != null ? `최근 1개월 ${dSgn(fe.m1, '조', 2)}` : '', tone: dTone(fe.y1, 1) },
-      ];
-      const etfIns = `이번 주 ${dSgn(fd.week, '억$', 1)}, 지난주 ${dSgn(fd.prevWeek, '억$', 2)}. 이번 달 합계는 ${dSgn(fd.month, '억$', 1)}로 지난달 ${dSgn(fd.prevMonth, '억$', 1)}${fd.month < fd.prevMonth ? '에 못 미치고' : '보다 많고'}, 1년 누적으로 보면 최근 한 달은 ${fe.m1 != null ? dSgn(fe.m1, '조', 2) : '–'}예요.`;
-      const etfSpark = fd.spark || { dates: [], values: [] };
-      const etfSum5 = etfSpark.values.map((_, i) => (i < 4 ? null : etfSpark.values.slice(i - 4, i + 1).reduce((s, x) => s + (x ?? 0), 0)));
-      const SH = T.SHORT, FX = T.FX, FUEL = T.FUEL;
-      const lendSpark = (FU.LEND?.spark?.values || []).filter(v => v != null);
-      document.getElementById('flowCards').innerHTML =
-        `<div class="d-card">${dHead(2, '해외 ETF 자금', fd.note?.short, 'EWY와 EEM, IEMG의 한국 몫. 유료인 EPFR 대신 주식 수 변화로 직접 계산', fd.note ? { text: fd.note.badge, tone: fd.note.tone } : null)}${dTiles(etfTiles)}` +
-          dLegend([['bar', '', '하루 유입 (억$)'], ['', FCH.blue, '최근 5일 합계']]) + `<div class="d-chart" id="cFlowEtf"></div><div class="d-ins"><b>해석</b>${esc(etfIns)}</div></div>` +
-        (SH ? `<div class="d-card">${dHead(3, SH.title, SH.conclusion, '공매도 잔고와 대차의 하루 순증, 주가 영향 뺌. 공매도는 이틀, 대차는 하루 늦게 나옵니다', SH.chip)}${dTiles(SH.tiles)}` +
-          dLegend([['', FCH.orange, '공매도 3개월 누적'], ['', FCH.violet, '대차 3개월 누적']]) + `<div class="d-chart" id="cFlowShort"></div>` +
-          (lendSpark.length > 20 ? dGauge('대차 1년 누적 순증, 1년 범위 안 위치', Math.min(...lendSpark), Math.max(...lendSpark), lendSpark[lendSpark.length - 1], null, v => dSgn(v, '조', 1)) : '') +
-          `<div class="d-ins"><b>해석</b>${esc(SH.insight)}</div></div>` : '') +
-        (FX ? `<div class="d-card">${dHead(4, FX.title, FX.conclusion, '원/달러가 내리면 원화 강세. 외국인은 주가 수익에 환차익까지 기대', FX.chip)}${dTiles(FX.tiles)}` +
-          dLegend([['', FCH.blue, '원/달러'], ['dash', '', '20일 평균']]) + `<div class="d-chart" id="cFlowFx"></div>` +
-          (fxVals.length > 20 ? dGauge('최근 3개월 범위에서 지금 위치 (세로 눈금은 20일 평균)', Math.min(...fxVals), Math.max(...fxVals), R.FX.now, ma20, v => dFmt(v, 1) + '원') : '') +
-          `<div class="d-ins"><b>해석</b>${esc(FX.insight)}</div></div>` : '') +
-        (FUEL ? `<div class="d-card">${dHead(5, FUEL.title, FUEL.conclusion, '외국인이 1년간 판 만큼 돌아올 여지. 해외 ETF 누적과 비교', FUEL.chip)}${dTiles(FUEL.tiles)}` +
-          dLegend([['', FCH.blue, '외국인 1년 누적'], ['', FCH.aqua, '해외 ETF 1년 누적']]) + `<div class="d-chart" id="cFlowFuel"></div><div class="d-ins"><b>해석</b>${esc(FUEL.insight)}</div></div>` : '');
-
-      document.getElementById('flowFoot').innerHTML =
-        `<span>자료 시각: 외국인 ${md(fo.asOf)}${F.todayDates?.length ? ' (당일 집계)' : ''}, 해외 ETF ${md(fd.asOf)} (미국 장)` +
-        (miss(R.BAL) ? '' : `, 공매도 잔고 ${md(R.BAL.asOf)} (이틀 늦음)`) + (miss(R.LEND) ? '' : `, 대차 ${md(R.LEND.asOf)}`) + `, 원/달러 ${md(R.FX.asOf)}</span>` +
-        `<span>출처: 한국은행 ECOS, 네이버 증권, iShares, KRX, 금융위원회 공공데이터. 공매도와 대차, 외국인 당일 값은 평일 18:30 자동 수집</span>`;
-
-      if (FL?.chart) mkFlowChart(document.getElementById('cFlowBig'), { dates: FL.chart.dates, unit: '조', nd: 2, zero: true, events,
-        series: [{ label: '하루 순매수', bars: true, values: FL.chart.series[0].values }, { label: '최근 5일 합계', color: FCH.blue, values: FL.chart.series[1].values }] });
-      mkFlowChart(document.getElementById('cFlowEtf'), { dates: etfSpark.dates, unit: '억$', nd: 2, zero: true,
-        series: [{ label: '하루 유입', bars: true, values: etfSpark.values }, { label: '최근 5일 합계', color: FCH.blue, values: etfSum5 }] });
-      if (SH?.chart) mkFlowChart(document.getElementById('cFlowShort'), { dates: SH.chart.dates, unit: '조', nd: 2, zero: true,
-        series: SH.chart.series.map((s, i) => ({ label: s.label, color: i ? FCH.violet : FCH.orange, values: s.values })) });
-      if (FX?.chart) mkFlowChart(document.getElementById('cFlowFx'), { dates: FX.chart.dates, unit: '원',
-        series: [{ label: '원/달러', color: FCH.blue, values: FX.chart.series[0].values }, { label: '20일 평균', color: FCH.gray, width: 1.5, dash: [4, 3], values: FX.chart.series[1].values }] });
-      if (FUEL?.chart) mkFlowChart(document.getElementById('cFlowFuel'), { dates: FUEL.chart.dates, unit: '조', nd: 1, zero: true, ym: true,
-        series: FUEL.chart.series.map((s, i) => ({ label: s.label, color: i ? FCH.aqua : FCH.blue, values: s.values })) });
-
+      try { VIEW.FD = FlowCore.detail(F, raw.short); } catch (e) { console.error('수급 세부 계산 실패:', e); VIEW.FD = null; }
+      // 차트의 외국인은 수급 계산과 같은 값(ECOS + 당일 네이버, 조 원)
+      const fr = F.rows.find(r => r.key === 'FOREIGN'), fmap = Object.fromEntries(fr.dates.map((d, i) => [d, fr.values[i]]));
+      try { VIEW.CH = raw.kc ? ChartCore.build(raw.kc, fmap) : null; VIEW.chErrC = raw.kc ? null : '코스피 차트 자료 없음'; }
+      catch (e) { console.error('코스피 차트 계산 실패:', e); VIEW.CH = null; VIEW.chErrC = String(e.message || e); }
+      renderFlowPage(true);
       renderMenu(); renderHead(); renderOpFlow(); renderPill();
+    }
+    function renderFlowPage(force) {
+      const F = VIEW.F, el = document.getElementById('flowTop');
+      if (!F || !el) return;
+      if (!VIEW.FD) { el.innerHTML = '<div class="d-card"><div class="rates-msg" style="height:120px">수급 계산 실패</div></div>'; return; }
+      const W = VIEW.opv?.week, g = W?.row?.body?.grades?.['3'];
+      const src = g?.why ? `${W.current ? '이번 주' : '지난주'} 의견(${md(W.row.for_date)})의 3번 근거 판단` : '';
+      // 의견이 다시 불려도 판정 한 줄이 그대로면 다시 그리지 않는다(차트 기간 선택이 풀리지 않게)
+      const key = `${F.asOf}|${VIEW.CH?.asOf}|${g?.why || ''}|${src}`;
+      if (key === VIEW.flowKey && force !== true) return;
+      VIEW.flowKey = key;
+      el.innerHTML = FlowView.render(F, VIEW.FD, VIEW.CH, g?.why ? g : null, src);
+      const kc = document.getElementById('kchart');
+      if (kc && VIEW.CH) KChart.mount(kc, { day: VIEW.CH.S, week: VIEW.CH.SW });
+      const R = Object.fromEntries(F.rows.map(r => [r.key, r])), miss = r => !r || r.missing;
+      document.getElementById('flowFoot').innerHTML =
+        `<span>자료 시각: 외국인 ${md(R.FOREIGN.asOf)}${F.todayDates?.length ? ' (당일 집계)' : ''}, 해외 ETF ${md(R.FUND.asOf)} (미국 장)` +
+        (miss(R.BAL) ? '' : `, 공매도 잔고 ${md(R.BAL.asOf)} (이틀 늦음)`) + (miss(R.LEND) ? '' : `, 대차 ${md(R.LEND.asOf)}`) + `, 원/달러 ${md(R.FX.asOf)}` +
+        (VIEW.CH ? `, 코스피 차트 ${md(VIEW.CH.asOf)}` : `, 코스피 차트 없음(${esc(VIEW.chErrC || '')})`) + `</span>` +
+        `<span>출처: 한국은행 ECOS, 네이버 증권, iShares, KRX, 금융위원회 공공데이터. 자료 수집은 평일 09:50, 18:50</span>`;
     }
 
     // 1번 물가와 금리 쪽 (계산은 PriceCore.build)
@@ -3477,7 +3415,7 @@
         ? tr.map(x => `<li><span class="vchip sm ${x.tone}">${esc(x.chip)}</span><div><div class="t">${esc(x.t)}</div><div class="t3" style="font-size:11.5px">${esc(x.s)}</div></div><span class="go" data-go="flow">3 수급 →</span></li>`).join('')
         : '<li class="d-empty">지금 켜진 트리거가 없습니다</li>';
       const row = document.getElementById('opFlowRow'), P = VIEW.prev;
-      if (row) row.innerHTML = '<td>3 외국인 수급</td>' +
+      if (row) row.innerHTML = '<td>3 수급과 차트</td>' +
         (P?.label ? `<td><span class="vchip sm ${STATE_TONE[P.state]}">${esc(P.label)} ${P.on}/${P.n}</span></td>` : '<td class="t3">–</td>') +
         `<td><span class="vchip sm ${STATE_TONE[F.state] || 'ph'}">${esc(FlowCore.STATES[F.state] || '–')} ${F.on}/${F.n}</span></td>` +
         `<td class="${P?.state && P.state !== F.state ? STATE_TONE[F.state] : 't3'}">${!P?.state ? '–' : P.state === F.state ? '그대로' : '바뀜'}</td>`;
@@ -3676,7 +3614,7 @@
     }
     function renderOpinions() {
       const O = VIEW.opv = DashCore.opinionsView(VIEW.ops, todayKey(), VIEW.histDays);
-      renderWeekOp(O); renderTodayOp(O); renderHistory(O); renderGrades(); renderCycle();
+      renderWeekOp(O); renderTodayOp(O); renderHistory(O); renderGrades(); renderCycle(); renderFlowPage();
       renderMenu(); renderHead();
     }
     function renderWeekOp(O) {
@@ -3833,7 +3771,37 @@
         lending: pick('LEND', ['week', 'prevWeek', 'month'], { unit: '조 순증', sub: R.LEND?.sub }),
         usdkrw: pick('FX', ['now', 'week', 'month'], { unit: '원, week와 month는 변화' }),
         fuel: (F.fuel || []).filter(r => !r.missing).map(r => ({ name: r.name, m1: r2(r.m1), m6: r2(r.m6), y1: r2(r.y1), fromYearHigh: r2(r.fromHi), status: r.status, unit: '조' })),
-        cards: (F.themes || []).map(t => ({ title: t.title, conclusion: t.conclusion || null, insight: t.insight || null })),
+        ...snapFlowDetail(),
+      };
+    }
+    // 3 수급과 차트 시안 4판으로 옮긴 재료(12/6): 화면 1층 바둑판, 그래서 네 줄, 2층 카드 숫자, 코스피 차트 판정
+    function snapFlowDetail() {
+      const D = VIEW.FD, CH = VIEW.CH, F = VIEW.F;
+      if (!D) return {};
+      const run = x => x && { buying: x.pos, days: x.n, sum: r2(x.sum), from: x.from, before: x.prev && { days: x.prev.n, sum: r2(x.prev.sum), from: x.prev.from, to: x.prev.to } };
+      const side = x => x && { now: r2(x.now), asOf: x.nowDate, yearLow: r2(x.lo), yearHigh: r2(x.hi), posInYearPct: x.posPct == null ? null : Math.round(x.posPct),
+        runDays: x.run.n, runIncreasing: x.run.pos, last5: r2(x.week), prev5: r2(x.prevWeek), upDaysOf20: x.up20 };
+      const strip = t => String(t).replace(/<[^>]+>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+      const a = FlowView.verdict(F, CH);
+      return {
+        verdictAuto: { v: a.v, tone: a.tone, why: a.why },
+        dailyGrid: { days: D.grid.days, rule: '하루치 값. + = 주가를 받치는 쪽(외국인, ETF는 들어온 돈, 공매도와 대차는 갚은 금액), hol = 그 시장 휴장, wait = 아직 안 나옴',
+          rows: D.grid.rows.map(r => ({ name: r.name, unit: r.unit, values: r.cells.map(v => (typeof v === 'number' ? r2(v) : v)) })) },
+        foreignRun: run(D.foreign.run),
+        foreignWeeks: { thisWeek: D.foreign.thisWeek && [D.foreign.thisWeek[0], r2(D.foreign.thisWeek[1])], last10: D.foreign.weeks.slice(-10).map(([d, v]) => [d, r2(v)]), negWeeksOf10: D.foreign.neg10, cum26: r2(D.foreign.cum26.at(-1)), note: '주는 월요일 날짜, 조 원' },
+        etfDetail: D.etf && { sum5: r2(D.etf.sum5), sum20: r2(D.etf.sum20), sum60: r2(D.etf.sum60), sum250: r2(D.etf.sum250), streakWeeks: D.etf.streakWeeks, streakInflow: D.etf.streakUp, y1Won: r2(D.etf.y1Won), unit: '억$(y1Won은 조 원)' },
+        shortDetail: D.shorts && { shortBalance: side(D.shorts.bal), lending: side(D.shorts.lend), chip: D.shorts.chip[0], unit: '잔고 조 원, last5와 prev5는 순증(+ 쌓임, − 갚음)' },
+        fx3m: D.fx && { now: r2(D.fx.now), low: r2(D.fx.lo), high: r2(D.fx.hi), place: D.fx.place, last5: r2(D.fx.week) },
+        sowhat: { money: D.money, risk: D.risk, otherRisks: D.risks.slice(1), price: CH?.price || null, watch: CH?.watch || null },
+        chart: CH ? { asOf: CH.asOf, close: CH.close, chg1dPct: r2(CH.chg1dPct),
+          trend: { name: CH.trend.name, order: CH.trend.order, ma20: Math.round(CH.trend.ma20), ma60: Math.round(CH.trend.ma60), ma120: Math.round(CH.trend.ma120), ma20Rising5d: CH.trend.ma20Rising5d, gap20Pct: r2(CH.trend.gap20Pct), to60Pct: r2(CH.trend.to60Pct) },
+          position: { low60d: { date: CH.pos.low60.d, v: Math.round(CH.pos.low60.v), fromPct: r2(CH.pos.low60.fromPct) }, high1y: { date: CH.pos.high250.d, v: Math.round(CH.pos.high250.v), fromPct: r2(CH.pos.high250.fromPct) } },
+          temperature: { label: CH.temp.label, pctB: r2(CH.temp.pctB), rsi: r2(CH.temp.rsi), lastHot: CH.temp.lastHot, lastCold: CH.temp.lastCold },
+          macdOsc: { now: Math.round(CH.osc.now), prev: Math.round(CH.osc.prev), days: CH.osc.days, since: CH.osc.since, macd: Math.round(CH.osc.macd) },
+          volumeVs20d: r2(CH.vol.ratio),
+          investors: { foreign: r2(CH.inv.foreign / 1e4), inst: CH.inv.inst == null ? null : r2(CH.inv.inst / 1e4), foreign5d: r2(CH.inv.foreign5 / 1e4), inst5d: r2(CH.inv.inst5 / 1e4), unit: '조 원' },
+          analysis: CH.rows.map(r => ({ name: r.name, chip: r.chip[0], text: strip(r.text) })),
+          note: '코스피 일봉 기준. 추세: 20, 60, 120일선 배열과 종가 위치. 과열 = %b 0.9 이상, RSI 70 이상, 20일선과 +8% 이상 중 하나, 바닥권 = %b 0 이하 또는 RSI 30 이하' } : { missing: true, error: VIEW.chErrC || null },
       };
     }
     function snapRates() {
@@ -4024,7 +3992,7 @@
 
     // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
     //    평소엔 Supabase 예약이 한국 09:50(월~토), 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
-    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커' };
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트' };
     const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
     async function showCollect() {
