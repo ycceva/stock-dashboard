@@ -3,6 +3,7 @@
 // risk: true를 주면 하이일드 스프레드·하이일드 금리(최근 3년치만 있다)·10년물·달러 인덱스(일별, 2006년~)를 준다.
 // price: true를 주면 1번 물가 칸의 월별 자료(CPI, PCE와 근원, 시간당 임금, 미시간대 기대인플레, 2000년~)와
 //   다음 발표일(CPI, PCE, 고용보고서, 미시간대)을 준다.
+// cycle: true를 주면 2번 경기 탭의 침체 점검 자료(삼의 법칙, 비농업 고용, 실업수당 청구, 성장률 연율, 10년−3개월 금리차, 2018년~)를 준다.
 // macro: true를 주면 1번 칸의 일별 자료(2년물, 10년물, 기준금리 범위, 5Y5Y와 10년 기대인플레, WTI, 달러 인덱스, 엔/달러, 최근 3년)를 준다.
 // FRED는 브라우저 직접 호출(CORS)을 막고, API 키를 공개 페이지에 둘 수 없어서 여기서 대신 받아온다.
 // 키는 Supabase 함수 비밀값 FRED_API_KEY에 둔다. 로그인한 사용자만 부를 수 있다.
@@ -48,6 +49,15 @@ const MACRO: Record<string, string> = {
   DOLLAR: "DTWEXBGS", // 광의 달러 인덱스(연준, 교역 상대국 통화 대비)
   JPY: "DEXJPUS", // 엔/달러(1달러당 엔)
 };
+// 2번 경기 탭 침체 점검(문남중 방식). 하이일드는 risk에서 받는다
+const CYCLE: Record<string, string> = {
+  SAHM: "SAHMREALTIME", // 삼의 법칙(실시간, %p), 월별
+  PAYEMS: "PAYEMS", // 비농업 고용(천 명, 계절조정), 월별
+  ICSA: "ICSA", // 신규 실업수당 청구(건), 주별
+  USGDP: "A191RL1Q225SBEA", // 실질 GDP 성장률(전기비 연율, %), 분기
+  T10Y3M: "T10Y3M", // 10년 − 3개월 금리차(%p), 일별
+};
+const CYCLE_START = "2018-01-01";
 // 화면은 최근 2년만 그리고 1년 범위를 계산하므로 3년치면 된다
 const macroStart = () => new Date(Date.now() - 3 * 365 * 86400000).toISOString().slice(0, 10);
 
@@ -116,11 +126,11 @@ Deno.serve(async (req) => {
     const key = Deno.env.get("FRED_API_KEY")?.trim().replace(/^["']|["']$/g, "");
     if (!key) throw new Error("FRED_API_KEY 비밀값이 없습니다");
     const body = await req.json().catch(() => ({}));
-    const risk = body?.risk === true, price = body?.price === true, macro = body?.macro === true;
+    const risk = body?.risk === true, price = body?.price === true, macro = body?.macro === true, cycle = body?.cycle === true;
     const start = /^\d{4}-\d{2}-\d{2}$/.test(body?.start ?? "")
       ? body.start
-      : risk ? RISK_START : price ? PRICE_START : macro ? macroStart() : undefined;
-    const table = body?.lead === true ? LEAD : risk ? RISK : price ? PRICE : macro ? MACRO : RATES;
+      : risk ? RISK_START : price ? PRICE_START : macro ? macroStart() : cycle ? CYCLE_START : undefined;
+    const table = body?.lead === true ? LEAD : risk ? RISK : price ? PRICE : macro ? MACRO : cycle ? CYCLE : RATES;
     const ids = Object.keys(table);
 
     const [all, rel] = await Promise.all([

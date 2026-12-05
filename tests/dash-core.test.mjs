@@ -271,20 +271,9 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
   assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '삼프로TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);
 });
 
-test('차트 판정 칩: 금리, 선행지수, 수출, 뉴스심리, 적정 시총 규칙', () => {
+test('차트 판정 칩: 금리와 신용 규칙 (경기 탭 판정은 cycle-core.js)', () => {
   assert.deepEqual(DC.verdictRates(0.61, 3.6), ['안정', 'up', '미국 10년−3개월 +0.61%p, 하이일드 3.60%p']);
   assert.equal(DC.verdictRates(-0.1, 3.6)[0], '장단기 역전');
   assert.equal(DC.verdictRates(0.5, 5.3)[0], '신용 경고');
   assert.equal(DC.verdictRates(0.5, 4.6)[0], '신용 주의');
-  const cyc = vs => vs.map((v, i) => [`2026-0${i + 4}-01`, v]);
-  assert.deepEqual(DC.verdictCycle(cyc([100.5, 100.8, 101.0, 101.2])), ['확장 지속', 'up', '2026-07 101.2, 3개월 +0.7']);
-  assert.equal(DC.verdictCycle(cyc([101.4, 101.3, 101.1, 101.0]))[0], '정점 통과');
-  assert.equal(DC.verdictCycle(cyc([98.0, 98.2, 98.4, 98.5]))[0], '회복 중');
-  assert.equal(DC.verdictCycle(cyc([99.0, 99.1, 99.0, 99.05]))[0], '횡보');
-  assert.deepEqual(DC.verdictExport([['2025-11-01', 25], ['2026-10-01', 27], ['2026-11-01', 28]]), ['증가', 'up', '2026-11 일평균 28.0억$, 전년 같은 달 +12.0%']);
-  assert.equal(DC.verdictExport([['2026-11-01', 28]]), null); // 전년 같은 달이 없으면 판정 안 함
-  assert.equal(DC.verdictNews(104, 105)[0], '낙관 약해짐');
-  assert.equal(DC.verdictNews(96, 95)[0], '비관 누그러짐');
-  assert.deepEqual(DC.verdictValuation([-15.5, -14.8, -16.4]), ['추세보다 쌈', 'up', '기준 3개 평균, 시총이 적정보다 −16%']);
-  assert.equal(DC.verdictValuation([20, 18, null])[0], '추세보다 비쌈');
 });
