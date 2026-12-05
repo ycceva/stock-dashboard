@@ -1,7 +1,8 @@
 // 깃허브의 "매일 자료 수집"(.github/workflows/collect.yml)을 부르고, 마지막 실행 상태를 알려 주는 함수.
 //  - 부르는 곳 둘: Supabase 예약(pg_cron, 한국 09:50 월~토, 18:50 월~금)과 대시보드의 "전부 다시 돌리기" 버튼.
 //  - 예약은 x-cron-key 머리글로 부른다. 값은 DB 금고(vault)의 run_all_cron_key이고 check_run_all_key()로 맞춰 본다.
-//  - 버튼은 로그인한 사용자만 부를 수 있다(다른 함수와 같음). 버튼으로 부르면 run_all=true라 맥의 채널 요약, 오늘 의견 예약도 깨운다.
+//  - 버튼은 로그인한 사용자만 부를 수 있다(다른 함수와 같음). 맥의 채널 요약, 오늘 의견 예약은 깨우지 못한다
+//    (12/4 시험: 깃허브 웹훅으로 깬 예약에는 맥 연결이 붙지 않아 "컴퓨터 꺼짐"으로 끝남). 앱의 "지금 실행"으로 돌린다.
 //  - body {action:"status"}면 실행하지 않고 마지막 실행 상태만 돌려준다(대시보드가 "수집 중"을 보여 줄 때).
 // 깃허브 토큰은 Supabase 함수 비밀값 GH_DISPATCH_TOKEN(이 저장소 하나, Actions 읽기와 쓰기만 허락한 토큰).
 
@@ -79,7 +80,7 @@ Deno.serve(async (req) => {
     }
     await gh("/dispatches", token, {
       method: "POST",
-      body: JSON.stringify({ ref: "main", inputs: { run_all: String(by === "button"), by } }),
+      body: JSON.stringify({ ref: "main", inputs: { by } }),
     });
     return json({ started: true, by });
   } catch (e) {
