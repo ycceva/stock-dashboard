@@ -1,4 +1,4 @@
-# 매일 자료 수집: 대시보드가 읽는 data/ 파일 일곱 개를 한 번에 새로 받는다.
+# 매일 자료 수집: 대시보드가 읽는 data/ 파일 여덟 개를 한 번에 새로 받는다.
 #   외국인 순매수 당일(네이버) → data/foreign_today.json
 #   공매도 거래와 잔고(KRX, 공공데이터포털) → data/short.json
 #   코스피 PER, PBR, 배당(KRX) → data/kospi_val.json
@@ -6,6 +6,7 @@
 #   주봉 골든크로스(전 종목) → data/weekly.json
 #   미국 CAPE(실러 자료, 월별) → data/cape.json
 #   AI 트래커(06.ai 요약) → data/ai_tracker.json
+#   코스피 일봉, 주봉, 투자자별 순매수(네이버) → data/kospi_chart.json
 # 깃허브 자체 예약은 붐비면 몇 시간 늦거나 빠져서 쓰지 않는다. 대신 Supabase가 정해진 시각에 이 작업을 부른다
 # (한국 09:50 월~토, 18:50 월~금, Edge Function run-all). 대시보드의 "전부 다시 돌리기" 버튼도 같은 함수를 부른다.
 # 단계마다 따로 돈다: 하나가 실패해도 나머지는 받고 저장한다. 결과는 data/collect.json에 남겨 화면에 보인다.
@@ -70,6 +71,10 @@ jobs:
         id: ai06
         run: python scanner/scan_ai06.py
         continue-on-error: true
+      - name: 코스피 차트 (네이버)
+        id: kchart
+        run: python scanner/scan_kospi_chart.py
+        continue-on-error: true
       - name: 결과 저장
         if: always()
         env:
@@ -81,14 +86,15 @@ jobs:
           S_WEEKLY: ${{ steps.weekly.outcome }}
           S_CAPE: ${{ steps.cape.outcome }}
           S_AI06: ${{ steps.ai06.outcome }}
+          S_KCHART: ${{ steps.kchart.outcome }}
         run: |
           NOW=$(TZ=Asia/Seoul date +%Y-%m-%dT%H:%M:%S+09:00)
           cat > data/collect.json <<EOF
-          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY","cape":"$S_CAPE","ai06":"$S_AI06"}}
+          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY","cape":"$S_CAPE","ai06":"$S_AI06","kchart":"$S_KCHART"}}
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/collect.json $(ls data/foreign_today.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json 2>/dev/null)
+          git add data/collect.json $(ls data/foreign_today.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "매일 자료 수집 $(TZ=Asia/Seoul date +%Y-%m-%d\ %H:%M) ($BY)"
           git pull --rebase

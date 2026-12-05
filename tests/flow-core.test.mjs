@@ -162,3 +162,30 @@ test('당일 집계가 없거나 비어 있으면 ECOS만 쓴다', () => {
     assert.equal(r.asOf, days[N - 1]);
   }
 });
+
+test('detail: 바둑판은 최근 20거래일, 공매도와 대차는 부호를 바꿔 상환으로', () => {
+  const short = { dates: days, bal: days.map((_, i) => 50000 - i * 100), forShort: days.map(() => 1000),
+    lend: { dates: days.slice(0, -1), bal: days.slice(0, -1).map(() => 1e5), shares: days.slice(0, -1).map(() => 1e3), ccl: days.slice(0, -1).map(() => 12), rdpt: days.slice(0, -1).map(() => 10) } };
+  const F = FC.build(base(), short);
+  const D = FC.detail(F, short);
+  assert.equal(D.grid.days.length, 20);
+  assert.equal(D.grid.days.at(-1), days.at(-1));
+  const lend = D.grid.rows.find(r => r.key === 'LEND').cells;
+  assert.equal(lend.at(-1), 'wait');           // 대차는 하루 늦게 나옴
+  assert.ok(lend.at(-2) < 0);                   // 빌림이 갚음보다 많으면 상환은 마이너스
+  assert.ok(D.grid.rows.find(r => r.key === 'BAL').cells.at(-1) > 0); // 공매도 잔고 비율이 줄면 상환 +
+  assert.equal(D.foreign.run.pos, true);
+  assert.equal(D.foreign.run.n, 5);
+  assert.equal(D.foreign.run.prev.n, 40);
+  assert.match(D.money, /40일 연속 팔다가\(−40\.0조\) .+부터 5일째 사고 있다\(\+10\.0조\)/);
+  assert.match(D.risk, /대차\)은 최근 20일 중 20일 늘었다/);
+  assert.equal(D.fx.place, '3개월 최저');
+  assert.deepEqual(D.fx.chip, ['우호', 'up']);
+});
+
+test('detail: 공매도 자료가 없으면 숏 칸은 비우고 바둑판은 빈 칸', () => {
+  const F = FC.build(base(), null);
+  const D = FC.detail(F, null);
+  assert.equal(D.shorts, null);
+  assert.ok(D.grid.rows.find(r => r.key === 'BAL').cells.every(c => c === 'wait'));
+});

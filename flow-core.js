@@ -534,7 +534,137 @@
     return { asOf, todayDates: fnb.extra, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy) };
   }
 
-  const api = { build, STATES, withToday, fundFlows, toWon, shortFlows, lendFlows, interpretRow, fmt };
+  // ── 3 수급과 차트 탭 시안 4판의 수급 숫자 (build 결과 F와 short.json으로) ──
+  //  grid: 최근 20거래일 하루치 값. 모든 줄이 같은 규칙: +가 주가를 받치는 쪽(외국인, ETF는 들어온 돈, 공매도와 대차는 갚은 금액)
+  //  칸 상태: 값, 'hol'(그 시장 휴장, 뒤에는 값이 있음), 'wait'(아직 안 나옴)
+  const mon = d => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() - ((t.getUTCDay() + 6) % 7)); return t.toISOString().slice(0, 10); };
+  const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
+  const jo = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '조';
+  const amt = (v, d = 1) => Math.abs(v).toFixed(d) + '조';
+  const usd = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '억$';
+  function weekSums(r) {
+    const m = {};
+    r.dates.forEach((d, i) => { const k = mon(d); m[k] = (m[k] || 0) + r.values[i]; });
+    return Object.entries(m).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+  }
+  // 끝에서 같은 부호가 며칠 이어졌나, 그 앞 반대 부호 구간
+  function streak(r) {
+    const v = r.values, n = v.length;
+    if (!n) return null;
+    const pos = v[n - 1] > 0;
+    let k = n - 1, s = 0;
+    while (k >= 0 && (v[k] > 0) === pos) { s += v[k]; k--; }
+    const run = { pos, n: n - 1 - k, sum: s, from: r.dates[k + 1] };
+    let j = k, t = 0;
+    while (j >= 0 && (v[j] > 0) !== pos) { t += v[j]; j--; }
+    run.prev = k >= 0 ? { n: k - j, sum: t, from: r.dates[j + 1], to: r.dates[k] } : null;
+    return run;
+  }
+  function detail(F, short) {
+    const by = Object.fromEntries(F.rows.map(r => [r.key, r])), fu = Object.fromEntries((F.fuel || []).map(r => [r.key, r]));
+    const ok = k => by[k] && !by[k].missing;
+    const fr = by.FOREIGN, days = fr.dates.slice(-20);
+    const cell = (r, neg) => {
+      if (!r || r.missing) return days.map(() => 'wait');
+      const m = new Map(r.dates.map((d, i) => [d, r.values[i]])), last = r.dates[r.dates.length - 1];
+      return days.map(d => (m.has(d) ? (neg ? -m.get(d) : m.get(d)) : d < last ? 'hol' : 'wait'));
+    };
+    const grid = {
+      days,
+      rows: [
+        { key: 'FOREIGN', name: '외국인 순매수', unit: '조', cells: cell(fr) },
+        { key: 'FUND', name: '해외 ETF 유입', unit: '억$', cells: cell(by.FUND) },
+        { key: 'BAL', name: '공매도 상환', unit: '조', cells: cell(by.BAL, true) },
+        { key: 'LEND', name: '대차 상환', unit: '조', cells: cell(by.LEND, true) },
+      ],
+    };
+
+    // 외국인: 며칠째, 몇 주째
+    const run = streak(fr), wk = weekSums(fr), w26 = wk.slice(-26), w10 = wk.slice(-10);
+    let c = 0;
+    const cum26 = w26.map(([, v]) => (c += v));
+    const foreign = {
+      today: fr.today, asOf: fr.asOf, run, month: fr.month, prevMonth: fr.prevMonth, y1: fu.FOREIGN?.y1 ?? null,
+      weeks: w26, cum26, thisWeek: wk.at(-1), lastWeek: wk.at(-2) || null,
+      neg10: w10.filter(([, v]) => v < 0).length, pos10: w10.filter(([, v]) => v > 0).map(([d]) => d),
+    };
+    foreign.chip = foreign.thisWeek[1] > 0 ? ['순매수 주', 'up'] : ['순매도 주', 'dn'];
+    const pos = foreign.pos10, big = pos.length ? pos.reduce((a, d) => (wk.find(x => x[0] === d)[1] > wk.find(x => x[0] === a)[1] ? d : a)) : null;
+    foreign.insight = `26주 동안 ${amt(cum26.at(-1), 0)}를 ${cum26.at(-1) >= 0 ? '샀다' : '팔았다'}. 최근 10주 가운데 순매수 주는 ` +
+      (pos.length ? `${pos.map(d => md(d) + ' 주').join(', ')} ${pos.length}주` : '없다') +
+      (big && big === foreign.thisWeek[0] ? `이고, 이번 주 ${jo(foreign.thisWeek[1])}가 그중 크다` : pos.length ? '이다' : '') +
+      `. ${foreign.thisWeek[1] > 0 ? '다음 주도 플러스인지가 확인할 점이다' : '순매수 주로 돌아서는지가 확인할 점이다'}`;
+
+    // 해외 ETF
+    let etf = null;
+    if (ok('FUND')) {
+      const E = by.FUND, ew = weekSums(E).slice(-26), s = n => sum(E.values.slice(-n));
+      let k = 0; const up = ew.at(-1)[1] > 0;
+      for (let i = ew.length - 1; i >= 0 && (ew[i][1] > 0) === up; i--) k++;
+      etf = { asOf: E.asOf, week: E.week, weeks: ew, streakWeeks: k, streakUp: up, sum5: s(5), sum20: s(20), sum60: s(60), sum250: s(250), y1Won: fu.ETF?.y1 ?? null,
+        chip: up ? ['유입', 'up'] : ['유출', 'dn'], cum: { FOREIGN: fu.FOREIGN?.spark || null, ETF: fu.ETF?.spark || null } };
+      etf.insight = (etf.y1Won != null && foreign.y1 != null
+        ? `1년 동안 해외 ETF로 ${amt(etf.y1Won)}가 ${etf.y1Won >= 0 ? '들어오는' : '빠지는'} 사이 외국인 현물은 ${amt(foreign.y1, 0)}를 ${foreign.y1 >= 0 ? '샀다' : '팔았다'}. ` +
+          (etf.y1Won > 0 && foreign.y1 < 0 ? '판 쪽은 패시브가 아니라 종목을 골라 사고파는 외국인이다. ' : '') : '') +
+        `ETF는 60일로는 ${usd(etf.sum60)} ${etf.sum60 >= 0 ? '들어왔고' : '빠졌고'} 최근 ${k}주 연속 ${up ? '들어오고' : '빠지고'} 있다`;
+    }
+
+    // 숏 세력: 공매도 잔고와 대차 잔고
+    const lvl = (dates, vals) => { const p = []; (dates || []).forEach((d, i) => { if (vals?.[i] != null) p.push([d, vals[i] / 1e4]); }); return p; };
+    const side = (key, levels) => {
+      if (!ok(key)) return null;
+      const r = by[key], y = levels.slice(-250).map(x => x[1]), lo = Math.min(...y), hi = Math.max(...y), now = levels.at(-1);
+      const st = streak(r);
+      return { asOf: r.asOf, week: r.week, prevWeek: r.prevWeek, run: st, now: now?.[1] ?? null, nowDate: now?.[0] ?? null, lo, hi, posPct: hi > lo ? (now[1] - lo) / (hi - lo) * 100 : null,
+        up20: r.values.slice(-20).filter(v => v > 0).length, bars: { dates: r.dates.slice(-20), values: r.values.slice(-20).map(v => -v) } };
+    };
+    const bal = side('BAL', lvl(short?.dates, short?.bal)), lend = side('LEND', lvl(short?.lend?.dates, short?.lend?.bal));
+    let shorts = null;
+    if (bal || lend) {
+      const bDn = bal && bal.week < 0, lUp = lend && lend.week > 0;
+      const chip = bal && lend ? (bDn && !lUp ? ['물러남', 'up'] : !bDn && lUp ? ['쌓임', 'dn'] : ['엇갈림', 'mid']) : ['일부 자료', 'ph'];
+      const act = v => (v < 0 ? `${Math.abs(v).toFixed(2)}조를 갚았다` : `${v.toFixed(2)}조가 새로 쌓였다`);
+      const fp = ok('FSHORT') ? by.FSHORT.weekPct : null;
+      shorts = { bal, lend, chip, fshortWeekPct: fp,
+        title: bal && lend ? `공매도는 ${bDn ? '갚고' : '쌓이고'}, 대차는 ${lUp ? '쌓인다' : '줄어든다'}` : '',
+        insight: (bal ? `공매도는 최근 5거래일 ${act(bal.week)}. ` : '') +
+          (lend ? `대차는 그 앞 5거래일 ${lend.prevWeek < 0 ? `${Math.abs(lend.prevWeek).toFixed(2)}조를 갚았는데` : `${lend.prevWeek.toFixed(2)}조가 쌓였고`}, 최근 5거래일 ${act(lend.week)}. ` : '') +
+          (bDn && lUp ? '반등을 따라 숏을 덮는 돈과 새로 빌려 두는 돈이 함께 움직인다. ' : '') +
+          (fp == null ? '' : `외국인 공매도 거래는 지난주보다 ${Math.abs(fp).toFixed(0)}% ${fp > 0 ? '늘었다' : '줄었다'}.`) };
+    }
+
+    // 원화
+    let fx = null;
+    if (ok('FX')) {
+      const X = by.FX, d = X.dates.slice(-63), v = X.values.slice(-63), lo = Math.min(...v), hi = Math.max(...v), now = v.at(-1);
+      const p = hi > lo ? (now - lo) / (hi - lo) * 100 : 50;
+      fx = { asOf: X.asOf, now, week: X.week, today: X.today, lo, hi, hiDate: d[v.indexOf(hi)], posPct: p, dates: d, values: v,
+        place: p < 1 ? '3개월 최저' : p > 99 ? '3개월 최고' : `3개월 범위 하위 ${p.toFixed(0)}%`,
+        chip: X.week < 0 ? ['우호', 'up'] : X.week > 0 ? ['부담', 'dn'] : ['그대로', 'mid'] };
+      fx.insight = `원/달러가 최근 5거래일 ${Math.abs(X.week).toFixed(1)}원 ${X.week < 0 ? '내려' : '올라'} ${fx.place}인 ${Math.round(now).toLocaleString('en-US')}원이다. ` +
+        (X.week < 0 ? '외국인에게는 주가 수익에 환차익이 더해지는 쪽이다' : '외국인에게는 환차손 부담이 커지는 쪽이다');
+    }
+
+    // 그래서: 돈, 걸리는 점
+    const F1 = v => jo(v, 1);
+    let money;
+    if (run.prev && !run.pos) money = `외국인이 ${md(run.prev.from)}부터 ${run.prev.n}일 연속 ${run.prev.sum > 0 ? '사다가' : '팔다가'}(${F1(run.prev.sum)}) ` +
+      (run.n === 1 ? `${md(fr.asOf)} 하루 ${F1(run.sum)}를 팔았다.` : `${md(run.from)}부터 ${run.n}일째 팔고 있다(${F1(run.sum)}).`);
+    else if (run.prev && run.pos) money = `외국인이 ${md(run.prev.from)}부터 ${run.prev.n}일 연속 팔다가(${F1(run.prev.sum)}) ` +
+      (run.n === 1 ? `${md(fr.asOf)} ${F1(run.sum)}를 샀다.` : `${md(run.from)}부터 ${run.n}일째 사고 있다(${F1(run.sum)}).`);
+    else money = `외국인이 ${run.n}일째 ${run.pos ? '사고' : '팔고'} 있다(${F1(run.sum)}).`;
+    if (fr.month != null) money += ` 한 달(20거래일)로 보면 ${(fr.month > 0) !== run.pos ? '아직 ' : ''}${F1(fr.month)}, ${fr.month > 0 ? '들어온' : '빠진'} 쪽이다.`;
+    const risks = [];
+    if (bal && lend && bal.week < 0 && lend.up20 >= 11) risks.push(`공매도는 갚고 있지만, 공매도하려고 빌려 두는 주식(대차)은 최근 20일 중 ${lend.up20}일 늘었다.`);
+    else if (lend && lend.up20 >= 11) risks.push(`공매도하려고 빌려 두는 주식(대차)이 최근 20일 중 ${lend.up20}일 늘었다.`);
+    if (bal && bal.week > 0) risks.push(`공매도 잔고가 최근 5거래일 ${bal.week.toFixed(2)}조 늘었다.`);
+    if (etf && !etf.streakUp) risks.push(`해외 ETF에서 ${etf.streakWeeks}주 연속 돈이 빠지고 있다.`);
+    if (fx && fx.week > 0) risks.push(`원/달러가 최근 5거래일 ${fx.week.toFixed(1)}원 올라 외국인에게 환차손 부담이다.`);
+    if (fr.month != null && fr.month < 0 && run.pos) risks.push(`외국인 20거래일 합계는 아직 ${F1(fr.month)}다.`);
+    return { grid, foreign, etf, shorts, fx, money, risk: risks[0] || '수급 쪽에서 크게 걸리는 점은 없다.', risks };
+  }
+
+  const api = { build, detail, streak, weekSums, STATES, withToday, fundFlows, toWon, shortFlows, lendFlows, interpretRow, fmt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FlowCore = api;
 })(this);
