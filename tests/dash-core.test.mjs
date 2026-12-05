@@ -173,6 +173,15 @@ test('opinionsView: 이번 주 의견, 오늘 업데이트, 의견 없는 날, �
   assert.equal(w.reviews[2].by, '2026-12-09');
   assert.equal(DC.opinionsView(wed, '2026-12-08').week.row.id, 2); // 수요일 전에는 월요일 의견
   assert.equal(DC.opinionsView(wed, '2026-12-14').week.current, false); // 다음 주 월요일 아침
+  assert.equal(v.history.some(h => h.missingWeek), false); // 월요일, 수요일 주간의견 시절에는 없음 표시 안 함
+  // 일요일 주간 인사이트(12/13부터): 그 뒤 지난 일요일에 주간이 없으면 표시, 같은 날은 월간, 주간, 매일 순서
+  const sun = [{ id: 8, kind: 'weekly', for_date: '2026-12-13', written_at: '2026-12-12T23:30:00Z', body: {} },
+    { id: 9, kind: 'daily', for_date: '2026-12-27', written_at: '2026-12-26T23:30:00Z', body: {} },
+    { id: 10, kind: 'monthly', for_date: '2027-01-01', written_at: '2026-12-31T23:30:00Z', body: {} },
+    { id: 11, kind: 'daily', for_date: '2027-01-01', written_at: '2026-12-31T23:30:00Z', body: {} }];
+  const s2 = DC.opinionsView(sun, '2027-01-01');
+  assert.deepEqual(s2.history.filter(h => h.missingWeek).map(h => h.date), ['2026-12-27', '2026-12-20']);
+  assert.deepEqual(s2.history[0].items.map(r => r.id), [10, 11]);
   // 의견이 없으면 빈 목록
   assert.deepEqual(DC.opinionsView([], '2026-12-10').history, []);
 });

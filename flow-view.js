@@ -96,7 +96,7 @@
     const so = `<div class="fl-so"><div class="sh">그래서</div><p><b>돈</b><span>${esc(D.money)}</span></p><p><b>걸리는 점</b><span>${esc(D.risk)}</span></p>` +
       (CH ? `<p><b>가격</b><span>${esc(CH.price)} ${F.state === 'in' || F.state === 'turn' ? (CH.trend.order === 'up' && CH.trend.above20 ? '돈과 가격 추세가 같은 쪽이다.' : '돈은 먼저 왔고, 가격 추세는 아직 안 따라왔다.') : CH.trend.order === 'up' && CH.trend.above20 ? '가격은 위인데 돈은 빠지고 있다.' : '돈도 가격도 아직 약하다.'}</span></p>` +
         `<p><b>볼 것</b><span>${esc(CH.watch)}</span></p>` : '') + `</div>`;
-    return { V, html: Fr.hero({ head, headSrc: src || '이 탭 숫자로 쓴 자동 문장, 이번 주 의견이 오면 그 판단으로 바뀐다', body: flow + chart + so }) };
+    return { V, html: Fr.hero({ head, headSrc: src || '이 탭 숫자로 쓴 자동 문장, 투자의견이 오면 그 판단으로 바뀐다', body: flow + chart + so }) };
   }
 
   // ── 2층 ──
@@ -160,7 +160,7 @@
       '<li><b>해외 ETF</b>는 EPFR(유료) 대신 EWY 전체와 EEM, IEMG의 한국 몫으로 직접 계산한다(주식 수 변화 × 기준가 × 한국 비중).</li>' +
       '<li><b>공매도와 대차</b>는 주가가 올라 금액만 커진 부분을 뺀 순증이다.</li>' +
       '<li><b>차트 판정</b>(시안에서 정한 기준, 바꿀 수 있음): 추세는 20, 60, 120일선 배열과 종가 위치. 과열은 %b 0.9 이상, RSI 70 이상, 20일선과 +8% 이상 중 하나, 바닥권은 %b 0 이하 또는 RSI 30 이하.</li>' +
-      '<li><b>판정 한 줄</b>은 이번 주 의견의 3번 근거 판단이고, 없으면 이 탭 숫자로 쓴 자동 문장이다. 그래서 네 줄은 숫자로 정해지는 규칙 문장이다.</li></ul></div>';
+      '<li><b>판정 한 줄</b>은 투자의견의 3번 근거 판단이고, 없으면 이 탭 숫자로 쓴 자동 문장이다. 그래서 네 줄은 숫자로 정해지는 규칙 문장이다.</li></ul></div>';
 
     return Fr.sec('2층 근거: 수급') + `<div class="fl-two">${foreign}${shorts}</div>${etf}<div class="fl-two">${fx}${guide}</div>`;
   }

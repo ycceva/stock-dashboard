@@ -75,7 +75,7 @@
   function render(M, g, o = {}) {
     const chip = g?.v ? [g.v, g.tone] : M.chip;
     return F.hero({
-      head: g?.why || M.head, headSrc: g?.why ? o.src : '태도는 영상과 글마다 요약 예약이 고른 것을 날마다 모은 자동 문장. 이번 주 의견이 오면 그 판단으로 바뀐다',
+      head: g?.why || M.head, headSrc: g?.why ? o.src : '태도는 영상과 글마다 요약 예약이 고른 것을 날마다 모은 자동 문장. 투자의견이 오면 그 판단으로 바뀐다',
       frame: '출연자가 무슨 말을 하느냐보다 <b>① 말이 바뀌나</b> <b>② 서로 같은 말을 하나</b>(모두 낙관으로 쏠리면 그것 자체가 경계 신호) <b>③ 시장이 그 말대로 움직이나</b>를 본다',
       body: `<div class="ch5-pnl"><div class="ch5-qh"><span class="ch5-qt">어느 쪽인가</span>${chipH(chip, true)}</div>` +
         `<div class="ch5-qq">칸 하나가 하루, 최근 30일. 그날 시장 전체에 대해 무엇을 권했나를 색으로(하루에 여러 번이면 가장 늦은 말). 칸에 마우스를 올리면 그날 제목</div>` +

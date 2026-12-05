@@ -138,7 +138,7 @@
       `<div class="cy-col">${colh('김영익', '빨라지나 느려지나', C.speed, '선행지수가 오르면 비중을 늘리고, 꺾이면 줄인다. 2023년부터')}<div class="cy-d4">${dirs}</div>${price}</div>` +
       `<div class="cy-col cy-mn">${colh('문남중', '확장인가 침체인가', C.phase, '대신증권 2026년 11월 영상의 표 9줄 그대로. 위 다섯 줄은 긴축과 밸류 쪽, 아래 넷은 침체 쪽. 붉은 점선이 경보선')}${crashTable(C.checks, C.phase)}</div></div>`;
     let h = F.hero({
-      head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 이번 주 의견이 쓰면 그 문장으로 바뀜',
+      head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 투자의견이 쓰면 그 문장으로 바뀜',
       body,
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;

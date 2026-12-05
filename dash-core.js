@@ -4,7 +4,7 @@
 //  - 트리거: 규칙에 걸린 변화(판정 바뀜, 외국인 연속 순매수와 순매도, 원/달러 3개월 끝자리, 대차 1년 최고, 숏커버링 전환).
 //  - 다음 일정: 앞으로 며칠 안의 달력 일정과 영향을 주는 근거 번호.
 //  - 채널 6곳: 최근 정리에서 채널별 방향, 채널별 영상과 글, 여러 채널에서 겹친 종목, 요약 없는 기간.
-//  - 투자의견: 이번 주 의견과 오늘 업데이트 고르기, 지난 의견 목록과 의견 없는 날, 의견 뒤 코스피와 주목 종목 변화.
+//  - 투자의견: 지난 의견 목록과 의견 없는 날, 의견 뒤 코스피와 주목 종목 변화(오늘 의견과 판정 고르기는 op-core.js pick).
 //  - 판단 재료(window.DASH_SNAPSHOT)에 들어가는 골든크로스 요약과 차트 끝 값.
 (function (root) {
   const DAY = 86400000;
@@ -210,14 +210,17 @@
 
   // rows: market_opinions 줄들(순서 무관), todayKey: 오늘(한국 날짜)
   //  week: 가장 최근 주간 의견(월요일, 수요일에 씀). 이번 주(월요일 이후)에 쓴 것이면 current true. prevWeek: 그 앞 주간 의견
-  //  today: 오늘 업데이트. 아직 없으면 가장 최근 것(current false)
+  //  today: 오늘 의견. 아직 없으면 가장 최근 것(current false)
   //  history: 최근 maxDays일, 날짜 내림차순 [{date, items, missing, missingWeek}]
-  //    missing: 첫 의견 뒤 지난 날인데 오늘 업데이트가 없음(매일 씀). missingWeek: 지난 주 월요일인데 그 주 의견이 없음
+  //    missing: 첫 의견 뒤 지난 날인데 오늘 의견이 없음(매일 씀). missingWeek: 첫 일요일 주간 인사이트 뒤의 지난 일요일인데 주간 인사이트가 없음
+  //    (12/6 매일 한 번 구조부터 주간은 일요일. 그 전 월요일, 수요일 주간의견에는 없음 표시를 하지 않는다)
   //  reviews: 주간 의견 id → 다음 주간 의견이 쓴 돌아보기 {by, hit, miss}
   function opinionsView(rows, todayKey, maxDays = 21) {
     const sorted = [...(rows || [])].sort((a, b) => b.for_date.localeCompare(a.for_date) || String(b.written_at || '').localeCompare(String(a.written_at || '')));
     const weeklies = sorted.filter(r => r.kind === 'weekly'), dailies = sorted.filter(r => r.kind === 'daily');
     const mon = weekMonday(todayKey);
+    const sundays = weeklies.filter(r => dowOf(r.for_date) === 0), firstSun = sundays.length ? sundays[sundays.length - 1].for_date : null;
+    const ORD = { monthly: 0, weekly: 1, daily: 2 };
     const wi = weeklies.findIndex(r => r.for_date <= todayKey);
     const di = dailies.findIndex(r => r.for_date <= todayKey);
     const reviews = {};
@@ -234,9 +237,9 @@
       const cut = addDays(todayKey, -maxDays);
       const stop = cut > first ? cut : first;
       for (let d = todayKey; d >= stop; d = addDays(d, -1)) {
-        const items = (byDate.get(d) || []).slice().sort((a, b) => (a.kind === 'weekly' ? 0 : 1) - (b.kind === 'weekly' ? 0 : 1));
+        const items = (byDate.get(d) || []).slice().sort((a, b) => (ORD[a.kind] ?? 3) - (ORD[b.kind] ?? 3));
         const missing = d < todayKey && !items.some(r => r.kind === 'daily');
-        const missingWeek = dowOf(d) === 1 && d < mon && !items.some(r => r.kind === 'weekly');
+        const missingWeek = !!firstSun && dowOf(d) === 0 && d > firstSun && d < todayKey && !items.some(r => r.kind === 'weekly');
         if (items.length || missing || missingWeek) history.push({ date: d, items, missing, missingWeek });
       }
       older = sorted.filter(r => r.for_date < stop).length;
