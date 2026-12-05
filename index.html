@@ -878,7 +878,88 @@
       .d-hist .bd { padding-left: 0; }
       .d-hist .miss { grid-template-columns: 68px minmax(0, 1fr); }
     }
-  </style>
+  
+    /* ── 4 종목과 섹터 (stock-view.js, 시안 4판) ── */
+    .sk-hls { margin-top: 8px; font-size: 15px; font-weight: 700; line-height: 1.75; } .sk-hls span { display: inline-block; min-width: 76px; margin-right: 8px; }
+    .sk-hl2 { font-size: 13.5px; color: var(--tx2); margin-top: 6px; font-weight: 700; }
+    .gup { color: #4ade80; } .gdn { color: #ff7b7b; } .gau { color: #c4b5fd; } .gmid { color: #fbb315; } .gn { color: var(--tx3); }
+    .sk-pnl { background: #0f1726; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
+    .sk-qh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; } .sk-qh > .t3 { font-size: 12px; flex: 1; min-width: 240px; }
+    .sk-qt { font-size: 16px; font-weight: 800; }
+    .sk-addin { font-size: 12px; color: var(--tx2); border: 1px solid var(--line2); border-radius: 7px; padding: 3px 10px; background: none; cursor: pointer; text-decoration: none; white-space: nowrap; margin-left: auto; }
+    .sk-addin:hover { border-color: #4c3d7a; color: #c4b5fd; }
+    .sk-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .sk-tile { display: flex; flex-direction: column; gap: 6px; background: #111a2c; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; color: inherit; text-decoration: none; min-width: 0; }
+    .sk-tile:hover { border-color: var(--line2); } .sk-tile.quiet { opacity: .5; }
+    .sk-tn { display: flex; align-items: center; gap: 7px; } .sk-tn > i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .sk-tn b { font-size: 14.5px; }
+    .sk-dw { font-size: 13px; font-weight: 800; white-space: nowrap; } .sk-tn .sk-dw { margin-left: auto; }
+    .sk-tl { font-size: 13px; line-height: 1.5; } .sk-tm { font-size: 12px; color: var(--tx2); line-height: 1.5; }
+    .sk-row { display: grid; grid-template-columns: 150px 170px 110px 1fr 100px 24px; gap: 12px; align-items: center; padding: 9px 6px; border-top: 1px solid var(--line); background: linear-gradient(90deg, rgba(242,201,76,.06), transparent 70%); }
+    .sk-row:first-child { border-top: none; }
+    .sk-rn b { display: block; font-size: 14px; } .sk-rn span { font-size: 11px; color: var(--tx3); }
+    .sk-why { font-size: 13px; line-height: 1.55; } .sk-why > b { margin-right: 6px; font-size: 14px; }
+    .sk-tg { font-size: 12.5px; text-align: right; } .sk-tg .t3 { display: block; font-size: 11px; }
+    .sk-chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
+    .sk-chip.hold { background: rgba(242,201,76,.12); color: #f2c94c; } .sk-chip.down { background: rgba(95,160,232,.12); color: #5fa0e8; } .sk-chip.miss { color: var(--tx3); border: 1px dashed var(--line2); }
+    .sk-chip.now { font-weight: 800; box-shadow: inset 0 0 0 1px currentColor; }
+    .sk-qh2 { font-size: 12.5px; font-weight: 800; color: var(--tx3); margin: 12px 0 2px; }
+    .sk-qrs { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; }
+    .sk-qr { display: grid; grid-template-columns: 1fr auto 24px; gap: 8px; align-items: center; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); opacity: .75; }
+    .sk-qr.off { opacity: .6; }
+    .sk-star { font-size: 16px; color: #6b7280; cursor: pointer; line-height: 1; background: none; border: none; padding: 0; } .sk-star.on { color: #f2c94c; } .sk-star:disabled { opacity: .4; }
+    .sk-add { display: flex; gap: 8px; margin-top: 12px; } .sk-add input, .sk-add select { background: var(--tile); border: 1px solid var(--line2); color: var(--tx); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12.5px; }
+    .sk-add input { width: 220px; } .sk-add button { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 7px; padding: 3px 12px; background: none; cursor: pointer; }
+    .sk-cds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .sk-cd { background: #111a2c; border: 1px dashed #4c3d7a; border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
+    .sk-cdh { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .sk-cdh b { font-size: 14.5px; }
+    .sk-cd ul { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--tx2); line-height: 1.55; }
+    .sk-cdj { font-size: 12.5px; border-top: 1px dashed var(--line2); padding-top: 6px; margin-top: auto; line-height: 1.5; }
+    .sk-addbtn { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 8px; padding: 2px 8px; background: none; cursor: pointer; }
+    .sk-note { font-size: 12.5px; line-height: 1.6; margin-top: 6px; }
+    .sk-scd > summary { display: flex; gap: 8px; align-items: center; list-style: none; cursor: pointer; } .sk-scd > summary::-webkit-details-marker { display: none; }
+    .sk-scd > summary::before { content: '▸'; color: var(--tx3); } .sk-scd[open] > summary::before { content: '▾'; } .sk-scd[open] > summary { margin-bottom: 12px; }
+    .sk-sdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; } .sk-sone { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .sk-rm { margin-left: auto; font-size: 11.5px; color: var(--tx3); border: 1px solid var(--line2); border-radius: 7px; padding: 1px 7px; background: none; cursor: pointer; white-space: nowrap; }
+    .sk-sc2 { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-bottom: 12px; }
+    .sk-one { font-size: 13.5px; line-height: 1.6; color: var(--tx2); }
+    .sk-ifl { font-size: 13px; line-height: 1.5; padding: 6px 10px; border-radius: 8px; margin-top: 6px; } .sk-ifl b { margin-right: 8px; }
+    .sk-ifl.up { background: rgba(74,222,128,.07); } .sk-ifl.up b { color: #4ade80; } .sk-ifl.dn { background: rgba(255,123,123,.07); } .sk-ifl.dn b { color: #ff7b7b; }
+    .sk-nx { font-size: 13px; color: var(--tx2); padding: 4px 0; } .sk-nx b { display: inline-block; min-width: 92px; color: var(--tx); font-weight: 800; }
+    .sk-mr { display: grid; grid-template-columns: 170px 1fr 150px 80px 110px 24px; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
+    .sk-mr .t3 { font-size: 11.5px; } .sk-num { text-align: right; font-weight: 700; } .sk-num small { display: block; font-size: 11px; color: var(--tx3); font-weight: 400; }
+    .sk-hist { font-size: 11px; color: var(--tx3); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sk-hist .u { color: #c9a640; } .sk-hist .d { color: #4f86c4; } .sk-hist .w { color: #6b6b6b; }
+    .sk-lg { display: grid; grid-template-columns: 60px 1fr; gap: 10px; font-size: 13px; padding: 7px 0; border-top: 1px solid var(--line); color: var(--tx2); line-height: 1.55; }
+    .sk-it td { vertical-align: top; line-height: 1.5; font-size: 13px; }
+    .sk-ggrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+    .sk-gcd { background: #111a2c; border: 1px solid var(--line); border-radius: 8px; padding: 9px 11px; min-width: 0; }
+    .sk-gcd .top { display: flex; align-items: baseline; gap: 6px; } .sk-gcd .top b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .sk-gcd .top span { font-size: 11px; color: var(--tx3); white-space: nowrap; }
+    .sk-gcd .top .sk-star { margin-left: auto; } .sk-gcd .px { font-size: 12.5px; color: var(--tx2); margin: 2px 0 6px; } .sk-gcd .px b { color: var(--tx); font-size: 15px; margin-right: 5px; }
+    .sk-mine { color: #f2c94c; font-weight: 700; }
+    .sk-rt td { vertical-align: top; line-height: 1.45; font-size: 13px; } .sk-rt th { white-space: nowrap; }
+    .sk-more > summary { list-style: none; cursor: pointer; } .sk-more > summary::-webkit-details-marker { display: none; }
+    .sk-more .mb { color: #c4b5fd; font-weight: 700; white-space: nowrap; } .sk-more[open] .cut { display: none; } .sk-more[open] .mb { font-size: 0; } .sk-more[open] .mb::before { content: '접기'; font-size: 12px; }
+    .sk-more .full { color: var(--tx2); font-size: 12.5px; line-height: 1.6; margin-top: 2px; }
+    a.sk-src { display: inline-block; margin-top: 4px; font-size: 11.5px; color: var(--tx3); text-decoration: none; border-bottom: 1px dotted var(--tx3); } a.sk-src:hover { color: #c4b5fd; }
+    #p-stock { --yellow: #f2c94c; --ma20: #6f8fb8; --price: #7a7a7a; }
+    #p-stock .gc-chart { position: relative; } #p-stock .gc-chart svg { display: block; width: 100%; }
+    #p-stock .gc-dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; }
+    #p-stock .gc-dot.up { background: #f2c94c; box-shadow: 0 0 0 2px var(--card); } #p-stock .gc-dot.dn { border: 1.5px solid #5fa0e8; background: var(--card); }
+    #p-stock .gc-dot.up.weak { background: var(--card); border: 1.5px solid #8a7430; box-shadow: none; }
+    @media (max-width: 640px) { .sk-tiles { grid-template-columns: 1fr; } }
+    /* 좁은 창: 관심종목 줄과 대표 종목 줄을 두 줄로(윗줄 이름, 상태, 등락이나 목표가, 별 / 아랫줄 차트와 소식) */
+    .sk-row { grid-template-areas: "n c s w t x"; } .sk-rn { grid-area: n; } .sk-rc { grid-area: c; } .sk-rs { grid-area: s; } .sk-why { grid-area: w; } .sk-row > .sk-tg { grid-area: t; } .sk-row > .sk-star { grid-area: x; }
+    .sk-mr { grid-template-areas: "n c s g t x"; } .sk-mn { grid-area: n; } .sk-mc { grid-area: c; } .sk-ms { grid-area: s; } .sk-mchg { grid-area: g; } .sk-mr > .sk-tg { grid-area: t; } .sk-mr > .sk-star { grid-area: x; }
+    @media (max-width: 1100px) {
+      .sk-cds, .sk-qrs { grid-template-columns: 1fr; } .sk-sc2 { grid-template-columns: 1fr; }
+      .sk-row { grid-template-columns: 150px minmax(0, 1fr) 100px 24px; grid-template-areas: "n s t x" "c w w w"; row-gap: 6px; }
+      .sk-mr { grid-template-columns: 150px minmax(0, 1fr) 80px 100px 24px; grid-template-areas: "n s g t x" "c c c c c"; row-gap: 4px; }
+    }
+    @media (max-width: 640px) {
+      .sk-row { grid-template-columns: minmax(0, 1fr) auto 24px; grid-template-areas: "n s x" "c c c" "w w w" "t t t"; }
+      .sk-row > .sk-tg { text-align: left; }
+      .sk-mr { grid-template-columns: minmax(0, 1fr) auto 24px; grid-template-areas: "n g x" "s t t" "c c c"; }
+    }
+</style>
 </head>
 <body>
 
@@ -914,7 +995,6 @@
       </div>
       <div class="d-tbr">
         <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
-        <span class="d-bell" title="특이점 알림함은 준비 중입니다"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>특이점 알림 <b>준비 중</b></span>
         <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
         <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받습니다. 채널 요약과 오늘 의견은 앱에서 지금 실행">🔄 전부 다시 돌리기</button>
         <span class="save-status" id="runAllStat"></span>
@@ -1113,21 +1193,9 @@
 
     <!-- ───────── 4. 종목과 섹터 ───────── -->
     <section class="d-page" id="p-stock">
-      <div class="d-g-2">
-        <div class="d-sk"><div class="d-ct">1. 특이점 알림함 <span class="d-cc t3">(준비 중, 매일 쌓임)</span></div><div class="d-cs">주 1회 점검 사이에 생긴 신호를 놓치지 않게, 생길 때마다 날짜와 함께 쌓습니다. 읽지 않은 수가 맨 위 종 모양에 뜹니다.</div>
-          <ul><li>채널 6곳의 특이점 종목 (하루 5번)</li><li>주봉 골든크로스 새 돌파, 찜 종목 변화 (평일 17시, 금요일 확정)</li><li>시장 트리거: 수급 판정 바뀜, 하이일드 5.2 근접, 원/달러 급변 등 (매일)</li></ul></div>
-        <div class="d-card"><div class="d-ct">2. 흐름이 바뀌는 종목</div><div class="d-cs">최근 7일 채널 요약이 흐름 변화로 판정한 국내와 미국 종목. ▲ 좋아지는 쪽, ▼ 나빠지는 쪽</div><div class="d-stocks" id="stOverlap"></div></div>
-      </div>
-      <div class="d-g-2">
-        <div class="d-card">
-          <div class="d-ch"><div><div class="d-ct">3. 주봉 골든크로스</div><div class="d-cs">20주선 돌파, 거래량 동반 여부, 찜 종목 변화. 평일 17시 갱신, 금요일이 확정</div></div></div>
-          <a class="asset-link" style="width:auto;display:inline-block;margin:4px 0 0" href="screener.html">📈 주봉 골든크로스 열기<span id="gcBadge" style="display:none;margin-left:6px;font-size:11px;font-weight:600;background:#1a1a1a;color:#f2c94c;border-radius:9px;padding:1px 7px;"></span></a>
-        </div>
-        <div class="d-card"><div class="d-ct">4. 업종과 시장의 흐름 변화</div><div class="d-cs">최근 7일 업종이나 시장 전체 단위로 판정된 흐름 변화</div><div class="d-stocks" id="stTop"></div></div>
-      </div>
-      <div class="d-sk d-mb"><div class="d-ct">5. 섹터 흐름 <span class="d-cc t3">(준비 중)</span></div><div class="d-cs">업종별 주간 등락과 거래대금, 채널에서 겹친 테마. 업종 자료 출처는 확인이 필요합니다</div></div>
+      <div id="stockTop"><div class="d-card"><div class="rates-msg" style="height:140px">종목과 섹터 불러오는 중...</div></div></div>
 
-      <div class="d-sec">내 메모 <span>지금처럼 바로 고쳐 쓰고 자동 저장됩니다</span></div>
+      <div class="f-sec">4층 내 메모<span>기록으로만 둔다(나중에 정리하고 지움). 섹터 판단에는 쓰지 않는다. 바로 고쳐 쓰고 자동 저장</span></div>
       <div class="d-card d-mb d-memo">
         <div class="d-ch"><div><div class="d-ct">월별 분석</div><div class="d-cs">마지막 달 칸만 보여 줍니다. 왼쪽은 매크로와 산업, 오른쪽은 기업보고서. [!글] 주황, [?글] 초록, [글] 파랑 칩</div></div></div>
         <div class="table-wrap">
@@ -1231,7 +1299,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 주식+자산 통합 백업 -->
   <script src="backup.js?v=20261203"></script>
-  <script src="gc-core.js?v=20261203"></script>
+  <script src="gc-core.js?v=20261206"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261206"></script>
@@ -1245,6 +1313,8 @@
   <script src="ai-tracker.js?v=20261205i"></script>
   <script src="kchart.js?v=20261206"></script>
   <script src="flow-view.js?v=20261206"></script>
+  <script src="stock-core.js?v=20261206"></script>
+  <script src="stock-view.js?v=20261206"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2972,7 +3042,7 @@
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
-      stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '어떤 종목과 섹터에 특이점이 생겼나' },
+      stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '내 관심섹터와 관심종목에서 이번 주 무엇이 달라졌나' },
       ch: { grp: '근거', no: 5, title: '채널 6곳', q: '효친클럽과 유튜브 5곳은 지금 무엇을 말하나, 어디서 겹치나' },
       cal: { grp: '일정', no: 6, title: '연간 캘린더', q: '앞으로 12개월, 판정을 바꿀 일정은 언제인가' },
     };
@@ -2998,6 +3068,7 @@
         return g || [a.v, a.tone, `수급 ${FlowCore.STATES[VIEW.F.state] || '–'}, 차트 ${VIEW.CH ? VIEW.CH.trend.name : '없음'}. 규칙 판정, 이번 주 의견이 오면 바뀜`];
       }
       if (id === 'cal') return null;
+      if (id === 'stock') { const g = gradeChip('4'), M = SK.M; return g || (M?.chip ? [M.chip[0], M.chip[1], `${StockCore.md(M.weekOf)} 관심섹터 기록`] : [M ? '기록 전' : '불러오는 중', 'ph', '']); }
       const g = gradeChip(String(PAGES[id]?.no || ''));
       if (id === 'ch') { const L = VIEW.ch?.latest; if (g) return [g[0], g[1], L ? `${L.slot || hm(L.run_at)} 정리까지` : g[2]]; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
       const auto = id === 'price' ? priceAuto() : id === 'cycle' ? VIEW.cycle?.C.verdict : null;
@@ -3032,7 +3103,7 @@
         case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 쪽 경고 ${C.phase.recAlarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '급락 조건, 선행지수, 적정 코스피'; }
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'), T = VIEW.CH?.trend;
           return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` + (T ? `, 20일선 ${T.above20 ? '위' : '아래'} ${dSgn(T.gap20Pct, '%', 1)}` : '') : '외국인, ETF, 공매도, 차트'; }
-        case 'stock': return '특이점, 골든크로스, 내 메모';
+        case 'stock': { const M = SK.M; return M ? `내 종목 신호 ${M.sig.length}개` + (M.W ? `, 새 후보 ${M.cands.length}` : '') : '관심섹터, 관심종목, 골든크로스'; }
         case 'ch': return '효친클럽과 유튜브 5곳';
         case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
       }
@@ -3536,8 +3607,6 @@
       const byScore = arr => arr.slice().sort((a, b) => b.score - a.score);
       put('opNewStocks', S24 ? shiftHtml(byScore([...S24.market, ...S24.sectors, ...S24.stocks, ...S24.us]), 6) : '', S24 ? (pend || '최근 24시간 새 흐름 변화 없음') : noGc);
       put('opStocks', S ? shiftHtml(byScore([...S.sectors, ...S.stocks, ...S.us]), 12) : '', S ? (pend || '최근 7일 흐름 변화로 판정된 업종과 종목 없음') : noGc);
-      put('stOverlap', S ? shiftHtml(byScore([...S.stocks, ...S.us]), 16) : '', S ? (pend || '흐름 변화로 판정된 종목 없음') : noGc);
-      put('stTop', S ? shiftHtml([...S.market, ...S.sectors], 12) : '', S ? (pend || '업종과 시장의 흐름 변화 없음') : noGc);
       renderGrades();
     }
 
@@ -3708,6 +3777,91 @@
       if (document.visibilityState === 'visible' && appStarted && Date.now() - VIEW.opsAt > 5 * 60e3) loadOpinions();
     });
 
+    // ── 4 종목과 섹터 (계산 stock-core.js, 그리기 stock-view.js, 시안 4판) ──
+    // 재료: 관심 목록 study_notes 'follow'(골든크로스 찜과 하나), sector_weekly(월요일 주간의견), stock_extra(미국 주봉, 국내 목표가),
+    //       research_reports(최근 3주), data/weekly.json(국내 주봉). 별과 추가 칸은 follow를 고쳐 쓴다.
+    const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], err: null, warn: [], M: null, busy: false };
+    async function loadStock() {
+      try {
+        const since = DashCore.addDays(todayKey(), -24);
+        const soft = (q, name) => q.then(r => { if (r.error) { SK.warn.push(name); console.warn(name + ' 로드 실패', r.error); return []; } return r.data || []; });
+        const [D, F, weeks, extra, reports] = await Promise.all([
+          GC.loadData(), GC.loadFollow(db),
+          soft(db.from('sector_weekly').select('*').order('for_date', { ascending: false }).limit(9), '관심섹터 기록'),
+          soft(db.from('stock_extra').select('k,data'), '미국 주봉과 목표가'),
+          soft(db.from('research_reports').select('kind,nid,d,code,name,broker,title,op,goal,prev,sum,indepth').gte('d', since).order('d', { ascending: false }).limit(400), '증권사 리포트'),
+        ]);
+        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, err: null });
+      } catch (e) {
+        console.error('종목과 섹터 로드 실패:', e);
+        SK.err = e.message || String(e);
+      }
+      renderStock();
+    }
+    function renderStock() {
+      const el = document.getElementById('stockTop');
+      if (!el) return;
+      if (!SK.F) { if (SK.err) el.innerHTML = `<div class="d-card"><div class="rates-msg">종목과 섹터를 못 불러옴: ${esc(SK.err)}</div></div>`; return; }
+      SK.M = StockCore.build(GC, { weekly: SK.D, follow: SK.F, weeks: SK.weeks, extra: SK.extra, reports: SK.reports });
+      el.innerHTML = StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
+      renderMenu();
+    }
+    const ymdNow = () => todayKey().replace(/-/g, '');
+    // follow 고쳐 쓰기: 저장 직전 DB에서 다시 읽어 바꾼다(다른 화면에서 바꾼 것을 덮지 않게)
+    async function editFollow(fn) {
+      if (SK.busy) return; SK.busy = true;
+      try { const F = await GC.loadFollow(db); fn(F); await GC.saveFollow(db, F); SK.F = F; }
+      catch (e) { alert('관심 목록 저장 실패: ' + (e.message || e)); }
+      finally { SK.busy = false; renderStock(); }
+    }
+    // 새로 더한 종목의 미국 주봉이나 국내 목표가가 아직 없으면 그 종목만 받아 온다
+    async function fillExtra(mk, c) {
+      if (SK.extra[`${mk}:${c}`]) return;
+      try { const r = await invokeRates('stock-extra', { only: [{ mk, c }] }); Object.assign(SK.extra, r?.data || {}); renderStock(); }
+      catch (e) { console.warn('stock-extra 실패', e); }
+    }
+    async function toggleFollow(mk, c, n, s) {
+      let added = false;
+      await editFollow(F => {
+        F.stocks = F.stocks || []; F.removed = F.removed || [];
+        const i = F.stocks.findIndex(x => x.mk === mk && x.c === c);
+        if (i >= 0) { F.removed = [{ ...F.stocks[i], off: ymdNow() }, ...F.removed.filter(x => !(x.mk === mk && x.c === c))].slice(0, 40); F.stocks.splice(i, 1); }
+        else { F.stocks.push({ mk, c, n, s: s || '', at: ymdNow() }); F.removed = F.removed.filter(x => !(x.mk === mk && x.c === c)); added = true; }
+      });
+      if (added) fillExtra(mk, c);
+    }
+    document.getElementById('stockTop')?.addEventListener('click', e => {
+      const st = e.target.closest('[data-star]');
+      if (st) { e.preventDefault(); const [mk, c] = st.dataset.star.split(':'); st.disabled = true; toggleFollow(mk, c, st.dataset.n, st.dataset.s); return; }
+      const b = e.target.closest('button[data-act]');
+      if (b?.dataset.act === 'add-sector') {
+        e.preventDefault();
+        const name = (b.dataset.name || prompt('더할 관심섹터 이름') || '').trim();
+        if (name) editFollow(F => { F.sectors = F.sectors || []; if (!F.sectors.includes(name)) F.sectors.push(name); });
+        return;
+      }
+      if (b?.dataset.act === 'rm-sector') {
+        e.preventDefault();
+        const name = b.dataset.name;
+        if (confirm(`${name}을(를) 관심섹터에서 뺄까요? 지난 기록과 대표 종목은 남습니다.`)) editFollow(F => { F.sectors = (F.sectors || []).filter(x => x !== name); });
+        return;
+      }
+      const t = e.target.closest('[data-open]');
+      if (t) { e.preventDefault(); const d = document.getElementById(t.dataset.open); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
+    });
+    document.getElementById('stockTop')?.addEventListener('submit', e => {
+      const f = e.target.closest('form[data-act="add-stock"]');
+      if (!f) return;
+      e.preventDefault();
+      const q = f.q.value.trim(), s = f.s.value;
+      if (!q) return;
+      if (/^[A-Za-z][A-Za-z.\-]{0,5}$/.test(q)) { toggleFollow('US', q.toUpperCase(), q.toUpperCase(), s); return; }
+      const st = SK.D?.stocks.find(x => x.c === q || x.n === q) || SK.D?.stocks.find(x => x.n.replace(/\s/g, '') === q.replace(/\s/g, ''));
+      if (!st) { alert(`'${q}'을(를) 국내 종목 주봉 자료에서 못 찾았어요. 종목명이나 6자리 코드, 미국은 티커로 넣어 주세요.`); return; }
+      if ((SK.F?.stocks || []).some(x => x.mk === 'KR' && x.c === st.c)) { alert(`${st.n}은(는) 이미 관심종목이에요.`); return; }
+      toggleFollow('KR', st.c, st.n, s);
+    });
+
     // ── 예약 작업이 읽는 판단 재료: window.DASH_SNAPSHOT ──
     // 예약 '주식채널 요약'이 정리 직후 이 쪽을 내장 브라우저로 열어 JSON.stringify(window.DASH_SNAPSHOT)를 읽고 투자의견을 쓴다.
     // 화면이 계산한 값을 그대로 넘긴다. ready: 자료 칸이 모두 오거나 실패하면 true, 시작 뒤 45초가 지나면 있는 것만으로 true.
@@ -3725,6 +3879,7 @@
         channels: !VIEW.chLoaded ? 'wait' : VIEW.chErr ? 'fail' : 'ok',
         calendar: !calLoadedAt ? 'wait' : CAL_DB ? 'ok' : 'builtin',
         gc: VIEW.gcData ? 'ok' : VIEW.gcErr ? 'fail' : 'wait',
+        stock: SK.M ? 'ok' : SK.err ? 'fail' : 'wait',
       };
     }
     function buildSnapshot() {
@@ -3745,6 +3900,7 @@
       put('calendar', snapCal);
       put('channels', snapChannels);
       put('gc', snapGc);
+      put('stock', () => (SK.M ? StockCore.snapshot(SK.M) : SK.err ? { error: SK.err } : null));
       return out;
     }
     Object.defineProperty(window, 'DASH_SNAPSHOT', { get: buildSnapshot, configurable: true });
@@ -3965,6 +4121,7 @@
       loadOpinions();
       loadKospi();
       loadGc();
+      loadStock();
       // 자유노트 두 개 초기화
       initNote('free-note',  'note-status',  'freenote');
       initNote('free-note2', 'note-status2', 'freenote2');
@@ -3986,8 +4143,6 @@
           appStarted = true;
           // onAuthStateChange 콜백 안에서 바로 DB를 부르면 막힐 수 있어 한 틱 뒤에 시작
           setTimeout(startApp, 0);
-          // 골든크로스 찜 종목 중 이번 주 돌파·이탈 개수를 버튼에 표시
-          setTimeout(() => GC.badge(db, document.getElementById('gcBadge')), 0);
         }
       } else {
         // 로그아웃·세션 만료: 시작된 앱은 새로고침으로 깨끗하게 되돌린다.
