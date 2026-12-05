@@ -44,13 +44,13 @@
       o.body + (o.mean ? `<div class="f-one"><b>뜻</b>${esc(o.mean)}</div>` : '') +
       (o.so ? `<div class="f-one so"><b>그래서</b>${esc(o.so)}</div>` : '') + `</div>`;
   }
-  // 점검표: rows = [{ name, alarm, now, sub, label, tone, series?, line?, kind? }]
+  // 점검표: rows = [{ name, alarm, now, sub, label, tone, series?, line?, kind?, sep? }] (sep = 그 줄 위에 굵은 나눔선)
   // 줄에 series가 있으면 경보선 칸 대신 흐름 미니 차트(경보선은 점선, 경보선 글은 지표 이름 아래)
   function checklist(rows) {
     const viz = rows.some(r => r.series);
     const head = viz ? ['지표 (경보선)', '흐름, 최근 2년', '지금', ''] : ['지표', '경보선', '지금', ''];
     return `<div class="f-ck${viz ? ' viz' : ''} hd">${head.map(h => `<span>${esc(h)}</span>`).join('')}</div>` + rows.map(r =>
-      `<div class="f-ck${viz ? ' viz' : ''}">` +
+      `<div class="f-ck${viz ? ' viz' : ''}${r.sep ? ' sep' : ''}">` +
       (viz ? `<span class="n1">${esc(r.name)}<small>${esc(r.alarm)}</small></span><span>${r.series?.length ? spark(r.series, r) : ''}</span>`
         : `<span class="n1">${esc(r.name)}</span><span class="t3">${esc(r.alarm)}</span>`) +
       `<span>${r.now != null ? `<b>${esc(r.now)}</b> ` : ''}<span class="t3 f-sm">${esc(r.sub)}</span></span>` +

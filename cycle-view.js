@@ -23,8 +23,9 @@
   }
 
   // ── 2층 ──
-  // 나라 칸: 점검표(줄마다 흐름 미니 차트)
-  const country = (nm, rows) => `<div class="cy-cty cy-roomy"><div class="cy-ctyh">${nm}</div>${F.checklist(rows)}</div>`;
+  // 문남중 칸: 영상 표 9줄 점검표(줄마다 흐름 미니 차트) + 경고가 어느 쪽에 몰렸나 한 줄
+  const crashTable = (rows, ph) => `<div class="cy-cty cy-roomy"><div class="cy-ctyh">미국 증시 급락 조건 점검</div>${F.checklist(rows.map((r, i) => ({ ...r, sep: i > 0 && r.side !== rows[i - 1].side })))}` +
+    (ph ? `<div class="f-ql cy-read">${esc(ph.text)}</div>` : '') + `</div>`;
   // 방향 카드 차트(2023년부터, 마지막 값 표시)
   function dirChart(D, kind) {
     const W = 380, l = 30, r = 310, t = 14, b = 146, s = D.series, v = s.map(x => x[1]);
@@ -120,13 +121,12 @@
 
   // ── 쪽 전체 ──
   // fail = 못 받은 자료 이름 목록
-  // 1층: 판정 한 줄 → 두 사람 나란히(왼쪽 김영익 방향 차트 넷과 코스피는 비싼가, 오른쪽 문남중 미국 침체 신호 6개) 
+  // 1층: 판정 한 줄 → 두 사람 나란히(왼쪽 김영익 방향 차트 넷과 코스피는 비싼가, 오른쪽 문남중 급락 조건 점검 9줄)
   // (판단 틀 설명, 1층 뜻, 늘릴 때와 줄일 때, 그래서는 사용자 12/5 지움. meaning.cycle과 rules는 DASH_SNAPSHOT에만 남김)
   // 2층: 적정 코스피 다섯 잣대. 3층 원래 차트는 index.html
   function render(C, g, gSrc, fail) {
     const D = C.direction, Yd = C.yard, wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
     const head = g?.why || C.verdict?.why || '자료를 불러오는 중입니다';
-    const us = C.checks.filter(r => r.country === 'us');
     const dirs = [D.krLead && dcard('한국 선행지수 순환변동치', D.krLead, 'kr', `${D.krLead.text}. 구성지표에 코스피가 들어 있어 주가 급락이 섞인 몫이 있다`),
       D.exports && dcard('일평균 수출', D.exports, 'ex', D.exports.text),
       D.usLead && dcard('미국 선행지수 (OECD)', D.usLead, 'us', `${D.usLead.text}. 미국이 꺾이면 한국 수출이 뒤따른다`),
@@ -136,7 +136,7 @@
       (Yd ? `${kospiLine(Yd)}<div class="f-ql">${esc(C.price.text)}</div>` : wait) + '</div>';
     const body = `<div class="cy-two">` +
       `<div class="cy-col">${colh('김영익', '빨라지나 느려지나', C.speed, '선행지수가 오르면 비중을 늘리고, 꺾이면 줄인다. 2023년부터')}<div class="cy-d4">${dirs}</div>${price}</div>` +
-      `<div class="cy-col cy-mn">${colh('문남중', '확장인가 침체인가', C.phase, '미국 침체 신호 6개. 미니 차트의 붉은 점선이 경보선, 점 색이 판정')}${country('미국', us)}</div></div>`;
+      `<div class="cy-col cy-mn">${colh('문남중', '확장인가 침체인가', C.phase, '대신증권 2026년 11월 영상의 표 9줄 그대로. 위 다섯 줄은 긴축과 밸류 쪽, 아래 넷은 침체 쪽. 붉은 점선이 경보선')}${crashTable(C.checks, C.phase)}</div></div>`;
     let h = F.hero({
       head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 이번 주 의견이 쓰면 그 문장으로 바뀜',
       body,

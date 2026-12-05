@@ -11,41 +11,80 @@ const monthly = (start, cols) => {
 };
 const row = (rows, key) => rows.find(r => r.key === key);
 
-test('checks: 삼의 법칙 0.5 이상이면 경보, 0.3 이상이면 주의', () => {
-  const us = v => monthly('2025-01', { SAHM: [...new Array(12).fill(0.1), v] });
-  assert.equal(row(CC.checks({ us: us(0.55) }), 'SAHM').state, 'alarm');
-  assert.equal(row(CC.checks({ us: us(0.35) }), 'SAHM').state, 'warn');
-  assert.equal(row(CC.checks({ us: us(0.0) }), 'SAHM').state, 'ok');
-});
-
-test('checks: 고용은 화면에 그달 값, 판정은 3개월 평균(천 명)', () => {
-  const r = row(CC.checks({ us: monthly('2026-07', { PAYEMS: [1000, 1186, 1189, 1333, 1327] }) }), 'JOBS');
-  assert.equal(r.value, -6);           // 11월 한 달
-  assert.equal(r.now, '−0.6만');
-  assert.equal(r.avg3, 47);            // (3 + 144 − 6) / 3
-  assert.equal(r.state, 'warn');       // 한 달 마이너스여도 3개월 평균이 5만 아래라 주의(경보 아님)
-  assert.deepEqual(r.series.map(x => x[1]), [186, 3, 144, -6]);
-  assert.equal(r.line, 0);
-});
-
-test('checks: 금리차는 역전이 풀린 뒤 6개월 안이면 경보, 2년 안이면 주의', () => {
-  const daily = (lastNeg, today) => ({ dates: [lastNeg, today], series: { T10Y3M: [-0.1, 0.5] } });
-  assert.equal(row(CC.checks({ us: daily('2026-09-01', '2026-12-01') }), 'SPREAD').state, 'alarm');
-  assert.equal(row(CC.checks({ us: daily('2025-10-16', '2026-12-04') }), 'SPREAD').state, 'warn');
-  assert.equal(row(CC.checks({ us: daily('2023-01-01', '2026-12-04') }), 'SPREAD').state, 'ok');
-});
-
-test('checks: 하이일드는 5%p 경보, 3개월 새 +0.5%p 넘게 벌어지면 주의', () => {
-  const hy = (a, b) => ({ dates: ['2026-09-01', '2026-12-01'], series: { HY: [a, b] } });
-  assert.equal(row(CC.checks({ hy: hy(4.8, 5.1) }), 'HY').state, 'alarm');
-  assert.equal(row(CC.checks({ hy: hy(2.7, 3.5) }), 'HY').state, 'warn');
-  assert.equal(row(CC.checks({ hy: hy(3.3, 3.5) }), 'HY').state, 'ok');
-});
-
-test('checks: 자료가 없는 줄은 state 없이 자료 없음', () => {
+test('checks: 영상 표 9줄 순서와 이름, 경보 신호 글 그대로', () => {
   const rows = CC.checks({});
-  assert.equal(rows.length, 6);
-  assert.ok(rows.every(r => r.state === null && r.sub === '자료 없음'));
+  assert.deepEqual(rows.map(r => r.name), ['긴축', '장기금리', '인플레이션', '장기 밸류에이션', '선행 밸류에이션', '신용 스프레드', '장단기 금리차', '노동시장', '성장']);
+  assert.equal(rows[3].alarm, 'CAPE 30 이상');
+  assert.ok(rows.every(r => r.state === null && r.label === '자료 없음'));
+  assert.deepEqual(rows.map(r => r.side), ['tight', 'tight', 'tight', 'tight', 'tight', 'rec', 'rec', 'rec', 'rec']);
+});
+
+test('checks: 긴축은 1년 안의 마지막 변경이 인상이면 경고, 2년물이 기준금리보다 0.25%p 넘게 높으면 주의', () => {
+  const m = (moves, two) => ({ dates: ['2026-01-01', '2026-09-17', '2026-12-01'], series: { FEDU: moves, FEDL: moves.map(x => x - 0.25), DGS2: [null, null, two] } });
+  const r = row(CC.checks({ macro: m([3.75, 4.0, 4.0], 4.5) }), 'TIGHT');
+  assert.equal(r.state, 'alarm');
+  assert.equal(r.label, '경고');
+  assert.match(r.sub, /26년 9월 인상이 마지막/);
+  assert.equal(row(CC.checks({ macro: m([4.0, 3.75, 3.75], 4.2) }), 'TIGHT').state, 'warn');
+  assert.equal(row(CC.checks({ macro: m([4.0, 3.75, 3.75], 3.6) }), 'TIGHT').state, 'ok');
+});
+
+test('checks: 장기금리는 10년물 5% 경고, 4.5% 주의', () => {
+  const m = v => ({ dates: ['2026-12-01'], series: { DGS10: [v] } });
+  assert.equal(row(CC.checks({ macro: m(5.03) }), 'LONGRATE').state, 'alarm');
+  assert.equal(row(CC.checks({ macro: m(4.7) }), 'LONGRATE').state, 'warn');
+  assert.equal(row(CC.checks({ macro: m(4.2) }), 'LONGRATE').state, 'ok');
+});
+
+test('checks: 인플레이션은 3% 위 주의, 6개월 고착에 PCE가 기준금리 이상이면 경고', () => {
+  // 2025-01부터 19개월: 1년 전 100, 그 뒤 103.7(전년비 3.7%)
+  const cpi = [...new Array(12).fill(100), ...new Array(7).fill(103.7)];
+  const price = pce => monthly('2025-01', { CPI: cpi, PCE: [...new Array(12).fill(100), ...new Array(7).fill(100 + pce)], AHE: [...new Array(12).fill(30), ...new Array(7).fill(30.93)] });
+  const macro = { dates: ['2026-07-01'], series: { FEDU: [4.0] } };
+  const warn = row(CC.checks({ price: price(3.8), macro }), 'INFL');
+  assert.equal(warn.state, 'warn');               // PCE 3.8% < 기준금리 4%: 경고 아님(영상)
+  assert.match(warn.sub, /임금 3.1%로 실질임금 감소/);
+  assert.equal(row(CC.checks({ price: price(4.2), macro }), 'INFL').state, 'alarm');
+});
+
+test('checks: CAPE 30 이상이면 고평가', () => {
+  const cape = v => ({ dates: ['2026-11-01', '2026-12-01'], cape: [v, v], mean: 17.8, meanFrom: '1881' });
+  const r = row(CC.checks({ cape: cape(38.3) }), 'CAPE');
+  assert.equal(r.state, 'alarm');
+  assert.equal(r.label, '고평가');
+  assert.equal(row(CC.checks({ cape: cape(25) }), 'CAPE').state, 'ok');
+});
+
+test('checks: 신용은 하이일드 5% 경고, CCC가 1년 저점보다 5%p 넘게 벌어지면 하위 등급에 균열', () => {
+  const hy = v => ({ dates: ['2026-12-01'], series: { HY: [v] } });
+  const ccc = (lo, now) => ({ dates: ['2026-03-01', '2026-12-01'], series: { CCC: [lo, now] } });
+  assert.equal(row(CC.checks({ hy: hy(5.1) }), 'HY').state, 'alarm');
+  const w = row(CC.checks({ hy: hy(3.24), us: ccc(5, 10.2) }), 'HY');
+  assert.equal(w.state, 'warn');
+  assert.equal(w.label, '하위 등급에 균열');
+  assert.equal(row(CC.checks({ hy: hy(3.24), us: ccc(5, 7) }), 'HY').state, 'ok');
+  const n = row(CC.checks({ hy: hy(3.24) }), 'HY');   // CCC가 없으면 양호라고 쓰지 않는다
+  assert.equal(n.state, null);
+  assert.equal(n.label, '확인 못함');
+});
+
+test('checks: 금리차는 역전이 풀린 뒤 6개월 안이면 경고, 역전 중이거나 2년 안이면 역사적 주의 구간', () => {
+  const daily = (lastNeg, today, now = 0.5) => ({ dates: [lastNeg, today], series: { T10Y3M: [-0.1, now], T10Y2Y: [0.1, 0.29] } });
+  assert.equal(row(CC.checks({ us: daily('2026-09-01', '2026-12-01') }), 'SPREAD').state, 'alarm');
+  const w = row(CC.checks({ us: daily('2025-10-16', '2026-12-04') }), 'SPREAD');
+  assert.equal(w.label, '역사적 주의 구간');
+  assert.match(w.sub, /10년−2년 \+0.29%p/);
+  assert.equal(row(CC.checks({ us: daily('2023-01-01', '2026-12-04') }), 'SPREAD').state, 'ok');
+  assert.equal(row(CC.checks({ us: daily('2026-11-01', '2026-12-04', -0.2) }), 'SPREAD').label, '역전 중');
+});
+
+test('checks: 노동시장은 삼의 법칙 0.5, 성장은 GDP 마이너스면 경고', () => {
+  const us = monthly('2025-01', { SAHM: [...new Array(12).fill(0.1), 0.55], USGDP: [...new Array(12).fill(null), -0.3] });
+  assert.equal(row(CC.checks({ us }), 'SAHM').state, 'alarm');
+  assert.equal(row(CC.checks({ us }), 'USGDP').state, 'alarm');
+  const ok = monthly('2025-01', { SAHM: [...new Array(12).fill(0.1), 0.35], USGDP: [...new Array(12).fill(null), 3.4] });
+  assert.equal(row(CC.checks({ us: ok }), 'SAHM').state, 'ok');
+  assert.equal(row(CC.checks({ us: ok }), 'USGDP').state, 'ok');
 });
 
 test('exportGrowth: 일평균 수출 3개월 평균의 전년비', () => {
@@ -75,12 +114,24 @@ test('build: 침체 신호가 없고 선행지수가 100 위에서 꺾이면 확
   assert.equal(C.speed.chip, '느려짐');
 });
 
-test('build: 침체 신호가 둘 넘으면 침체 경고', () => {
+test('build: 경고가 긴축과 밸류 쪽에만 있으면 침체 경고가 아니다', () => {
+  const krm = monthly('2024-10', { CYCLE: new Array(25).fill(101) });
+  const macro = { dates: ['2026-01-01', '2026-09-17', '2026-12-01'], series: { FEDU: [3.75, 4.0, 4.0], DGS10: [null, null, 5.03] } };
+  const cape = { dates: ['2026-12-01'], cape: [40] };
+  const C = CC.build({ krm, macro, cape, today: '2026-12-05' });
+  assert.equal(C.phase.tightAlarms, 3);
+  assert.equal(C.phase.recAlarms, 0);
+  assert.equal(C.phase.chip, '확장, 조정 위험');
+  assert.match(C.phase.text, /긴축과 밸류 쪽\(긴축, 장기금리, CAPE\)에 몰려/);
+  assert.equal(C.verdict.v, '확장');
+});
+
+test('build: 침체 쪽 경고가 둘 이상이면 침체 경고', () => {
   const krm = monthly('2024-10', { CYCLE: new Array(25).fill(101) });
   const us = monthly('2025-11', { SAHM: [...new Array(12).fill(0.2), 0.6] });
   const hy = { dates: ['2026-09-01', '2026-12-01'], series: { HY: [4.8, 5.3] } };
   const C = CC.build({ krm, us, hy, today: '2026-12-05' });
-  assert.equal(C.phase.alarms, 2);
+  assert.equal(C.phase.recAlarms, 2);
   assert.equal(C.verdict.v, '침체 경고');
   assert.equal(C.verdict.tone, 'dn');
 });

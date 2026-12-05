@@ -785,10 +785,12 @@
     /* 문남중 미국 6줄: 김영익 칸과 아래 끝을 맞춘다. 칸을 옆 높이까지 늘리고 남는 높이는 줄마다 고르게 나눔 */
     .cy-mn { display: flex; flex-direction: column; } .cy-mn .cy-roomy { flex: 1; display: flex; flex-direction: column; }
     .cy-roomy { padding: 10px 14px; } .cy-roomy .cy-ctyh { margin-bottom: 4px; }
-    .cy-roomy .f-ck.viz { flex: 1; grid-template-columns: minmax(0, 1fr) 160px minmax(0, 1.3fr) 52px; gap: 12px; padding: 7px 0; font-size: 13px; line-height: 1.45; }
+    .cy-roomy .f-ck.viz { flex: 1; grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1.3fr) 64px; gap: 12px; padding: 7px 0; font-size: 13px; line-height: 1.45; }
+    .cy-roomy .f-ck.sep { border-top: 2px solid var(--line2, #2a3958); margin-top: 4px; } .cy-roomy .f-st { line-height: 1.3; }
+    .cy-read { margin-top: 8px; padding-top: 8px; border-top: 2px solid var(--line2, #2a3958); }
     .cy-roomy .f-ck.hd { flex: none; padding: 0 0 4px; }
     .cy-roomy .f-ck b { font-size: 15px; } .cy-roomy .f-ck .f-sm { display: block; margin-top: 1px; }
-    .cy-roomy .f-ck.viz svg { width: 160px; height: 38px; }
+    .cy-roomy .f-ck.viz svg { width: 150px; height: 38px; }
     .cy-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
     .cy-col { min-width: 0; } .cy-colh { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 8px; } .cy-colh b { font-size: 15px; } .cy-colq { font-size: 13px; color: var(--tx2); font-weight: 700; margin-left: 4px; }
     .cy-d4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -1190,9 +1192,9 @@
   <script src="flow-core.js?v=20261203"></script>
   <script src="price-core.js?v=20261203"></script>
   <script src="dash-core.js?v=20261205"></script>
-  <script src="frame.js?v=20261205"></script>
-  <script src="cycle-core.js?v=20261205"></script>
-  <script src="cycle-view.js?v=20261205"></script>
+  <script src="frame.js?v=20261205b"></script>
+  <script src="cycle-core.js?v=20261205b"></script>
+  <script src="cycle-view.js?v=20261205b"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2483,8 +2485,11 @@
     // ── 2 경기와 밸류: 1층 판정과 2층 근거 (계산 cycle-core.js, 그림 cycle-view.js, 틀 frame.js) ──
     // 자료 아홉 묶음을 따로 받아, 못 받은 것은 그 칸만 비운다. 3층 원래 차트와 같은 요청은 fetchOnce로 한 번만 받는다.
     const CYCLE_SRC = [
-      ['us', '미국 침체 점검(FRED)', () => fetchOnce('fred-rates', 'cycle', { cycle: true })],
+      ['us', '미국 경기 점검(FRED)', () => fetchOnce('fred-rates', 'cycle', { cycle: true })],
       ['hy', '하이일드', () => fetchOnce('fred-rates', 'risk', { risk: true })],
+      ['macro', '미국 금리(FRED)', () => fetchOnce('fred-rates', 'macro', { macro: true })],
+      ['price', '미국 물가(FRED)', () => fetchOnce('fred-rates', 'price', { price: true })],
+      ['cape', '미국 CAPE', () => fetch('data/cape.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })],
       ['uslead', '미국 선행지수', () => fetchOnce('fred-rates', 'lead', { lead: true })],
       ['krm', '한국 월별 지표(ECOS)', krMonthly],
       ['krRates', '국고채(조업일수용)', () => fetchRates(RATE_SOURCES.KR, true)],
@@ -2500,7 +2505,7 @@
         const inp = {}, fail = [];
         got.forEach((r, i) => { if (r.status === 'fulfilled') inp[CYCLE_SRC[i][0]] = r.value; else { fail.push(CYCLE_SRC[i][1]); console.error('경기 탭 자료 실패:', CYCLE_SRC[i][0], r.reason); } });
         if (inp.krm && inp.krRates) inp.exp = ExportCore.dailyAvg(inp.krm, inp.krRates);
-        // 아직 배포 전 함수는 cycle 묶음 대신 금리만 준다: 그 경우 침체 점검 미국 줄은 '자료 없음'
+        // 함수 배포 전에는 cycle 묶음에 10년−2년, CCC가 없다: 금리차는 10년물−2년물로, 신용은 하이일드만으로 본다
         VIEW.cycle = { C: CycleCore.build({ ...inp, today: todayKey() }), fail };
         renderCycle(); renderGrades(); renderMenu(); renderHead();
       }).catch(e => { VIEW.cycle = { err: String(e.message || e) }; console.error('경기 탭 계산 실패:', e); renderCycle(); }));
@@ -2965,7 +2970,7 @@
         case 'price': { const C = VIEW.P?.L?.COREPCE, y2 = VIEW.P?.path?.y2;
           if (C) return `근원 PCE ${C.yoy.toFixed(1)}%` + (y2 ? `, 미 2년 ${y2.v.toFixed(2)}%` : '');
           return R?.us10 != null ? `미 10년 ${R.us10.toFixed(2)}%` + (R.hy != null ? `, 하이일드 ${R.hy.toFixed(2)}%p` : '') : '물가, 금리차, 신용'; }
-        case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 신호 ${C.phase.alarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '침체 점검, 선행지수, 적정 코스피'; }
+        case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 쪽 경고 ${C.phase.recAlarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '급락 조건, 선행지수, 적정 코스피'; }
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'); return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` : '외국인, ETF, 공매도, 환율'; }
         case 'stock': return '특이점, 골든크로스, 내 메모';
         case 'ch': return '효친클럽과 유튜브 5곳';
@@ -3858,15 +3863,15 @@
       const dir = x => x && Object.fromEntries(Object.entries(x).filter(([k]) => k !== 'series'));
       return {
         asOf: C.asOf, verdict: C.verdict, rules: C.rules,
-        phase: C.phase && { chip: C.phase.chip, text: C.phase.text, alarms: C.phase.alarms, warns: C.phase.warns },
+        phase: C.phase && { chip: C.phase.chip, type: C.phase.type, text: C.phase.text, alarms: C.phase.alarms, tightAlarms: C.phase.tightAlarms, recessionAlarms: C.phase.recAlarms, warns: C.phase.warns },
         speed: C.speed, price: C.price, meaning: C.meaning,
-        recessionChecks: C.checks.map(r => ({ country: r.country, name: r.name, now: r.now, sub: r.sub, alarmLine: r.alarm, state: r.label, asOf: r.asOf || null,
+        crashChecks: C.checks.map(r => ({ name: r.name, side: r.side === 'rec' ? '침체 쪽' : '긴축, 밸류 쪽', alarmSignal: r.alarm, now: r.now, sub: r.sub, state: r.label, asOf: r.asOf || null,
           recent: (r.series || []).slice(-6).map(x => [x[0], r2(x[1])]) })),
         direction: { krLeadingCycle: dir(D.krLead), exportDailyAvg: dir(D.exports), usLeading: dir(D.usLead), newsSentiment3m: dir(D.news) },
         fairKospi: Y && { asOf: Y.asOf, kospi: Y.kospi, chip: Y.chip, bodyRange: Y.body, earnRange: Y.earn, bodySide: Y.bodySide, earnSide: Y.earnSide, medians: Y.medians,
           yardsticks: Y.rows.map(r => ({ group: r.groupName, name: r.name, how: r.how, now: r.now, std: r.std, fairKospi: r.fair, kospiVsFairPct: r.gapPct })) },
         failed: V.fail.length ? V.fail : undefined,
-        note: '국면은 문남중 방식 미국 침체 신호 6개(경보 둘 이상이면 침체 쪽). now와 recent(최근 6개 값)는 나온 그대로, 판정은 고용 3개월 평균, 실업수당 4주 평균. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
+        note: '국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 9줄 그대로: 긴축과 밸류 쪽 다섯(긴축, 장기금리, 인플레이션, CAPE, 선행 PER)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). 선행 PER은 무료 자료가 없어 비어 있다. now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
       };
     }
     function snapCal() {
@@ -4000,7 +4005,7 @@
 
     // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
     //    평소엔 Supabase 예약이 한국 09:50(월~토), 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
-    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스' };
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE' };
     const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
     async function showCollect() {

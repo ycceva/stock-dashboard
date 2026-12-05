@@ -1,6 +1,6 @@
 // 2 경기와 밸류 탭 계산 (index.html renderCycle과 DASH_SNAPSHOT.cycle이 같이 쓴다)
 // 질문 셋으로 나눈다.
-//  ① 확장인가 침체인가: 미국 침체 신호 6개. 문남중(대신증권)의 침체 점검 방식(한국 줄은 사용자 12/5 뺌, 한국은 김영익 방향 차트로 본다).
+//  ① 확장인가 침체인가: 문남중(대신증권) 영상 표 '미국 증시 급락 조건 점검' 9줄 그대로(사용자 12/5). 경고가 침체 쪽에 몰렸는지 본다.
 //  ② 빨라지나 느려지나: 한국 선행지수 순환변동치, 일평균 수출, 미국 선행지수(OECD), 뉴스심리. 김영익: 선행지수가 오르면 늘리고 꺾이면 줄인다.
 //  ③ 코스피는 비싼가: 잣대 다섯 개의 기준대로면 코스피가 몇인가. 몸집(GDP, M2, PBR)과 버는 돈(수출, PER).
 // 숫자로 정해지는 "뜻" 문장은 여기서 규칙으로 쓴다. 판정 한 줄과 "그래서"는 주간의견(body.grades["2"])이 쓴다.
@@ -29,78 +29,124 @@
   // d 이전(포함) 가장 최근 값
   function at(p, d) { for (let i = p.length - 1; i >= 0; i--) if (p[i][0] <= d) return p[i]; return null; }
 
-  // 상태: ok 양호, warn 주의, alarm 경보
-  const STATE = { ok: ['양호', 'up'], warn: ['주의', 'mid'], alarm: ['경보', 'dn'] };
+  // 상태: ok 양호, warn 주의, alarm 경고(영상 표의 말). 줄마다 label을 따로 줄 수 있다(고평가, 하위 등급에 균열, 역사적 주의 구간)
+  const STATE = { ok: ['양호', 'up'], warn: ['주의', 'mid'], alarm: ['경고', 'dn'] };
+  // 영상 표의 조건을 두 쪽으로 나눠 읽는다(영상 6분 55초, 하락 유형 분류):
+  //  tight = 긴축과 밸류 쪽(긴축 또는 밸류에이션 조정형 하락, 과거 −20~−36%, 1~2년)
+  //  rec   = 침체 쪽(경기침체와 신용위기형 하락, 과거 −45~−86%, 4년 이상)
+  const SIDE = { TIGHT: 'tight', LONGRATE: 'tight', INFL: 'tight', CAPE: 'tight', FPE: 'tight', HY: 'rec', SPREAD: 'rec', SAHM: 'rec', USGDP: 'rec' };
+  const SHORT = { TIGHT: '긴축', LONGRATE: '장기금리', INFL: '인플레이션', CAPE: 'CAPE', FPE: '선행 PER', HY: '신용', SPREAD: '금리차', SAHM: '노동', USGDP: '성장' };
 
-  // ── ① 미국 침체 신호 6개 (문남중) ──
-  // us = fred-rates cycle { SAHM, PAYEMS, ICSA, USGDP, T10Y3M }, hy = fred-rates risk { HY },
-  // 화면의 '지금'과 미니 차트(series, 최근 2년)는 나온 그대로의 값이다(사용자 12/5: 평균보다 흐름이 직관적).
-  // 판정(state)은 한 달, 한 주 소음에 흔들리지 않게 고용은 3개월 평균, 실업수당은 4주 평균, 수출은 3개월 평균으로 매긴다.
-  // line = 미니 차트에 긋는 경보선 값
-  function checks({ us, hy }) {
+  // ── ① 미국 증시 급락 조건 점검 9줄 (문남중, 대신증권 2026년 11월 영상 7분 30초 표 그대로) ──
+  // 조건 이름과 경보 신호 글은 영상 표 그대로 쓰고, 지금 값은 우리 자료로 채운다.
+  // us = fred-rates cycle { SAHM, USGDP, T10Y3M, T10Y2Y, CCC }, hy = risk { HY }, macro = macro { FEDU, FEDL, DGS2, DGS10 },
+  // price = price { CPI, PCE, AHE }(월별 지수, 전년비는 여기서), cape = data/cape.json { dates, cape, mean, meanFrom }
+  // 화면의 '지금'과 미니 차트(series, 최근 2년)는 나온 그대로의 값이다. line = 미니 차트에 긋는 경보선 값
+  function checks({ us, hy, macro, price, cape }) {
     const rows = [];
-    const add = (o) => rows.push({ ...o, label: o.state ? STATE[o.state][0] : '자료 없음', tone: o.state ? STATE[o.state][1] : 'ph' });
-    const miss = (key, country, name, alarm) => add({ key, country, name, alarm, now: null, sub: '자료 없음', state: null, series: [] });
+    const add = o => rows.push({ ...o, side: SIDE[o.key], label: o.label || (o.state ? STATE[o.state][0] : '자료 없음'), tone: o.state ? STATE[o.state][1] : 'ph' });
+    const miss = (key, name, alarm, sub = '자료 없음') => add({ key, name, alarm, now: null, sub, state: null, series: [] });
     const last2y = (p, days = 730) => (p.length ? p.filter(x => x[0] >= addDays(p.at(-1)[0], -days)) : p);
-    const weekly = p => p.filter((_, i) => (p.length - 1 - i) % 5 === 0); // 일별 → 5거래일마다
+    const weekly = p => p.filter((_, i) => (p.length - 1 - i) % 5 === 0); // 일별 → 5개마다
+    // 월별 지수 → 전년비(%)
+    const yoyOf = p => { const m = new Map(p.map(x => [x[0].slice(0, 7), x[1]])); return p.map(([d, v]) => { const b = m.get(`${+d.slice(0, 4) - 1}${d.slice(4, 7)}`); return b ? [d, (v / b - 1) * 100] : null; }).filter(Boolean); };
+    const ymd = d => `${mon(d)}/${+d.slice(8)}`;
+    const fu = pts(macro, 'FEDU'), fl = pts(macro, 'FEDL'), d2 = pts(macro, 'DGS2'), d10 = pts(macro, 'DGS10');
 
-    // 미국 1. 삼의 법칙: 실업률 3개월 평균이 지난 1년 최저보다 0.5%p 이상 오르면 침체 시작
+    // 1. 긴축: 금리 인상 사이클 진입. 마지막 기준금리 변경이 1년 안의 인상이면 경고.
+    //    인상이 아니어도 2년물이 기준금리 상단보다 0.25%p 넘게 높으면(시장이 인상을 본다) 주의
+    if (fu.length) {
+      const [d, v] = fu.at(-1), lo = at(fl, d)?.[1];
+      let ch = null;
+      for (let i = fu.length - 1; i > 0; i--) if (fu[i][1] !== fu[i - 1][1]) { ch = { d: fu[i][0], up: fu[i][1] > fu[i - 1][1] }; break; }
+      const two = d2.at(-1), gap = two ? two[1] - v : null;
+      const recentHike = ch?.up && (Date.parse(d) - Date.parse(ch.d)) / DAY <= 365;
+      const state = recentHike ? 'alarm' : gap != null && gap > 0.25 ? 'warn' : 'ok';
+      add({ key: 'TIGHT', name: '긴축', alarm: '금리 인상 사이클 진입', value: v, asOf: d, now: lo != null ? `${lo.toFixed(2)}~${v.toFixed(2)}%` : `${v.toFixed(2)}%`,
+        sub: (ch ? `${ch.d.slice(2, 4)}년 ${mon(ch.d)}월 ${ch.up ? '인상이' : '인하가'} 마지막` : '3년간 변경 없음') + (gap != null ? `. 2년물 ${two[1].toFixed(2)}%, 기준금리 상단보다 ${sgn(gap, 2)}%p` : ''),
+        lastMove: ch && { date: ch.d, move: ch.up ? '인상' : '인하' }, state, series: weekly(last2y(fu)), kind: 'line' });
+    } else miss('TIGHT', '긴축', '금리 인상 사이클 진입');
+
+    // 2. 장기금리: 10년물 5% 돌파(밸류에이션 압박). 4.5% 위는 주의(영상: 역사적 임계치 4.5%)
+    if (d10.length) {
+      const [d, v] = d10.at(-1), hi = Math.max(...d10.filter(x => x[0] >= addDays(d, -365)).map(x => x[1]));
+      add({ key: 'LONGRATE', name: '장기금리', alarm: '10년물 5% 돌파 (밸류에이션 압박)', value: v, asOf: d, now: `${v.toFixed(2)}%`,
+        sub: `${ymd(d)}. 1년 최고 ${hi.toFixed(2)}%`, state: v >= 5 ? 'alarm' : v >= 4.5 ? 'warn' : 'ok', series: weekly(last2y(d10)), line: 5, kind: 'line' });
+    } else miss('LONGRATE', '장기금리', '10년물 5% 돌파 (밸류에이션 압박)');
+
+    // 3. 인플레이션: 목표 대비 높게 고착. CPI 전년비 3% 이상이면 주의, 6개월 내내 3% 이상(고착)이면서
+    //    PCE 물가가 기준금리 상단 이상이면 경고(영상: PCE가 정책금리 아래면 경고로 보지 않는다)
+    const cy = yoyOf(pts(price, 'CPI'));
+    if (cy.length >= 6) {
+      const [d, v] = cy.at(-1), stuck = cy.slice(-6).every(x => x[1] >= 3);
+      const py = yoyOf(pts(price, 'PCE')).at(-1), wy = yoyOf(pts(price, 'AHE')).at(-1), fed = fu.at(-1)?.[1];
+      const over = py && fed != null && py[1] >= fed;
+      add({ key: 'INFL', name: '인플레이션', alarm: '목표 대비 높게 고착', value: r1(v), asOf: d, now: `CPI ${v.toFixed(1)}%`,
+        sub: `${mon(d)}월` + (stuck ? ', 6개월째 3% 위' : '') + (wy ? `. 임금 ${wy[1].toFixed(1)}%로 실질임금 ${wy[1] < v ? '감소' : '증가'}` : '') +
+          (py && fed != null ? `. PCE ${py[1].toFixed(1)}%, 기준금리 ${fed.toFixed(2)}% ${over ? '이상' : '아래'}` : ''),
+        state: stuck && over ? 'alarm' : v >= 3 ? 'warn' : 'ok', series: last2y(cy), line: 3, kind: 'line' });
+    } else miss('INFL', '인플레이션', '목표 대비 높게 고착');
+
+    // 4. 장기 밸류에이션: CAPE 30 이상이면 고평가(실러 자료, 월별)
+    if (cape?.dates?.length) {
+      const p = cape.dates.map((d, i) => [d, cape.cape[i]]), [d, v] = p.at(-1);
+      add({ key: 'CAPE', name: '장기 밸류에이션', alarm: 'CAPE 30 이상', value: v, asOf: d, now: v.toFixed(1),
+        sub: `${mon(d)}월` + (cape.mean ? `. ${cape.meanFrom}년 이후 평균 ${cape.mean}` : ''), state: v >= 30 ? 'alarm' : 'ok', label: v >= 30 ? '고평가' : undefined,
+        series: last2y(p), line: 30, kind: 'line' });
+    } else miss('CAPE', '장기 밸류에이션', 'CAPE 30 이상');
+
+    // 5. 선행 밸류에이션: 선행 P/E 22 이상. S&P500 12개월 선행 PER은 무료로 받을 곳이 없어 비워 둔다
+    miss('FPE', '선행 밸류에이션', '선행 P/E 22 이상', 'S&P500 12개월 선행 PER은 무료 자료가 없어 비워 둠');
+
+    // 6. 신용 스프레드: 하이일드 5% 이상으로 급등이면 경고.
+    //    CCC 이하 등급이 1년 저점보다 5%p(500bp) 넘게 벌어지면 '하위 등급에 균열'(주의, 영상 그대로)
+    const h = pts(hy, 'HY'), cc = pts(us, 'CCC');
+    if (h.length) {
+      const [d, v] = h.at(-1), c = cc.at(-1);
+      const cup = c ? c[1] - Math.min(...cc.filter(x => x[0] >= addDays(c[0], -365)).map(x => x[1])) : null;
+      // CCC 자료가 없으면 하위 등급 균열을 볼 수 없으니 양호라고 쓰지 않는다(하이일드 5% 경고만 판정)
+      const state = v >= 5 ? 'alarm' : cup == null ? null : cup >= 5 ? 'warn' : 'ok';
+      add({ key: 'HY', name: '신용 스프레드', alarm: '하이일드 5% 이상으로 급등', value: v, cccRise1y: r2(cup), asOf: d, now: `${v.toFixed(2)}%p`,
+        sub: c ? `CCC 이하 ${c[1].toFixed(2)}%p, 1년 저점보다 ${sgn(cup, 2)}%p` : 'CCC 등급 자료가 없어 하위 등급 균열은 확인 못함', state,
+        label: state === 'warn' ? '하위 등급에 균열' : state == null ? '확인 못함' : undefined,
+        series: weekly(last2y(h)), line: 5, kind: 'line' });
+    } else miss('HY', '신용 스프레드', '하이일드 5% 이상으로 급등');
+
+    // 7. 장단기 금리차: 역전 후 다시 가파르게 전환(침체 직전에 흔한 패턴). 10년−2년과 10년−3개월 둘을 본다.
+    //    역전이 풀린 뒤 6개월 안이면 경고, 역전 중이거나 풀린 뒤 2년 안이면 '역사적 주의 구간'
+    const s3 = pts(us, 'T10Y3M');
+    let s2 = pts(us, 'T10Y2Y');
+    if (!s2.length && d2.length) s2 = d10.map(([d, v]) => { const t = at(d2, d); return t && t[0] === d ? [d, v - t[1]] : null; }).filter(Boolean);
+    if (s3.length || s2.length) {
+      const neg = p => [...p].reverse().find(x => x[1] < 0)?.[0] || null;
+      const n3 = s3.at(-1), n2 = s2.at(-1), d = [n3?.[0], n2?.[0]].filter(Boolean).sort().at(-1);
+      const ln = [neg(s3), neg(s2)].filter(Boolean).sort().at(-1) || null;
+      const inv = (n3 && n3[1] < 0) || (n2 && n2[1] < 0), since = ln ? (Date.parse(d) - Date.parse(ln)) / DAY : Infinity;
+      const state = inv ? 'warn' : since <= 183 ? 'alarm' : since <= 730 ? 'warn' : 'ok';
+      const main = n3 || n2;
+      add({ key: 'SPREAD', name: '장단기 금리차', alarm: '역전 후 다시 가파르게 전환 (침체 직전에 흔한 패턴)', value: main[1], asOf: d,
+        now: `${sgn(main[1], 2)}%p`, lastInverted: ln, state, label: inv ? '역전 중' : state === 'warn' ? '역사적 주의 구간' : undefined,
+        sub: [n3 && n2 ? `10년−3개월. 10년−2년 ${sgn(n2[1], 2)}%p` : n3 ? '10년−3개월' : '10년−2년',
+          inv ? '' : ln ? `${ln.slice(2, 4)}년 ${mon(ln)}월 역전이 마지막` : '역전 없음'].filter(Boolean).join('. '),
+        series: weekly(last2y(n3 ? s3 : s2)), line: 0, kind: 'line' });
+    } else miss('SPREAD', '장단기 금리차', '역전 후 다시 가파르게 전환 (침체 직전에 흔한 패턴)');
+
+    // 8. 노동시장: 삼의 법칙(Sahm Rule) 발동 = 실업률 3개월 평균이 지난 1년 최저보다 0.5%p 이상 오름
     const sahm = pts(us, 'SAHM');
     if (sahm.length) {
       const [d, v] = sahm.at(-1), y = at(sahm, addDays(d, -365));
-      add({ key: 'SAHM', country: 'us', name: '삼의 법칙 (실업률 급등)', alarm: '0.50 이상', value: v, asOf: d, now: v.toFixed(2),
-        sub: `${mon(d)}월` + (y ? `, 1년 전 ${y[1].toFixed(2)}` : ''), state: v >= 0.5 ? 'alarm' : v >= 0.3 ? 'warn' : 'ok',
+      add({ key: 'SAHM', name: '노동시장', alarm: '삼의 법칙(Sahm Rule) 발동', value: v, asOf: d, now: v.toFixed(2),
+        sub: `삼의 법칙 ${mon(d)}월, 0.50이면 발동` + (y ? `. 1년 전 ${y[1].toFixed(2)}` : ''), state: v >= 0.5 ? 'alarm' : 'ok',
         series: last2y(sahm), line: 0.5, kind: 'line' });
-    } else miss('SAHM', 'us', '삼의 법칙 (실업률 급등)', '0.50 이상');
+    } else miss('SAHM', '노동시장', '삼의 법칙(Sahm Rule) 발동');
 
-    // 2. 고용 증가(천 명, 월별). 판정은 3개월 평균: 마이너스면 경보, 5만 명 아래면 주의
-    const pay = pts(us, 'PAYEMS');
-    if (pay.length >= 4) {
-      const chg = pay.slice(1).map((x, i) => [x[0], x[1] - pay[i][1]]);
-      const v3 = mean(chg.slice(-3).map(x => x[1])), [d, v] = chg.at(-1);
-      add({ key: 'JOBS', country: 'us', name: '고용 증가 (월별)', alarm: '마이너스', value: v, avg3: r1(v3), asOf: d, now: `${sgn(v / 10)}만`,
-        sub: `${mon(d)}월. 판정은 3개월 평균 ${sgn(v3 / 10)}만`, state: v3 < 0 ? 'alarm' : v3 < 50 ? 'warn' : 'ok',
-        series: last2y(chg), line: 0, kind: 'bar' });
-    } else miss('JOBS', 'us', '고용 증가 (월별)', '마이너스');
-
-    // 3. 미국 성장률(전기비 연율, 분기)
+    // 9. 성장: GDP 마이너스 전환(실질 성장률, 전기비 연율)
     const g = pts(us, 'USGDP');
     if (g.length) {
       const [d, v] = g.at(-1);
-      add({ key: 'USGDP', country: 'us', name: '성장률 (연율)', alarm: '마이너스', value: v, asOf: d, now: `${sgn(v)}%`,
-        sub: `${d.slice(2, 4)}년 ${Math.ceil(mon(d) / 3)}분기`, state: v < 0 ? 'alarm' : v < 1 ? 'warn' : 'ok',
-        series: g.slice(-12), line: 0, kind: 'bar' });
-    } else miss('USGDP', 'us', '성장률 (연율)', '마이너스');
-
-    // 4. 실업수당 청구(주별). 판정은 4주 평균이 지난 1년 저점보다 20% 이상 늘면 경보, 10% 이상 주의
-    const ic = pts(us, 'ICSA');
-    if (ic.length >= 56) {
-      const a4 = ic.slice(3).map((x, i) => [x[0], mean(ic.slice(i, i + 4).map(y => y[1]))]);
-      const v4 = a4.at(-1)[1], lo = Math.min(...a4.slice(-52).map(x => x[1])), up = (v4 / lo - 1) * 100, [d, v] = ic.at(-1);
-      add({ key: 'CLAIMS', country: 'us', name: '실업수당 청구 (주별)', alarm: '1년 저점 +20%', value: v, avg4: Math.round(v4), asOf: d, now: `${(v / 1e4).toFixed(1)}만`,
-        sub: `${mon(d)}/${+d.slice(8)} 주. 판정은 4주 평균 ${(v4 / 1e4).toFixed(1)}만, ` + (up < 0.5 ? '1년 중 가장 낮음' : `1년 저점보다 +${up.toFixed(0)}%`),
-        state: up >= 20 ? 'alarm' : up >= 10 ? 'warn' : 'ok', series: last2y(ic), line: lo * 1.2, kind: 'line' });
-    } else miss('CLAIMS', 'us', '실업수당 청구 (주별)', '1년 저점 +20%');
-
-    // 5. 장단기 금리차 10년−3개월: 역전이 풀린 뒤 6개월 안이 경보(침체는 보통 역전 해소 무렵 온다), 역전 중이거나 해소 2년 안은 주의
-    const sp = pts(us, 'T10Y3M');
-    if (sp.length) {
-      const [d, v] = sp.at(-1), lastNeg = [...sp].reverse().find(x => x[1] < 0)?.[0] || null;
-      const since = lastNeg ? (Date.parse(d) - Date.parse(lastNeg)) / DAY : Infinity;
-      const state = v < 0 ? 'warn' : since <= 183 ? 'alarm' : since <= 730 ? 'warn' : 'ok';
-      const sub = v < 0 ? '역전 중' : lastNeg ? `${lastNeg.slice(2, 4)}년 ${mon(lastNeg)}월 역전이 마지막, ${since <= 183 ? '최근 풀림' : '역전 해소 상태'}` : '역전 없음';
-      add({ key: 'SPREAD', country: 'us', name: '장단기 금리차 10년−3개월', alarm: '역전 뒤 6개월 안', value: v, asOf: d, now: `${sgn(v, 2)}%p`, sub, lastInverted: lastNeg, state,
-        series: weekly(last2y(sp)), line: 0, kind: 'line' });
-    } else miss('SPREAD', 'us', '장단기 금리차 10년−3개월', '역전 뒤 6개월 안');
-
-    // 6. 하이일드 스프레드: 5%p 이상 경보, 4%p 이상이거나 3개월 새 +0.5%p 넘게 벌어지면 주의
-    const h = pts(hy, 'HY');
-    if (h.length) {
-      const [d, v] = h.at(-1), b = at(h, addDays(d, -91)), c3 = b ? v - b[1] : null;
-      add({ key: 'HY', country: 'us', name: '하이일드 스프레드', alarm: '5%p 이상', value: v, chg3m: r2(c3), asOf: d, now: `${v.toFixed(2)}%p`,
-        sub: c3 == null ? '' : `3개월 ${sgn(c3, 2)}` + (c3 >= 0.5 ? ', 방향 나쁨' : ''), state: v >= 5 ? 'alarm' : v >= 4 || (c3 ?? 0) >= 0.5 ? 'warn' : 'ok',
-        series: weekly(last2y(h)), line: 5, kind: 'line' });
-    } else miss('HY', 'us', '하이일드 스프레드', '5%p 이상');
+      add({ key: 'USGDP', name: '성장', alarm: 'GDP 마이너스 전환', value: v, asOf: d, now: `${sgn(v)}%`,
+        sub: `${d.slice(2, 4)}년 ${Math.ceil(mon(d) / 3)}분기 연율`, state: v < 0 ? 'alarm' : 'ok', series: g.slice(-12), line: 0, kind: 'bar' });
+    } else miss('USGDP', '성장', 'GDP 마이너스 전환');
 
     return rows;
   }
@@ -232,15 +278,21 @@
     const ck = checks(input), have = ck.filter(r => r.state);
     const alarm = have.filter(r => r.state === 'alarm'), warn = have.filter(r => r.state === 'warn');
     const dir = direction(input), yard = yardsticks(input);
-    const short = { SAHM: '실업률', JOBS: '고용', USGDP: '성장률', CLAIMS: '실업수당', SPREAD: '금리차', HY: '신용' };
+    // 경고가 어느 쪽에 몰렸나(영상의 읽는 법): 침체 쪽 경고가 둘 이상이면 침체와 신용위기형, 긴축과 밸류 쪽에 몰리면 조정형
+    const recA = alarm.filter(r => r.side === 'rec'), tightA = alarm.filter(r => r.side === 'tight');
+    const list = a => a.map(r => SHORT[r.key]).join(', ');
 
     // ① 국면
     const phase = have.length ? {
-      chip: alarm.length >= 2 ? '침체 쪽' : alarm.length ? '경계' : '확장', tone: alarm.length >= 2 ? 'dn' : alarm.length ? 'mid' : 'up',
-      alarms: alarm.length, warns: warn.length, missing: ck.length - have.length,
-      text: `침체 신호 ${alarm.length}개` + (alarm.length ? `(${alarm.map(r => short[r.key]).join(', ')})` : '') +
-        `, 주의 ${warn.length}개` + (warn.length ? `(${warn.map(r => short[r.key]).join(', ')})` : '') +
-        (alarm.length ? '' : '. 미국은 아직 확장이다'),
+      chip: recA.length >= 2 ? '침체 쪽' : recA.length ? '경계' : tightA.length ? '확장, 조정 위험' : '확장',
+      tone: recA.length >= 2 ? 'dn' : recA.length || tightA.length ? 'mid' : 'up',
+      alarms: alarm.length, recAlarms: recA.length, tightAlarms: tightA.length, warns: warn.length, missing: ck.length - have.length,
+      type: recA.length >= 2 ? '침체와 신용위기형' : tightA.length ? '긴축, 밸류 조정형' : null,
+      short: `급락 조건 경고 ${alarm.length}개(긴축, 밸류 쪽 ${tightA.length}, 침체 쪽 ${recA.length})`,
+      text: recA.length >= 2 ? `침체 쪽 경고가 ${recA.length}개(${list(recA)}). 급락이 오면 침체와 신용위기형(과거 −45~−86%, 회복 4년 넘게)에 가깝다`
+        : tightA.length ? `경고는 긴축과 밸류 쪽(${list(tightA)})에 몰려 있고, 침체를 가르는 신용, 금리차, 노동, 성장은 ${recA.length ? `${list(recA)}만 경고` : '경고 없음'}. 급락이 와도 긴축, 밸류 조정형(과거 −20~−36%, 1~2년)에 가깝다`
+        : recA.length ? `침체 쪽 경고 1개(${list(recA)}). 하나 더 켜지면 침체 쪽이다`
+        : `경고 없음` + (warn.length ? `, 주의 ${warn.length}개(${list(warn)})` : '') + '. 미국은 아직 확장이다',
     } : null;
     // ② 방향: 한국 선행지수가 중심, 뉴스심리를 덧붙인다
     const L = dir.krLead, N = dir.news;
@@ -253,32 +305,32 @@
       chip: yard.chip, tone: yard.tone,
       text: `몸집(경제, 돈, 재산)으로 보면 ${yard.bodySide}, 버는 돈(이익, 수출)으로 보면 ${yard.earnSide}`,
     } : null;
-    // 탭 칩: 침체 신호가 둘 넘으면 그쪽, 아니면 선행지수의 자리(경기 시계 네 칸)
+    // 탭 칩: 침체 쪽 경고가 둘 이상이면 그쪽, 아니면 선행지수의 자리(경기 시계 네 칸)
     let verdict = null;
     if (phase && L) {
       const Q = { 확장: ['확장', 'up'], 둔화: ['확장 후반', 'mid'], 회복: ['회복', 'up'], 수축: ['수축', 'dn'] };
-      const [v, tone] = alarm.length >= 2 ? ['침체 경고', 'dn'] : Q[L.quadrant];
-      verdict = { v, tone: alarm.length === 1 && tone === 'up' ? 'mid' : tone,
-        why: `${phase.text}. 선행지수 ${L.value.toFixed(1)}, ${L.text}` };
+      const [v, tone] = recA.length >= 2 ? ['침체 경고', 'dn'] : Q[L.quadrant];
+      verdict = { v, tone: recA.length === 1 && tone === 'up' ? 'mid' : tone,
+        why: `미국 ${phase.short}. 한국 선행지수 ${L.value.toFixed(1)}, ${L.text}` };
     }
     // 2층 카드의 "뜻" 문장(규칙). cycle = 첫 카드(김영익 방향과 문남중 국면을 나란히), price = 적정 코스피 카드
     const pos = x => (x === '비싸다' ? '위' : x === '싸다' ? '아래' : '사이');
     const meaning = {
       cycle: [L && `방향(김영익): ` + [`한국 선행지수 ${L.chip}`, dir.exports && `수출 ${dir.exports.chip}`, dir.usLead && `미국 선행지수 ${dir.usLead.chip}`, N && `뉴스심리 ${N.chip}`].filter(Boolean).join(', '),
-        phase && `국면(문남중): 침체 신호 ${alarm.length}개, 주의 ${warn.length}개` + (alarm.length >= 2 ? '라 침체 쪽이다' : alarm.length ? '라 경계한다' : '라 아직 확장이다'),
-        L && phase && (L.chip === '꺾임' && !alarm.length ? '속도는 꺾였지만 침체 신호는 없다. 주의 칸이 빨강으로 바뀌는지가 다음 단계' : null)].filter(Boolean).join('. ') || null,
+        phase && `국면(문남중): ${phase.text}`,
+        L && phase && (L.chip === '꺾임' && !recA.length ? '속도는 꺾였지만 침체 쪽 경고는 없다. 신용, 금리차, 노동, 성장 칸이 빨강으로 바뀌는지가 다음 단계' : null)].filter(Boolean).join('. ') || null,
       price: yard ? `코스피 ${comma(yard.kospi)}: 몸집 잣대 ${comma(yard.body[0])}~${comma(yard.body[1])}보다 ${pos(yard.bodySide)}, 버는 돈 잣대 ${comma(yard.earn[0])}~${comma(yard.earn[1])}보다 ${pos(yard.earnSide)}` : null,
     };
-    // 늘릴 때, 줄일 때: 이 탭의 판단 규칙(김영익 선행지수, 문남중 침체 점검)에 지금 값을 붙인다. 주간의견이 grades["2"].up/dn을 쓰면 그것을 쓴다
+    // 늘릴 때, 줄일 때: 이 탭의 판단 규칙(김영익 선행지수, 문남중 급락 조건 점검)에 지금 값을 붙인다. 주간의견이 grades["2"].up/dn을 쓰면 그것을 쓴다
     const ex = dir.exports;
     const rules = {
       up: '선행지수가 다시 오르거나 뉴스심리가 100을 넘을 때' + (L || N ? ` (지금 ${[L && `선행 3개월 ${sgn(L.chg3m)}`, N && `뉴스심리 ${N.value.toFixed(1)}`].filter(Boolean).join(', ')})` : ''),
-      dn: '침체 신호가 켜지거나(삼의 법칙 0.50, 신용 5%p) 수출 증가율이 +20% 아래로 꺾일 때' + (phase || ex ? ` (지금 ${[phase && `침체 신호 ${phase.alarms}개`, ex && `수출 3개월 평균 ${sgn(ex.yoy3m, 0)}%`].filter(Boolean).join(', ')})` : ''),
+      dn: '침체 쪽 경고가 켜지거나(삼의 법칙 0.50, 하이일드 5%p, GDP 마이너스) 수출 증가율이 +20% 아래로 꺾일 때' + (phase || ex ? ` (지금 ${[phase && `침체 쪽 경고 ${phase.recAlarms}개`, ex && `수출 3개월 평균 ${sgn(ex.yoy3m, 0)}%`].filter(Boolean).join(', ')})` : ''),
     };
     return { asOf: today, checks: ck, direction: dir, yard, phase, speed, price, verdict, meaning, rules };
   }
 
-  const api = { build, checks, exportGrowth, direction, yardsticks, median, YARD };
+  const api = { build, checks, exportGrowth, direction, yardsticks, median, YARD, SIDE };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CycleCore = api;
 })(this);
