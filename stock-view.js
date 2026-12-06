@@ -23,7 +23,7 @@
   }
   function state(r) {
     if (r.missing) return `<span class="sk-chip miss">주가 자료 없음</span>`;
-    return `<span class="sk-chip ${r.above ? 'hold' : 'down'}${r.thisWeek ? ' now' : ''}">${esc(SC.stateText(r))}</span>`;
+    return `<span class="sk-chip ${r.above ? 'hold' : 'down'}">${esc(SC.stateText(r))}</span>`;
   }
   function tgt(r) {
     if (r.mk === 'US') return '<span class="t3">–</span>';
@@ -96,10 +96,9 @@
     return `<details class="d-card sk-scd" id="sk-s-${i}"${i === 0 ? ' open' : ''}><summary><i class="sk-sdot" style="background:${s.color}"></i><span class="d-ct">${esc(s.name)}</span>` +
       `<span class="sk-dw ${s.cls}">${esc(s.word)}</span><span class="t3 sk-sone">${esc(c.one || '')}</span>` +
       `<button class="sk-rm" data-act="rm-sector" data-name="${esc(s.name)}">관심 해제</button></summary>` +
-      (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${s.cls}">${esc(s.word)}</span></div><div class="sk-one">${esc(c.view || c.one || '')}</div>` +
-        (c.ifs?.up ? `<div class="sk-ifl up"><b>늘릴 때</b>${esc(c.ifs.up)}</div>` : '') + (c.ifs?.down ? `<div class="sk-ifl dn"><b>줄일 때</b>${esc(c.ifs.down)}</div>` : '') + `</div>` +
+      (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${s.cls}">${esc(s.word)}</span></div><div class="sk-one">${esc(c.view || c.one || '')}</div></div>` +
         `<div><div class="f-mini">다음 확인할 것</div>${nxt.length ? nxt.map(x => `<div class="sk-nx"><b>${esc(x.d || '')}</b>${esc(x.what || '')}</div>`).join('') : '<div class="t3 sk-nx">재료에 날짜 있는 일정 없음</div>'}</div></div>`
-        : `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 이번 주 판단, 늘릴 때와 줄일 때, 다음 확인할 것이 채워진다</div>`) +
+        : `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 이번 주 판단과 다음 확인할 것이 채워진다</div>`) +
       `<div class="f-mini" style="margin-top:12px">대표 종목 <span class="t3">주봉 30주, 5주선 노랑과 20주선 파랑. 목표가는 여섯 증권사의 1년 안 최근 리포트(미국은 네이버에 없어 비움). ★는 내 관심종목</span></div>` +
       (reps || mineRows ? reps + mineRows : '<div class="t3 sk-note">대표 종목 없음</div>') +
       (why.length ? `<div class="f-mini" style="margin-top:14px">이번 주 근거 <span class="t3">여섯 증권사 리포트와 채널</span></div>` +

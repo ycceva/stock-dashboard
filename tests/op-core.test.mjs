@@ -36,9 +36,6 @@ test('오늘 의견: 줄바꿈으로 나눈 글, 조건(없으면 주간 시나�
   const f = OC.conds(rows[1].body, rows[0].body.view.scenarios);
   assert.equal(f.src, 'weekly'); assert.deepEqual(f.items.map(x => [x.tone, x.label]), [['up', '늘린다'], ['dn', '멈춘다']]);
   assert.equal(OC.conds({}, null), null);
-  assert.equal(OC.check({ check: [{ k: '수급', v: '12/4' }] }).note, '빠진 자료 없음');
-  assert.equal(OC.check({ check: [{ k: '금리', v: '못 읽음', miss: true }] }).note, '');
-  assert.equal(OC.check({}), null);
 });
 
 test('6개 탭 카드: 바뀐 카드가 앞, 어제와 비교, 세 칸 묶기', () => {

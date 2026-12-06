@@ -462,6 +462,8 @@
     .d-mi .t b { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: #1a2742; color: var(--tx2); font-size: 12px; }
     .d-mi .l { font-size: 11.5px; color: var(--tx3); line-height: 1.4; }
     .d-mi .c { margin-top: auto; }
+    /* 메뉴 칩: 칸이 좁아져도 밖으로 나가지 않게 글자를 줄이고 줄바꿈(12/6 '전력, ESS, 사이버보안 강화'가 삐져나옴) */
+    .d-mi .c .vchip { font-size: 10.5px; padding: 1px 6px; max-width: 100%; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.35; }
     .d-mi .when { font-size: 11px; color: var(--tx3); margin-left: 6px; }
     .d-mi.on { background: #16233f; border-color: rgba(58,142,240,.9); box-shadow: inset 0 3px 0 var(--blue); }
     .d-mi.on .t b { background: var(--blue); color: #fff; }
@@ -590,7 +592,6 @@
     .d-op-meta { font-size: 11.5px; color: var(--tx3); margin-top: 10px; line-height: 1.5; }
     .d-pick { padding: 5px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--tx2); line-height: 1.45; }
     .d-pick:last-child { border-bottom: 0; }
-    .d-stocks .d-pick { flex: 1 1 100%; }
     .d-pick .vchip { margin-right: 6px; }
     .d-pick b { color: var(--tx); margin-right: 6px; }
     .d-pick small { display: block; font-size: 11px; color: var(--tx3); }
@@ -614,10 +615,10 @@
     .d-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
     .d-tbl th { color: var(--tx3); font-weight: 600; text-align: left; padding: 6px; border-bottom: 1px solid var(--line); }
     .d-tbl td { padding: 7px 6px; border-bottom: 1px solid var(--line); color: var(--tx2); vertical-align: top; }
-    .d-stocks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .d-stk { display: inline-flex; align-items: baseline; gap: 6px; font-size: 12.5px; color: var(--tx); background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; }
-    .d-stk small { font-size: 11px; color: var(--tx3); }
-    .d-stk.up { border-color: rgba(52,211,153,.4); } .d-stk.dn { border-color: rgba(251,113,133,.4); }
+    .d-sum { margin-top: 6px; font-size: 13.5px; line-height: 1.65; color: var(--tx2); }
+    .d-sum .d-sl { color: var(--tx); font-weight: 500; margin-bottom: 4px; }
+    .d-sum ul { margin: 0; padding-left: 16px; } .d-sum li { margin: 3px 0; } .d-sum li::marker { color: var(--tx3); }
+    .d-sum b { color: var(--tx); font-weight: 700; }
 
     /* 채널 6곳 */
     .d-chc .items { display: grid; gap: 8px; margin-top: 8px; }
@@ -827,11 +828,11 @@
     .sk-tg { font-size: 12.5px; text-align: right; } .sk-tg .t3 { display: block; font-size: 11px; }
     .sk-chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
     .sk-chip.hold { background: rgba(242,201,76,.12); color: #f2c94c; } .sk-chip.down { background: rgba(95,160,232,.12); color: #5fa0e8; } .sk-chip.miss { color: var(--tx3); border: 1px dashed var(--line2); }
-    .sk-chip.now { font-weight: 800; box-shadow: inset 0 0 0 1px currentColor; }
     .sk-qh2 { font-size: 12.5px; font-weight: 800; color: var(--tx3); margin: 12px 0 2px; }
     .sk-qrs { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 28px; }
-    .sk-qr { display: grid; grid-template-columns: 1fr auto 24px; gap: 8px; align-items: center; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); opacity: .75; }
-    .sk-qr.off { opacity: .6; }
+    .sk-qr { display: grid; grid-template-columns: 1fr auto 24px; gap: 8px; align-items: center; font-size: 13px; padding: 6px 0; border-top: 1px solid var(--line); }
+    .sk-qr b { color: var(--tx2); font-weight: 600; }
+    .sk-qr.off { opacity: .6; } /* 해제한 종목 목록만 흐리게 */
     .sk-star { font-size: 16px; color: #6b7280; cursor: pointer; line-height: 1; background: none; border: none; padding: 0; } .sk-star.on { color: #f2c94c; } .sk-star:disabled { opacity: .4; }
     .sk-add { display: flex; gap: 8px; margin-top: 12px; } .sk-add input, .sk-add select { background: var(--tile); border: 1px solid var(--line2); color: var(--tx); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12.5px; }
     .sk-add input { width: 220px; } .sk-add button { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 7px; padding: 3px 12px; background: none; cursor: pointer; }
@@ -848,8 +849,6 @@
     .sk-rm { margin-left: auto; font-size: 11.5px; color: var(--tx3); border: 1px solid var(--line2); border-radius: 7px; padding: 1px 7px; background: none; cursor: pointer; white-space: nowrap; }
     .sk-sc2 { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-bottom: 12px; }
     .sk-one { font-size: 13.5px; line-height: 1.6; color: var(--tx2); }
-    .sk-ifl { font-size: 13px; line-height: 1.5; padding: 6px 10px; border-radius: 8px; margin-top: 6px; } .sk-ifl b { margin-right: 8px; }
-    .sk-ifl.up { background: rgba(74,222,128,.07); } .sk-ifl.up b { color: #4ade80; } .sk-ifl.dn { background: rgba(255,123,123,.07); } .sk-ifl.dn b { color: #ff7b7b; }
     .sk-nx { font-size: 13px; color: var(--tx2); padding: 4px 0; } .sk-nx b { display: inline-block; min-width: 92px; color: var(--tx); font-weight: 800; }
     .sk-mr { display: grid; grid-template-columns: 170px 1fr 150px 80px 110px 24px; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); font-size: 13px; }
     .sk-mr .t3 { font-size: 11.5px; } .sk-num { text-align: right; font-weight: 700; } .sk-num small { display: block; font-size: 11px; color: var(--tx3); font-weight: 400; }
@@ -979,14 +978,11 @@
     .op8-old { margin: 0 0 12px; font-size: 13px; color: #fcd34d; background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 6px 12px; }
     .op8-say { font-size: 18px; font-weight: 600; line-height: 1.75; letter-spacing: -.3px; margin: 0; }
     .op8-say + .op8-say { margin-top: 10px; }
-    .op8-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+    .op8-hero .op8-box { margin-top: 18px; }
     .op8-box { background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
     .op8-box h3 { font-size: 13px; color: var(--tx3); font-weight: 700; margin: 0 0 8px; } .op8-box h3 small { font-weight: 600; margin-left: 6px; }
     .op8-cond { list-style: none; margin: 0; padding: 0; font-size: 13.5px; line-height: 1.5; }
     .op8-cond li { display: flex; gap: 10px; padding: 6px 0; align-items: baseline; } .op8-cond li + li { border-top: 1px solid var(--line); }
-    .op8-chk { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--tx2); }
-    .op8-chk span:nth-child(2n) { color: var(--tx3); text-align: right; }
-    .op8-ok { margin-top: 8px; font-size: 13px; color: #6ee7a0; font-weight: 700; }
     .op8-tally { display: inline-flex; gap: 14px; margin-left: 12px; font-size: 13.5px; font-weight: 700; } .op8-tally span { display: inline-flex; align-items: center; gap: 6px; } .op8-tally b { font-size: 16px; }
     .op8-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
     .op8-card { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; cursor: pointer; min-width: 0; }
@@ -1160,7 +1156,7 @@
       <div class="pr-pane" data-pane="guide">
         <div class="d-card"><div class="d-ct" style="margin-bottom:8px">이 탭 보는 법</div>
         <ul>
-          <li><b>1층</b>은 판정 한 줄과 사슬 여섯 고리입니다: ① 물가 → ② 연준이 가겠다는 길(점도표) ≠ ③ 시장이 보는 길 → ④ 장기금리 → ⑤ 달러 → ⑥ 신용. 판정 한 줄은 투자의견이 쓰면 그 문장, 없으면 숫자 규칙 문장입니다.</li>
+          <li><b>1층</b>은 판정 한 줄과 사슬 여섯 고리입니다: ① 물가 → ② 연준이 가겠다는 길(점도표) ≠ ③ 시장이 보는 길 → ④ 장기금리 → ⑤ 달러 → ⑥ 신용. 판정 한 줄은 이 탭 숫자로 쓴 문장입니다.</li>
           <li><b>시장 기대</b>는 단기 국채(3개월, 6개월, 1년, 2년)로 만든 선도금리입니다. 3개월물을 1.5개월 자리에, 3~6개월, 6~12개월, 1~2년 구간 선도금리를 구간 가운데에 두고 가장 높은 곳을 정점으로 봅니다. 기간 프리미엄이 섞여 실제 기대보다 조금 높게 나올 수 있습니다. CME FedWatch는 무료 자동 수집이 어려워 대신합니다.</li>
           <li><b>연준 목표</b>는 최신 점도표(FOMC 경제전망) 중간값 중 올해 말과 내년 말의 높은 쪽, <b>엇갈림</b>은 시장 기대 정점 − 연준 목표입니다. 점도표는 3, 6, 9, 12월 FOMC에 바뀝니다.</li>
           <li><b>판정이 바뀌는 신호</b> 막대는 기준선까지 남은 거리로 채웁니다(눈금: 시장 기대 한 달 변화 0.4%p, 근원 PCE 속도 1.5%p, 10년물 1%p, 하이일드 2%p, 실질정책금리 1%p, 엔 10엔). 85% 넘게 차면 '가까움'.</li>
@@ -1338,20 +1334,20 @@
   <script src="price-core.js?v=20261206"></script>
   <script src="dash-core.js?v=20261206"></script>
   <script src="frame.js?v=20261205b"></script>
-  <script src="price-view.js?v=20261206op"></script>
+  <script src="price-view.js?v=20261206j"></script>
   <script src="cycle-core.js?v=20261205b"></script>
-  <script src="cycle-view.js?v=20261206op"></script>
+  <script src="cycle-view.js?v=20261206j"></script>
   <script src="ai-tracker.js?v=20261205i"></script>
   <script src="kchart.js?v=20261206"></script>
-  <script src="flow-view.js?v=20261206op"></script>
+  <script src="flow-view.js?v=20261206j"></script>
   <script src="stock-core.js?v=20261206snap"></script>
-  <script src="stock-view.js?v=20261206op"></script>
+  <script src="stock-view.js?v=20261206j"></script>
   <script src="ch-core.js?v=20261206snap"></script>
-  <script src="ch-view.js?v=20261206op"></script>
-  <script src="cal-core.js?v=20261206i"></script>
-  <script src="cal-view.js?v=20261206i"></script>
-  <script src="op-core.js?v=20261206i"></script>
-  <script src="op-view.js?v=20261206i"></script>
+  <script src="ch-view.js?v=20261206j"></script>
+  <script src="cal-core.js?v=20261206j"></script>
+  <script src="cal-view.js?v=20261206j"></script>
+  <script src="op-core.js?v=20261206j"></script>
+  <script src="op-view.js?v=20261206j"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2677,8 +2673,7 @@
       const el = document.getElementById('cycleTop');
       if (!el || !VIEW.cycle) return;
       if (VIEW.cycle.err) { el.innerHTML = `<div class="d-card"><div class="rates-msg" style="height:100px">경기 탭 계산 실패 (${esc(VIEW.cycle.err)})</div></div>`; return; }
-      const { g, src } = gradeOf('2');
-      el.innerHTML = CycleView.render(VIEW.cycle.C, g?.why ? g : null, src, VIEW.cycle.fail, AiTracker.render(VIEW.cycle.ai));
+      el.innerHTML = CycleView.render(VIEW.cycle.C, VIEW.cycle.fail, AiTracker.render(VIEW.cycle.ai));
     }
 
     // 미국 하이일드 신용 스프레드: 금리차 차트 범례에 같이 보여 준다. 김영익 교수가 말한 장기 평균 5.2%p까지 남은 폭.
@@ -2935,7 +2930,7 @@
       VIEW.verdicts[id.slice(1)] = v ? { v: v[0], tone: v[1], why: v[2] } : null;
       const el = document.getElementById(id);
       if (el && v) { el.className = `vchip ${toneCls(v[1])}`; el.textContent = v[0]; el.title = v[2]; }
-      renderOpTop(); renderMenu(); renderHead();
+      safe('투자의견', renderOpTop); safe('메뉴', renderMenu); safe('머리', renderHead);
     }
 
     function plotRates(p, plotData) {
@@ -3112,37 +3107,30 @@
     const WD = ['일', '월', '화', '수', '목', '금', '토'];
 
     // ── 대메뉴와 쪽 머리 ──
+    // 메뉴와 탭 머리 칩은 그 탭 숫자로 쓴 판정(12/6 사용자: 탭에는 투자의견을 넣지 않음. 투자의견 탭의 6개 탭 종합에서만 본다)
     function pageChip(id) { // [글, 색, 덧붙임]
       if (id === 'op') return opChip();
       if (id === 'flow') {
         if (!VIEW.F) return ['불러오는 중', 'ph', ''];
-        const g = gradeChip('3'), a = FlowView.verdict(VIEW.F, VIEW.CH);
-        return g || [a.v, a.tone, `수급 ${FlowCore.STATES[VIEW.F.state] || '–'}, 차트 ${VIEW.CH ? VIEW.CH.trend.name : '없음'}. 규칙 판정, 투자의견이 오면 바뀜`];
+        const a = FlowView.verdict(VIEW.F, VIEW.CH);
+        return [a.v, a.tone, `수급 ${FlowCore.STATES[VIEW.F.state] || '–'}, 차트 ${VIEW.CH ? VIEW.CH.trend.name : '없음'}`];
       }
       if (id === 'cal') return null;
-      if (id === 'stock') { const g = gradeChip('4'), M = SK.M; return g || (M?.chip ? [M.chip[0], M.chip[1], `${StockCore.md(M.weekOf)} 관심섹터 기록`] : [M ? '기록 전' : '불러오는 중', 'ph', '']); }
-      const g = gradeChip(String(PAGES[id]?.no || ''));
-      if (id === 'ch') { const L = VIEW.ch?.latest, M = VIEW.CHM; if (g) return [g[0], g[1], L ? `${L.slot || hm(L.run_at)} 정리까지` : g[2]]; if (M?.chip) return [M.chip[0], M.chip[1], '최근 7일 태도, 투자의견이 오면 바뀜']; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
+      if (id === 'stock') { const M = SK.M; return M?.chip ? [M.chip[0], M.chip[1], `${StockCore.md(M.weekOf)} 관심섹터 기록`] : [M ? '기록 전' : '불러오는 중', 'ph', '']; }
+      if (id === 'ch') { const L = VIEW.ch?.latest, M = VIEW.CHM; if (M?.chip) return [M.chip[0], M.chip[1], L ? `최근 7일 태도, ${L.slot || hm(L.run_at)} 정리까지` : '최근 7일 태도']; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
       const auto = id === 'price' ? priceAuto() : id === 'cycle' ? VIEW.cycle?.C.verdict : null;
-      return g || (auto ? [auto.v, auto.tone, '규칙 판정, 투자의견이 오면 바뀜'] : ['판정 대기', 'ph', '투자의견과 함께']);
+      return auto ? [auto.v, auto.tone, '이 탭 숫자로 쓴 판정'] : ['불러오는 중', 'ph', ''];
     }
     // 1번 자동 판정: 사슬 여섯 고리의 규칙 판정(price-core.js top)
     const priceAuto = () => VIEW.P?.verdict || null;
+    // 의견을 쓴 시각(12/6: 정의가 지워진 채 쓰여 오늘 의견이 생기면 메뉴 그리기가 멈추고, 같이 그리던 1~3번 탭까지 '불러오지 못함'으로 덮였다)
+    const slotText = r => hm(r.written_at);
     // 투자의견 칩: 오늘 의견, 아직이면 가장 최근 의견
     function opChip() {
       const D = VIEW.opPick?.day;
       if (D?.current) return [D.row.stance || '의견', D.row.tone || 'mid', `오늘 의견, ${slotText(D.row)}`];
       if (D) return [D.row.stance || '의견', D.row.tone || 'mid', `${md(D.row.for_date)} 의견, 오늘 것은 08:30`];
       return ['작성 대기', 'info', '매일 08:30'];
-    }
-    // 근거별 판정: 탭별 판정이 있는 가장 최근 투자의견(OpCore.pick의 graded). gradeOf는 탭 1층의 판정 한 줄과 출처
-    function gradeOf(no) {
-      const R = VIEW.opPick?.graded, g = R?.body?.grades?.[no];
-      return g?.why ? { g, src: `${md(R.for_date)} ${R.kind === 'daily' ? '투자의견' : '주간의견'}의 ${no}번 근거 판단` } : { g: null, src: '' };
-    }
-    function gradeChip(no) {
-      const R = VIEW.opPick?.graded, g = no && R?.body?.grades?.[no];
-      return g?.v ? [g.v, g.tone || 'mid', `${md(R.for_date)} 투자의견`] : null;
     }
     function menuLine(id) {
       const R = VIEW.rates;
@@ -3364,12 +3352,11 @@
       const F = VIEW.F, el = document.getElementById('flowTop');
       if (!F || !el) return;
       if (!VIEW.FD) { el.innerHTML = '<div class="d-card"><div class="rates-msg" style="height:120px">수급 계산 실패</div></div>'; return; }
-      const { g, src } = gradeOf('3');
-      // 의견이 다시 불려도 판정 한 줄이 그대로면 다시 그리지 않는다(차트 기간 선택이 풀리지 않게)
-      const key = `${F.asOf}|${VIEW.CH?.asOf}|${g?.why || ''}|${src}`;
+      // 자료 날짜가 그대로면 다시 그리지 않는다(차트 기간 선택이 풀리지 않게)
+      const key = `${F.asOf}|${VIEW.CH?.asOf}`;
       if (key === VIEW.flowKey && force !== true) return;
       VIEW.flowKey = key;
-      el.innerHTML = FlowView.render(F, VIEW.FD, VIEW.CH, g?.why ? g : null, src);
+      el.innerHTML = FlowView.render(F, VIEW.FD, VIEW.CH);
       const kc = document.getElementById('kchart');
       if (kc && VIEW.CH) KChart.mount(kc, { day: VIEW.CH.S, week: VIEW.CH.SW });
       const R = Object.fromEntries(F.rows.map(r => [r.key, r])), miss = r => !r || r.missing;
@@ -3380,16 +3367,15 @@
         `<span>출처: 한국은행 ECOS, 네이버 증권, iShares, KRX, 금융위원회 공공데이터. 자료 수집은 월~토 08:00, 평일 18:50</span>`;
     }
 
-    // 1번 물가와 금리 1층과 2층 (계산 PriceCore.build, 그림 PriceView.render). 판정 한 줄은 투자의견 grades["1"]이 있으면 그것
+    // 1번 물가와 금리 1층과 2층 (계산 PriceCore.build, 그림 PriceView.render). 탭 맨 위 문장은 이 탭 숫자로 쓴 것만(12/6 사용자: 탭마다 투자의견 상자는 필요 없음)
     function renderPriceTop() {
       const el = document.getElementById('priceTop');
       if (!el || !VIEW.P) return;
-      const { g, src } = gradeOf('1');
       // 다음 점도표 FOMC 결정일(캘린더 일정)
       const t = todayKey(), sep = calEventsBetween(t, DashCore.addDays(t, 200), true)
         .filter(e => /^FOMC/.test(e.t || '') && /점도표/.test(e.t) && (e.end || e.d) >= t).sort((x, y) => ((x.end || x.d) < (y.end || y.d) ? -1 : 1))[0];
-      el.innerHTML = PriceView.render(VIEW.P, g?.why ? g : null, src, VIEW.priceFail, sep ? (sep.end || sep.d) : null, t);
-      renderOpTop(); renderMenu(); renderHead();
+      el.innerHTML = PriceView.render(VIEW.P, VIEW.priceFail, sep ? (sep.end || sep.d) : null, t);
+      safe('투자의견', renderOpTop); safe('메뉴', renderMenu); safe('머리', renderHead);
     }
     // 3층 원래 차트: 한 번에 하나씩 펼치는 탭
     document.getElementById('priceTabs')?.addEventListener('click', e => {
@@ -3534,15 +3520,14 @@
     }
 
     // ── 5. 채널 6곳 (Supabase yt_runs, yt_videos. 예약 작업이 정리할 때마다 씀) ──
-    const CH_INFO = {
-      '효친클럽': ['텔레그램, 가장 중요', '대표 의견과 질문, 공지, 모닝효와 나잇효 요약. 글에 걸린 유튜브 라이브는 자막 전체로 자세히. 네이버 프리미엄 링크는 제목과 미리보기만'],
-      '삼프로TV': ['아침 방송만', '[글로벌 인터뷰], [뉴스3], [마켓 인사이드]까지'],
-      '체슬리TV': ['모닝브리프와 보고서 토론', '다룬 증권사 보고서마다 증권사, 연구원, 핵심 주장과 숫자, 출연자들의 동의와 반박'],
-      '깨비증권 마블TV': ['KB증권', ''],
+    const CH_INFO = { // 무엇을 읽나: 채널 정리 예약 지시문의 '채널' 목록과 같게(12/6 맞춤)
+      '효친클럽': ['텔레그램과 이효석아카데미, 가장 중요', '텔레그램 방의 운영진 글과 댓글, 이효석아카데미 유튜브 새 영상 전부(모닝효, 나잇효, 속보효, 풀영상, 인터뷰)를 자막 전체로. 네이버 프리미엄 링크는 제목과 미리보기만'],
+      '삼프로TV': ['마켓 인사이드만', '아침 [마켓 인사이드]만. 클립이 없으면 오전 방송 전체보기에서 그 부분만'],
+      '체슬리TV': ['영상 전부', '[모닝브리프]는 자막 전체. 다룬 증권사 보고서마다 증권사, 연구원, 핵심 주장과 숫자, 출연자들의 동의와 반박'],
+      '깨비증권 마블TV': ['KB증권, 영상 전부', '새 영상 전부를 자막 전체로'],
       '한국경제TV': ['당잠사, 윤지호만', '당잠사 새벽 라이브 다시보기와 윤지호 출연 방송만'],
-      '메리츠증권': ['리서치', '연구원 전망과 산업 분석만'],
+      '메리츠증권': ['영상 전부', '새 영상 전부를 자막 전체로. 2분 이하 티저와 광고만 뺀다'],
     };
-    const stanceTone = s => (s === '긍정' ? 'up' : s === '부정' ? 'dn' : '');
 
     async function loadChannels() {
       try {
@@ -3566,15 +3551,21 @@
       VIEW.chLoaded = true;
       renderChannels(); renderChTop(); renderMenu(); renderHead();
     }
+    // 요약 글: 첫 줄은 머리, 나머지 줄은 한 줄씩 띄운 목록. '권고:', '결론:'처럼 앞말이 있으면 그 말만 굵게(12/6 사용자: 긴 요약은 줄바꿈해서 읽기 쉽게)
+    function sumHtml(t) {
+      const L = String(t).split(/\n+/).map(x => x.trim()).filter(Boolean);
+      const one = x => { const m = x.replace(/^[-•]\s*/, '').match(/^([^:：]{1,8})[:：]\s*(.+)$/); return m ? `<b>${esc(m[1])}</b> ${esc(m[2])}` : esc(x.replace(/^[-•]\s*/, '')); };
+      const lead = L[0] && !/^[-•]/.test(L[0]) ? `<div class="d-sl">${esc(L.shift())}</div>` : '';
+      return `<div class="d-sum">${lead}${L.length ? `<ul>${L.map(x => `<li>${one(x)}</li>`).join('')}</ul>` : ''}</div>`;
+    }
     function itemHtml(v, c) {
-      const st = (v.stocks || []).map(s => `<span class="d-stk ${stanceTone(s.stance)}" title="${escAttr(s.reason || '')}">${esc(s.name)}</span>`).join(' ');
       const reps = c === '체슬리TV' ? (v.reports || []).map(r => `<div class="rep"><b>${esc([r.broker, r.analyst].filter(Boolean).join(' '))}</b> ${esc(r.title || '')}` +
         `${r.claim ? `<br>${esc(r.claim)}` : ''}${r.panel ? `<br><span class="t3">출연자: ${esc(r.panel)}</span>` : ''}</div>`).join('') : '';
       return `<div class="d-it"><div class="meta">${v.uploaded_at ? hm(v.uploaded_at) : ''}${v.kind === 'post' ? ', 텔레그램 글' : ''}${v.guests ? ', ' + esc(v.guests) : ''}</div>` +
         `<div>${v.url ? `<a href="${escAttr(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}</div>` +
-        (v.summary ? `<div>${esc(v.summary)}</div>` : '') +
+        (v.summary ? sumHtml(v.summary) : '') +
         (v.direction || v.mood ? `<div class="meta">방향 ${esc(v.direction || '–')}, 분위기 ${esc(v.mood || '–')}</div>` : '') +
-        (st ? `<div class="d-stocks" style="margin-top:4px">${st}</div>` : '') + reps + '</div>';
+        reps + '</div>';
     }
     function renderChannels() {
       const st = document.getElementById('chStatus'), fl = document.getElementById('chFlow'), cards = document.getElementById('chCards');
@@ -3614,9 +3605,8 @@
       const S = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, VIEW.ch.stocks) : null;
       const kp = VIEW.kospi ? DashCore.lastPts(VIEW.kospi.dates, VIEW.kospi.series?.KOSPI || [], 30) : null;
       VIEW.CHM = ChCore.build({ today: todayKey(), videos: VIEW.chVideos, toneVideos: VIEW.chTone || VIEW.chVideos, shiftView: S, kospi: kp, weekly: VIEW.gcData });
-      const { g, src } = gradeOf('5');
       const hyo = VIEW.chVideos.filter(v => v.channel === '효친클럽' && Date.parse(v.uploaded_at) >= Date.now() - 48 * 3600e3).slice(0, 8);
-      el.innerHTML = ChView.render(VIEW.CHM, g?.why ? g : null, { src, hyoItems: hyo, moods: VIEW.ch.moods });
+      el.innerHTML = ChView.render(VIEW.CHM, { hyoItems: hyo, moods: VIEW.ch.moods });
     }
     // ── 투자의견 (Supabase market_opinions. 예약 '주식채널 요약'이 정리 직후 씀) ──
     async function loadOpinions() {
@@ -3706,7 +3696,7 @@
       const W = K.weekly, kd = VIEW.kospi?.dates, kv = VIEW.kospi?.series?.KOSPI;
       const M = {
         day: K.day, prevDay: K.prevDay, slot: D ? `${hm(D.written_at).split(' ')[1]} 작성` : '', say: OpCore.sayParts(D),
-        conds: OpCore.conds(b, lastWeekly?.body?.view?.scenarios), check: OpCore.check(b),
+        conds: OpCore.conds(b, lastWeekly?.body?.view?.scenarios),
         graded: K.graded, cards, overview: OpCore.overview(cards),
         figs: {
           1: OpCore.figPrice(VIEW.P?.chain),
@@ -3940,7 +3930,7 @@
         '1층 내 관심섹터': 'stock.sectors[].word, stock.sectors[].one',
         '1층 내 관심종목(신호, 소식, 목표가)': 'stock.stocks',
         '1층 새 후보': 'stock.candidates',
-        '2층 섹터 상세(판단, 늘릴 때와 줄일 때, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
+        '2층 섹터 상세(판단, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
         '2층 지난 관심': 'stock.removed',
         '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',
         '3층 좋은 종목 리포트(원문 요약은 접힌 칸)': 'stock.reportPicks, db:research_reports(nid로 요약)',
@@ -3949,10 +3939,10 @@
       },
       '5 채널 6곳': {
         '1층 판정과 어느 쪽인가(30일 칸)': 'channels.top.head, channels.top.chip, channels.top.toneDays, channels.top.toneFlow30d, channels.top.sideLine',
-        '1층 무엇이 바뀐다고 하나': 'channels.top.shiftsMulti, channels.top.shiftsSingle, channels.top.shiftLine, channels.shifts',
+        '화면 밖 재료: 무엇이 바뀐다고 하나(12/6 화면에서 뺌)': 'channels.top.shiftsMulti, channels.top.shiftsSingle, channels.top.shiftLine, channels.shifts',
         '2층 효친클럽 대표 의견 48시간': 'db:yt_videos(효친클럽 48시간)',
         '2층 채널마다 왜 그렇게 봤나': 'channels.top.toneFlow30d, channels.moods',
-        '2층 어디서 갈리나': 'channels.top.splits',
+        '화면 밖 재료: 어디서 갈리나(12/6 화면에서 뺌)': 'channels.top.splits',
         '3층 마지막 정리와 공통 흐름': 'channels.latestRun, channels.gaps',
         '3층 채널별 최근 영상과 글': 'db:yt_videos',
       },

@@ -1,6 +1,6 @@
 // 2 경기와 밸류 탭 그리기 (시안 15판, docs/구성안/2026-12-04_경기밸류_시안.html)
 // 계산은 cycle-core.js(CycleCore.build 결과 C), 틀은 frame.js. 1층 판정 → 2층 근거 카드 셋. 3층 원래 차트는 index.html에 그대로.
-// g = 주간의견 body.grades["2"] { v, tone, why, so, up, dn } (없으면 자동 문장)
+// 판정 문장은 이 탭 숫자로 쓴 자동 문장(투자의견은 투자의견 탭에만)
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
   const { C: K, sc, path, T, svg, hline, dot, fmt, esc } = F;
@@ -124,9 +124,9 @@
   // 1층: 판정 한 줄 → AI 트래커(사용자 12/5) → 두 사람 나란히(왼쪽 김영익 방향 차트 넷과 코스피는 비싼가, 오른쪽 문남중 급락 조건 점검 9줄)
   // (판단 틀 설명, 1층 뜻, 늘릴 때와 줄일 때, 그래서는 사용자 12/5 지움. meaning.cycle과 rules는 DASH_SNAPSHOT에만 남김)
   // 2층: 적정 코스피 다섯 잣대. 3층 원래 차트는 index.html
-  function render(C, g, gSrc, fail, top = '') {
+  function render(C, fail, top = '') {
     const D = C.direction, Yd = C.yard, wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
-    const head = g?.why || C.verdict?.why || '자료를 불러오는 중입니다';
+    const head = C.verdict?.why || '자료를 불러오는 중입니다';
     const dirs = [D.krLead && dcard('한국 선행지수 순환변동치', D.krLead, 'kr', `${D.krLead.text}. 구성지표에 코스피가 들어 있어 주가 급락이 섞인 몫이 있다`),
       D.exports && dcard('일평균 수출', D.exports, 'ex', D.exports.text),
       D.usLead && dcard('미국 선행지수 (OECD)', D.usLead, 'us', `${D.usLead.text}. 미국이 꺾이면 한국 수출이 뒤따른다`),
@@ -138,7 +138,7 @@
       `<div class="cy-col">${colh('김영익', '빨라지나 느려지나', C.speed, '선행지수가 오르면 비중을 늘리고, 꺾이면 줄인다. 2023년부터')}<div class="cy-d4">${dirs}</div>${price}</div>` +
       `<div class="cy-col cy-mn">${colh('문남중', '확장인가 침체인가', C.phase, '대신증권 2026년 11월 영상의 표 9줄 그대로. 위 다섯 줄은 긴축과 밸류 쪽, 아래 넷은 침체 쪽. 붉은 점선이 경보선')}${crashTable(C.checks, C.phase)}</div></div>`;
     let h = F.hero({
-      head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 투자의견이 쓰면 그 문장으로 바뀜',
+      head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정',
       body,
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;

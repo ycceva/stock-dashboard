@@ -1,6 +1,6 @@
 // 3 수급과 차트 탭 그리기 (시안 4판 확정, docs/구성안/2026-12-04_수급차트_시안.html)
 // 계산은 flow-core.js(FlowCore.build F, FlowCore.detail D)와 chart-core.js(ChartCore.build CH), 틀은 frame.js.
-// 1층: 판정 한 줄(주간의견 grades["3"].why, 없으면 자동 문장) → 수급 바둑판(최근 20거래일 하루치) → 차트 세 칸 → 그래서 네 줄
+// 1층: 판정 한 줄(이 탭 숫자로 쓴 자동 문장) → 수급 바둑판(최근 20거래일 하루치) → 차트 세 칸 → 그래서 네 줄
 // 2층: 코스피 차트(kchart.js)와 차트 분석 표 → 수급 카드(몇 주째, 숏 세력, 해외 ETF, 원화) → 4층 보는 법
 (function (root) {
   const Fr = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -84,9 +84,9 @@
     `<div class="d-cs">${esc(sub)}</div></div>${c ? chip(c[0], c[1]) : ''}</div>${body}${ins ? `<div class="d-ins"><b>해석</b>${esc(ins)}</div>` : ''}</div>`;
 
   // ── 1층 ──
-  function top(F, D, CH, g, src) {
+  function top(F, D, CH) {
     const V = verdict(F, CH);
-    const head = g?.why || V.why;
+    const head = V.why;
     const legend = `<span class="fl-lg"><span><i style="background:#1f8a4c"></i>+ 주가를 받치는 쪽</span><span><i style="background:#b3363b"></i>− 주가를 누르는 쪽</span><span><i style="background:${MUTE}"></i>변화 없음, 휴장</span><span><i style="border:1px dashed #4a5a7a"></i>아직 안 나옴</span></span>`;
     const flow = `<div class="fl-pnl"><div class="fl-qh"><span class="fl-qt up">수급 <small>최근 20거래일, 칸 안은 그날 값</small></span>${legend}</div>` +
       `<div class="fl-rule">모든 줄이 같은 규칙이다. 외국인과 ETF는 들어온 돈이 +, 공매도와 대차는 갚은 금액이 +(새로 쌓이면 −)</div>${grid(D.grid)}</div>`;
@@ -96,7 +96,7 @@
     const so = `<div class="fl-so"><div class="sh">그래서</div><p><b>돈</b><span>${esc(D.money)}</span></p><p><b>걸리는 점</b><span>${esc(D.risk)}</span></p>` +
       (CH ? `<p><b>가격</b><span>${esc(CH.price)} ${F.state === 'in' || F.state === 'turn' ? (CH.trend.order === 'up' && CH.trend.above20 ? '돈과 가격 추세가 같은 쪽이다.' : '돈은 먼저 왔고, 가격 추세는 아직 안 따라왔다.') : CH.trend.order === 'up' && CH.trend.above20 ? '가격은 위인데 돈은 빠지고 있다.' : '돈도 가격도 아직 약하다.'}</span></p>` +
         `<p><b>볼 것</b><span>${esc(CH.watch)}</span></p>` : '') + `</div>`;
-    return { V, html: Fr.hero({ head, headSrc: src || '이 탭 숫자로 쓴 자동 문장, 투자의견이 오면 그 판단으로 바뀐다', body: flow + chart + so }) };
+    return { V, html: Fr.hero({ head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정', body: flow + chart + so }) };
   }
 
   // ── 2층 ──
@@ -160,13 +160,13 @@
       '<li><b>해외 ETF</b>는 EPFR(유료) 대신 EWY 전체와 EEM, IEMG의 한국 몫으로 직접 계산한다(주식 수 변화 × 기준가 × 한국 비중).</li>' +
       '<li><b>공매도와 대차</b>는 주가가 올라 금액만 커진 부분을 뺀 순증이다.</li>' +
       '<li><b>차트 판정</b>(시안에서 정한 기준, 바꿀 수 있음): 추세는 20, 60, 120일선 배열과 종가 위치. 과열은 %b 0.9 이상, RSI 70 이상, 20일선과 +8% 이상 중 하나, 바닥권은 %b 0 이하 또는 RSI 30 이하.</li>' +
-      '<li><b>판정 한 줄</b>은 투자의견의 3번 근거 판단이고, 없으면 이 탭 숫자로 쓴 자동 문장이다. 그래서 네 줄은 숫자로 정해지는 규칙 문장이다.</li></ul></div>';
+      '<li><b>판정 한 줄</b>과 그래서 네 줄은 이 탭 숫자로 정해지는 규칙 문장이다. 모두 합친 판단은 투자의견 탭에 있다.</li></ul></div>';
 
     return Fr.sec('2층 근거: 수급') + `<div class="fl-two">${foreign}${shorts}</div>${etf}<div class="fl-two">${fx}${guide}</div>`;
   }
 
-  function render(F, D, CH, g, src) {
-    const t = top(F, D, CH, g, src);
+  function render(F, D, CH) {
+    const t = top(F, D, CH);
     return t.html + chartCard(CH) + flowCards(D);
   }
 
