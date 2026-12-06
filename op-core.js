@@ -54,10 +54,6 @@
     const f = ifs(fallbackScenarios).map(x => ({ tone: x.tone, label: x.act, t: x.cond }));
     return f.length ? { src: 'weekly', items: f } : null;
   }
-  const check = body => {
-    const c = arr(body?.check).filter(x => x && x.k).slice(0, 8).map(x => ({ k: x.k, v: x.v || '', miss: !!x.miss }));
-    return c.length ? { items: c, note: body.check_note || (c.some(x => x.miss) ? '' : '빠진 자료 없음') } : null;
-  };
 
   // ── 6개 탭 종합 ──
   // 카드 6장: 판정(v, tone), 한 줄(why), 어제와 비교. 판정이 바뀐 카드가 앞
@@ -208,7 +204,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, check, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
     splitChange, issues, sched, picks, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;

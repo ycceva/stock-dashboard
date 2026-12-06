@@ -1,6 +1,6 @@
 // 1 물가와 금리 탭 그리기 (시안 docs/구성안/2026-12-03_물가금리_시안.html)
 // 계산은 price-core.js(PriceCore.build 결과 P), 틀은 frame.js. 1층 판정과 사슬 → 2층 근거 카드 일곱. 3층 원래 차트는 index.html.
-// g = 주간의견 body.grades["1"] { v, tone, why, so } (없으면 자동 문장), nextSep = 다음 점도표 FOMC 결정일(캘린더)
+// 판정 문장은 이 탭 숫자로 쓴 자동 문장(투자의견은 투자의견 탭에만), nextSep = 다음 점도표 FOMC 결정일(캘린더)
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
   const { C: K, sc, path, T, svg, hline, dot, esc } = F;
@@ -178,9 +178,9 @@
   const tn = (v, good) => (v == null ? '' : v * good > 0 ? 'up' : v * good < 0 ? 'dn' : '');
 
   // ── 쪽 전체 ──
-  function render(P, g, gSrc, fail, nextSep, today) {
+  function render(P, fail, nextSep, today) {
     const wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
-    const V = P.verdict, head = g?.why || V?.why || '자료를 불러오는 중입니다';
+    const V = P.verdict, head = V?.why || '자료를 불러오는 중입니다';
     const fed = P.fed, m = P.mkt, I = P.infl;
     const sepLine = fed?.peak != null && m ? `<div class="pr-cs">${nextSep ? `${md(nextSep)} 점도표` : '다음 점도표'}가 ${f1(fed.peak)}%를 지키면 시장 기대가 내려올 여지, 올라오면 부담 확인</div>` : '';
     const body = chain(P) +
@@ -188,8 +188,8 @@
         `<div class="f-mini" style="margin-top:6px">③ 시장 기대 정점은 어떻게 움직였나</div>${peakBars(P)}${sepLine}` : wait) +
       `</div><div class="pr-pn">${P.triggers.length ? triggers(P) : wait}</div></div>`;
     let h = F.hero({
-      head, headSrc: g?.why ? gSrc : '자동 문장: 숫자 규칙으로 씀. 투자의견이 쓰면 그 문장으로 바뀜',
-      body, so: g?.so || '',
+      head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정',
+      body,
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;
     h += F.sec('2층 근거', '사슬 여섯 고리를 하나씩');

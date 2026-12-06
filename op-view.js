@@ -23,15 +23,13 @@
     const back = b.back?.days ? `<span class="op8-tag">복귀 의견, ${esc(String(b.back.days))}일 만</span>` : '';
     const same = M.prevDay?.stance && r.stance ? (M.prevDay.stance === r.stance ? '어제와 같음' : `어제 ${M.prevDay.stance}에서 바뀜`) : '';
     const say = M.say.map(p => `<p class="op8-say">${esc(p)}</p>`).join('');
-    const C = M.conds, K = M.check;
-    const side = (C ? `<div class="op8-box"><h3>판단이 바뀌는 조건${C.src === 'weekly' ? ' <small>주간의견 기준</small>' : ''}</h3><ul class="op8-cond">` +
-      C.items.map(x => `<li>${pill(x.label, x.tone === 'up' ? 'up' : 'dn')}<span>${esc(x.t)}</span></li>`).join('') + `</ul></div>` : '') +
-      (K ? `<div class="op8-box"><h3>자료 점검</h3><div class="op8-chk">` + K.items.map(x => `<span${x.miss ? ' class="dn"' : ''}>${esc(x.k)}</span><span${x.miss ? ' class="dn"' : ''}>${esc(x.v)}</span>`).join('') +
-        `</div>${K.note ? `<div class="op8-ok">${esc(K.note)}</div>` : ''}</div>` : '');
-    return `<section class="op8-hero${side ? '' : ' op8-one'}"><div>` +
+    // 한 열: 의견 → 판단이 바뀌는 조건. 자료 점검(check)은 저장만 하고 화면엔 안 보인다(12/6 사용자: 정기 피드백 때 품질 검사로 확인)
+    const C = M.conds;
+    const conds = C ? `<div class="op8-box"><h3>판단이 바뀌는 조건${C.src === 'weekly' ? ' <small>주간의견 기준</small>' : ''}</h3><ul class="op8-cond">` +
+      C.items.map(x => `<li>${pill(x.label, x.tone === 'up' ? 'up' : 'dn')}<span>${esc(x.t)}</span></li>`).join('') + `</ul></div>` : '';
+    return `<section class="op8-hero op8-one"><div>` +
       `<div class="op8-htop">${pill(r.stance || '의견', r.tone)}${back}<span class="op8-when">오늘 의견, ${esc(dayL(r.for_date))} ${esc(M.slot || '')}${same ? `, ${esc(same)}` : ''}</span></div>` +
-      old + say + `</div>` +
-      (side ? `<div class="op8-side">${side}</div>` : '') + `</section>`;
+      old + say + conds + `</div></section>`;
   }
 
   // ── 6개 탭 종합: 3열 2줄 작은 칸. 칸마다 같은 모양의 줄(항목, 색 판정, 옅은 보조 숫자)로 딱 보면 파악되게(12/6 사용자: 물가와 금리 칸처럼) ──
