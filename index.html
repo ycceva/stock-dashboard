@@ -940,6 +940,7 @@
     .cl6-ev { display: grid; grid-template-columns: 62px 1fr; gap: 2px 10px; padding: 9px 0; border-top: 1px solid var(--line); }
     .cl6-ev .d { font-size: 13px; font-weight: 800; color: var(--tx2); font-variant-numeric: tabular-nums; }
     .cl6-ev .n { font-size: 14px; font-weight: 700; } .cl6-ev .n small { font-size: 12px; color: var(--tx3); font-weight: 600; margin-left: 4px; }
+    .cl6-ev .pl-box { grid-column: 2; margin-top: 2px; } .cl6-ev .pl-row { font-size: 12.5px; }
     .cl6-ev .w { grid-column: 2; font-size: 13px; color: var(--tx2); line-height: 1.5; } .cl6-ev.past { opacity: .4; }
     .cl6-col .prep { margin-top: auto; padding-top: 12px; }
     .cl6-col .prep div { background: #1f1a0b; border: 1px solid #5c4a14; border-radius: 10px; padding: 10px 13px; font-size: 14px; line-height: 1.55; }
@@ -978,8 +979,6 @@
     .op8-old { margin: 0 0 12px; font-size: 13px; color: #fcd34d; background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 6px 12px; }
     .op8-say { font-size: 18px; font-weight: 600; line-height: 1.75; letter-spacing: -.3px; margin: 0; }
     .op8-say + .op8-say { margin-top: 10px; }
-    .op8-act { margin-top: 16px; background: rgba(242,201,76,.07); border-left: 3px solid var(--op-gold); border-radius: 0 10px 10px 0; padding: 10px 14px; font-size: 14.5px; line-height: 1.6; }
-    .op8-act b { color: var(--op-gold); margin-right: 8px; }
     .op8-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
     .op8-box { background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
     .op8-box h3 { font-size: 13px; color: var(--tx3); font-weight: 700; margin: 0 0 8px; } .op8-box h3 small { font-weight: 600; margin-left: 6px; }
@@ -988,65 +987,59 @@
     .op8-chk { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 13px; color: var(--tx2); }
     .op8-chk span:nth-child(2n) { color: var(--tx3); text-align: right; }
     .op8-ok { margin-top: 8px; font-size: 13px; color: #6ee7a0; font-weight: 700; }
-    .op8-ov { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-    .op8-ovcol { background: var(--op-card); border: 1px solid var(--line); border-top: 3px solid var(--tx3); border-radius: 14px; padding: 14px 16px; }
-    .op8-ovcol.up { border-top-color: #22c55e; } .op8-ovcol.mid { border-top-color: #fbb315; } .op8-ovcol.dn { border-top-color: #ef5350; }
-    .op8-ovh { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 10px; }
-    .op8-ovh b { margin-left: auto; font-size: 24px; font-weight: 800; line-height: 1; }
-    .op8-ovc { display: inline-block; font-size: 13px; background: var(--op-tile); border-radius: 8px; padding: 3px 10px; margin: 0 6px 6px 0; cursor: pointer; }
-    .op8-ovn { font-size: 13px; color: var(--tx3); }
-    .op8-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .op8-card { display: flex; flex-direction: column; color: inherit; text-decoration: none; background: var(--op-card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; cursor: pointer; min-width: 0; }
+    .op8-tally { display: inline-flex; gap: 14px; margin-left: 12px; font-size: 13.5px; font-weight: 700; } .op8-tally span { display: inline-flex; align-items: center; gap: 6px; } .op8-tally b { font-size: 16px; }
+    .op8-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .op8-card { display: flex; flex-direction: column; gap: 8px; color: inherit; text-decoration: none; background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 13px 15px; cursor: pointer; min-width: 0; }
     .op8-card:hover { border-color: var(--line2); background: #132036; }
-    .op8-ch { display: flex; align-items: center; gap: 9px; } .op8-ch b { font-size: 16px; font-weight: 800; }
-    .op8-no { width: 24px; height: 24px; border-radius: 7px; background: #1c2a47; color: #8fb6ff; font-size: 13px; font-weight: 800; display: grid; place-items: center; flex: 0 0 24px; }
-    .op8-chg { margin-left: auto; font-size: 12.5px; font-weight: 700; padding: 2px 10px; border-radius: 99px; background: #132544; color: #8fb6ff; white-space: nowrap; }
-    .op8-same { margin-left: auto; font-size: 12.5px; color: var(--tx3); white-space: nowrap; }
-    .op8-verdict { display: flex; align-items: center; gap: 9px; font-size: 22px; font-weight: 800; margin: 12px 0 14px; letter-spacing: -.3px; }
-    .op8-verdict span { font-size: 13px; font-weight: 600; color: var(--tx3); }
-    .op8-fig { background: var(--op-tile); border-radius: 12px; padding: 14px 16px; min-height: 190px; }
-    .op8-nofig { color: var(--tx3); font-size: 13px; text-align: center; padding-top: 70px; }
-    .op8-why { font-size: 14px; color: var(--tx2); margin: 14px 0 0; flex: 1; line-height: 1.6; }
-    .op8-go { margin-top: 12px; font-size: 13px; font-weight: 700; color: #8fb6ff; }
-    .op8-list { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
-    .op8-list li { display: flex; align-items: center; gap: 10px; padding: 5px 0; } .op8-list li + li { border-top: 1px solid #1f2c47; }
-    .op8-lk { flex: 0 0 64px; color: var(--tx3); font-weight: 600; } .op8-lv { flex: 1; min-width: 0; }
+    .op8-ch { display: flex; align-items: center; gap: 8px; min-width: 0; } .op8-ch b { font-size: 15px; font-weight: 800; white-space: nowrap; } .op8-ch .op8-pill { margin-left: auto; font-size: 13px; }
+    .op8-no { width: 22px; height: 22px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; font-size: 12.5px; font-weight: 800; display: grid; place-items: center; flex: 0 0 22px; }
+    .op8-pill.n { background: #1c2740; color: var(--tx3); }
+    .op8-chg2 { font-size: 12.5px; color: #8fb6ff; margin-top: -4px; }
+    .op8-fig { background: var(--op-tile); border-radius: 10px; padding: 8px 12px; flex: 1; display: flex; flex-direction: column; }
+    .op8-fig > .op8-ln, .op8-fig > .op8-sgrid { flex: 1; justify-content: space-around; }
+    .op8-nofig { color: var(--tx3); font-size: 13px; text-align: center; padding: 22px 0; }
+    .op8 b.up, .op8-ydg em.up { color: #4ade80; } .op8 b.dn, .op8-ydg em.dn { color: #f87171; } .op8 b.mid, .op8-ydg em.mid { color: #fbbf24; }
+    .op8-dot.gold { background: var(--op-gold); } .op8-dot.n { background: #3a4a6a; }
+    .op8-ln { display: flex; flex-direction: column; font-size: 13px; }
+    .op8-ln div { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 5px 0; } .op8-ln div + div { border-top: 1px solid #1a2640; }
+    .op8-ln .k { color: var(--tx3); white-space: nowrap; flex: 0 0 auto; min-width: 84px; }
+    .op8-ln b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+    .op8-ln small { margin-left: auto; padding-left: 8px; color: var(--tx3); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; text-align: right; }
+    .op8-yd { margin-top: 8px; padding-top: 8px; border-top: 1px solid #1a2640; }
+    .op8-ydh { display: flex; font-size: 12.5px; color: var(--tx2); font-weight: 700; margin-bottom: 6px; } .op8-ydh span { margin-left: auto; color: var(--tx3); font-weight: 400; }
+    .op8-ydg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; text-align: center; }
+    .op8-ydg div { background: #0f1830; border-radius: 7px; padding: 4px 2px; min-width: 0; } .op8-ydg span { display: block; font-size: 11.5px; color: var(--tx3); }
+    .op8-ydg b { display: block; font-size: 13px; } .op8-ydg em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
+    .op8-chips { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .op8-chip { background: #0f1830; border-radius: 8px; padding: 5px 7px; border-left: 3px solid #3a4a6a; min-width: 0; font-size: 12px; }
+    .op8-chip.up { border-left-color: #22c55e; } .op8-chip.mid { border-left-color: #fbb315; } .op8-chip.dn { border-left-color: #ef5350; }
+    .op8-chip span { color: var(--tx3); } .op8-chip b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .op8-chip small { color: var(--tx3); font-size: 11.5px; }
+    .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-mt { margin-top: 10px; } .op8-mt2 { margin-top: 16px !important; }
-    .op8-cap { font-size: 12.5px; color: var(--tx3); margin-bottom: 8px; }
-    .op8-big { display: flex; align-items: baseline; gap: 12px; } .op8-big b { font-size: 34px; font-weight: 900; line-height: 1.1; } .op8-big span { font-size: 13.5px; color: var(--tx2); }
-    .op8-dv { display: grid; gap: 6px; }
-    .op8-dvr { display: grid; grid-template-columns: 60px 1fr 46px; gap: 8px; align-items: center; font-size: 13px; }
-    .op8-dvn { color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .op8-dvt { position: relative; height: 10px; background: #0e1628; border-radius: 5px; }
-    .op8-dvt::after { content: ''; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: #3a4a6a; }
-    .op8-dvt i { position: absolute; top: 0; bottom: 0; border-radius: 5px; } .op8-dvt i.dn { background: #ef5350; } .op8-dvt i.up { background: #22c55e; }
-    .op8-dvr b { text-align: right; font-size: 13px; }
-    .op8-fbars { display: flex; gap: 3px; height: 110px; }
-    .op8-fb { flex: 1; display: flex; flex-direction: column; } .op8-fu, .op8-fd { flex: 1; display: flex; }
-    .op8-fu { align-items: flex-end; border-bottom: 1px solid #3a4a6a; } .op8-fd { align-items: flex-start; }
-    .op8-fu i, .op8-fd i { display: block; width: 100%; border-radius: 2px; min-height: 2px; } .op8-fu i { background: #22c55e; } .op8-fd i { background: #ef5350; }
-    .op8-fx { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--tx3); margin-top: 6px; }
-    .op8-trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .op8-trio div { background: #0f1830; border-radius: 8px; padding: 6px 9px; min-width: 0; }
-    .op8-trio span { display: block; font-size: 12.5px; color: var(--tx3); } .op8-trio b { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+    .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
+    .op8-wrv { margin-top: 16px; border-top: 1px solid #1f2c47; padding-top: 12px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
-    .op8-srow { display: flex; align-items: center; gap: 12px; } .op8-srow .op8-pill { flex: 0 0 82px; text-align: center; }
-    .op8-snames em { font-style: normal; font-size: 13.5px; margin-right: 12px; }
-    .op8-tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    .op8-tbl th { font-size: 12.5px; color: var(--tx3); font-weight: 600; text-align: left; padding: 0 0 6px; }
-    .op8-tbl td { padding: 5px 0; border-top: 1px solid #1f2c47; } .op8-tbl td:first-child { font-weight: 600; width: 26%; }
-    .op8-tbl .op8-pill { font-size: 12.5px; padding: 1px 8px; } .op8-none { font-size: 12.5px; color: #5b6884; }
+    .op8-srow { display: flex; align-items: center; gap: 12px; } .op8-srow .op8-pill { flex: 0 0 70px; text-align: center; } .op8-snames { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .op8-two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
     .op8-issue { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; } .op8-issue + .op8-issue { margin-top: 12px; }
-    .op8-ih { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; } .op8-ih b { font-size: 15.5px; font-weight: 800; line-height: 1.45; }
+    .op8-issue { border-left: 3px solid #3a4a6a; } .op8-issue.is-up { border-left-color: #22c55e; } .op8-issue.is-mid { border-left-color: #fbb315; } .op8-issue.is-dn { border-left-color: #ef5350; } .op8-issue.is-info { border-left-color: #5b8def; }
+    .op8-ih { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .op8-ihd { font-size: 16px; font-weight: 800; line-height: 1.5; margin-bottom: 8px; }
+    .op8-ib p { font-size: 14px; color: var(--tx2); margin: 0; line-height: 1.7; } .op8-ib p + p { margin-top: 4px; }
     .op8-nos { margin-left: auto; font-size: 12.5px; color: #8fb6ff; white-space: nowrap; }
     .op8-issue p, .op8-pick p { font-size: 14px; color: var(--tx2); margin: 0; line-height: 1.65; }
     .op8-src { font-size: 12.5px; color: var(--tx3); margin-top: 8px; }
     .op8-sched { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; }
     .op8-sr { display: grid; grid-template-columns: 64px 1fr; gap: 2px 14px; padding: 13px 0; } .op8-sr + .op8-sr { border-top: 1px solid var(--line); }
-    .op8-sd { grid-row: span 2; font-size: 15px; font-weight: 800; color: var(--tx2); line-height: 1.3; } .op8-sd small { display: block; font-size: 12.5px; font-weight: 600; color: var(--tx3); }
+    .op8-sd { font-size: 15px; font-weight: 800; color: var(--tx2); line-height: 1.3; } .op8-sd small { display: block; font-size: 12.5px; font-weight: 600; color: var(--tx3); }
     .op8-sr.hot .op8-sd, .op8-sr.hot b { color: var(--op-gold); }
-    .op8-sr b { font-size: 14.5px; } .op8-sr > span { font-size: 13.5px; color: var(--tx2); line-height: 1.55; }
+    .op8-sb { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .op8-sr b { font-size: 14.5px; } .op8-sb > span { font-size: 13.5px; color: var(--tx2); line-height: 1.55; }
+    /* 일정의 예상, 좋음, 주의 (투자의견 다가오는 일정, 6번 탭 세 칸 같이 씀) */
+    .pl-box { margin-top: 5px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+    .pl-row { display: flex; gap: 8px; align-items: baseline; line-height: 1.5; } .pl-row span { color: var(--tx2); min-width: 0; }
+    .pl-row i { font-style: normal; flex: 0 0 auto; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 6px; }
+    .pl-exp { background: #1c2740; color: #a9b4c6; } .pl-good { background: #0f2e1d; color: #4ade80; } .pl-bad { background: #3a1416; color: #f87171; }
     .op8-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
     .op8-pick { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; }
     .op8-ph { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .op8-ph b { font-size: 17px; font-weight: 800; }
@@ -1063,7 +1056,7 @@
     .op8-mo { border: 1px dashed var(--line2); border-radius: 14px; padding: 18px 20px; color: var(--tx2); font-size: 14px; line-height: 1.65; }
     .op8-mo b { display: block; color: var(--tx); font-size: 16px; margin-bottom: 6px; }
     @media (max-width: 1100px) { .op8-grid, .op8-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-hero, .op8-two, .op8-wk { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) { .op8-grid, .op8-picks, .op8-ov { grid-template-columns: 1fr; } .op8-hero { padding: 18px; } .op8-say { font-size: 16.5px; } }
+    @media (max-width: 700px) { .op8-grid, .op8-picks { grid-template-columns: 1fr; } .op8-hero { padding: 18px; } .op8-say { font-size: 16.5px; } }
   </style>
 </head>
 <body>
@@ -1355,10 +1348,10 @@
   <script src="stock-view.js?v=20261206op"></script>
   <script src="ch-core.js?v=20261206snap"></script>
   <script src="ch-view.js?v=20261206op"></script>
-  <script src="cal-core.js?v=20261206snap"></script>
-  <script src="cal-view.js?v=20261206op"></script>
-  <script src="op-core.js?v=20261206b"></script>
-  <script src="op-view.js?v=20261206b"></script>
+  <script src="cal-core.js?v=20261206i"></script>
+  <script src="cal-view.js?v=20261206i"></script>
+  <script src="op-core.js?v=20261206i"></script>
+  <script src="op-view.js?v=20261206i"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -2160,7 +2153,7 @@
       if (!el) return;
       const t = todayKey(), R = VIEW.calRec;
       const ev = CAL_DB || calEventsBetween(t, DashCore.addDays(t, 365), true);
-      VIEW.CALM = CalCore.build({ today: t, cal: R ? { asof: R.for_date, ...R.cal } : null, by: R?.cal?.by, events: ev });
+      VIEW.CALM = CalCore.build({ today: t, cal: R ? { asof: R.for_date, ...R.cal } : null, by: R?.cal?.by, events: ev, sched: VIEW.opPick?.day?.row?.body?.sched });
       el.innerHTML = CalView.top(VIEW.CALM);
     }
     document.addEventListener('click', e => {
@@ -2676,8 +2669,9 @@
         let ai = null;
         try { ai = AiTracker.build(inp.ai); } catch (e) { console.error('AI 트래커 계산 실패:', e); }
         VIEW.cycle = { C: CycleCore.build({ ...inp, today: todayKey() }), ai, fail };
-        renderCycle(); renderOpTop(); renderMenu(); renderHead();
-      }).catch(e => { VIEW.cycle = { err: String(e.message || e) }; console.error('경기 탭 계산 실패:', e); renderCycle(); }));
+        // 경기 탭을 먼저 그린다. 다른 칸 그리기가 실패해도 경기 자료를 지우지 않는다
+        safe('경기', renderCycle); safe('투자의견', renderOpTop); safe('메뉴', renderMenu); safe('머리', renderHead);
+      }).catch(e => { VIEW.cycle = { err: String(e.message || e) }; console.error('경기 탭 계산 실패:', e); safe('경기', renderCycle); }));
     }
     function renderCycle() {
       const el = document.getElementById('cycleTop');
@@ -3016,10 +3010,20 @@
     //  공매도 파일이 없거나 못 받아도 나머지로 그린다. 기간 버튼과는 관계없이 한 번만 그린다.
     // ════════════════════════════════════════════════════════
     let flowOnce = null;
+    // 서버가 잠깐 실패하면(첫 호출 지연, 로그인 갱신 중) 3초, 10초 뒤 두 번 더 받는다. 끝내 실패하면 3번 탭과 투자의견 수급 칸에 사유를 보인다
+    const flowWait = ms => new Promise(r => setTimeout(r, ms));
+    async function fetchFlowRetry() {
+      let err;
+      for (const ms of [0, 3000, 10000]) {
+        if (ms) await flowWait(ms);
+        try { return await fetchOnce('kr-flow', 'all', {}); } catch (e) { err = e; console.error('수급 자료 받기 실패, 다시 시도:', e); }
+      }
+      throw err;
+    }
     function loadFlowBox() {
       if (!flowOnce) {
         flowOnce = Promise.all([
-          fetchOnce('kr-flow', 'all', {}),
+          fetchFlowRetry(),
           fetch('data/short.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
           // ECOS가 하루 늦게 올리는 외국인 순매수의 최근 날(네이버 증권 당일 집계, 평일 18:30 수집)
           fetch('data/foreign_today.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
@@ -3029,12 +3033,15 @@
           .catch(e => {
             flowOnce = null;
             VIEW.flowErr = e.message || String(e);
-            console.error('외국인 유동성 로드 실패:', e);
-            document.getElementById('flowTop').innerHTML =
-              `<div class="d-card"><div class="rates-msg" style="height:140px">수급 자료를 불러오지 못했어요 (${esc(e.message || e)})</div></div>`;
+            console.error('수급 자료 로드 실패:', e);
+            const el = document.getElementById('flowTop');
+            if (el) el.innerHTML = `<div class="d-card"><div class="rates-msg" style="height:140px">수급 자료를 불러오지 못했어요 (${esc(VIEW.flowErr)})</div></div>`;
+            safe('투자의견', renderOpTop); safe('메뉴', renderMenu);
           });
       }
     }
+    // 한 칸 그리기가 실패해도 다른 칸은 그려지게(실패는 콘솔과 그 칸에만)
+    function safe(name, fn) { try { fn(); } catch (e) { console.error(name + ' 그리기 실패:', e); } }
 
     // ════════════════════════════════════════════════════════
     //  1번 물가와 금리: FRED 물가(월별, 점도표)와 매크로(일별)를 fred-rates에서(price, macro), 한국 기준금리와 CPI는 kr-rates monthly에서 받는다.
@@ -3182,6 +3189,8 @@
       curPage = id;
       document.querySelectorAll('.d-page').forEach(s => s.classList.toggle('on', s.id === 'p-' + id));
       renderMenu(); renderHead();
+      // 수급 자료를 끝내 못 받았으면 3번 탭이나 투자의견 카드를 누를 때 다시 받는다
+      if (id === 'flow' && VIEW.flowErr && !VIEW.F) loadFlowBox();
       try { history.replaceState(null, '', '#' + id); } catch (e) {}
       // 숨어 있던 차트는 폭이 0이라, 보이게 된 뒤 크기를 다시 맞춘다
       requestAnimationFrame(() => window.dispatchEvent(new Event('resize')));
@@ -3343,8 +3352,13 @@
       const fr = F.rows.find(r => r.key === 'FOREIGN'), fmap = Object.fromEntries(fr.dates.map((d, i) => [d, fr.values[i]]));
       try { VIEW.CH = raw.kc ? ChartCore.build(raw.kc, fmap) : null; VIEW.chErrC = raw.kc ? null : '코스피 차트 자료 없음'; }
       catch (e) { console.error('코스피 차트 계산 실패:', e); VIEW.CH = null; VIEW.chErrC = String(e.message || e); }
-      renderFlowPage(true);
-      renderMenu(); renderHead(); renderOpTop(); renderPill();
+      // 3번 탭 그리기가 실패해도 계산 결과(VIEW.F, FD)는 남기고 투자의견과 메뉴는 그린다. 실패하면 3번 탭에 사유를 보인다
+      try { renderFlowPage(true); } catch (e) {
+        console.error('3번 탭 그리기 실패:', e);
+        const el = document.getElementById('flowTop');
+        if (el) el.innerHTML = `<div class="d-card"><div class="rates-msg" style="height:140px">수급 탭을 그리지 못했어요 (${esc(e.message || e)})</div></div>`;
+      }
+      safe('투자의견', renderOpTop); safe('메뉴', renderMenu); safe('머리', renderHead); safe('알림', renderPill);
     }
     function renderFlowPage(force) {
       const F = VIEW.F, el = document.getElementById('flowTop');
@@ -3665,11 +3679,19 @@
     function renderOpinions() {
       const O = VIEW.opv = DashCore.opinionsView(VIEW.ops, todayKey(), VIEW.histDays);
       VIEW.opPick = OpCore.pick(VIEW.ops, todayKey());
-      renderOpTop(); renderHistory(O); renderPriceTop(); renderCycle(); renderFlowPage(); renderChTop();
+      safe('캘린더', renderCalTop); renderOpTop(); renderHistory(O); renderPriceTop(); renderCycle(); renderFlowPage(); renderChTop();
       renderMenu(); renderHead();
     }
     // ★ 투자의견 (계산 op-core.js, 그리기 op-view.js). 의견, 각 탭 계산, 일정, 코스피 중 무엇이 와도 다시 그린다
+    // 어느 칸이 불러도 투자의견 그리기 실패가 부른 쪽으로 번지지 않게, 실패는 투자의견 칸에 사유로 보인다
     function renderOpTop() {
+      try { drawOpTop(); } catch (e) {
+        console.error('투자의견 그리기 실패:', e);
+        const el = document.getElementById('opTop');
+        if (el) el.innerHTML = `<div class="op8-empty">투자의견 그리기 실패 (${esc(String(e.message || e))})</div>`;
+      }
+    }
+    function drawOpTop() {
       const el = document.getElementById('opTop');
       if (!el || !VIEW.opsLoaded) return;
       if (VIEW.opsErr && !VIEW.ops.length) { el.innerHTML = `<div class="op8-empty">의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})</div>`; return; }
@@ -3680,7 +3702,7 @@
       // 판단이 바뀌는 조건이 오늘 의견에 없으면(옛 형식) 가장 최근 주간의견의 시나리오
       const lastWeekly = VIEW.ops.filter(r => r.kind === 'weekly' && r.body?.view?.scenarios).sort((x, y) => y.for_date.localeCompare(x.for_date))[0];
       const C = VIEW.cycle?.C, FD = VIEW.FD, CHM = VIEW.CHM;
-      const cards = OpCore.cards(K.graded, K.prevGraded);
+      const cards = OpCore.cards(K.graded, K.prevGraded), S = OpCore.sched(b, VIEW.CALM?.cells, up, t, isBig);
       const W = K.weekly, kd = VIEW.kospi?.dates, kv = VIEW.kospi?.series?.KOSPI;
       const M = {
         day: K.day, prevDay: K.prevDay, slot: D ? `${hm(D.written_at).split(' ')[1]} 작성` : '', say: OpCore.sayParts(D),
@@ -3688,13 +3710,13 @@
         graded: K.graded, cards, overview: OpCore.overview(cards),
         figs: {
           1: OpCore.figPrice(VIEW.P?.chain),
-          2: C ? OpCore.figCycle(C.yard, C.direction) : null,
-          3: FD ? OpCore.figFlow(FD.grid, FD.foreign?.run, VIEW.CH) : null,
+          2: C ? OpCore.figCycle(C.yard, C.direction, calEventsBetween(t, DashCore.addDays(t, 75), true), t) : null,
+          3: FD && VIEW.F ? OpCore.figFlow(VIEW.F.rows, FD.foreign?.run, VIEW.CH) : VIEW.flowErr ? { err: `수급 자료를 불러오지 못했어요 (${VIEW.flowErr}). 3번 탭을 누르면 다시 받습니다` } : null,
           4: SK.M ? OpCore.figSector(SK.M.sectors, SK.M.weekOf ? StockCore.md(SK.M.weekOf) : '') : null,
-          5: CHM ? OpCore.figChannel(CHM.G, ChCore.CHANNELS, ChCore.SHORT, ChCore.SIDE) : null,
-          6: OpCore.figCal(up, t, isBig),
+          5: CHM ? OpCore.figChannel(CHM.G, VIEW.chVideos, ChCore.CHANNELS, ChCore.SHORT, ChCore.SIDE, t) : null,
+          6: OpCore.figCal(S.items, t),
         },
-        issues: OpCore.issues(b), sched: OpCore.sched(b, VIEW.CALM?.cells, up, t, isBig), picks: OpCore.picks(b),
+        issues: OpCore.issues(b), sched: S, picks: OpCore.picks(b),
         weekly: OpCore.insight(W), monthly: OpCore.insight(K.monthly),
         kline: W && kd ? OpCore.kospiSpan(kd, kv, DashCore.kst(W.written_at || W.for_date + 'T00:00:00Z').key) : null,
       };
@@ -3947,7 +3969,9 @@
       if (!pts.length) return null;
       const last = pts[pts.length - 1][1];
       const ch = n => (pts.length > n ? r2((last / pts[pts.length - 1 - n][1] - 1) * 100) : null);
-      return { asOf: pts[pts.length - 1][0], close: last, chg1dPct: ch(1), chg5dPct: ch(5), chg20dPct: ch(20) };
+      // 최근 10거래일 [날짜, 종가, 하루 등락 %]: 주간 인사이트가 하루 2% 넘게 움직인 날을 빠뜨리지 않게(12/6)
+      const days = pts.slice(-11).map((p, i, a) => (i ? [p[0], p[1], r2((p[1] / a[i - 1][1] - 1) * 100)] : null)).filter(Boolean);
+      return { asOf: pts[pts.length - 1][0], close: last, chg1dPct: ch(1), chg5dPct: ch(5), chg20dPct: ch(20), days };
     }
     function snapFlow() {
       const F = VIEW.F;

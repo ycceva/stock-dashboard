@@ -7,6 +7,9 @@
   const { esc } = F;
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 
+  // 예상, 좋음, 주의 세 줄(있는 것만). 투자의견 '다가오는 주의할 일정'과 같은 모양(스타일 .pl-*)
+  const plan = x => (x.exp || x.good || x.bad ? `<div class="pl-box">` + [['exp', '예상'], ['good', '좋음'], ['bad', '주의']]
+    .filter(([k]) => x[k]).map(([k, l]) => `<div class="pl-row"><i class="pl-${k}">${l}</i><span>${esc(x[k])}</span></div>`).join('') + `</div>` : '');
   function top(M) {
     const src = M.asof ? `${md(M.asof)} ${M.by || '주간의견이 쓴 판단'}` + (M.stale ? `. ${M.age}일 지난 글이라 새 주간의견을 기다리는 중` : '') : '';
     const hero = `<div class="cl6-hero"><div class="k1">앞으로의 고비</div>` +
@@ -16,7 +19,7 @@
     return hero + `<div class="cl6-three">` + M.cells.map(c => `<div class="cl6-col">` +
       `<div class="when"><b>${esc(c.when)}</b>${esc(c.month)}</div><div class="one">${esc(c.one)}</div>` +
       c.items.map(x => `<div class="cl6-ev${x.past ? ' past' : ''}"><span class="d">${esc(x.d)}</span>` +
-        `<span class="n">${esc(x.t)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span><span class="w">${esc(x.w || '')}</span></div>`).join('') +
+        `<span class="n">${esc(x.t)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span><span class="w">${esc(x.w || '')}</span>${plan(x)}</div>`).join('') +
       (c.prep ? `<div class="prep"><div><b>준비</b>${esc(c.prep)}</div></div>` : '') + `</div>`).join('') + `</div>`;
   }
 

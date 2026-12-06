@@ -41,3 +41,14 @@ test('큰 일정 고르기: 전략 회의 FOMC와 경기 지표는 금색 아님
   assert.equal(S.cells.length, CC.build({ today: '2026-12-05', cal, events: [] }).cells.length);
   if (S.cells.length) { assert.ok('one' in S.cells[0]); assert.ok(Array.isArray(S.cells[0].items)); }
 });
+
+test('세 칸 일정에 예상, 좋음, 주의가 없으면 오늘 의견 sched에서 같은 날, 같은 이름의 것을 빌린다', () => {
+  const items = [{ d: '12/10 밤', end: '2026-12-10', t: '美 CPI', w: '왜' }, { d: '12/10 새벽', end: '2026-12-10', t: 'FOMC 점도표', exp: '동결', good: '인하 2회' }, { d: '12/18', end: '2026-12-18', t: '일본은행' }];
+  const sched = [{ d: '2026-12-10', t: 'CPI', exp: '근원 0.3%', bad: '0.4% 이상' }, { d: '2026-12-10', t: 'FOMC(점도표)', exp: '다른 값' }, { d: '2026-12-11', t: '일본은행', exp: '날짜 다름' }];
+  const out = CC.withPlan(items, sched);
+  assert.deepEqual([out[0].exp, out[0].bad, out[0].good], ['근원 0.3%', '0.4% 이상', undefined]);
+  assert.equal(out[1].exp, '동결'); // 세 칸에 이미 있으면 그대로
+  assert.equal(out[2].exp, undefined); // 날짜가 다르면 안 빌림
+  const M = CC.build({ today: '2026-12-06', cal: { asof: '2026-12-06', cells: [{ ym: '2026-12', items }] }, events: [], sched });
+  assert.equal(M.cells[0].items[0].exp, '근원 0.3%');
+});

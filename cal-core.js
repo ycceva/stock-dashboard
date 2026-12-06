@@ -25,6 +25,17 @@
     }).slice(0, 3);
   }
 
+  // 예상, 좋음, 주의(exp, good, bad): 세 칸 기록에 없으면 오늘 의견의 sched에서 같은 날, 같은 이름 일정의 것을 빌린다(12/6)
+  const PL = ['exp', 'good', 'bad'];
+  const words = t => String(t || '').replace(/[美韓中日]/g, ' ').split(/[^0-9A-Za-z가-힣]+/).filter(w => w.length >= 2);
+  function withPlan(items, sched) {
+    const S = (sched || []).filter(s => s && s.d && PL.some(k => s[k]));
+    return items.map(x => {
+      if (PL.some(k => x[k]) || !x.end) return x;
+      const w = words(x.t), s = S.find(s => s.d === x.end && words(s.t).some(a => w.includes(a)));
+      return s ? { ...x, ...Object.fromEntries(PL.filter(k => s[k]).map(k => [k, s[k]])) } : x;
+    });
+  }
   function build(o) {
     const today = o.today, cal = o.cal || null;
     const ev = (o.events || []).filter(e => e && e.d);
@@ -33,7 +44,7 @@
     const next = upcoming.find(big) || null;
     const age = cal?.asof ? Math.round((Date.parse(today) - Date.parse(cal.asof)) / 86400e3) : null;
     return {
-      today, asof: cal?.asof || null, by: o.by || '', head: cal?.head || '', cells: cells(cal, today), next,
+      today, asof: cal?.asof || null, by: o.by || '', head: cal?.head || '', cells: cells(cal, today).map(c => ({ ...c, items: withPlan(c.items, o.sched) })), next,
       stale: age != null && age > 9,  // 주간 인사이트가 한 번 빠지면 알림
       age,
     };
@@ -46,11 +57,11 @@
       .sort((a, b) => a.d.localeCompare(b.d))
       .map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.a ? { approx: true } : {}) }));
     const cellsOut = M.cells.map(c => ({ when: c.when, month: c.month, one: c.one, prep: c.prep || undefined,
-      items: c.items.map(x => ({ d: x.d, t: x.t, ...(x.sub ? { sub: x.sub } : {}), ...(x.w ? { why: x.w } : {}), ...(x.past ? { past: true } : {}) })) }));
+      items: c.items.map(x => ({ d: x.d, t: x.t, ...(x.sub ? { sub: x.sub } : {}), ...(x.w ? { why: x.w } : {}), ...Object.fromEntries(PL.filter(k => x[k]).map(k => [k, x[k]])), ...(x.past ? { past: true } : {}) })) }));
     return { calAsOf: M.asof, by: M.by || undefined, stale: M.stale || undefined, ageDays: M.age, head: M.head, cells: cellsOut, bigNext7m: bigs, rule: '큰 일정은 세 칸에서 왜 중요한지 설명할 종류(FOMC, CPI, 일본은행, 금통위, AI 실적, 만기, 지수 재구성, 펀드 결산 등)' };
   }
 
-  const api = { BIG, cells, build, snapshot, ymDiff };
+  const api = { BIG, cells, build, withPlan, snapshot, ymDiff };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CalCore = api;
 })(this);
