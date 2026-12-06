@@ -1,8 +1,8 @@
 // ★ 투자의견 탭 계산 (2026-12-06 매일 한 번 구조, 시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html,
 //   계획 docs/구성안/2026-12-06_매일한번_재구성_계획.md). 판단 글은 의견(market_opinions)이 쓰고, 여기서는 고르기와 묶기만 한다.
-// 의견 body(투자의견 지시문 v1): say(네 문장 안팎, 줄바꿈 \n), action, conds[{tone,label,if}], check[{k,v,miss}],
+// 의견 body(투자의견 지시문 v2): say(네 문장 안팎, 줄바꿈 \n, 마지막 문장이 할 일. v1의 action은 옛 의견만), conds[{tone,label,if}], check[{k,v,miss}],
 //   grades{1~6:{v,tone,why,chg}}, issues[{tag,tone,head,body,src,nos}], sched[{d,when,t,w}], picks[{kind,name,tone,reason,cond,sources}], back{days,from}
-//   주간(kind weekly, 일요일)과 월간(kind monthly, 1일): title, flow, review[{tone,label,t}], next[{tone,label,t}]
+//   주간(kind weekly, 일요일): title, flow(이번 주 판단까지 한 본문), review[{tone,label,t}]. 월간(kind monthly, 1일): title, flow, review, next[{tone,label,t}]
 // 옛 의견(오늘의견 v6, 주간의견 v7)도 보이게 한다: headline, changes, view.scenarios, review{hit,miss}로 대신 채운다.
 (function (root) {
   const STANCES = ['비중 확대', '분할 매수', '비중 유지', '관망', '경계', '비중 축소'];
@@ -32,8 +32,14 @@
   }
 
   // ── 1층 오늘 의견 ──
-  // 네 문장 글: 의견이 넣은 줄바꿈으로 나눈다(없으면 한 덩어리). 새 형식 전 의견은 headline
-  const sayParts = (row) => String(row?.body?.say || row?.headline || '').split(/\n+/).map(s => s.trim()).filter(Boolean).slice(0, 3);
+  // 한 줄 의견: 의견이 넣은 줄바꿈으로 나눈다(없으면 한 덩어리). 새 형식 전 의견은 headline.
+  // 할 일은 따로 칸을 두지 않고 의견의 마지막 문장으로 둔다(지시문 v2). 옛 의견의 action은 본문 끝에 붙인다
+  const sayParts = (row) => {
+    const s = String(row?.body?.say || row?.headline || '').split(/\n+/).map(x => x.trim()).filter(Boolean).slice(0, 4);
+    const act = String(row?.body?.action || '').trim();
+    if (act && !s.some(x => x.includes(act.slice(0, 20)))) s.push(act);
+    return s;
+  };
   // 판단이 바뀌는 조건: conds, 없으면 시나리오의 강세와 약세(if → do)
   function ifs(scenarios) {
     const sc = arr(scenarios).filter(x => x && x.if && x.do);
@@ -70,30 +76,43 @@
 
   // ── 탭별 그림 재료 (각 탭 계산 결과에서 고른다. 없으면 null) ──
   // 1 물가와 금리: 사슬 여섯 고리(price-core top의 chain)
-  const figPrice = chain => (arr(chain).length ? arr(chain).map(n => ({ k: n.name, v: n.sub ? `${n.big}, ${n.sub}` : n.big, tone: TONE(n.tone) })) : null);
-  // 2 경기와 밸류: 잣대 다섯 개의 '기준대로면 코스피' 대비 지금 몇 %(cycle-core yardsticks) + 선행지수, 수출 방향
-  function figCycle(yard, dir) {
-    const bars = arr(yard?.rows).filter(r => r.gapPct != null).map(r => ({ name: r.name, pct: r.gapPct }));
-    const rows = [dir?.krLead && { k: '선행지수', v: `${dir.krLead.value.toFixed(1)}, ${dir.krLead.chip}`, tone: TONE(dir.krLead.tone) },
-      dir?.exports && { k: '수출', v: `3개월 전년비 ${dir.exports.yoy3m > 0 ? '+' : ''}${dir.exports.yoy3m}%`, tone: TONE(dir.exports.tone) }].filter(Boolean);
-    if (!bars.length && !rows.length) return null;
-    const max = Math.max(10, ...bars.map(b => Math.abs(b.pct)));
-    return { bars, max, rows, chip: yard?.chip || '' };
+  //  카드 6장은 같은 모양의 줄(k 항목, v 색 판정, note 옅은 보조 숫자)로 그린다(12/6 사용자: 물가와 금리 칸처럼)
+  const figPrice = chain => (arr(chain).length ? arr(chain).map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone) })) : null);
+  // 2 경기와 밸류: 방향 넷(몇 월 값인지, 다음 발표일은 캘린더에서) + 잣대마다 잰 적정 코스피(cycle-core yardsticks)
+  //  gapPct는 '지금 코스피가 그 잣대의 적정값보다 몇 % 위(+)나 아래(−)인가'. 지표가 늘었다는 뜻이 아니다(12/6 사용자 지적)
+  const mdOf = d => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');
+  const monOf = d => (d ? `${+d.slice(5, 7)}월` : '');
+  const comma = n => Math.round(n).toLocaleString('en-US');
+  const REL = { krLead: /산업활동동향/, exports: /수출입동향/, usLead: /OECD/ };
+  function figCycle(yard, dir, events, today) {
+    const next = re => { const e = arr(events).filter(x => re.test(x.t || '') && x.d >= (today || '')).sort((a, b) => a.d.localeCompare(b.d))[0]; return e ? `다음 ${mdOf(e.d)}` : ''; };
+    const note = (key, x, daily) => [daily ? `${mdOf(x.asOf)}까지` : `${monOf(x.asOf)}치`, REL[key] ? next(REL[key]) : ''].filter(Boolean).join(', ');
+    const rows = [['krLead', '한국 선행지수'], ['exports', '일평균 수출'], ['usLead', '미국 선행지수'], ['news', '뉴스심리']]
+      .filter(([key]) => dir?.[key]).map(([key, k]) => ({ k, v: dir[key].chip, note: note(key, dir[key], key === 'news'), tone: TONE(dir[key].tone) }));
+    const SHORT = { GDP: 'GDP', M2: 'M2', PBR: 'PBR', PER: 'PER', EXP: '수출' };
+    const yards = arr(yard?.rows).filter(r => r.gapPct != null && r.fair).map(r => {
+      const p = Math.round(r.gapPct);
+      return { k: SHORT[r.key] || r.name, fair: comma(r.fair), gap: p === 0 ? '적정' : `${Math.abs(p)}% ${p > 0 ? '비쌈' : '쌈'}`, tone: Math.abs(r.gapPct) < 3 ? 'mid' : r.gapPct > 0 ? 'dn' : 'up' };
+    });
+    if (!yards.length && !rows.length) return null;
+    return { rows, yards, kospi: yard?.kospi ? comma(yard.kospi) : '', asOf: yard?.asOf ? mdOf(yard.asOf) : '' };
   }
-  // 3 수급과 차트: 외국인 최근 20거래일(flow-core detail grid의 FOREIGN 줄, 조) + 며칠째 + 코스피 추세, 위치, 온도(chart-core)
-  function figFlow(grid, run, ch) {
-    const row = arr(grid?.rows).find(r => r.key === 'FOREIGN');
-    const bars = row ? grid.days.map((d, i) => ({ d, v: typeof row.cells[i] === 'number' ? row.cells[i] : null })) : [];
-    const vals = bars.map(b => Math.abs(b.v || 0));
-    const trio = ch ? [{ k: '추세', v: ch.trend?.name || '', tone: ch.trend?.tone || 'mid' },
-      { k: '20일선', v: ch.trend?.gap20Pct != null ? `${ch.trend.gap20Pct > 0 ? '+' : ''}${ch.trend.gap20Pct.toFixed(1)}%` : '' },
-      { k: '온도', v: ch.temp?.label || '' }].filter(x => x.v) : [];
-    if (!bars.length && !trio.length) return null;
+  // 3 수급과 차트: 외국인, 해외 ETF, 공매도 잔고, 대차 잔고의 이번 주 방향(flow-core rows의 note) + 코스피 차트 추세(chart-core)
+  function figFlow(rows, run, ch) {
+    const by = Object.fromEntries(arr(rows).map(r => [r.key, r]));
     const jo = v => `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}조`;
+    const wk = (r, unit) => (r?.week != null ? `이번 주 ${r.week > 0 ? '+' : r.week < 0 ? '−' : ''}${Math.abs(r.week).toFixed(1)}${unit}` : '');
     // 하루짜리면 그 앞 구간을 같이 적는다(예: 하루 순매도 −0.9조, 그 앞 5일 +6.8조)
-    const runTxt = !run ? '' : run.n === 1 && run.prev ? `하루 순${run.pos ? '매수' : '매도'} ${jo(run.sum)}, 그 앞 ${run.prev.n}일 ${jo(run.prev.sum)}`
-      : `${run.n}일 연속 순${run.pos ? '매수' : '매도'} ${jo(run.sum)}`;
-    return { bars, max: Math.max(0.5, ...vals), run: runTxt, trio };
+    const runTxt = !run ? '' : run.n === 1 && run.prev ? `하루 ${jo(run.sum)}, 그 앞 ${run.prev.n}일 ${jo(run.prev.sum)}` : `${run.n}일 연속 ${jo(run.sum)}`;
+    const ok = k => by[k] && !by[k].missing && by[k].note;
+    const out = [
+      ok('FOREIGN') && { k: '외국인 순매수', v: by.FOREIGN.note.short, tone: by.FOREIGN.note.tone || 'mid', note: runTxt || wk(by.FOREIGN, '조') },
+      ok('FUND') && { k: '해외 ETF', v: by.FUND.note.short, tone: by.FUND.note.tone || 'mid', note: wk(by.FUND, '억$') },
+      ok('BAL') && { k: '공매도 잔고', v: by.BAL.week < 0 ? '줄어듦(숏커버링)' : '늘어남', tone: by.BAL.week < 0 ? 'up' : 'dn', note: wk(by.BAL, '조') },
+      ok('LEND') && { k: '대차 잔고', v: by.LEND.week > 0 ? '늘어남' : '줄어듦', tone: by.LEND.week > 0 ? 'dn' : 'up', note: wk(by.LEND, '조') },
+      ch?.trend?.name && { k: '차트 추세', v: ch.trend.name, tone: ch.trend.tone || 'mid', note: ch.trend.gap20Pct != null ? `20일선 ${ch.trend.gap20Pct > 0 ? '+' : ''}${ch.trend.gap20Pct.toFixed(1)}%` : '' },
+    ].filter(Boolean);
+    return out.length ? { rows: out } : null;
   }
   // 4 종목과 섹터: 관심섹터를 방향별로(stock-core sectors, 주간 기록 sector_weekly)
   const SEC_TONE = { gup: 'up', gdn: 'dn', gmid: 'mid', gau: 'info', gn: 'n' };
@@ -106,21 +125,31 @@
     }
     return groups.length ? { groups, weekOf: weekOf || '' } : null;
   }
-  // 5 채널 6곳: 최근 n일 하루 태도(ch-core toneDays)
-  function figChannel(G, channels, short, side, n = 3) {
+  // 5 채널 6곳: 채널마다 가장 최근 태도와 그 날짜(ch-core toneDays) + 최근 n일 새 영상, 글 수(yt_videos).
+  //  날짜 칸으로 그리면 영상이 없는 날이 '판단 없음'으로 보여 판단을 빠뜨린 것처럼 읽혀서 바꿈(12/6)
+  const kdayOf = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
+  function figChannel(G, videos, channels, short, side, today, n = 3) {
     if (!G?.days?.length) return null;
-    const days = G.days.slice(-n);
-    const rows = arr(channels).map(c => ({ c: short?.[c] || c, cells: days.map(d => { const t = G.grid[c]?.[d]?.tone; return t ? { t, tone: side?.[t] || 'mid' } : null; }) }));
-    return { days, rows };
+    const from = addDays(today, 1 - n);
+    const rows = arr(channels).map(c => {
+      let last = null;
+      for (const d of G.days) if (G.grid[c]?.[d]) last = { d, ...G.grid[c][d] };
+      const mine = arr(videos).filter(v => v.channel === c && v.uploaded_at).map(v => kdayOf(v.uploaded_at));
+      const recent = mine.filter(d => d >= from && d <= today).length;
+      const lastUp = mine.length ? mine.reduce((a, b) => (b > a ? b : a)) : null;
+      return { c: short?.[c] || c, tone: last ? { t: last.tone, tone: side?.[last.tone] || 'mid' } : null, toneDay: last?.d || null, title: last?.title || '', recent, lastUp };
+    });
+    return { n, rows };
   }
-  // 6 경제 일정: 가장 가까운 큰 일정의 D-n과 14일 안 일정 네 개(오늘부터, 큰 일정 우선 표시)
-  function figCal(events, today, isBig) {
-    const ev = arr(events).filter(e => (e.end || e.d) >= today).sort((a, b) => a.d.localeCompare(b.d));
+  // 6 경제 일정: 2주 안 큰 일정을 먼저 넷까지 날짜와 이름만(이유와 예상치는 아래 '다가오는 주의할 일정'과 6번 탭, 12/6 사용자)
+  function figCal(items, today) {
+    const ev = arr(items).filter(e => e && e.d >= today);
     if (!ev.length) return null;
-    const big = ev.find(e => isBig && isBig(e.t)) || ev[0];
-    const day = big.end || big.d;
-    return { dday: Math.max(0, daysBetween(today, day)), big: { d: day, t: big.t },
-      list: ev.filter(e => e !== big).slice(0, 4).map(e => ({ d: e.d, t: e.t, big: !!(isBig && isBig(e.t)) })) };
+    const pickd = [...ev.filter(e => e.big), ...ev.filter(e => !e.big)].slice(0, 4).sort((a, b) => a.d.localeCompare(b.d));
+    return { rows: pickd.map(e => {
+      const n = Math.max(0, daysBetween(today, e.d));
+      return { k: `${mdOf(e.d)} ${n ? 'D-' + n : '오늘'}`, v: e.t, tone: e.big ? 'gold' : '' };
+    }) };
   }
 
   // ── 특이점, 일정, 주목 ──
@@ -140,13 +169,15 @@
     return strs(body?.changes).slice(0, 4).map(s => { const x = splitChange(s); return { tag: x.label || '달라진 점', tone: x.tone, head: x.first, body: x.more, src: '', nos: x.nos.join(', ') }; });
   }
   // 다가오는 일정: 의견의 sched(왜 중요한지 포함), 없으면 6번 탭 세 칸 기록, 그것도 없으면 일정 이름만. 오늘부터 14일 안
+  // 예상치와 판단 기준: exp 시장 예상, good 이렇게 나오면 좋음, bad 이렇게 나오면 주의(의견과 6번 탭 세 칸이 씀, 12/6 추가)
+  const plan = x => Object.fromEntries(['exp', 'good', 'bad'].filter(k => x && typeof x[k] === 'string' && x[k].trim()).map(k => [k, x[k].trim()]));
   function sched(body, cells, events, today, isBig) {
     const end = addDays(today, 14);
     const own = arr(body?.sched).filter(x => x && x.d && x.t && x.d >= today && x.d <= end)
-      .map(x => ({ d: x.d, when: x.when || '', t: x.t, w: x.w || '', big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
+      .map(x => ({ d: x.d, when: x.when || '', t: x.t, w: x.w || '', ...plan(x), big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
     if (own.length) return { src: 'day', items: own.slice(0, 7) };
     const fromCal = arr(cells).flatMap(c => c.items || []).filter(x => x.end && x.end >= today && x.end <= end)
-      .map(x => ({ d: x.end, when: '', t: x.t, w: x.w || '', big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
+      .map(x => ({ d: x.end, when: '', t: x.t, w: x.w || '', ...plan(x), big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
     if (fromCal.length) return { src: 'cal', items: fromCal.slice(0, 7) };
     const ev = arr(events).filter(e => (e.end || e.d) >= today && e.d <= end).sort((a, b) => a.d.localeCompare(b.d))
       .map(e => ({ d: e.d, when: '', t: e.t, w: '', big: isBig ? isBig(e.t) : false }));
@@ -177,7 +208,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, check, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, check, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
     splitChange, issues, sched, picks, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;

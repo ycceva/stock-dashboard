@@ -30,6 +30,8 @@ test('고르기: 오늘 의견, 판정 있는 최근 의견과 그 앞, 인사�
 test('오늘 의견: 줄바꿈으로 나눈 글, 조건(없으면 주간 시나리오), 자료 점검', () => {
   assert.deepEqual(OC.sayParts(rows[2]), ['첫째. 둘째.', '셋째. 넷째.']);
   assert.deepEqual(OC.sayParts(rows[1]), ['옛 형식']);
+  // 옛 의견의 action은 따로 칸 없이 의견 끝 문장으로
+  assert.deepEqual(OC.sayParts({ headline: '판단', body: { action: '비중 유지, 추격 매수는 쉰다.' } }), ['판단', '비중 유지, 추격 매수는 쉰다.']);
   assert.deepEqual(OC.conds(rows[2].body, null), { src: 'day', items: [{ tone: 'dn', label: '매수 중단', t: '5,000 이탈' }] });
   const f = OC.conds(rows[1].body, rows[0].body.view.scenarios);
   assert.equal(f.src, 'weekly'); assert.deepEqual(f.items.map(x => [x.tone, x.label]), [['up', '늘린다'], ['dn', '멈춘다']]);
@@ -53,29 +55,49 @@ test('6개 탭 카드: 바뀐 카드가 앞, 어제와 비교, 세 칸 묶기', 
 });
 
 test('탭별 그림 재료', () => {
-  assert.deepEqual(OC.figPrice([{ name: '물가', big: '재가속', sub: '근원 PCE 3.26%', tone: 'dn' }]), [{ k: '물가', v: '재가속, 근원 PCE 3.26%', tone: 'dn' }]);
+  assert.deepEqual(OC.figPrice([{ name: '물가', big: '재가속', sub: '근원 PCE 3.26%', tone: 'dn' }]), [{ k: '물가', v: '재가속', note: '근원 PCE 3.26%', tone: 'dn' }]);
   assert.equal(OC.figPrice([]), null);
-  const c = OC.figCycle({ rows: [{ name: 'GDP', gapPct: 24 }, { name: 'PER', gapPct: -5 }], chip: '비쌈' },
-    { krLead: { value: 103.7, chip: '꺾임', tone: 'dn' }, exports: { yoy3m: 8, tone: 'mid' } });
-  assert.equal(c.max, 24); assert.deepEqual(c.rows.map(r => r.v), ['103.7, 꺾임', '3개월 전년비 +8%']);
-  const f = OC.figFlow({ days: ['2026-12-03', '2026-12-04'], rows: [{ key: 'FOREIGN', cells: [0.66, 'wait'] }] }, { pos: true, n: 5, sum: 6.8 },
-    { trend: { name: '하락 추세 속 반등', tone: 'dn', gap20Pct: 2.7 }, temp: { label: '중립' } });
-  assert.deepEqual(f.bars.map(b => b.v), [0.66, null]);
-  assert.equal(f.run, '5일 연속 순매수 +6.8조');
-  assert.equal(OC.figFlow({ days: ['d'], rows: [{ key: 'FOREIGN', cells: [-0.93] }] }, { pos: false, n: 1, sum: -0.93, prev: { n: 5, sum: 6.8 } }, null).run, '하루 순매도 −0.9조, 그 앞 5일 +6.8조');
-  assert.deepEqual(f.trio.map(x => x.v), ['하락 추세 속 반등', '+2.7%', '중립']);
+  // 경기: 방향 넷은 판정과 '몇 월치, 다음 발표일'(캘린더), 잣대는 적정 코스피와 비쌈/쌈
+  const ev = [{ d: '2026-12-30', t: '韓 산업활동동향(경기선행지수 순환변동치)' }, { d: '2026-12-10', t: '美 OECD 경기선행지수' }, { d: '2026-11-30', t: '韓 산업활동동향' }];
+  const c = OC.figCycle({ asOf: '2026-12-04', kospi: 5241.5,
+    rows: [{ key: 'GDP', name: '경제 규모', gapPct: 24.2, fair: 4221 }, { key: 'PER', name: '회사 이익', gapPct: -6.4, fair: 5600 }, { key: 'M2', name: '시중 돈', gapPct: 1.2, fair: 5180 }] },
+    { krLead: { asOf: '2026-10-01', chip: '꺾임', tone: 'dn' }, exports: { asOf: '2026-11-01', chip: '강함', tone: 'up' },
+      usLead: { asOf: '2026-10-01', chip: '오름폭 작음', tone: 'mid' }, news: { asOf: '2026-12-04', chip: '꺾임', tone: 'dn' } }, ev, '2026-12-06');
+  assert.deepEqual(c.rows.map(r => [r.k, r.v, r.note]), [['한국 선행지수', '꺾임', '10월치, 다음 12/30'], ['일평균 수출', '강함', '11월치'],
+    ['미국 선행지수', '오름폭 작음', '10월치, 다음 12/10'], ['뉴스심리', '꺾임', '12/4까지']]);
+  assert.deepEqual(c.yards.map(r => [r.k, r.fair, r.gap, r.tone]), [['GDP', '4,221', '24% 비쌈', 'dn'], ['PER', '5,600', '6% 쌈', 'up'], ['M2', '5,180', '1% 비쌈', 'mid']]);
+  assert.equal(c.kospi, '5,242');
+  // 수급: 외국인, 해외 ETF, 공매도 잔고, 대차 잔고, 차트 추세
+  const fr = [{ key: 'FOREIGN', week: 4.68, note: { short: '순매수 커지는 중', tone: 'up' } }, { key: 'FUND', week: -1.2, note: { short: '유출로 돌아섬', tone: 'dn' } },
+    { key: 'BAL', week: -0.3, note: { short: 'x' } }, { key: 'LEND', week: 1.33, note: { short: 'y' } }, { key: 'FX', week: 3, note: { short: 'z' } }];
+  const f = OC.figFlow(fr, { pos: true, n: 5, sum: 6.8 }, { trend: { name: '하락 추세 속 반등', tone: 'mid', gap20Pct: 2.7 } });
+  assert.deepEqual(f.rows.map(r => [r.k, r.v, r.tone, r.note]), [['외국인 순매수', '순매수 커지는 중', 'up', '5일 연속 +6.8조'], ['해외 ETF', '유출로 돌아섬', 'dn', '이번 주 −1.2억$'],
+    ['공매도 잔고', '줄어듦(숏커버링)', 'up', '이번 주 −0.3조'], ['대차 잔고', '늘어남', 'dn', '이번 주 +1.3조'], ['차트 추세', '하락 추세 속 반등', 'mid', '20일선 +2.7%']]);
+  assert.equal(OC.figFlow(fr.slice(0, 1), { pos: false, n: 1, sum: -0.93, prev: { n: 5, sum: 6.8 } }, null).rows[0].note, '하루 −0.9조, 그 앞 5일 +6.8조');
+  assert.equal(OC.figFlow([], null, null), null);
   const s = OC.figSector([{ name: '보안', word: '강해짐', cls: 'gup' }, { name: '전력', word: '강해짐', cls: 'gup' }, { name: 'AI', word: '갈림', cls: 'gmid' }], '11/30');
   assert.deepEqual(s.groups.map(g => [g.word, g.tone, g.names.length]), [['강해짐', 'up', 2], ['갈림', 'mid', 1]]);
-  const ch = OC.figChannel({ days: ['2026-12-03', '2026-12-04', '2026-12-05'], grid: { A: { '2026-12-05': { tone: '신중' } } } }, ['A', 'B'], { A: '에이' }, { '신중': 'dn' });
-  assert.deepEqual(ch.rows[0], { c: '에이', cells: [null, null, { t: '신중', tone: 'dn' }] });
-  const cal = OC.figCal([{ d: '2026-12-09', end: '2026-12-10', t: 'FOMC(점도표)' }, { d: '2026-12-08', t: '옵션만기' }, { d: '2026-12-01', t: '지난 일' }], '2026-12-06', t => /FOMC/.test(t));
-  assert.equal(cal.dday, 4); assert.equal(cal.big.t, 'FOMC(점도표)'); assert.deepEqual(cal.list.map(e => e.t), ['옵션만기']);
+  // 채널: 가장 최근 태도와 그 날짜, 최근 3일 새 영상 수(없으면 마지막 영상 날짜 뒤 '새 영상 없음')
+  const G = { days: ['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'], grid: { A: { '2026-12-04': { tone: '신중', title: '부채' } }, B: {} } };
+  const vids = [{ channel: 'A', uploaded_at: '2026-12-04T08:30:00Z' }, { channel: 'B', uploaded_at: '2026-12-02T23:00:00Z' }, { channel: 'B', uploaded_at: '2026-12-05T15:30:00Z' }];
+  const ch = OC.figChannel(G, vids, ['A', 'B'], { A: '에이' }, { '신중': 'dn' }, '2026-12-06');
+  assert.deepEqual(ch.rows[0], { c: '에이', tone: { t: '신중', tone: 'dn' }, toneDay: '2026-12-04', title: '부채', recent: 1, lastUp: '2026-12-04' });
+  assert.deepEqual([ch.rows[1].tone, ch.rows[1].recent, ch.rows[1].lastUp], [null, 1, '2026-12-06']); // 12/5 15:30Z = 12/6 00:30 KST
+  // 일정: 큰 일정 먼저 넷까지 날짜순, 이유는 의견의 w, 없으면 기본 이유
+  const cal = OC.figCal([{ d: '2026-12-08', t: '옵션만기', big: false }, { d: '2026-12-10', t: 'FOMC(점도표)', big: true, w: '점도표가 내년 인하 횟수를 정함' },
+    { d: '2026-12-10', t: '美 CPI', big: true }, { d: '2026-12-01', t: '지난 일', big: true }], '2026-12-06');
+  // 카드에는 날짜와 이름만(이유와 예상치는 아래 '다가오는 주의할 일정')
+  assert.deepEqual(cal.rows.map(r => [r.k, r.v, r.tone, r.note]), [['12/8 D-2', '옵션만기', '', undefined], ['12/10 D-4', 'FOMC(점도표)', 'gold', undefined], ['12/10 D-4', '美 CPI', 'gold', undefined]]);
+  assert.equal(OC.figCal([], '2026-12-06'), null);
 });
 
 test('특이점, 일정, 주목: 새 형식이 없으면 옛 형식으로', () => {
   assert.deepEqual(OC.issues(rows[1].body).map(x => [x.tag, x.head, x.body, x.tone]), [['반응 엇갈림', '전력기기 급락.', '4주 급등 뒤', 'mid']]);
   assert.equal(OC.issues({ issues: [{ head: 'A', tone: 'weird' }] })[0].tone, 'mid');
   const s1 = OC.sched({ sched: [{ d: '2026-12-10', when: '새벽', t: 'FOMC', w: '왜' }, { d: '2026-12-30', t: '먼 일' }] }, [], [], '2026-12-06', t => /FOMC/.test(t));
+  // 예상, 좋음, 주의는 글이 있는 것만 넘긴다
+  const sp = OC.sched({ sched: [{ d: "2026-12-10", t: "美 CPI", w: '왜', exp: '근원 전월비 0.3%', good: '0.2% 이하', bad: ' ', x: 1 }] }, [], [], '2026-12-06');
+  assert.deepEqual([sp.items[0].exp, sp.items[0].good, "bad" in sp.items[0], "x" in sp.items[0]], ['근원 전월비 0.3%', '0.2% 이하', false, false]);
   assert.equal(s1.src, 'day'); assert.deepEqual(s1.items.map(x => [x.t, x.big]), [['FOMC', true]]);
   const s2 = OC.sched({}, [{ items: [{ end: '2026-12-11', t: '정기변경', w: '패시브' }] }], [], '2026-12-06');
   assert.equal(s2.src, 'cal');
