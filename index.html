@@ -3586,7 +3586,7 @@
         const mood = V?.moods?.[c];
         const items = (V?.byCh?.[c] || []).slice(0, 3);
         const body = items.length ? `<div class="items">${items.map(v => itemHtml(v, c)).join('')}</div>`
-          : L ? '<div class="d-cs" style="margin-top:8px">최근 8일 정리된 영상이나 글 없음</div>'
+          : L ? `<div class="d-cs" style="margin-top:8px">최근 8일 정리된 ${c === '효친클럽' ? '영상이나 글' : '영상'} 없음</div>`
           : '<div class="d-bars"><span style="width:88%"></span><span style="width:64%"></span></div>';
         return `<div class="d-card d-chc"><div class="d-ch" style="margin-bottom:6px"><div class="d-ct" style="font-size:14.5px">${c}${tag ? ` <span class="d-cc t3" style="font-size:12px">${tag}</span>` : ''}</div>` +
           `${mood ? `<span class="vchip sm ${mood.cls}">${esc(mood.text)}</span>` : '<span class="vchip sm ph">방향 대기</span>'}</div>` +
