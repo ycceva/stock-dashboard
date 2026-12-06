@@ -1101,7 +1101,7 @@
       <div class="d-tbr">
         <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
         <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
-        <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받습니다. 채널 요약과 오늘 의견은 앱에서 지금 실행">🔄 전부 다시 돌리기</button>
+        <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받습니다. 채널 정리와 투자의견은 앱의 예약에서 지금 실행">🔄 전부 다시 돌리기</button>
         <span class="save-status" id="runAllStat"></span>
         <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
         <span class="save-status" id="saveStatus">● 로딩 중...</span>
@@ -4231,7 +4231,7 @@
     }
 
     async function runAll(btn) {
-      if (!confirm('자료 다섯 가지를 새로 받습니다(3~5분).\n\n채널 요약과 오늘 의견은 Claude 앱의 예약에서 "지금 실행"을 눌러 주세요.\n둘을 같이 눌러도 오늘 의견이 요약을 기다립니다.\n\n진행할까요?')) return;
+      if (!confirm('자료 다섯 가지를 새로 받습니다(3~5분).\n\n채널 정리와 투자의견은 Claude 앱의 예약에서 "지금 실행"을 눌러 주세요.\n둘을 같이 눌러도 투자의견이 채널 정리를 기다립니다.\n\n진행할까요?')) return;
       const el = document.getElementById('runAllStat');
       btn.disabled = true;
       el.className = 'save-status saving';
@@ -4247,7 +4247,7 @@
           const last = s?.last;
           if (last && last.status === 'completed' && Date.parse(last.created_at) >= t0 - 5 * 60_000) {
             el.textContent = `수집 끝 (${last.conclusion === 'success' ? '성공' : '확인 필요'}) · 사이트 반영 기다리는 중`;
-            setTimeout(async () => { btn.disabled = false; await showCollect(); el.textContent += ' · 새로고침하면 반영 · 앱에서 채널 요약, 오늘 의견 지금 실행'; }, 120_000);
+            setTimeout(async () => { btn.disabled = false; await showCollect(); el.textContent += ' · 새로고침하면 반영 · 앱에서 채널 정리, 투자의견 지금 실행'; }, 120_000);
             return;
           }
           setTimeout(poll, 30_000);
