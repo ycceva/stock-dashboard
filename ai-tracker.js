@@ -1,5 +1,5 @@
 // 2 경기와 밸류 탭 1층 맨 위 'AI 트래커'. 06.ai 트래커 목록의 차트 두 개를 그대로 옮긴다(사용자 12/5):
-//  왼쪽 'Anthropic & OpenAI ARR Forecast 2026–2027'(2025년부터 ARR, 2027년 말까지 예측), 오른쪽 'GPU spot prices'(Nebius B300, H100 7일 평균). 둘 다 로그 눈금
+//  왼쪽 'Anthropic & OpenAI ARR'(2025년부터 ARR, 2026년 말까지 예측, 보통 눈금. 12/7 사용자: 지금 값 차이가 보이게), 오른쪽 'GPU spot prices'(Nebius B300, H100 7일 평균, 로그 눈금)
 // 자료는 data/ai_tracker.json(scanner/scan_ai06.py가 매일 06.ai CSV에서 뽑음). 숫자는 나온 그대로.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -31,22 +31,29 @@
   function render(A) {
     if (!A?.cards?.length) return '';
     const esc = F.esc;
-    // 06.ai 차트 그대로: 2025년부터 2027년 말까지, 로그 눈금, 지금까지는 실선, 그 뒤 예측은 음영 구간에 점선
+    // 매출 차트(12/7 사용자: 로그 눈금에 2027년 예측까지 넣으니 y축이 넓어 지금 94와 51의 차이가 안 보임):
+    // 보통 눈금, 2025년부터 2026년 말 예측까지. 지금 값과 2026년 말 예측은 차트 안에 숫자로. 2027년 말 예측은 범례 글로
     const duo = L => {
-      const W = 720, H = 240, l0 = 46, r0 = W - 10, t0p = 10, b0 = H - 22;
-      const v = L.flatMap(l => [...l.series, ...l.fc]).map(x => x[1]), lg = Math.log10;
-      const t0 = Date.parse('2025-01-01'), t1 = Date.parse('2027-12-31');
-      const lo = lg(Math.min(...v) * 0.9), hi = lg(Math.max(...v) * 1.1);
-      const ticks = [1, 2, 5, 10, 20, 50, 100, 200, 500].filter(y => lg(y) >= lo && lg(y) <= hi);
-      const X = d => F.sc(Date.parse(d), t0, t1, l0, r0), Y = y => F.sc(lg(y), lo, hi, b0, t0p);
+      const W = 720, H = 250, l0 = 46, r0 = W - 70, t0p = 14, b0 = H - 22;
+      const t0 = Date.parse('2025-01-01'), t1 = Date.parse('2026-12-31');
+      const fc26 = l => l.fc.filter(x => Date.parse(x[0]) <= t1);
+      const v = L.flatMap(l => [...l.series, ...fc26(l)]).map(x => x[1]);
+      const step = Math.max(...v) > 160 ? 50 : 25, hi = Math.ceil(Math.max(...v) * 1.08 / step) * step;
+      const X = d => F.sc(Date.parse(d), t0, t1, l0, r0), Y = y => F.sc(y, 0, hi, b0, t0p);
       const xn = X(L.map(l => l.asOf).sort().at(-1));
       let g = `<rect x="${xn.toFixed(1)}" y="${t0p}" width="${(r0 - xn).toFixed(1)}" height="${b0 - t0p}" class="ai-proj"/>` +
         `<text x="${(xn + 6).toFixed(1)}" y="${t0p + 12}" class="ai-w4t">예측</text>`;
-      g += ticks.map(y => `<line x1="${l0}" x2="${r0}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" class="ai-gl"/><text x="${l0 - 6}" y="${(Y(y) + 4).toFixed(1)}" text-anchor="end">$${y}B</text>`).join('');
-      g += ['2025', '2026', '2027'].map(y => `<text x="${(X(y + '-01-01') + 2).toFixed(1)}" y="${H - 6}">${y}</text>`).join('');
-      const line = (s, dash) => `<path d="${F.path(s.map(x => X(x[0])), s.map(x => Y(x[1])))}" fill="none" stroke="currentColor" stroke-width="2.2"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+      for (let y = 0; y <= hi; y += step) g += `<line x1="${l0}" x2="${r0}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" class="ai-gl"/><text x="${l0 - 6}" y="${(Y(y) + 4).toFixed(1)}" text-anchor="end">$${y}B</text>`;
+      g += ['2025-01-01', '2025-07-01', '2026-01-01', '2026-07-01'].map(d => `<text x="${(X(d) + 2).toFixed(1)}" y="${H - 6}">${d.slice(0, 4)}${d.slice(5, 7) === '07' ? '.7' : ''}</text>`).join('');
+      const line = (s, dash) => `<path d="${F.path(s.map(x => X(x[0])), s.map(x => Y(x[1])))}" fill="none" stroke="currentColor" stroke-width="2.4"${dash ? ' stroke-dasharray="5 4"' : ''}/>`;
+      // 숫자 글자가 겹치지 않게: 두 값이 가까우면 아래 것을 내림
+      const lab = pts => { const ps = pts.slice().sort((a, b) => a.y - b.y); for (let i = 1; i < ps.length; i++) if (ps[i].y - ps[i - 1].y < 16) ps[i].y = ps[i - 1].y + 16; return ps; };
+      const now = lab(L.map(l => ({ y: Y(l.series.at(-1)[1]) - 10, t: bn(l.series.at(-1)[1]), c: l.col, x: X(l.series.at(-1)[0]) })));
+      const end = lab(L.map(l => { const f = fc26(l).at(-1); return f ? { y: Y(f[1]) + 4, t: bn(f[1]), c: l.col, x: X(f[0]) + 6 } : null; }).filter(Boolean));
       return `<svg viewBox="0 0 ${W} ${H}" class="f-svg ai-duo">` + g + L.map(l => `<g style="color:${l.col}">` +
-        line(l.series) + line([l.series.at(-1), ...l.fc], true) + F.dot(X(l.series.at(-1)[0]), Y(l.series.at(-1)[1]), 4, l.col) + `</g>`).join('') + `</svg>`;
+        line(l.series) + line([l.series.at(-1), ...fc26(l)], true) + F.dot(X(l.series.at(-1)[0]), Y(l.series.at(-1)[1]), 4.5, l.col) + `</g>`).join('') +
+        now.map(p => `<text x="${(p.x - 8).toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="end" class="ai-val" style="fill:${p.c}">지금 ${p.t}</text>`).join('') +
+        end.map(p => `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" class="ai-val" style="fill:${p.c}">${p.t}</text>`).join('') + `</svg>`;
     };
     // GPU spot prices 그대로: 10/7부터 7일 평균, 로그 눈금, 두 선
     const spotSvg = L => {
@@ -71,7 +78,7 @@
       `<div class="ai-sub t3">${sp.labs.map(l => `<span class="ai-ln" style="background:${l.col}"></span>${esc(l.name)}`).join(' ')} · ${md(sp.asOf)}까지, 로그 눈금</div></div>` : '';
     const big = rev ? `<div class="ai-c ai-wide"><div class="ai-ct">${esc(rev.name)} <small>${esc(rev.unit)}</small></div>` +
       `<div class="ai-legend">${rev.labs.map(l => `<span class="ai-lab"><i style="background:${l.col}"></i><b>${esc(l.name)}</b> <span class="ai-lv">${esc(l.big)}</span> <small class="t3">지금${l.e26 != null ? ` · 2026년 말 ${bn5(l.e26)}` : ''}${l.e27 != null ? ` · 2027년 말 ${bn5(l.e27)}` : ''}</small></span>`).join('')}</div>` +
-      `<div class="ai-chart">${duo(rev.labs)}</div><div class="ai-sub t3">${md(rev.asOf)}까지 추정, 점선은 06.ai 예측(로그 눈금)</div></div>` : '';
+      `<div class="ai-chart">${duo(rev.labs)}</div><div class="ai-sub t3">${md(rev.asOf)}까지 추정, 점선은 06.ai의 2026년 말까지 예측(2027년 말 예측은 위 범례)</div></div>` : '';
     return `<div class="ai-box"><div class="ai-h"><b>AI 트래커</b><span class="t3">출처 <a href="https://06.ai/trackers/" target="_blank" rel="noopener">06.ai</a></span></div>` +
       `<div class="ai-cards${rev && sp ? '' : ' no-rev'}">${big}${spot}</div></div>`;
   }

@@ -162,11 +162,22 @@
 
   // ── 다음 발표일 ──
   const REL_NAMES = { CPI: 'CPI', JOBS: '고용보고서', PCE: 'PCE', MICH: '미시간대' };
+  // 그 발표에 담기는 달: CPI와 고용보고서는 발표 달의 전달, PCE는 전달(BEA 일정상 대부분), 미시간대는 그 달(예비치)
+  const ofMonth = (k, d) => (k === 'MICH' ? mon(d.slice(0, 7)) : mon(addMonths(d.slice(0, 7), -1)));
   function releases(rel, todayKey) {
     return Object.entries(REL_NAMES)
       .filter(([k]) => rel?.[k] && rel[k] >= todayKey)
-      .map(([k, name]) => ({ key: k, d: rel[k], name, of: k === 'MICH' ? null : mon(addMonths(rel[k].slice(0, 7), -1)) }))
+      .map(([k, name]) => ({ key: k, d: rel[k], name, of: k === 'MICH' ? null : ofMonth(k, rel[k]) }))
       .sort((a, b) => (a.d < b.d ? -1 : 1));
+  }
+  // 발표마다 지난 발표일과 다음 발표일(2층 차트 머리에 적는다, 12/7 사용자). last는 함수가 releasesLast를 줄 때만
+  function releaseTable(rel, last, todayKey) {
+    const out = {};
+    for (const k of [...Object.keys(REL_NAMES), 'H10']) {
+      const n = rel?.[k] && rel[k] >= todayKey ? rel[k] : null, l = last?.[k] || null;
+      if (n || l) out[k] = { next: n, last: l, nextOf: n && k !== 'H10' ? ofMonth(k, n) : null, lastOf: l && k !== 'H10' ? ofMonth(k, l) : null };
+    }
+    return out;
   }
 
   // ══ 1층과 2층 (시안 docs/구성안/2026-12-03_물가금리_시안.html) ══
@@ -330,9 +341,27 @@
 
     // ── ① 물가 2층: 다섯 줄 속도(전년비와 최근 3개월 연율), 근원 PCE 흐름, 힘 셋 ──
     let infl = null;
+    // 1년 전 같은 달. 발표가 없던 달(2025년 10월 CPI)은 앞뒤 달 평균으로 채우고 y1est로 표시
+    const y1Of = x => {
+      const f = k => x.series.find(y => y.ym === addMonths(x.ym, k))?.v ?? null, v = f(-12);
+      if (v != null) return { y1: v, y1est: false };
+      const a = f(-13), b = f(-11);
+      return a != null && b != null ? { y1: (a + b) / 2, y1est: true } : { y1: null, y1est: false };
+    };
     if (C) {
-      const rows = [['CPI', L.CPI], ['근원 CPI', L.CORECPI], ['PCE', L.PCE], ['근원 PCE', C], ['시간당 임금', W]]
-        .filter(x => x[1] && x[1].ann3 != null).map(([name, x]) => ({ name, yoy: x.yoy, ann3: x.ann3, est: x.est }));
+      // 줄마다: 지금(전년비), 지난달, 1년 전, 최근 3개월 연율, 전월비, 13개월 흐름, 어느 발표에 나오나(12/7 사용자: 지금 얼마, 얼마였나, 예상, 앞으로가 바로 보이게)
+      const rows = [['CPI', L.CPI, 'CPI'], ['근원 CPI', L.CORECPI, 'CPI'], ['PCE', L.PCE, 'PCE'], ['근원 PCE', C, 'PCE']]
+        .filter(x => x[1] && x[1].ann3 != null).map(([name, x, rk]) => ({ name, rk, ym: x.ym, yoy: x.yoy, prev: x.prev, prev3: x.prev3, ann3: x.ann3, mom: x.mom, est: x.est,
+          ...y1Of(x), spark: x.series.filter(y => y.ym >= addMonths(x.ym, -12)).map(y => [y.ym, y.v]), fed: name === '근원 PCE' }));
+      // 연준 경제전망(점도표와 같은 날)의 연말 물가 중간값
+      const S = price?.sep, y0 = +today.slice(0, 4);
+      const proj = S?.corePce?.length ? { date: S.date, core: S.corePce.filter(x => x[0] >= y0).slice(0, 2), pce: (S.pce || []).filter(x => x[0] >= y0).slice(0, 2) } : null;
+      // 클리블랜드 연은 나우캐스트: 다음 발표에 나올 달(지금 줄의 다음 달)의 모형 추정. 월가 컨센서스가 나오기 전에도 있다(12/7 사용자: PCE 예상도)
+      const NC = price?.nowcast, nowOf = (k, head, core) => {
+        const r = rows.find(x => x.rk === k), m = r && NC?.months?.[addMonths(r.ym, 1)];
+        return m && m[head] ? { ym: addMonths(r.ym, 1), asOf: NC.asOf, head: m[head], core: m[core] } : null;
+      };
+      const nowcast = { CPI: nowOf('CPI', 'CPI', 'CORECPI'), PCE: nowOf('PCE', 'PCE', 'COREPCE') };
       const st = v.infl?.[3];
       const short = { hot: '재가속', sticky: '고착', cool: '둔화', near: '목표 근접' }[st] || '';
       const d3 = C.prev3 == null ? 0 : C.yoy - C.prev3;
@@ -342,7 +371,7 @@
         (b5 || mich) && { name: '기대인플레', val: [b5 && f1(b5.v), mich && f1(mich.v)].filter(Boolean).join('/') + '%', tone: v.exp?.[1] || 'mid', what: v.exp?.[0] || '', note: '5Y5Y / 미시간대 1년' },
       ].filter(Boolean);
       const oilPart = oil?.y1.pct != null && oil.y1.pct <= -10 ? '헤드라인은 유가 하락이 누르고 있다. ' : oil?.y1.pct != null && oil.y1.pct >= 10 ? '헤드라인은 유가가 밀어 올리고 있다. ' : '';
-      infl = { rows, short, d3, forces, chip: v.infl ? [short, v.infl[1]] : null,
+      infl = { rows, short, d3, forces, proj, nowcast, chip: v.infl ? [short, v.infl[1]] : null,
         hist: (C.series || []).filter(x => x.ym >= addMonths(C.ym, -46)).map(x => [x.ym + '-01', x.v]),
         meaning: `${oilPart}${st === 'hot' || st === 'sticky' ? '문제는 근원이다. ' : ''}근원 PCE는 석 달 새 ${f2(C.prev3)}% → ${f2(C.yoy)}%` +
           (d3 >= 0.05 ? '로 다시 오른다' : d3 <= -0.05 ? '로 내려온다' : '에서 머문다') + (W && W.yoy >= 3.5 ? `. 임금(${f1(W.yoy)}%)도 받치고 있다` : '') };
@@ -406,7 +435,7 @@
     const b5 = D('B5Y5Y'), bei = D('BEI10'), oil = D('WTI'), dollar = D('DOLLAR'), yen = D('JPY'), y2 = D('DGS2'), y10 = D('DGS10');
     const fu = D('FEDU'), fl = D('FEDL');
     const path = y2 && fu && fl ? { y2, y10, fedU: fu.v, fedL: fl.v, gap: y2.v - (fu.v + fl.v) / 2 } : null;
-    const rel = releases(price?.releases, today);
+    const rel = releases(price?.releases, today), relOf = releaseTable(price?.releases, price?.releasesLast, today);
     const next = k => rel.find(r => r.key === k) || null;
     const C = L.COREPCE;
 
@@ -414,7 +443,7 @@
       infl: verdictInfl(C), exp: verdictExp(b5, mich), wage: verdictWage(W), oil: verdictOil(oil),
       path: verdictPath(path), dollar: verdictDollar(dollar), yen: verdictYen(yen),
     };
-    const out = { L, W, mich, b5, bei, oil, dollar, yen, path, rel, v, charts: {}, text: {} };
+    const out = { L, W, mich, b5, bei, oil, dollar, yen, path, rel, relOf, v, charts: {}, text: {} };
 
     // 차트: 물가 5년, 임금 5년(월별), 기대인플레와 금리 경로 2년, 유가와 달러, 엔 1년(일별)
     const lastYm = C?.ym || L.CPI?.ym;
@@ -487,7 +516,7 @@
     return out;
   }
 
-  const api = { addMonths, yoySeries, annualized, inflLine, daily, releases, build,
+  const api = { addMonths, yoySeries, annualized, inflLine, daily, releases, releaseTable, build,
     verdictInfl, verdictExp, verdictWage, verdictOil, verdictPath, verdictDollar, verdictYen };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PriceCore = api;

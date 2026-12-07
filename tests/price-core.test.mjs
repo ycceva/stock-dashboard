@@ -91,6 +91,12 @@ test('build: 자료 일부가 없어도 멈추지 않는다', () => {
   assert.equal(o.v.path[0], '동결 반영');
   assert.ok(o.charts.infl.dates.length > 0 && o.charts.exp.dates.length > 0);
   assert.ok(o.text.infl && o.text.yen);
+  // 나우캐스트: 지금 줄의 다음 달 것을 발표별로 고른다
+  const ym = o.infl.rows[0].ym, nx = PC.addMonths(ym, 1);
+  const nc = PC.build({ ...price, nowcast: { asOf: '2026-06-30', months: { [nx]: { CPI: { mom: 0.1, yoy: 3 }, CORECPI: { mom: 0.2, yoy: 2.9 }, PCE: { mom: 0.15, yoy: 2.8 }, COREPCE: { mom: 0.25, yoy: 2.7 } } } } }, macro, '2026-07-01');
+  assert.deepEqual(nc.infl.nowcast.PCE, { ym: nx, asOf: '2026-06-30', head: { mom: 0.15, yoy: 2.8 }, core: { mom: 0.25, yoy: 2.7 } });
+  assert.equal(nc.infl.nowcast.CPI.core.mom, 0.2);
+  assert.equal(o.infl.nowcast.PCE, null); // 나우캐스트 없으면 비움
   const noMacro = PC.build(price, null, '2026-07-01');
   assert.equal(noMacro.path, null);
   assert.ok(noMacro.infl && noMacro.mkt === null && noMacro.chain.length === 1);

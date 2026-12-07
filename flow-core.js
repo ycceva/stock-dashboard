@@ -542,10 +542,11 @@
   const jo = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '조';
   const amt = (v, d = 1) => Math.abs(v).toFixed(d) + '조';
   const usd = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '억$';
+  // 주별 합계 [그 주 월요일, 합계, 그 주 마지막 자료 날짜]. 화면 막대 이름은 마지막 날짜(12/7: '11/30'이 그 주 시작일이라 낡아 보였음)
   function weekSums(r) {
-    const m = {};
-    r.dates.forEach((d, i) => { const k = mon(d); m[k] = (m[k] || 0) + r.values[i]; });
-    return Object.entries(m).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+    const m = {}, end = {};
+    r.dates.forEach((d, i) => { const k = mon(d); m[k] = (m[k] || 0) + r.values[i]; if (!end[k] || d > end[k]) end[k] = d; });
+    return Object.entries(m).sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([k, v]) => [k, v, end[k]]);
   }
   // 끝에서 같은 부호가 며칠 이어졌나, 그 앞 반대 부호 구간
   function streak(r) {
@@ -601,7 +602,7 @@
       const E = by.FUND, ew = weekSums(E).slice(-26), s = n => sum(E.values.slice(-n));
       let k = 0; const up = ew.at(-1)[1] > 0;
       for (let i = ew.length - 1; i >= 0 && (ew[i][1] > 0) === up; i--) k++;
-      etf = { asOf: E.asOf, week: E.week, weeks: ew, streakWeeks: k, streakUp: up, sum5: s(5), sum20: s(20), sum60: s(60), sum250: s(250), y1Won: fu.ETF?.y1 ?? null,
+      etf = { asOf: E.asOf, week: E.week, weeks: ew, days: E.dates.slice(-10).map((d, i) => [d, E.values.slice(-10)[i]]), streakWeeks: k, streakUp: up, sum5: s(5), sum20: s(20), sum60: s(60), sum250: s(250), y1Won: fu.ETF?.y1 ?? null,
         chip: up ? ['유입', 'up'] : ['유출', 'dn'], cum: { FOREIGN: fu.FOREIGN?.spark || null, ETF: fu.ETF?.spark || null } };
       etf.insight = (etf.y1Won != null && foreign.y1 != null
         ? `1년 동안 해외 ETF로 ${amt(etf.y1Won)}가 ${etf.y1Won >= 0 ? '들어오는' : '빠지는'} 사이 외국인 현물은 ${amt(foreign.y1, 0)}를 ${foreign.y1 >= 0 ? '샀다' : '팔았다'}. ` +
