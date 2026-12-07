@@ -111,8 +111,8 @@
   function flowCards(D) {
     const Fo = D.foreign, w = Fo.weeks;
     const foreign = card('외국인은 몇 주째', `(이번 주 ${sg(Fo.thisWeek[1])}조, 10주 중 순매도 ${Fo.neg10}주)`,
-      '외국인 코스피 주별 순매수(조 원), 최근 26주. 일별 막대는 위 코스피 차트에 있다', Fo.chip,
-      bars(w.map(x => x[0]), w.map(x => x[1]), { hl: true, every: 5, unit: '조' }) +
+      '외국인 코스피 주별 순매수(조 원), 최근 26주. 막대 하나가 한 주, 날짜는 그 주 마지막 거래일. 일별 막대는 위 코스피 차트에 있다', Fo.chip,
+      bars(w.map(x => x[2] || x[0]), w.map(x => x[1]), { hl: true, every: 5, unit: '조' }) +
       `<div class="f-mini" style="margin-top:10px">26주 누적 <span class="t3">(조 원)</span></div>` +
       lines(w.map(x => x[0]), [{ color: Fo.cum26.at(-1) >= 0 ? UP : DN, values: Fo.cum26 }], { h: 120, unit: '조', months: false }), Fo.insight);
 
@@ -144,7 +144,8 @@
         `미국 상장 한국 ETF(EWY)와 신흥국 ETF(EEM, IEMG)의 한국 몫으로 새로 들어온 돈 = 주식 수 변화 × 기준가 × 한국 비중. iShares 3개 기준 EPFR 대용이고 미국 날짜라 ${md(E.asOf)}까지`, E.chip,
         `<div class="fl-role"><b>무엇을 보나.</b> 지수를 통째로 사는 해외 패시브 자금이 한국에 돈을 넣는지 빼는지. 종목을 골라 사고파는 외국인 현물보다 느리고, 방향이 바뀌면 오래 간다</div>` +
         `<div class="fl-two"><div><div class="d-tiles" style="grid-template-columns:repeat(4,1fr)">${tl('5일', E.sum5)}${tl('20일', E.sum20)}${tl('60일', E.sum60)}${tl('1년', E.sum250)}</div>` +
-        `<div class="f-mini" style="margin-top:10px">주별 유입(억$), 최근 26주</div>${bars(E.weeks.map(x => x[0]), E.weeks.map(x => x[1]), { h: 140, hl: true, every: 5, colors: [BLUE, DN] })}</div>${cmp}</div>`, E.insight);
+        `<div class="f-mini" style="margin-top:10px">하루 유입(억$), 최근 10거래일 <span class="t3">(0은 그날 ETF 주식 수 변화 없음)</span></div>${bars(E.days.map(x => x[0]), E.days.map(x => x[1]), { h: 110, hl: true, every: 1, colors: [BLUE, DN] })}` +
+        `<div class="f-mini" style="margin-top:10px">주별 유입(억$), 최근 26주 <span class="t3">(막대 하나가 한 주, 날짜는 그 주 마지막 거래일)</span></div>${bars(E.weeks.map(x => x[2] || x[0]), E.weeks.map(x => x[1]), { h: 140, hl: true, every: 5, colors: [BLUE, DN] })}</div>${cmp}</div>`, E.insight);
     }
 
     const X = D.fx;

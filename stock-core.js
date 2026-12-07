@@ -28,7 +28,9 @@
   function series(mk, c, weekly, extra) {
     if (mk === 'KR') { const st = weekly?.byCode?.get(c); return st ? { st: { ...st, dates: weekly.dates }, dates: weekly.dates, partial: !!weekly.partialWeek } : null; }
     const u = extra?.['US:' + c];
-    return u?.p?.length > 25 ? { st: { c, n: u.name, p: u.p, r: u.r || [], dates: u.dates }, dates: u.dates, partial: !!u.partial } : null;
+    if (!u?.p?.length) return null;
+    // 상장한 지 26주가 안 된 종목(앤트로픽 ANT, 12/7)은 이평선 없이 주가와 등락만
+    return { st: { c, n: u.name, p: u.p, r: u.r || [], dates: u.dates }, dates: u.dates, partial: !!u.partial, young: u.p.length <= 25 };
   }
 
   // 종목 한 줄: 주봉 상태, 이번 주 등락, 신호. at(별을 누른 날)부터의 돌파와 이탈 기록
@@ -36,6 +38,11 @@
     const row = { mk: x.mk, c: x.c, n: x.n, s: x.s || '', at: x.at || null, tg: ctx.extra?.['KR:' + x.c]?.tg ?? null };
     const S = series(x.mk, x.c, ctx.weekly, ctx.extra);
     if (!S) return { ...row, missing: true, sig: [], hasSig: false, news: ctx.news.get(x.n) || '' };
+    if (S.young) {
+      const p = S.st.p, L = p.length - 1, chg = L ? pct(p[L - 1], p[L]) : null, news = ctx.news.get(x.n) || '';
+      const sig = [...(chg != null && Math.abs(chg) >= BIG ? ['큰 등락'] : []), ...(news ? ['소식'] : [])];
+      return { ...row, young: p.length, closes: p, px: p[L], chg, week: S.dates[L], partial: S.partial, ev: [], reps: [], news, sig, hasSig: sig.length > 0 };
+    }
     const a = GC.analyze(S.st), L = a.last, D = S.dates;
     let from = x.at ? D.findIndex(d => d >= ymd(x.at)) : -1;
     if (from < 0) from = Math.max(0, L - 11);
@@ -59,6 +66,7 @@
   // 상태 칩 글: 위 3주째, 아래 2주째
   function stateText(r) {
     if (r.missing) return '주가 자료 없음';
+    if (r.young) return `상장 ${r.young}주째`;
     return `${r.above ? '위' : '아래'} ${r.weeks ? r.weeks + '주째' : '(상장 뒤 20주 안 됨)'}`;
   }
 
@@ -122,7 +130,15 @@
 
     // 3층 ② 좋은 종목 리포트: 주간의견이 고른 것(nid로 원문 요약을 붙임). ③ 인뎁스 산업 리포트: 이번 주와 지난주
     const byNid = new Map((o.reports || []).map(r => [`${r.kind}:${r.nid}`, r]));
-    const picks = (W?.picks || []).map(p => ({ ...p, rep: byNid.get('company:' + p.nid) || null, mine: p.code ? followed.has('KR:' + p.code) : false }));
+    // 날짜는 원문 리포트(nid)의 날짜가 기준. 원문이 없으면 기록에 적힌 것을 읽는다('2026-12-01'도 '12/1'도, 12/7 '0/0' 고침)
+    const pickDay = (p, rep) => {
+      if (rep?.d) return ymd(rep.d);
+      const m = String(p.d || '').match(/^(\d{1,2})\/(\d{1,2})$/);
+      if (!m) return ymd(p.d).length === 8 ? ymd(p.d) : null;
+      const y = +String(W?.for_date || '').slice(0, 4) || new Date().getFullYear(), mm = +m[1];
+      return `${mm > +String(W?.for_date || '').slice(5, 7) + 1 ? y - 1 : y}${String(mm).padStart(2, '0')}${m[2].padStart(2, '0')}`;
+    };
+    const picks = (W?.picks || []).map(p => { const rep = byNid.get('company:' + p.nid) || null; return { ...p, d: pickDay(p, rep), rep, mine: p.code ? followed.has('KR:' + p.code) : false }; });
     const skip = new Set((W?.ind_skip || []).map(String));
     const lastDay = (o.reports || []).reduce((m, r) => (ymd(r.d) > m ? ymd(r.d) : m), '');
     const wk = lastDay ? monday(lastDay) : '', pwk = wk ? addDays(wk, -7) : '';

@@ -2,7 +2,9 @@
 // 본문에 lead: true를 주면 OECD 경기선행지수(미국·한국, 월별)와 S&P500(일별, FRED에는 최근 10년치만 있다)을 준다.
 // risk: true를 주면 하이일드 스프레드·하이일드 금리(최근 3년치만 있다)·10년물·달러 인덱스(일별, 2006년~)를 준다.
 // price: true를 주면 1번 물가 칸의 월별 자료(CPI, PCE와 근원, 시간당 임금, 미시간대 기대인플레, 2000년~)와
-//   다음 발표일(CPI, PCE, 고용보고서, 미시간대)과 최신 점도표(sep: 연말별 중간값과 장기, 발표일)를 준다.
+//   다음 발표일 releases와 지난 발표일 releasesLast(CPI, PCE, 고용보고서, 미시간대, 달러와 엔 H10),
+//   최신 점도표(sep: 연말별 중간값과 장기, 발표일, 연말 근원 PCE와 PCE 전망 corePce, pce),
+//   클리블랜드 연은 물가 나우캐스트(nowcast: 아직 발표 안 된 달의 CPI, 근원 CPI, PCE, 근원 PCE 전월비와 전년비 모형 추정)를 준다.
 // cycle: true를 주면 2번 경기 탭 급락 조건 점검(문남중)의 자료(삼의 법칙, 성장률 연율, 10년−3개월과 10년−2년 금리차, CCC 이하 스프레드, 2018년~)를 준다.
 //   같은 점검의 기준금리, 10년물, 2년물은 macro, 물가는 price, 하이일드는 risk에서 받는다.
 // macro: true를 주면 1번 칸의 일별 자료(3개월, 6개월, 1년, 2년, 10년물, 기준금리 범위, 5Y5Y와 10년 기대인플레, WTI, 달러 인덱스, 엔/달러,
@@ -37,8 +39,8 @@ const PRICE: Record<string, string> = {
   MICH: "MICH", // 미시간대 1년 기대인플레(%, FRED에는 한 달 늦게 올라온다)
 };
 const PRICE_START = "2000-01-01";
-// 다음 발표일을 볼 FRED 발표 번호
-const RELEASES: Record<string, number> = { CPI: 10, PCE: 54, JOBS: 50, MICH: 91 };
+// 지난 발표일과 다음 발표일을 볼 FRED 발표 번호(H10 = 달러 인덱스와 엔/달러, 매주 월요일)
+const RELEASES: Record<string, number> = { CPI: 10, PCE: 54, JOBS: 50, MICH: 91, H10: 17 };
 // 금리 경로, 기대인플레, 유가, 달러(일별)
 const MACRO: Record<string, string> = {
   DGS3MO: "DGS3MO",
@@ -56,11 +58,14 @@ const MACRO: Record<string, string> = {
   HY: "BAMLH0A0HYM2", // 하이일드 스프레드(%p)
 };
 // 점도표(FOMC 경제전망) 중간값: 연말별(FEDTARMD, 최신 발표 것만 나온다)과 장기(FEDTARMDLR, 날짜가 발표일)
+// 같은 경제전망의 연말 물가 전망 중간값: 근원 PCE(JCXFEMD)와 PCE(PCECTPIMD). 1번 탭 '물가가 다시 붙나'의 앞으로(12/7)
 async function fetchSep(key: string) {
   const y = new Date().getFullYear();
-  const [md, lr] = await Promise.all([fetchSeries("FEDTARMD", key, `${y - 1}-01-01`), fetchSeries("FEDTARMDLR", key, `${y - 2}-01-01`)]);
+  const yrs = (s: readonly (readonly [string, number | null])[]) => s.filter(([, v]) => v != null).map(([d, v]) => [+d.slice(0, 4), v]);
+  const [md, lr, core, pce] = await Promise.all([fetchSeries("FEDTARMD", key, `${y - 1}-01-01`), fetchSeries("FEDTARMDLR", key, `${y - 2}-01-01`),
+    fetchSeries("JCXFEMD", key, `${y - 1}-01-01`).catch(() => []), fetchSeries("PCECTPIMD", key, `${y - 1}-01-01`).catch(() => [])]);
   const last = lr.filter(([, v]) => v != null).at(-1);
-  return { years: md.filter(([, v]) => v != null).map(([d, v]) => [+d.slice(0, 4), v]), longRun: last?.[1] ?? null, date: last?.[0] ?? null };
+  return { years: yrs(md), longRun: last?.[1] ?? null, date: last?.[0] ?? null, corePce: yrs(core), pce: yrs(pce) };
 }
 // 2번 경기 탭 급락 조건 점검(문남중, 영상 표 9줄) 중 다른 묶음에 없는 것
 const CYCLE: Record<string, string> = {
@@ -98,26 +103,60 @@ async function fetchSeries(id: string, key: string, start?: string) {
   );
 }
 
-// 오늘 이후 가장 가까운 발표일(없으면 null). 못 받아도 자료는 그대로 준다.
-async function nextRelease(id: number, key: string) {
+// 클리블랜드 연은 물가 나우캐스트(매 영업일 갱신하는 모형 추정, 키 없음). 파일 둘이 각 7MB 넘어 6시간 동안 함수 안에 들고 있는다.
+// 돌려주는 모양: { asOf: "YYYY-MM-DD", months: { "YYYY-MM": { CPI: {mom, yoy}, CORECPI, PCE, COREPCE } } } (실제 값이 아직 없는 달만)
+const NOWCAST_URL = "https://www.clevelandfed.org/-/media/files/webcharts/inflationnowcasting/nowcast_";
+const NOWCAST_NAME: Record<string, string> = { "CPI Inflation": "CPI", "Core CPI Inflation": "CORECPI", "PCE Inflation": "PCE", "Core PCE Inflation": "COREPCE" };
+type NowRow = { chart: { _comment?: string; subcaption: string }; dataset: { seriesname: string; data: { value?: string }[] }[] };
+let nowcastMemo: { at: number; v: unknown } | null = null;
+async function fetchNowcast() {
+  if (nowcastMemo && Date.now() - nowcastMemo.at < 6 * 3600000) return nowcastMemo.v;
+  const get = async (k: string) => {
+    const res = await fetch(`${NOWCAST_URL}${k}.json?sc_lang=en`, { headers: { "User-Agent": "Mozilla/5.0" } });
+    if (!res.ok) throw new Error(`nowcast ${k} ${res.status}`);
+    return (await res.json()) as NowRow[];
+  };
+  const [mo, yr] = await Promise.all([get("month"), get("year")]);
+  const last = (r: NowRow | undefined, name: string) => {
+    const d = r?.dataset.find((x) => x.seriesname === name)?.data ?? [];
+    const v = d.at(-1)?.value;
+    return v == null || v === "" ? null : Math.round(Number(v) * 1000) / 1000;
+  };
+  const months: Record<string, Record<string, { mom: number | null; yoy: number | null }>> = {};
+  let asOf: string | null = null;
+  for (const r of mo.slice(-3)) {
+    const [y, m] = r.chart.subcaption.split("-"), ym = `${y}-${m.padStart(2, "0")}`;
+    if (last(r, "Actual PCE Inflation") != null || last(r, "Actual CPI Inflation") != null) continue;
+    const ry = yr.find((x) => x.chart.subcaption === r.chart.subcaption);
+    months[ym] = Object.fromEntries(Object.entries(NOWCAST_NAME).map(([n, k]) => [k, { mom: last(r, n), yoy: last(ry, n) }]));
+    asOf = (r.chart._comment || "").slice(0, 10) || asOf;
+  }
+  const v = Object.keys(months).length ? { asOf, months } : null;
+  nowcastMemo = { at: Date.now(), v };
+  return v;
+}
+
+// 지난 발표일(오늘 전 가장 최근)과 다음 발표일(오늘 이후 가장 가까운). 없으면 null. 못 받아도 자료는 그대로 준다.
+async function releaseDates(id: number, key: string) {
   const today = new Date().toISOString().slice(0, 10);
+  const from = new Date(Date.now() - 70 * 86400000).toISOString().slice(0, 10);
   const url = new URL("https://api.stlouisfed.org/fred/release/dates");
   url.searchParams.set("release_id", String(id));
   url.searchParams.set("api_key", key);
   url.searchParams.set("file_type", "json");
-  url.searchParams.set("realtime_start", today);
+  url.searchParams.set("realtime_start", from);
   url.searchParams.set("realtime_end", "9999-12-31");
   url.searchParams.set("include_release_dates_with_no_data", "true");
   url.searchParams.set("sort_order", "asc");
-  url.searchParams.set("limit", "5");
+  url.searchParams.set("limit", "20");
   try {
     const res = await fetch(url);
-    if (!res.ok) return null;
+    if (!res.ok) return { next: null, last: null };
     const json = await res.json();
-    const d = (json.release_dates as { date: string }[]).map((x) => x.date).find((x) => x >= today);
-    return d ?? null;
+    const ds = (json.release_dates as { date: string }[]).map((x) => x.date);
+    return { next: ds.find((x) => x >= today) ?? null, last: ds.filter((x) => x < today).at(-1) ?? null };
   } catch {
-    return null;
+    return { next: null, last: null };
   }
 }
 
@@ -146,12 +185,13 @@ Deno.serve(async (req) => {
     const table = body?.lead === true ? LEAD : risk ? RISK : price ? PRICE : macro ? MACRO : cycle ? CYCLE : RATES;
     const ids = Object.keys(table);
 
-    const [all, rel, sep] = await Promise.all([
+    const [all, rel, sep, nowcast] = await Promise.all([
       Promise.all(ids.map((id) => fetchSeries(table[id], key, start))),
       price
-        ? Promise.all(Object.entries(RELEASES).map(async ([k, n]) => [k, await nextRelease(n, key)] as const))
+        ? Promise.all(Object.entries(RELEASES).map(async ([k, n]) => [k, await releaseDates(n, key)] as const))
         : Promise.resolve(null),
       price ? fetchSep(key).catch(() => null) : Promise.resolve(null),
+      price ? fetchNowcast().catch((e) => { console.error("나우캐스트 실패:", String(e)); return null; }) : Promise.resolve(null),
     ]);
 
     // 날짜를 하나로 맞춘 표: dates[i]일 때 각 금리 값
@@ -165,8 +205,10 @@ Deno.serve(async (req) => {
     });
 
     const out: Record<string, unknown> = { dates, series };
-    if (rel) out.releases = Object.fromEntries(rel);
+    // releases는 다음 발표일(예전 모양 그대로), releasesLast는 지난 발표일
+    if (rel) { out.releases = Object.fromEntries(rel.map(([k, r]) => [k, r.next])); out.releasesLast = Object.fromEntries(rel.map(([k, r]) => [k, r.last])); }
     if (sep) out.sep = sep;
+    if (nowcast) out.nowcast = nowcast;
     return new Response(JSON.stringify(out), {
       headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "max-age=3600" },
     });

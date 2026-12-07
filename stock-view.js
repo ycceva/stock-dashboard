@@ -23,6 +23,7 @@
   }
   function state(r) {
     if (r.missing) return `<span class="sk-chip miss">주가 자료 없음</span>`;
+    if (r.young) return `<span class="sk-chip new">${esc(SC.stateText(r))}</span>`;
     return `<span class="sk-chip ${r.above ? 'hold' : 'down'}">${esc(SC.stateText(r))}</span>`;
   }
   function tgt(r) {
@@ -33,6 +34,14 @@
     const when = `<span class="t3">${esc(brk(t.broker))} ${md(ymd(t.d))}</span>`;
     return t.goal ? `${man(t.goal)}${when}` : `<span class="t3">목표가 없음</span>${when}`;
   }
+  // 상장 26주 전 종목: 이평선 없이 주봉 종가 선(GC.mini는 20주선이 필요)
+  const youngChart = (r, h) => {
+    const p = r.closes || [];
+    if (p.length < 2) return '';
+    const lo = Math.min(...p), hi = Math.max(...p), W = 200, X = i => 6 + i * (W - 12) / (p.length - 1), Y = v => h - 6 - (v - lo) / (hi - lo || 1) * (h - 12);
+    return `<svg viewBox="0 0 ${W} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><path d="${p.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('')}" fill="none" stroke="#7fb0ff" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  };
+  const chart = (GC, r, h) => (r.a ? GC.mini(r.a, { h }) : r.young ? youngChart(r, h) : '');
   const hist = r => (r.ev?.length ? r.ev.map(e => `<span class="${e.up ? (e.vol ? 'u' : 'w') : 'd'}">${md(e.d)}${e.up ? '↑' + (e.vr != null ? e.vr.toFixed(1) + '배' : '') : '↓'}</span>`).join(' ') : '기간 안 돌파, 이탈 없음');
   const wkLabel = r => (r.partial ? '이번 주(진행 중)' : '이번 주');
 
@@ -58,7 +67,7 @@
     return rows.map(r => {
       const why = r.news ? esc(r.news) : r.reps?.length ? esc(r.reps.map(x => `${brk(x.broker)} ${md(ymd(x.d))} ${x.title}`).join(' / ')) : '<span class="t3">눈에 띄는 소식 없음</span>';
       return `<div class="sk-row"><div class="sk-rn"><b>${esc(r.n)}</b><span>${esc(r.s || '섹터 없음')} · ${mkName(r)}</span></div>` +
-        `<div class="sk-rc">${r.a ? GC.mini(r.a, { from: r.from, h: 44 }) : ''}</div><div class="sk-rs">${state(r)}</div>` +
+        `<div class="sk-rc">${r.a ? GC.mini(r.a, { from: r.from, h: 44 }) : r.young ? youngChart(r, 44) : ''}</div><div class="sk-rs">${state(r)}</div>` +
         `<div class="sk-why"><b class="${cls(r.chg)}" title="${wkLabel(r)}">${sg(r.chg)}</b> ${why}</div>` +
         `<div class="sk-tg">${tgt(r)}</div>${star({ ...r, on: true })}</div>`;
     }).join('');
@@ -86,11 +95,11 @@
   function scard(GC, s, i, M) {
     const c = s.cur || {}, why = Array.isArray(c.why) ? c.why : [], nxt = Array.isArray(c.next) ? c.next : [];
     const reps = s.reps.map(r => `<div class="sk-mr"><div class="sk-mn"><b>${esc(r.n)}</b><div class="t3">${mkName(r)} · ${price(r)}</div></div>` +
-      `<div class="sk-mc">${r.a ? GC.mini(r.a, { h: 56 }) : ''}</div><div class="sk-ms">${state(r)}<div class="sk-hist">${hist(r)}</div></div>` +
+      `<div class="sk-mc">${chart(GC, r, 56)}</div><div class="sk-ms">${state(r)}<div class="sk-hist">${r.young ? '상장 뒤 주봉 종가' : hist(r)}</div></div>` +
       `<div class="sk-num sk-mchg ${cls(r.chg)}">${sg(r.chg)}<small>${wkLabel(r)}</small></div><div class="sk-num sk-tg">${tgt(r)}</div>${star({ ...r, on: r.mine })}</div>`).join('');
     const mine = s.mine.filter(r => !s.reps.some(x => x.mk === r.mk && x.c === r.c));
     const mineRows = mine.map(r => `<div class="sk-mr"><div class="sk-mn"><b>${esc(r.n)}</b><div class="t3">${mkName(r)} · ${price(r)} · 내 종목</div></div>` +
-      `<div class="sk-mc">${r.a ? GC.mini(r.a, { h: 56 }) : ''}</div><div class="sk-ms">${state(r)}<div class="sk-hist">${hist(r)}</div></div>` +
+      `<div class="sk-mc">${chart(GC, r, 56)}</div><div class="sk-ms">${state(r)}<div class="sk-hist">${r.young ? '상장 뒤 주봉 종가' : hist(r)}</div></div>` +
       `<div class="sk-num sk-mchg ${cls(r.chg)}">${sg(r.chg)}<small>${wkLabel(r)}</small></div><div class="sk-num sk-tg">${tgt(r)}</div>${star({ ...r, on: true })}</div>`).join('');
     const log = s.hist.filter(h => h.dir).reverse().map(h => `<div class="sk-lg"><span class="t3">${md(h.d)}</span><span><span class="sk-dw ${SC.DIRS[h.dir]?.[1] || 'gn'}">${esc(SC.DIRS[h.dir]?.[0] || h.dir)}</span> ${esc(h.one)}</span></div>`).join('');
     return `<details class="d-card sk-scd" id="sk-s-${i}"${i === 0 ? ' open' : ''}><summary><i class="sk-sdot" style="background:${s.color}"></i><span class="d-ct">${esc(s.name)}</span>` +

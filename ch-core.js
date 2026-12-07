@@ -4,6 +4,8 @@
 // 모든 말은 출연자 주장이고 맞는지는 평가하지 않는다.
 (function (root) {
   const CHANNELS = ['효친클럽', '삼프로TV', '체슬리TV', '깨비증권 마블TV', '한국경제TV', '메리츠증권'];
+  // 화면에 보이는 순서(중요한 채널 먼저, 사용자 12/7)
+  const ORDER = ['효친클럽', '한국경제TV', '깨비증권 마블TV', '메리츠증권', '체슬리TV', '삼프로TV'];
   const SHORT = { '효친클럽': '효친', '삼프로TV': '삼프로', '체슬리TV': '체슬리', '깨비증권 마블TV': 'KB', '한국경제TV': '한경', '메리츠증권': '메리츠' };
   const TONES = ['낙관', '조심스러운 낙관', '중립', '신중', '경계'];
   const SIDE = { '낙관': 'up', '조심스러운 낙관': 'up', '중립': 'mid', '신중': 'dn', '경계': 'dn' };
@@ -14,8 +16,10 @@
   const toneOf = m => { const s = String(m || '').trim(); return TONES.find(t => s === t || s.startsWith(t + ':')) || null; };
   const norm = s => String(s || '').replace(/\(.*?\)/g, '').replace(/\s/g, '').toLowerCase();
 
-  // 하루 태도: 채널마다 그날 가장 늦게 올라온 영상이나 글의 태도(하루에 여러 번이면 장 마감 뒤 말). 판단 없는 방송은 안 셈
-  function toneDays(videos, today, n = 30) {
+  // 하루 태도: 채널마다 그날 가장 늦게 올라온 영상이나 글의 태도(하루에 여러 번이면 장 마감 뒤 말). 판단 없는 방송은 안 셈.
+  // 그날 채널 정리(yt_runs.channel_moods)가 그 채널 태도를 골랐으면 그것을 쓴다(12/7: 효친이 전달한 코베이시 레터의 '중립'이
+  // 본인 방송의 '신중'을 덮어 맨 위와 카드가 엇갈림. 정리는 그 구간 글과 영상을 다 읽고 고른 태도)
+  function toneDays(videos, today, n = 30, runs = []) {
     const days = Array.from({ length: n }, (_, i) => addDays(today, i - n + 1));
     const grid = Object.fromEntries(CHANNELS.map(c => [c, {}]));
     const sorted = (videos || []).filter(v => v.uploaded_at && CHANNELS.includes(v.channel)).sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at));
@@ -24,6 +28,11 @@
       const t = toneOf(v.mood), d = kday(v.uploaded_at);
       if (!first || d < first) first = d;
       if (t && d >= days[0] && d <= today) grid[v.channel][d] = { tone: t, title: v.title || '', at: v.uploaded_at };
+    }
+    for (const r of (runs || []).slice().sort((a, b) => String(a.run_at).localeCompare(String(b.run_at)))) {
+      const d = r.run_at ? kday(r.run_at) : null;
+      if (!d || d < days[0] || d > today) continue;
+      for (const c of CHANNELS) { const t = toneOf(r.channel_moods?.[c]); if (t) grid[c][d] = { tone: t, title: `${r.slot || ''} 정리`, at: r.run_at, run: true }; }
     }
     return { days, grid, first };
   }
@@ -88,7 +97,7 @@
 
   function build(o) {
     const today = o.today;
-    const G = toneDays(o.toneVideos || o.videos, today, 30);
+    const G = toneDays(o.toneVideos || o.videos, today, 30, o.runs);
     const Q = seqs(G);
     const week = addDays(today, -6);
     const cur = CHANNELS.map(c => ({ c, x: Q[c].last && Q[c].last.d >= week ? Q[c].last : null }));
@@ -127,11 +136,11 @@
       shiftsMulti: M.shifts.multi.map(x => ({ name: x.name, dir: x.dir, channels: x.channels.map(c => SHORT[c] || c), texts: x.texts, market: react(x.react) })),
       shiftsSingle: M.shifts.single.map(x => ({ name: x.name, dir: x.dir, ch: SHORT[x.ch] || x.ch, text: x.text })),
       splits: M.splits.map(s => ({ name: s.name, n: s.n, pos: s.pos.map(x => `${SHORT[x.ch]} ${md(kday(x.at))}: ${x.t}`), neg: s.neg.map(x => `${SHORT[x.ch]} ${md(kday(x.at))}: ${x.t}`), market: mk(s.mk) })),
-      toneRule: '하루 태도 = 그날 가장 늦게 올라온 영상이나 글이 시장 전체에 대해 권한 것(낙관, 조심스러운 낙관, 중립, 신중, 경계). 판단 없는 방송은 null. toneFlow30d는 30일 칸에서 태도가 바뀐 순서. market은 시장 반응(%)',
+      toneRule: '하루 태도 = 그날 채널 정리(yt_runs.channel_moods)가 고른 태도, 없으면 그날 가장 늦게 올라온 영상이나 글이 시장 전체에 대해 권한 것(낙관, 조심스러운 낙관, 중립, 신중, 경계). 판단 없는 방송은 null. toneFlow30d는 30일 칸에서 태도가 바뀐 순서. market은 시장 반응(%)',
     };
   }
 
-  const api = { CHANNELS, SHORT, TONES, SIDE, toneOf, toneDays, seqs, shifts, splits, build, snapshot, kday, addDays };
+  const api = { CHANNELS, ORDER, SHORT, TONES, SIDE, toneOf, toneDays, seqs, shifts, splits, build, snapshot, kday, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChCore = api;
 })(this);
