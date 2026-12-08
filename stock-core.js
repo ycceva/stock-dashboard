@@ -5,6 +5,7 @@
 //  - weekly: data/weekly.json(국내 전 종목 주봉, GC.loadData 결과), extra: stock_extra {'US:MU': {dates, p, r, partial}, 'KR:005930': {tg}}
 //  - weeks: sector_weekly 최근 행들(for_date 내림차순): 섹터 방향과 한 줄, 근거, 늘릴 때와 줄일 때, 다음, 종목 소식, 새 후보, 좋은 리포트
 //  - reports: research_reports 최근 3주(종목과 산업, 여섯 증권사)
+//  - daily: market_opinions daily 행들. body.reps = 그날 아침 고른 좋은 종목 리포트(sector_weekly picks와 같은 모양)
 // 판단(섹터 방향, 한 줄, 새 후보, 리포트 고르기, 종목 소식)은 일요일 주간 인사이트가 쓴다(12/6 전에는 월요일 주간의견). 여기서는 주가 신호와 정렬, 묶기만 한다.
 (function (root) {
   const DIRS = {  // sector_weekly dir → 화면 말과 색 class
@@ -138,7 +139,14 @@
       const y = +String(W?.for_date || '').slice(0, 4) || new Date().getFullYear(), mm = +m[1];
       return `${mm > +String(W?.for_date || '').slice(5, 7) + 1 ? y - 1 : y}${String(mm).padStart(2, '0')}${m[2].padStart(2, '0')}`;
     };
-    const picks = (W?.picks || []).map(p => { const rep = byNid.get('company:' + p.nid) || null; return { ...p, d: pickDay(p, rep), rep, mine: p.code ? followed.has('KR:' + p.code) : false }; });
+    // 매일 아침 투자의견이 고른 것(market_opinions daily body.reps, 12/8부터)을 이번 주 것만 앞에, 주간 기록(W.picks)을 뒤에. 같은 nid는 한 번
+    const dailies = (o.daily || []).filter(x => x?.for_date && Array.isArray(x.body?.reps));
+    const dWeek = dailies.length ? monday(dailies.reduce((m, x) => (ymd(x.for_date) > m ? ymd(x.for_date) : m), '')) : '';
+    const fromDaily = dailies.filter(x => ymd(x.for_date) >= dWeek).sort((a, b) => (ymd(b.for_date) > ymd(a.for_date) ? 1 : -1))
+      .flatMap(x => x.body.reps.map(p => ({ ...p, by: ymd(x.for_date) })));
+    const seen = new Set();
+    const picks = [...fromDaily, ...(W?.picks || [])].filter(p => { const k = String(p.nid || `${p.broker}:${p.name}`); if (seen.has(k)) return false; seen.add(k); return true; })
+      .map(p => { const rep = byNid.get('company:' + p.nid) || null; return { ...p, d: pickDay(p, rep), rep, mine: p.code ? followed.has('KR:' + p.code) : false }; });
     const skip = new Set((W?.ind_skip || []).map(String));
     const lastDay = (o.reports || []).reduce((m, r) => (ymd(r.d) > m ? ymd(r.d) : m), '');
     const wk = lastDay ? monday(lastDay) : '', pwk = wk ? addDays(wk, -7) : '';

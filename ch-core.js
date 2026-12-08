@@ -111,6 +111,14 @@
     const careful = cur.filter(x => x.x && SIDE[x.x.tone] === 'dn').map(x => x.c);
     const sh = shifts(o.shiftView, o.kospi);
     const sp = splits(o.videos, today, o.kospi, o.weekly);
+    // 채널마다 가장 최근에 올라온 영상이나 글(태도가 없어도). 12/8: 한경 당잠사, 메리츠 전망을 '의견 없음'으로 저장해
+    // 화면이 태도 있는 5일 전 영상만 보여 줘서 오늘 방송을 안 본 것처럼 읽혔다
+    const latest = Object.fromEntries(CHANNELS.map(c => {
+      const v = (o.videos || []).filter(x => x.channel === c && x.uploaded_at).reduce((a, b) => (!a || b.uploaded_at > a.uploaded_at ? b : a), null);
+      // one: 요약 첫 줄(그 방송의 요지). 길면 자른다
+      const one = String(v?.summary || '').split(/\n+/)[0].trim();
+      return [c, v ? { d: kday(v.uploaded_at), title: v.title || '', one: one.length > 140 ? one.slice(0, 139) + '…' : one } : null];
+    }));
     const head = !chip ? '최근 7일 시장 판단을 낸 채널이 없다'
       : `채널 ${cnt.up + cnt.mid + cnt.dn}곳 중 낙관 쪽 ${cnt.up}곳, 중립 ${cnt.mid}곳, 신중 쪽 ${cnt.dn}곳` + (hyo ? `. 효친클럽은 ${hyo.tone}` : '. 효친클럽은 최근 7일 시장 판단 없음');
     const sideLine = (moved.length ? moved.map(m => `${SHORT[m.c]} ${m.from} → ${m.to}`).join(', ') + '. ' : '최근 7일 태도를 바꾼 곳 없음. ')
@@ -119,7 +127,7 @@
     const shiftLine = !sh.multi.length && !sh.single.length ? (sh.pending ? '흐름 변화 판정이 붙은 채널 정리부터 채워진다' : '최근 7일 흐름이 바뀐다고 한 것 없음')
       : (sh.multi.length ? `여러 곳이 같이 말한 것 ${sh.multi.length}개(오른다 ${ups}, 약해진다 ${dns}). ` : '여러 곳이 같이 말한 것은 없다. ')
         + `한 곳만 말한 것 ${sh.single.length}개` + (sh.single.some(x => x.dir === 'down' && x.ch === '효친클럽') ? `, 그중 효친클럽 경고: ${sh.single.filter(x => x.dir === 'down' && x.ch === '효친클럽').map(x => x.name).slice(0, 3).join(', ')}` : '');
-    return { today, G, Q, cur, cnt, chip, hyo, moved, careful, head, sideLine, shifts: sh, shiftLine, splits: sp };
+    return { today, G, Q, cur, cnt, chip, hyo, moved, careful, head, sideLine, shifts: sh, shiftLine, splits: sp, latest };
   }
 
   // 예약이 읽는 요약(DASH_SNAPSHOT.channels에 덧붙임): 5번 탭 1층과 2층에 나온 글과 숫자 전부(12/6 대조)
