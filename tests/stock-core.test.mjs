@@ -116,6 +116,17 @@ test('산업 리포트: 인뎁스만, 주간의견이 뺀 nid는 빼고, 이번 
   assert.equal(M.compWeek, 1);
 });
 
+test('좋은 종목 리포트: 이번 주 매일 고른 것이 앞, 주간 기록이 뒤, 같은 nid는 한 번, 지난주 매일 것은 뺌', () => {
+  const daily = [
+    { kind: 'daily', for_date: '2026-12-08', body: { reps: [{ nid: '20', name: '오늘' }, { nid: '9', name: '겹침' }] } },
+    { kind: 'daily', for_date: '2026-12-07', body: { reps: [{ nid: '21', name: '어제' }] } },
+    { kind: 'daily', for_date: '2026-12-05', body: { reps: [{ nid: '22', name: '지난주' }] } },
+    { kind: 'daily', for_date: '2026-12-06', body: {} },
+  ];
+  const M = SC.build(GC, { weekly, extra: {}, follow: {}, weeks: [{ for_date: '2026-12-07', sectors: [], picks: [{ nid: '9', name: '주간' }] }], reports: [], daily });
+  assert.deepEqual(M.picks.map(p => p.name), ['오늘', '겹침', '어제']);
+});
+
 test('스냅샷: 종목마다 상태와 신호, 섹터 방향', () => {
   const M = SC.build(GC, { weekly, extra: {}, follow: { sectors: ['AI'], stocks: [{ mk: 'KR', c: '000002', n: '돌다', s: 'AI' }] },
     weeks: [{ for_date: '2026-11-30', sectors: [{ name: 'AI', dir: '갈림', one: 'x' }] }], reports: [] });
