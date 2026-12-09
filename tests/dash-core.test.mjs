@@ -89,7 +89,7 @@ test('upcoming, tagOf, nextFomc: 2주 안 일정과 근거 번호, FOMC까지 �
 
 test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 요약 없는 기간', () => {
   const runs = [
-    { run_at: '2026-12-10T23:00:00Z', window_start: '2026-12-08T23:00:00Z', window_end: '2026-12-10T23:00:00Z', channel_moods: { 효친클럽: '새 글 없음', 삼프로TV: '중립' } },
+    { run_at: '2026-12-10T23:00:00Z', window_start: '2026-12-08T23:00:00Z', window_end: '2026-12-10T23:00:00Z', channel_moods: { 효친클럽: '새 글 없음', 메리츠증권: '중립' } },
     { run_at: '2026-12-03T00:00:00Z', window_start: '2026-12-02T12:00:00Z', window_end: '2026-12-03T00:00:00Z', channel_moods: { 효친클럽: '조심스러운 낙관' } },
   ];
   const videos = [
@@ -99,7 +99,7 @@ test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 
   ];
   const v = DC.channelView(runs, videos);
   assert.equal(v.moods['효친클럽'].text, '조심스러운 낙관'); // 최근 정리의 '새 글 없음'은 건너뜀
-  assert.equal(v.moods['삼프로TV'].text, '중립');
+  assert.equal(v.moods['메리츠증권'].text, '중립');
   assert.equal(v.moods['한국경제TV'], null);
   assert.equal(v.moods['김열매TV'], undefined); // 목록에서 뺀 채널
   assert.deepEqual(v.stocks[0], { name: '삼성전자', channels: ['효친클럽', '체슬리TV'], n: 2, reasons: ['실적', '목표주가 상향'], stance: '긍정', last: '2026-12-02T23:00:00Z', shifts: [], scope: 'stock', signaled: false });
@@ -251,7 +251,7 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
     { c: 'E', n: '델타', cap: 20000, p: Array.from({ length: W }, (_, i) => 50 + i), r: [] },
   ] };
   const videos = [
-    { channel: '삼프로TV', uploaded_at: '2026-12-03T22:00:00Z', stocks: [
+    { channel: '한국경제TV', uploaded_at: '2026-12-03T22:00:00Z', stocks: [
       { name: '알파·감마', reason: '언급', stance: '중립', signal: 'mention' },
       { name: '포드', reason: '리콜', stance: '부정', signal: 'shift', scope: 'stock', dir: 'down', shift: '유럽 판매 둔화 지속' },
       { name: '델타', reason: '시황', stance: '긍정', signal: 'mention' },
@@ -264,7 +264,7 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
       { name: '알파', reason: '증설', stance: '긍정', signal: 'shift', scope: 'stock', dir: 'up', shift: '기판 증설로 점유율 반등' }] },
   ];
   const V = DC.channelView([], videos);
-  assert.deepEqual(V.stocks.find(s => s.name === '감마').channels, ['삼프로TV', '체슬리TV']); // 묶어 적은 이름도 나눠 셈
+  assert.deepEqual(V.stocks.find(s => s.name === '감마').channels, ['한국경제TV', '체슬리TV']); // 묶어 적은 이름도 나눠 셈
   const out = DC.shiftView(ctx.GC, D, V.stocks);
   assert.deepEqual(out.stocks.map(s => [s.name, s.dir]), [['알파', 'up'], ['감마', 'down']]); // 델타는 단순 언급, 포드는 해외 종목 칸으로
   assert.equal(out.stocks[0].text, '이익 추정치가 3개월 만에 상향으로 돌아섬'); // 가장 최근 판정
@@ -277,7 +277,7 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
   assert.deepEqual(out.us[0].chart, []);
   assert.equal(out.pending, false);
   // 판정 칸이 없는 예전 자료뿐이면 pending
-  assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '삼프로TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);
+  assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '한국경제TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);
 });
 
 test('차트 판정 칩: 금리와 신용 규칙 (경기 탭 판정은 cycle-core.js)', () => {
