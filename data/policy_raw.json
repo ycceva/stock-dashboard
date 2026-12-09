@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T00:17:40+09:00",
+ "at": "2026-12-10T08:03:20+09:00",
  "since": "2026-12-03",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
@@ -1320,6 +1320,30 @@
  ],
  "us": [
   {
+   "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/providing-an-order-of-succession-within-the-department-of-justice/",
+   "d": "2026-12-10",
+   "src": "백악관 대통령 조치",
+   "title": "Providing An Order Of Succession Within The Department of Justice",
+   "lead": "By the authority vested in me as President by the Constitution and the laws of the United States of America, including the Federal Vacancies Reform Act of 1998, 5 U.S.C. 3345 et seq. (the “Act”), it i",
+   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-an-order-of-succession-within-the-department-of-justice/"
+  },
+  {
+   "id": "us:https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "d": "2026-12-10",
+   "src": "연준 통화정책 발표",
+   "title": "Federal Reserve issues FOMC statement",
+   "lead": "Federal Reserve issues FOMC statement",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm"
+  },
+  {
+   "id": "us:https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+   "d": "2026-12-10",
+   "src": "연준 통화정책 발표",
+   "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+   "lead": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+   "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm"
+  },
+  {
    "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/road-massachusetts-ambassador-greer-tours-robotic-innovation-and-manufacturing-hubs-and-speaks",
    "d": "2026-12-08",
    "src": "USTR",
@@ -1544,5 +1568,7 @@
    "url": "https://www.federalregister.gov/documents/2026/12/03/2026-24542/notice-of-determination-and-request-for-comments-concerning-proposed-action-in-the-section-301"
   }
  ],
- "fail": []
+ "fail": [
+  "kr"
+ ]
 }
