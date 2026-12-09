@@ -8,7 +8,7 @@
   const STANCES = ['비중 확대', '분할 매수', '비중 유지', '관망', '경계', '비중 축소'];
   const norm = s => String(s || '').replace(/\s/g, '');
   const stanceIdx = s => STANCES.findIndex(x => norm(x) === norm(s));
-  const TABS = { 1: ['물가와 금리', 'price'], 2: ['경기와 밸류', 'cycle'], 3: ['수급과 차트', 'flow'], 4: ['종목과 섹터', 'stock'], 5: ['채널 5곳 + 인물', 'ch'], 6: ['경제 일정', 'cal'] };
+  const TABS = { 1: ['물가금리정책', 'price'], 2: ['경기와 밸류', 'cycle'], 3: ['수급과 차트', 'flow'], 4: ['종목과 섹터', 'stock'], 5: ['채널 5곳 + 인물', 'ch'], 6: ['경제 일정', 'cal'] };
   const SIDES = [['up', '우호'], ['mid', '엇갈림'], ['dn', '부담']];
   const TONE = t => (['up', 'mid', 'dn'].includes(t) ? t : 'mid');
   const DAY = 86400e3;
@@ -71,7 +71,7 @@
   const overview = cs => SIDES.map(([t, label]) => ({ tone: t, label, items: cs.filter(c => c.v && c.tone === t) }));
 
   // ── 탭별 그림 재료 (각 탭 계산 결과에서 고른다. 없으면 null) ──
-  // 1 물가와 금리: 사슬 여섯 고리(price-core top의 chain)
+  // 1 물가금리정책: 사슬 여섯 고리(price-core top의 chain)
   //  카드 6장은 같은 모양의 줄(k 항목, v 색 판정, note 옅은 보조 숫자)로 그린다(12/6 사용자: 물가와 금리 칸처럼)
   const figPrice = chain => (arr(chain).length ? arr(chain).map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone) })) : null);
   // 2 경기와 밸류: 방향 넷(몇 월 값인지, 다음 발표일은 캘린더에서) + 잣대마다 잰 적정 코스피(cycle-core yardsticks)

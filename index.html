@@ -680,7 +680,7 @@
     .f-t td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; } .f-t .up { color: #34d399; } .f-t .dn { color: #fb7185; } .f-t .mid { color: #fbbf24; }
     .f-t tr.f-now td { background: rgba(251,191,36,.08); font-weight: 800; } .f-t tr.f-now td:first-child { color: #fbbf24; }
     .f-warn { margin: -4px 0 12px; font-size: 12.5px; color: #fcd34d; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 7px 11px; }
-    /* 1 물가와 금리 (price-view.js). 시안 2026-12-03 그대로 */
+    /* 1 물가금리정책 (price-view.js). 시안 2026-12-03 그대로 */
     .pr-chain { display: flex; align-items: stretch; gap: 6px; margin-top: 14px; }
     .pr-nd { flex: 1; min-width: 0; background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px 8px; font-variant-numeric: tabular-nums; }
     .pr-nd .nh { font-size: 12px; color: var(--tx2); font-weight: 700; display: flex; align-items: center; gap: 6px; } .pr-nd .nh i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
@@ -724,6 +724,22 @@
       .pr-twin, .pr-g2, .pr-cards { grid-template-columns: 1fr; }
     }
     @media (max-width: 560px) { .pr-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pr-tiles { grid-template-columns: 1fr 1fr; } }
+    /* 1층 아래 정부정책 (price-view.js policy, 계산 policy-core.js, 12/10) */
+    .pl-card { margin-bottom: 14px; }
+    .pl-head { font-size: 15.5px; font-weight: 800; color: var(--tx); margin: 2px 0 6px; }
+    .pl-sides { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 13px; color: var(--tx2); margin-bottom: 10px; }
+    .pl-sides b.up { color: #34d399; } .pl-sides b.dn { color: #fb7185; } .pl-sides b.mid { color: #fbbf24; }
+    .pl-r { display: grid; grid-template-columns: minmax(0, 1.7fr) 112px minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 13px; align-items: start; }
+    .pl-r.hd { font-size: 11.5px; color: var(--tx3); font-weight: 700; padding: 0 0 4px; border-top: none; }
+    .pl-r .nm { font-size: 14px; font-weight: 800; color: var(--tx); text-decoration: none; } .pl-r a.nm:hover { text-decoration: underline; }
+    .pl-r .w { color: var(--tx2); margin-top: 3px; line-height: 1.5; } .pl-r .im { color: var(--tx2); line-height: 1.5; margin-top: 2px; }
+    .pl-rg { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 5px; padding: 1px 6px; margin-right: 5px; background: var(--line2); color: var(--tx2); }
+    .pl-rg.us { color: #93c5fd; }
+    .pl-new { display: inline-block; font-size: 11px; font-weight: 800; color: #0a1020; background: #fbbf24; border-radius: 5px; padding: 0 5px; margin-left: 6px; vertical-align: 2px; }
+    .pl-st { display: flex; gap: 3px; margin: 4px 0 3px; } .pl-st i { flex: 1; height: 5px; border-radius: 3px; background: var(--line2); } .pl-st i.on { background: #fbbf24; }
+    .pl-dir { font-weight: 800; } .pl-dir.up { color: #34d399; } .pl-dir.dn { color: #fb7185; } .pl-dir.mid { color: #fbbf24; }
+    .pl-dd { font-weight: 800; color: #fbbf24; } .pl-dd.past { color: var(--tx3); }
+    @media (max-width: 900px) { .pl-r { grid-template-columns: 1fr; gap: 4px; } .pl-r.hd { display: none; } .pl-st { max-width: 160px; } .pl-r .nx::before { content: '다음 확인 '; color: var(--tx3); font-weight: 700; } }
     /* 3 수급과 차트 (flow-view.js, kchart.js). 시안 4판 그대로 */
     .fl-pnl { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; margin-top: 14px; }
     .fl-qh { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
@@ -1107,9 +1123,9 @@
       </div>
     </section>
 
-    <!-- ───────── 1. 물가와 금리 (그리기 price-view.js, 계산 price-core.js) ───────── -->
+    <!-- ───────── 1. 물가금리정책 (그리기 price-view.js, 계산 price-core.js) ───────── -->
     <section class="d-page" id="p-price">
-      <div id="priceTop"><div class="d-card"><div class="rates-msg" style="height:140px">물가와 금리 불러오는 중...</div></div></div>
+      <div id="priceTop"><div class="d-card"><div class="rates-msg" style="height:140px">물가금리정책 불러오는 중...</div></div></div>
       <div class="f-sec">2층 지표별 차트<span>한 번에 하나씩 펼쳐 본다. 지표마다 지난 발표와 다음 발표, 긴 흐름과 자세한 숫자</span></div>
       <div class="pr-tabs" id="priceTabs"><button data-pt="infl" class="on">미국 물가 4선</button><button data-pt="exp">기대인플레</button><button data-pt="wage">시간당 임금</button><button data-pt="oil">WTI</button><button data-pt="spread">장단기 금리차</button><button data-pt="path">금리 경로</button><button data-pt="dollar">달러 인덱스</button><button data-pt="yen">엔/달러</button><button data-pt="guide">이 탭 보는 법</button></div>
       <div class="pr-pane on" data-pane="infl">
@@ -1324,7 +1340,8 @@
   <script src="price-core.js?v=20261207b"></script>
   <script src="dash-core.js?v=20261209"></script>
   <script src="frame.js?v=20261205b"></script>
-  <script src="price-view.js?v=20261207c"></script>
+  <script src="policy-core.js?v=20261210"></script>
+  <script src="price-view.js?v=20261210"></script>
   <script src="cycle-core.js?v=20261205b"></script>
   <script src="cycle-view.js?v=20261206j"></script>
   <script src="ai-tracker.js?v=20261207"></script>
@@ -2747,6 +2764,7 @@
       loadCycle();
       loadFlowBox();
       loadPrice();
+      loadPolicy();
     }
 
     // 미국·한국 중 한쪽 금리만 받아져도 그 나라 선은 그린다
@@ -3030,7 +3048,7 @@
     function safe(name, fn) { try { fn(); } catch (e) { console.error(name + ' 그리기 실패:', e); } }
 
     // ════════════════════════════════════════════════════════
-    //  1번 물가와 금리: FRED 물가(월별, 점도표)와 매크로(일별)를 fred-rates에서(price, macro), 한국 기준금리와 CPI는 kr-rates monthly에서 받는다.
+    //  1번 물가금리정책: FRED 물가(월별, 점도표)와 매크로(일별)를 fred-rates에서(price, macro), 한국 기준금리와 CPI는 kr-rates monthly에서 받는다.
     //  계산과 판정, 해석 문장은 price-core.js, 1층과 2층 그림은 price-view.js. 3층 원래 차트는 renderPrice. 기간 버튼과 관계없이 한 번만 그린다.
     // ════════════════════════════════════════════════════════
     let priceOnce = null;
@@ -3051,10 +3069,26 @@
         .catch(e => {
           priceOnce = null;
           VIEW.priceErr = e.message || String(e);
-          console.error('물가와 금리 로드 실패:', e);
+          console.error('물가금리정책 로드 실패:', e);
           document.getElementById('priceTop').innerHTML =
-            `<div class="d-card"><div class="rates-msg" style="height:140px">물가와 금리 자료를 불러오지 못했어요 (${esc(e.message || e)})</div></div>`;
+            `<div class="d-card"><div class="rates-msg" style="height:140px">물가금리정책 자료를 불러오지 못했어요 (${esc(e.message || e)})</div></div>`;
         });
+    }
+
+    // 1층 아래 정부정책: Supabase gov_policy(채널 정리 예약이 매일 고침). 계산 policy-core.js, 그림 price-view.js policy
+    let policyOnce = null;
+    function loadPolicy() {
+      if (policyOnce) return;
+      policyOnce = db.from('gov_policy').select('*').then(({ data, error }) => {
+        if (error) throw error;
+        VIEW.PL = PolicyCore.build(data || [], todayKey());
+        VIEW.plErr = null;
+      }).catch(e => {
+        policyOnce = null;
+        VIEW.PL = null;
+        VIEW.plErr = e.message || String(e);
+        console.error('정부정책 로드 실패:', e);
+      }).finally(() => renderPriceTop());
     }
 
     const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -3077,7 +3111,7 @@
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
       op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 5곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일, 월간 인사이트는 매달 1일.' },
-      price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
+      price: { grp: '근거', no: 1, title: '물가금리정책', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나, 정부정책은 어느 쪽인가' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
       stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '내 관심섹터와 관심종목에서 이번 주 무엇이 달라졌나' },
@@ -3209,7 +3243,7 @@
       renderPill(); renderMenu(); renderOpTop();
     }
 
-    // ── 1. 물가와 금리: 금리차 차트의 지금 값 ──
+    // ── 1. 물가금리정책: 금리차 차트의 지금 값 ──
     function updateRateNow(p) {
       const v = p.view;
       if (!v) return;
@@ -3358,14 +3392,14 @@
         `<span>출처: 한국은행 ECOS, 네이버 증권, iShares, KRX, 금융위원회 공공데이터. 자료 수집은 월~토 08:00, 평일 18:50</span>`;
     }
 
-    // 1번 물가와 금리 1층과 2층 (계산 PriceCore.build, 그림 PriceView.render). 탭 맨 위 문장은 이 탭 숫자로 쓴 것만(12/6 사용자: 탭마다 투자의견 상자는 필요 없음)
+    // 1번 물가금리정책 1층과 2층 (계산 PriceCore.build, 그림 PriceView.render). 탭 맨 위 문장은 이 탭 숫자로 쓴 것만(12/6 사용자: 탭마다 투자의견 상자는 필요 없음)
     function renderPriceTop() {
       const el = document.getElementById('priceTop');
       if (!el || !VIEW.P) return;
       // 다음 점도표 FOMC 결정일(캘린더 일정)
       const t = todayKey(), sep = calEventsBetween(t, DashCore.addDays(t, 200), true)
         .filter(e => /^FOMC/.test(e.t || '') && /점도표/.test(e.t) && (e.end || e.d) >= t).sort((x, y) => ((x.end || x.d) < (y.end || y.d) ? -1 : 1))[0];
-      el.innerHTML = PriceView.render(VIEW.P, VIEW.priceFail, sep ? (sep.end || sep.d) : null, t, VIEW.ops || []);
+      el.innerHTML = PriceView.render(VIEW.P, VIEW.priceFail, sep ? (sep.end || sep.d) : null, t, VIEW.ops || [], VIEW.PL, VIEW.plErr);
       safe('투자의견', renderOpTop); safe('메뉴', renderMenu); safe('머리', renderHead);
     }
     // 2층 지표별 차트: 한 번에 하나씩 펼치는 탭
@@ -3376,7 +3410,7 @@
       document.querySelectorAll('#p-price .pr-pane').forEach(x => x.classList.toggle('on', x.dataset.pane === b.dataset.pt));
     });
 
-    // 1번 물가와 금리 2층 지표별 차트 (계산은 PriceCore.build). 차트마다 지난 발표와 다음 발표(12/7 사용자)
+    // 1번 물가금리정책 2층 지표별 차트 (계산은 PriceCore.build). 차트마다 지난 발표와 다음 발표(12/7 사용자)
     function renderPrice(P, ok) {
       const p2 = v => (v == null ? '–' : v.toFixed(2)), p1 = v => (v == null ? '–' : v.toFixed(1));
       const pc = (v, d = 1) => (v == null ? '–' : dSgn(v, '%', d)), pp = (v, d = 2) => (v == null ? '–' : dSgn(v, '%p', d));
@@ -3644,7 +3678,7 @@
       }
       VIEW.opsLoaded = true; VIEW.opsAt = Date.now();
       renderOpinions();
-      if (VIEW.P) safe('물가와 금리', renderPriceTop);  // 물가 발표의 시장 예상은 투자의견 일정에서 읽는다
+      if (VIEW.P) safe('물가금리정책', renderPriceTop);  // 물가 발표의 시장 예상은 투자의견 일정에서 읽는다
       safe('종목과 섹터', () => { if (SK.F) renderStock(); });  // 좋은 종목 리포트는 매일 의견(body.reps)에서 읽는다
     }
     // 의견 뒤 코스피 변화와 주목 종목 주가에 쓰는 자료 (실패해도 의견은 그린다)
@@ -3905,6 +3939,7 @@
       put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));
       put('rates', snapRates);
       put('price', snapPrice);
+      put('policy', () => (VIEW.PL ? PolicyCore.snapshot(VIEW.PL) : VIEW.plErr ? { error: VIEW.plErr } : null));
       put('cycle', snapCycle);
       put('calendar', snapCal);
       put('channels', snapChannels);
@@ -3917,9 +3952,10 @@
     // 탭 화면 칸 목록(12/6 대조): 탭에 글자나 숫자로 나온 칸(접힌 칸 포함)을 어디서 읽나. 투자의견은 칸마다 읽었는지 check에 적고, 비었으면 miss.
     // 탭에 칸을 새로 만들면 여기에도 넣는다. 값은 스냅숏 경로, 'db:표 이름'(지시문이 직접 읽음), 'skip:까닭'(판단에 안 씀)
     const SNAP_SCREEN = {
-      '1 물가와 금리': {
+      '1 물가금리정책': {
         '1층 판정 한 줄과 사슬 여섯 고리': 'price.verdict, price.chain, price.fedVsMarketGap',
         '판정이 바뀌는 신호': 'price.triggers',
+        '1층 아래 정부정책(판정 한 줄, 받침과 부담, 정책 표: 단계, 증시에, 다음 확인)': 'policy',
         '2층 연준은 어디로 가겠다고 하나': 'price.fed',
         '2층 시장은 어디로 갈 거라고 보나': 'price.market, price.ratePath',
         '2층 장기금리가 주식을 누르나': 'price.long10y, rates',
@@ -4131,7 +4167,7 @@
         fomc: VIEW.fomc ? { decisionDate: VIEW.fomc.date, daysLeft: VIEW.fomc.days, dotPlot: VIEW.fomc.sep } : null,
         next14days: up.slice(0, 16).map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.tag ? { affects: e.tag } : {}), ...(e.a ? { approx: true } : {}) })),
         top: VIEW.CALM ? CalCore.snapshot(VIEW.CALM, CAL_DB || [], t) : null,
-        note: 'affects는 영향을 주는 근거 번호: 1 물가와 금리, 3 외국인 수급, 4 종목과 섹터. top은 6번 탭 세 칸(calAsOf = 지금 세 칸을 쓴 주, head = 그 판정)과 앞으로 7달 큰 일정. 주간의견은 이것을 보고 sector_weekly.cal을 새로 쓴다',
+        note: 'affects는 영향을 주는 근거 번호: 1 물가금리정책, 3 외국인 수급, 4 종목과 섹터. top은 6번 탭 세 칸(calAsOf = 지금 세 칸을 쓴 주, head = 그 판정)과 앞으로 7달 큰 일정. 주간의견은 이것을 보고 sector_weekly.cal을 새로 쓴다',
       };
     }
     function snapChannels() {
@@ -4256,7 +4292,7 @@
 
     // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
     //    평소엔 Supabase 예약이 한국 08:00(월~토), 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
-    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트' };
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트', policy: '정부정책 목록' };
     const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
     async function showCollect() {

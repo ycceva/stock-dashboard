@@ -39,8 +39,8 @@
   const lines = rows => `<div class="op8-ln">${rows.map(x => `<div${x.note ? ` title="${esc(x.k + " " + x.v + ", " + x.note)}"` : ""}>${x.tone && x.tone !== 'gold' ? dot(x.tone) : `<i class="op8-dot ${x.tone === 'gold' ? 'gold' : 'n'}"></i>`}` +
     `<span class="k">${esc(x.k)}</span><b class="${x.tone === 'gold' ? 'gold' : x.tone ? T(x.tone) : ''}">${esc(x.v)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
   const figs = {
-    // 1 물가와 금리: 사슬 여섯 고리
-    1: x => (x ? lines(x) : none('물가와 금리 자료를 불러오는 중')),
+    // 1 물가금리정책: 사슬 여섯 고리
+    1: x => (x ? lines(x) : none('물가금리정책 자료를 불러오는 중')),
     // 2 경기와 밸류: 방향 넷(몇 월치, 다음 발표일) + 잣대마다 잰 적정 코스피
     2: x => {
       if (!x) return none('경기와 밸류 자료를 불러오는 중');

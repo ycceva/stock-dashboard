@@ -1,5 +1,5 @@
-// 1 물가와 금리 탭 그리기 (시안 docs/구성안/2026-12-03_물가금리_시안.html)
-// 계산은 price-core.js(PriceCore.build 결과 P), 틀은 frame.js. 1층 판정과 사슬 → 2층 근거 카드 일곱. 지표별 원래 차트(2층 아래)는 index.html.
+// 1 물가금리정책 탭 그리기 (시안 docs/구성안/2026-12-03_물가금리_시안.html)
+// 계산은 price-core.js(PriceCore.build 결과 P), 틀은 frame.js. 1층 판정과 사슬 → 정부정책(policy-core.js) → 2층 근거 카드 일곱. 지표별 원래 차트(2층 아래)는 index.html.
 // 판정 문장은 이 탭 숫자로 쓴 자동 문장(투자의견은 투자의견 탭에만), nextSep = 다음 점도표 FOMC 결정일(캘린더)
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -235,9 +235,35 @@
   const tiles = ts => `<div class="pr-tiles">${ts.filter(Boolean).map(x => `<div class="pr-tl"><div class="l">${esc(x[0])}</div><div class="v ${x[3] || ''}">${esc(x[1])}</div><div class="s">${esc(x[2])}</div></div>`).join('')}</div>`;
   const tn = (v, good) => (v == null ? '' : v * good > 0 ? 'up' : v * good < 0 ? 'dn' : '');
 
+  // ── 1층 아래 정부정책 (계산 policy-core.js, 12/10 사용자) ──
+  // 판정 한 줄 → 받치는 쪽과 누르는 쪽 이름 → 정책 표(정책과 내용 | 단계 | 증시에 | 다음 확인). 끝난 정책은 DB에만 남는다
+  function policy(PL, err, today) {
+    const ymd = d => (d && today && d.slice(0, 4) !== today.slice(0, 4) ? `${d.slice(2, 4)}년 ${md(d)}` : md(d));  // 올해가 아니면 해를 붙인다
+    const head = `<div class="d-ch"><div><div class="d-ct">정부정책 <small class="f-small">증시에 닿는 한국과 미국 정책${PL ? `, 진행 중 ${PL.live.length}건` : ''}</small></div></div>${PL?.chip ? F.chip(PL.chip[0], PL.chip[1]) : ''}</div>`;
+    if (!PL) return `<div class="d-card f-card pl-card">${head}<div class="f-wait">${err ? `정책 자료를 받지 못했습니다 (${esc(err)})` : '정책 자료를 불러오는 중입니다'}</div></div>`;
+    const names = (xs, w, t) => (xs.length ? `<span><b class="${t}">${w}</b> ${xs.map(r => esc(r.name)).join(', ')}</span>` : '');
+    const sides = `<div class="pl-sides">${names(PL.up, '받침', 'up')}${names(PL.dn, '부담', 'dn')}${names(PL.mx, '엇갈림', 'mid')}</div>`;
+    const ICON = { up: '▲', dn: '▼', mid: '◆' };
+    const rows = PL.live.map(r => {
+      const nm = r.src_url ? `<a class="nm" href="${esc(r.src_url)}" target="_blank" rel="noopener" title="${esc(r.src_name || '원문')}">${esc(r.name)}</a>` : `<span class="nm">${esc(r.name)}</span>`;
+      const dd = r.dday == null ? '' : r.dday < 0 ? ` <span class="pl-dd past">(지남)</span>` : ` <span class="pl-dd">(${r.dday === 0 ? '오늘' : `${r.dday}일 남음`})</span>`;
+      return `<div class="pl-r">` +
+        `<div><span class="pl-rg ${r.region}">${r.region === 'us' ? '미국' : '한국'}</span><span class="t3 f-sm">${esc(r.cat)}</span><br>${nm}${r.fresh ? '<span class="pl-new">새</span>' : ''}<div class="w">${esc(r.what)}</div></div>` +
+        `<div><b>${esc(r.stage)}</b><div class="pl-st">${PC_STAGES.map((_, i) => `<i${i <= r.step ? ' class="on"' : ''}></i>`).join('')}</div><span class="t3 f-sm">${ymd(r.changed)} 바뀜</span></div>` +
+        `<div><span class="pl-dir ${r.tone}">${ICON[r.tone]} ${esc(r.dirWord)}</span><div class="im">${esc(r.impact)}</div></div>` +
+        `<div class="nx">${r.next ? esc(r.next) : '<span class="t3">정해진 것 없음</span>'}${r.next_date ? `<div><b>${md(r.next_date)}</b>${dd}</div>` : ''}</div>` +
+        `</div>`;
+    }).join('');
+    const hd = `<div class="pl-r hd"><span>정책</span><span>단계</span><span>증시에</span><span>다음 확인</span></div>`;
+    return `<div class="d-card f-card pl-card">${head}<div class="pl-head">${esc(PL.head)}</div>${sides}` + (PL.live.length ? hd + rows : '') +
+      `<div class="t3 f-sm" style="margin-top:8px">매일 08:10 채널 정리가 정책브리핑 부처 보도자료, 한국은행, 연준, 백악관, USTR, 연방관보와 채널에서 나온 정책 이야기 중 증시에 닿는 것만 골라 고친다. 정책 이름을 누르면 근거 원문.` +
+      (PL.lastChanged ? ` 마지막 변화 ${md(PL.lastChanged)}` : '') + `</div></div>`;
+  }
+  const PC_STAGES = ['검토', '발표', '국회', '시행'];
+
   // ── 쪽 전체 ──
-  // ops = 투자의견 목록(최근 것부터, 물가 발표의 시장 예상을 일정 sched에서 찾는다)
-  function render(P, fail, nextSep, today, ops) {
+  // ops = 투자의견 목록(최근 것부터, 물가 발표의 시장 예상을 일정 sched에서 찾는다), PL = 정부정책(PolicyCore.build), plErr = 그 오류
+  function render(P, fail, nextSep, today, ops, PL, plErr) {
     const wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
     const V = P.verdict, head = V?.why || '자료를 불러오는 중입니다';
     const fed = P.fed, m = P.mkt, I = P.infl;
@@ -251,6 +277,7 @@
       body,
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;
+    h += policy(PL, plErr, today);
     h += F.sec('2층 근거', '사슬 여섯 고리를 하나씩');
 
     // 물가 (두 칸 너비): 한 줄 → 물가 성적표 → 다음 발표와 예상 | 앞으로(연준 전망) → 미는 힘
@@ -309,7 +336,7 @@
     return h;
   }
 
-  const api = { render, chain, gapLine, peakBars, scoreTable, expOf, aheadChart, lineChart, fedChart, mktChart, gauge };
+  const api = { render, policy, chain, gapLine, peakBars, scoreTable, expOf, aheadChart, lineChart, fedChart, mktChart, gauge };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PriceView = api;
 })(this);

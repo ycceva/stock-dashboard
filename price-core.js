@@ -1,4 +1,4 @@
-// 1번 물가와 금리 쪽 계산 (index.html renderPrice가 쓴다, 테스트 tests/price-core.test.mjs)
+// 1번 물가금리정책 쪽 계산 (index.html renderPrice가 쓴다, 테스트 tests/price-core.test.mjs)
 // 자료는 Supabase 함수 fred-rates가 FRED에서 받아 준다.
 //  - price: 월별 지수 수준 CPI, CORECPI, PCE, COREPCE, AHE(시간당 임금), MICH(미시간대 1년 기대인플레 %)와 다음 발표일 releases
 //  - macro: 일별 DGS2, DGS10, FEDU, FEDL(기준금리 범위), B5Y5Y, BEI10(기대인플레), WTI, DOLLAR(연준 광의 달러 인덱스), JPY(엔/달러)
