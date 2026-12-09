@@ -8,7 +8,7 @@
   const STANCES = ['비중 확대', '분할 매수', '비중 유지', '관망', '경계', '비중 축소'];
   const norm = s => String(s || '').replace(/\s/g, '');
   const stanceIdx = s => STANCES.findIndex(x => norm(x) === norm(s));
-  const TABS = { 1: ['물가금리정책', 'price'], 2: ['경기와 밸류', 'cycle'], 3: ['수급과 차트', 'flow'], 4: ['종목과 섹터', 'stock'], 5: ['채널 5곳 + 인물', 'ch'], 6: ['경제 일정', 'cal'] };
+  const TABS = { 1: ['물가금리정책', 'price'], 2: ['경기와 밸류', 'cycle'], 3: ['수급과 차트', 'flow'], 4: ['종목과 섹터', 'stock'], 5: ['채널과 블로그', 'ch'], 6: ['경제 일정', 'cal'] };
   const SIDES = [['up', '우호'], ['mid', '엇갈림'], ['dn', '부담']];
   const TONE = t => (['up', 'mid', 'dn'].includes(t) ? t : 'mid');
   const DAY = 86400e3;

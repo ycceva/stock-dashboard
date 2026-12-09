@@ -1,6 +1,6 @@
-// 5 채널 5곳 + 인물 탭 그리기 (시안 3판 docs/구성안/2026-12-04_채널_시안.html, 12/9 삼프로 대신 추적 인물)
+// 5 채널과 블로그 탭 그리기 (시안 3판 docs/구성안/2026-12-04_채널_시안.html, 12/9 삼프로 대신 추적 인물)
 // 계산은 ch-core.js(ChCore.build 결과 M), 틀은 frame.js. 스타일은 index.html의 '.ch5-*' 묶음.
-// 1층 채널 5곳 목록과 추적 인물 한 줄(태도 흐름, 최근 주제) / 2층 채널별 원문(index.html renderChannels, 2열). 12/7 사용자: 판정 칸(맨 위 상자)과 30일 칸, '어느 쪽인가', 공통 흐름 지움.
+// 1층 채널 6곳(유튜브와 텔레그램 5곳, 이은택 블로그) 목록과 추적 인물 한 줄(태도 흐름, 최근 주제) / 2층 채널별 원문(index.html renderChannels, 2열). 12/7 사용자: 판정 칸(맨 위 상자)과 30일 칸, '어느 쪽인가', 공통 흐름 지움.
 // 판정 문장은 이 탭 자료로 쓴 자동 문장(투자의견은 투자의견 탭에만).
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -14,7 +14,7 @@
 
   // ── 1층: 채널 6곳 목록(태도 흐름, 최근 주제) ──
   function list(M, moods) {
-    return `<div class="ch5-wt hd"><span>채널</span><span>태도 흐름 <span class="t3">(최근 30일, 바뀐 날)</span></span><span>최근 방송과 판단</span></div>` + ORDER.map(c => {
+    return `<div class="ch5-wt hd"><span>채널</span><span>태도 흐름 <span class="t3">(최근 30일, 바뀐 날)</span></span><span>최근 방송, 글과 판단</span></div>` + ORDER.map(c => {
       const q = M.Q[c], m = moods?.[c], f = q.flow.slice(-3), lv = M.latest?.[c];
       // 최근 방송이 마지막 판단보다 뒤면(뉴스만 전한 방송) 옛 태도를 지금 태도처럼 보이지 않게 '지금 판단 없음'으로(12/8 사용자: 한경이 여전히 판단 5일 전)
       const stale = q.last && lv && q.last.d < lv.d;
@@ -46,7 +46,7 @@
   }
   // o = { moods: DashCore.channelView moods, people: PeopleCore.build 결과 }
   function render(M, o = {}) {
-    return F.sec('1층 채널별', '채널 5곳과 추적 인물의 태도 흐름, 최근 주제') +
+    return F.sec('1층 채널별', '채널 5곳, 이은택 블로그, 추적 인물의 태도 흐름, 최근 주제') +
       `<div class="d-card ch5-list">${list(M, o.moods)}${people(o.people)}<div class="ch5-note t3">태도는 "다루는 주제가 신나는가"가 아니라 "시장 전체에 대해 사라, 들고 있어라, 기다려라, 줄여라 중 무엇을 권했나"다. 하루에 여러 번이면 가장 늦은 말, 녹화가 늦게 올라온 영상은 올라온 날로 센다. 추적 인물은 어느 채널에 나오든 그 사람이 한 말만 본다</div></div>`;
   }
 
