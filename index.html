@@ -890,11 +890,12 @@
       .sk-mr { grid-template-columns: minmax(0, 1fr) auto 24px; grid-template-areas: "n g x" "s t t" "c c c"; }
     }
 
-    /* ── 5 채널 6곳 (ch-view.js 1층 채널별 목록, index.html renderChannels 2층 원문 2열. 12/7 새 구성) ── */
+    /* ── 5 채널 5곳 + 인물 (ch-view.js 1층 채널별 목록과 추적 인물, index.html renderChannels 2층 원문 2열. 12/7 새 구성, 12/9 인물) ── */
+    .ch5-org { color: #fdba74; font-size: 12px; } .ch5-wt a { color: var(--tx2); } .d-chc.ppl { border-color: #2c4a6b; } .d-chc.ppl .d-ct { color: #8cc4ff; }
     .ch5-list { padding-top: 14px; }
     .ch5-wt { display: grid; grid-template-columns: 130px minmax(300px, 400px) 1fr; gap: 14px; font-size: 13.5px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; line-height: 1.55; }
     .ch5-wt.hd { font-size: 11.5px; color: var(--tx3); font-weight: 700; border-top: none; padding: 0 0 4px; }
-    .ch5-wt.hyo b:first-child { color: #f2c94c; }
+    .ch5-wt.hyo b:first-child { color: #f2c94c; } .ch5-wt.ppl > span:first-child > b { color: #8cc4ff; }
     .ch5-note { font-size: 12px; margin-top: 8px; line-height: 1.6; }
     .ch5-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; align-items: start; }
     .ch5-col { display: flex; flex-direction: column; gap: 14px; min-width: 0; } .ch5-col > .d-card { margin-bottom: 0; }
@@ -1072,7 +1073,7 @@
         <div class="d-logo">KR</div>
         <div>
           <div class="d-bn">주식 대시보드 <span class="d-pill" id="topPill">자료 불러오는 중</span></div>
-          <div class="d-bs">채널 6곳, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
+          <div class="d-bs">채널 5곳과 추적 인물, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
         </div>
       </div>
       <div class="d-tbr">
@@ -1258,10 +1259,10 @@
       </div>
     </section>
 
-    <!-- ───────── 5. 채널 6곳 ───────── -->
+    <!-- ───────── 5. 채널 5곳 + 인물 ───────── -->
     <section class="d-page" id="p-ch">
       <div id="chTop"></div>
-      <div class="f-sec">2층 원문<span>채널마다 최근 영상과 글의 요약, 방향과 분위기</span></div>
+      <div class="f-sec">2층 원문<span>채널마다 최근 24시간 영상과 글, 추적 인물은 최근 7일 출연의 요약, 방향과 분위기</span></div>
       <div class="d-card d-mb" id="chStatus"><div class="rates-msg" style="height:60px">채널 요약 불러오는 중...</div></div>
       <div class="ch5-cards" id="chCards"></div>
     </section>
@@ -1321,7 +1322,7 @@
   <script src="flow-core.js?v=20261207"></script>
   <script src="chart-core.js?v=20261206"></script>
   <script src="price-core.js?v=20261207b"></script>
-  <script src="dash-core.js?v=20261206"></script>
+  <script src="dash-core.js?v=20261209"></script>
   <script src="frame.js?v=20261205b"></script>
   <script src="price-view.js?v=20261207c"></script>
   <script src="cycle-core.js?v=20261205b"></script>
@@ -1331,11 +1332,12 @@
   <script src="flow-view.js?v=20261207"></script>
   <script src="stock-core.js?v=20261207"></script>
   <script src="stock-view.js?v=20261207"></script>
-  <script src="ch-core.js?v=20261207"></script>
-  <script src="ch-view.js?v=20261207b"></script>
+  <script src="ch-core.js?v=20261209"></script>
+  <script src="ch-view.js?v=20261209b"></script>
+  <script src="people-core.js?v=20261209"></script>
   <script src="cal-core.js?v=20261206j"></script>
   <script src="cal-view.js?v=20261206j"></script>
-  <script src="op-core.js?v=20261206j"></script>
+  <script src="op-core.js?v=20261209"></script>
   <script src="op-view.js?v=20261206j"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3074,12 +3076,12 @@
       verdicts: {}, ops: [], opv: null, opPick: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 6곳을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일, 월간 인사이트는 매달 1일.' },
+      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 5곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일, 월간 인사이트는 매달 1일.' },
       price: { grp: '근거', no: 1, title: '물가와 금리', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
       stock: { grp: '근거', no: 4, title: '종목과 섹터', q: '내 관심섹터와 관심종목에서 이번 주 무엇이 달라졌나' },
-      ch: { grp: '근거', no: 5, title: '채널 6곳', q: '효친클럽과 유튜브 5곳은 지금 무엇을 말하나, 어디서 겹치나' },
+      ch: { grp: '근거', no: 5, title: '채널 5곳 + 인물', q: '효친클럽, 유튜브 4곳, 따르는 인물은 지금 무엇을 말하나, 어디서 겹치나' },
       cal: { grp: '일정', no: 6, title: '연간 캘린더', q: '앞으로 12개월, 판정을 바꿀 일정은 언제인가' },
     };
     const MENU_ORDER = ['op', 'price', 'cycle', 'flow', 'stock', 'ch', 'cal'];
@@ -3518,22 +3520,29 @@
       renderMenu(); renderHead();
     }
 
-    // ── 5. 채널 6곳 (Supabase yt_runs, yt_videos. 예약 작업이 정리할 때마다 씀) ──
+    // ── 5. 채널 5곳 + 인물 (Supabase yt_runs, yt_videos, study_notes 'people'. 예약 작업이 정리할 때마다 씀) ──
 
     async function loadChannels() {
       try {
         const since = new Date(Date.now() - 8 * 86400e3).toISOString();
         const since31 = new Date(Date.now() - 31 * 86400e3).toISOString();
-        const [r1, r2, r3] = await Promise.all([
+        const since60 = new Date(Date.now() - 60 * 86400e3).toISOString();
+        const [r1, r2, r3, r4, r5] = await Promise.all([
           db.from('yt_runs').select('id,run_at,slot,window_start,window_end,missed_hours,common_flow,channel_moods,video_count').order('run_at', { ascending: false }).limit(60),
           db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,summary,direction,mood,stocks,reports,short_form,transcript,created_at')
             .gte('created_at', since).order('uploaded_at', { ascending: false, nullsFirst: false }).limit(400),
           // 5번 탭 '어느 쪽인가' 30일 칸: 태도만 가볍게
           db.from('yt_videos').select('channel,uploaded_at,mood,title').gte('uploaded_at', since31).order('uploaded_at', { ascending: false }).limit(3000),
+          // 추적 인물(12/9): 사람마다 최근 출연이 드물어 60일치. 목록은 study_notes 'people'
+          db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,org,summary,direction,mood,stocks').eq('kind', 'person').gte('uploaded_at', since60).order('uploaded_at', { ascending: false }).limit(500),
+          db.from('study_notes').select('content').eq('id', 'people').maybeSingle(),
         ]);
         if (r1.error) throw r1.error;
         if (r2.error) throw r2.error;
         VIEW.chRuns = r1.data || []; VIEW.chVideos = r2.data || []; VIEW.chTone = r3.error ? null : r3.data || []; VIEW.chErr = null;
+        VIEW.pplRows = r4.error ? null : r4.data || []; VIEW.pplList = r5.error ? null : PeopleCore.parse(r5.data?.content).people;
+        if (r4.error || r5.error) console.error('추적 인물 로드 실패:', r4.error || r5.error);
+        VIEW.PPL = VIEW.pplList ? PeopleCore.build({ people: VIEW.pplList, rows: VIEW.pplRows || [], today: todayKey() }) : null;
         VIEW.ch = DashCore.channelView(VIEW.chRuns, VIEW.chVideos);
       } catch (e) {
         console.error('채널 요약 로드 실패:', e);
@@ -3601,6 +3610,14 @@
         const mt = mood?.topic && !stale ? `<div class="ch5-mood"${mood.tone ? ` style="border-left-color:${COL[mood.tone]}"` : ''}>${esc(mood.topic)} <span class="t3">(${esc(mood.slot || '')} 정리)</span></div>` : '';
         return `<div class="d-card d-chc${c === '효친클럽' ? ' hyo' : ''}" style="order:${i}"><div class="d-ch"><div class="d-ct">${c === '효친클럽' ? '★ ' : ''}${c}</div>${mh}</div>${mt}${body}</div>`;
       });
+      // 추적 인물 카드(12/9, 삼프로 자리): 최근 7일 출연을 사람별로. 인물은 출연이 드물어 24시간이 아니라 7일
+      const P = VIEW.PPL;
+      if (P) {
+        const seen = P.list.filter(x => x.week.length);
+        const body = seen.length ? `<div class="items">${seen.map(x => x.week.map(v => itemHtml({ ...v, guests: [x.name, v.org, v.channel].filter(Boolean).join(' · ') }, '인물')).join('')).join('')}</div>`
+          : '<div class="d-cs" style="margin-top:8px">최근 7일 출연 없음</div>';
+        html.push(`<div class="d-card d-chc ppl" style="order:${html.length}"><div class="d-ch"><div class="d-ct">추적 인물 최근 7일</div><span class="vchip sm ph">${seen.length}/${P.list.length}명</span></div>${body}</div>`);
+      }
       // 2열은 기둥마다 따로 쌓는다(효친 카드가 길어도 옆 칸이 비지 않게). 좁은 화면은 order로 원래 순서
       cards.innerHTML = [0, 1].map(k => `<div class="ch5-col">${html.filter((_, i) => i % 2 === k).join('')}</div>`).join('');
     }
@@ -3611,7 +3628,7 @@
       const S = VIEW.gcData ? DashCore.shiftView(GC, VIEW.gcData, VIEW.ch.stocks) : null;
       const kp = VIEW.kospi ? DashCore.lastPts(VIEW.kospi.dates, VIEW.kospi.series?.KOSPI || [], 30) : null;
       VIEW.CHM = ChCore.build({ today: todayKey(), videos: VIEW.chVideos, toneVideos: VIEW.chTone || VIEW.chVideos, runs: VIEW.chRuns, shiftView: S, kospi: kp, weekly: VIEW.gcData });
-      el.innerHTML = ChView.render(VIEW.CHM, { moods: VIEW.ch.moods });
+      el.innerHTML = ChView.render(VIEW.CHM, { moods: VIEW.ch.moods, people: VIEW.PPL });
     }
     // ── 투자의견 (Supabase market_opinions. 예약 '주식채널 요약'이 정리 직후 씀) ──
     async function loadOpinions() {
@@ -3947,8 +3964,10 @@
         '3층 산업 리포트(요약은 접힌 칸)': 'stock.industryThisWeek, stock.industryLastWeek, db:research_reports(요약)',
         '4층 내 메모': 'skip:화면에 섹터 판단에 쓰지 않는다고 밝힌 기록',
       },
-      '5 채널 6곳': {
-        '1층 채널 6곳 목록(태도 흐름, 최근 주제)': 'channels.top.toneFlow30d, channels.moods',
+      '5 채널 5곳 + 인물': {
+        '1층 채널 5곳 목록(태도 흐름, 최근 주제)': 'channels.top.toneFlow30d, channels.moods',
+        '1층 추적 인물(사람마다 소속, 태도 흐름, 최근 출연과 요지)': 'channels.people.head, channels.people.people',
+        '2층 추적 인물 최근 7일 출연 요약': 'channels.people.people[].week',
         '2층 채널별 최근 영상과 글(효친클럽 먼저)': 'db:yt_videos, channels.latestRun, channels.gaps',
         '화면 밖 재료(12/7 판정 상자 지움): 쪽 세기, 같이 말한 것, 한 곳만 말한 것, 어디서 갈리나, 30일 하루 태도, 최근 정리': 'channels.top.head, channels.top.chip, channels.top.sideLine, channels.top.shiftsMulti, channels.top.shiftsSingle, channels.top.shiftLine, channels.shifts, channels.top.splits, channels.top.toneDays, channels.latestRun.commonFlow',
       },
@@ -4130,7 +4149,8 @@
         shiftRule: '채널 요약이 흐름 변화(signal shift)로 판정한 것만. dir up은 좋아지는 쪽, down은 나빠지는 쪽. stocks는 국내(chart는 주봉과 4주 주가), us는 미국과 해외(주가 자료 아직 없음, 사용자는 미국 주식도 투자함). 단순 언급은 판단에 쓰지 않는다. 투자의견 picks는 dir up인 stocks와 sectors에서만, down은 risks와 changes에',
         gaps: V.gaps.slice(-3),
         top: VIEW.CHM ? ChCore.snapshot(VIEW.CHM) : null,
-        note: '요약 원문은 DB yt_runs, yt_videos. 효친클럽이 가장 중요. top은 5번 탭 계산(하루 태도 7일, 쪽 세기, 바뀐 곳, 채널끼리 갈린 대상). 화면에는 1층 채널별 목록과 2층 원문만',
+        people: VIEW.PPL ? PeopleCore.snapshot(VIEW.PPL) : null,
+        note: '요약 원문은 DB yt_runs, yt_videos(추적 인물은 kind person). 효친클럽이 가장 중요. top은 5번 탭 계산(하루 태도 7일, 쪽 세기, 바뀐 곳, 채널끼리 갈린 대상). 화면에는 1층 채널별 목록과 2층 원문만',
       };
     }
     function snapGc() {
