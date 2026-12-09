@@ -115,7 +115,7 @@
     return out.sort((a, b) => a.d.localeCompare(b.d));
   }
 
-  // 일정이 영향을 주는 근거 번호 (1 물가와 금리, 3 외국인 수급, 4 종목과 섹터)
+  // 일정이 영향을 주는 근거 번호 (1 물가금리정책, 3 외국인 수급, 4 종목과 섹터)
   function tagOf(e) {
     const t = e.t || '';
     if (/FOMC|금통위/.test(t)) return '1, 3';
