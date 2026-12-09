@@ -56,7 +56,7 @@
     //  최근 방송이 판단보다 뒤면(뉴스만 전한 방송) 옛 태도 대신 '판단 없음'(12/8 사용자)
     5: x => (x ? `<div class="op8-chips">${x.rows.map(r => { const st = r.tone && r.lastUp && r.toneDay < r.lastUp;
       return `<div class="op8-chip ${r.tone && !st ? T(r.tone.tone) : 'n'}"><span>${esc(r.c)}</span><b>${r.tone && !st ? esc(r.tone.t) : '판단 없음'}</b>` +
-        `<small>${r.lastUp ? `최근 ${esc(md(r.lastUp))}${st ? ' 뉴스' : ''}` : '영상 없음'}${st ? `, 마지막 판단 ${esc(md(r.toneDay))}` : ''}</small></div>`; }).join('')}</div>` : none('채널 자료를 불러오는 중')),
+        `<small>${r.lastUp ? `최근 ${esc(md(r.lastUp))}${st ? ' 뉴스' : ''}` : '올린 것 없음'}${st ? `, 마지막 판단 ${esc(md(r.toneDay))}` : ''}</small></div>`; }).join('')}</div>` : none('채널 자료를 불러오는 중')),
     // 6 경제 일정: 2주 안 큰 일정 먼저 넷, 짧은 이유
     6: x => (x ? lines(x.rows) : none('2주 안 일정이 없습니다')),
   };
