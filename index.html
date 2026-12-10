@@ -681,19 +681,13 @@
     .f-t tr.f-now td { background: rgba(251,191,36,.08); font-weight: 800; } .f-t tr.f-now td:first-child { color: #fbbf24; }
     .f-warn { margin: -4px 0 12px; font-size: 12.5px; color: #fcd34d; background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 7px 11px; }
     /* 1 물가금리정책 (price-view.js). 시안 2026-12-03 그대로 */
-    .pr-chain { display: flex; align-items: stretch; gap: 6px; margin-top: 14px; }
-    .pr-nd { flex: 1; min-width: 0; background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px 8px; font-variant-numeric: tabular-nums; }
-    .pr-nd .nh { font-size: 12px; color: var(--tx2); font-weight: 700; display: flex; align-items: center; gap: 6px; } .pr-nd .nh i { width: 8px; height: 8px; border-radius: 50%; flex: none; }
-    .pr-nd .nv { font-size: 18px; font-weight: 800; line-height: 1.3; margin-top: 3px; white-space: nowrap; } .pr-nd .ns { font-size: 12px; color: var(--tx3); margin-bottom: 3px; }
-    .pr-nd .nt { font-size: 12.5px; color: var(--tx2); margin-top: 3px; font-weight: 600; }
-    .pr-ar { flex: none; align-self: center; color: var(--tx3); font-weight: 800; font-size: 15px; } .pr-ar.ne { color: #fbbf24; font-size: 19px; }
-    .pr-twin { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-    .pr-pn { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; min-width: 0; }
-    .pr-cs { font-size: 12.5px; color: var(--tx2); margin-top: 4px; }
-    .pr-tgh { font-size: 12.5px; font-weight: 800; margin: 8px 0 2px; } .pr-tgh.up { color: #4ade80; } .pr-tgh.dn { color: #ff7b7b; }
-    .pr-tg { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 1.2fr) 44px; gap: 10px; align-items: center; font-size: 12.5px; padding: 5px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
-    .pr-tg .tn { font-weight: 700; } .pr-tg .tb { height: 7px; background: var(--line2); border-radius: 4px; overflow: hidden; } .pr-tg .tb i { display: block; height: 100%; border-radius: 4px; }
-    .pr-tg .tv { color: var(--tx2); } .pr-tg .ts { font-weight: 800; text-align: right; }
+    /* 1층 금리 성적표 (price-view.js scorecard, 12/10 사용자) */
+    .pr-sc { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--tile); overflow: hidden; }
+    .pr-sc-r { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, .95fr) 136px minmax(0, .95fr) minmax(0, 1.5fr); gap: 14px; align-items: center; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 13px; color: var(--tx2); line-height: 1.45; font-variant-numeric: tabular-nums; }
+    .pr-sc-r.hd { border-top: 0; font-size: 11.5px; color: var(--tx3); font-weight: 700; padding: 7px 16px; background: rgba(255,255,255,.02); }
+    .pr-sc-r .nm b { color: var(--tx); font-size: 14px; } .pr-sc-r .nm .w { font-size: 12px; color: var(--tx3); margin-top: 2px; }
+    .pr-sc-r .big { font-size: 19px; font-weight: 800; white-space: nowrap; } .pr-sc-r .t3 { font-size: 11.5px; }
+    .pr-sc-r .ps b { font-size: 13.5px; }
     .pr-g2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; }
     /* 물가가 다시 붙나(12/7): 한 줄, 물가 성적표, 다음 발표와 예상, 앞으로 */
     .pr-lead { font-size: 15px; line-height: 1.6; color: var(--tx); margin: 2px 0 10px; }
@@ -720,10 +714,17 @@
     .pr-pane { display: none; } .pr-pane.on { display: block; } .pr-pane > .d-card, .pr-pane > .rates-wrap { margin-bottom: 12px; }
     .pr-pane ul { margin: 0; padding-left: 18px; font-size: 13px; color: var(--tx2); line-height: 1.65; } .pr-pane li { margin: 3px 0; }
     @media (max-width: 900px) {
-      .pr-chain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); } .pr-ar { display: none; }
-      .pr-twin, .pr-g2, .pr-cards { grid-template-columns: 1fr; }
+      .pr-sc-r { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1.2fr); } .pr-sc-r .sp, .pr-sc-r.hd span:nth-child(3) { display: none; }
+      .pr-sc-r .ln { grid-column: 2; } .pr-sc-r .ps { grid-column: 3; grid-row: 1 / span 2; }
+      .pr-g2, .pr-cards { grid-template-columns: 1fr; }
     }
-    @media (max-width: 560px) { .pr-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pr-tiles { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) {
+      .pr-tiles { grid-template-columns: 1fr 1fr; }
+      .pr-sc-r { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; padding: 10px 12px; } .pr-sc-r.hd { display: none; }
+      .pr-sc-r .nm { grid-column: 1; grid-row: 1; } .pr-sc-r .nw { grid-column: 2; grid-row: 1; text-align: right; }
+      .pr-sc-r .ps { grid-column: 1 / -1; grid-row: auto; } .pr-sc-r .ln { grid-column: 1 / -1; font-size: 12px; color: var(--tx3); }
+      .pr-sc-r .ln::before { content: '기준선 '; font-weight: 700; }
+    }
     /* 1층 아래 정부정책 (price-view.js policy, 계산 policy-core.js, 12/10) */
     .pl-card { margin-bottom: 14px; }
     .pl-head { font-size: 15.5px; font-weight: 800; color: var(--tx); margin: 2px 0 6px; }
@@ -1127,7 +1128,7 @@
     <section class="d-page" id="p-price">
       <div id="priceTop"><div class="d-card"><div class="rates-msg" style="height:140px">물가금리정책 불러오는 중...</div></div></div>
       <div class="f-sec">2층 지표별 차트<span>한 번에 하나씩 펼쳐 본다. 지표마다 지난 발표와 다음 발표, 긴 흐름과 자세한 숫자</span></div>
-      <div class="pr-tabs" id="priceTabs"><button data-pt="infl" class="on">미국 물가 4선</button><button data-pt="exp">기대인플레</button><button data-pt="wage">시간당 임금</button><button data-pt="oil">WTI</button><button data-pt="spread">장단기 금리차</button><button data-pt="path">금리 경로</button><button data-pt="dollar">달러 인덱스</button><button data-pt="yen">엔/달러</button><button data-pt="guide">이 탭 보는 법</button></div>
+      <div class="pr-tabs" id="priceTabs"><button data-pt="infl" class="on">미국 물가 4선</button><button data-pt="exp">기대인플레</button><button data-pt="wage">시간당 임금</button><button data-pt="oil">WTI</button><button data-pt="spread">장단기 금리차</button><button data-pt="path">금리 경로</button><button data-pt="dollar">달러인덱스</button><button data-pt="yen">엔/달러</button><button data-pt="guide">이 탭 보는 법</button></div>
       <div class="pr-pane on" data-pane="infl">
         <div class="d-card" id="priceMain"></div>
       </div>
@@ -1162,17 +1163,15 @@
       <div class="pr-pane" data-pane="guide">
         <div class="d-card"><div class="d-ct" style="margin-bottom:8px">이 탭 보는 법</div>
         <ul>
-          <li><b>1층</b>은 판정 한 줄과 사슬 여섯 고리입니다: ① 물가 → ② 연준이 가겠다는 길(점도표) ≠ ③ 시장이 보는 길 → ④ 장기금리 → ⑤ 달러 → ⑥ 신용. 판정 한 줄은 이 탭 숫자로 쓴 문장입니다.</li>
-          <li><b>시장 기대</b>는 단기 국채(3개월, 6개월, 1년, 2년)로 만든 선도금리입니다. 3개월물을 1.5개월 자리에, 3~6개월, 6~12개월, 1~2년 구간 선도금리를 구간 가운데에 두고 가장 높은 곳을 정점으로 봅니다. 기간 프리미엄이 섞여 실제 기대보다 조금 높게 나올 수 있습니다. CME FedWatch는 무료 자동 수집이 어려워 대신합니다.</li>
-          <li><b>연준 목표</b>는 최신 점도표(FOMC 경제전망) 중간값 중 올해 말과 내년 말의 높은 쪽, <b>엇갈림</b>은 시장 기대 정점 − 연준 목표입니다. 점도표는 3, 6, 9, 12월 FOMC에 바뀝니다.</li>
-          <li><b>판정이 바뀌는 신호</b> 막대는 기준선까지 남은 거리로 채웁니다(눈금: 시장 기대 한 달 변화 0.4%p, 근원 PCE 속도 1.5%p, 10년물 1%p, 하이일드 2%p, 실질정책금리 1%p, 엔 10엔). 85% 넘게 차면 '가까움'.</li>
-          <li>실질정책금리: 미국은 기준금리 범위 중간 − PCE 전년비, 한국은 기준금리 − 소비자물가 전년비. 0 아래면 물가가 금리보다 높아 중앙은행이 더 올릴 압력이 남습니다.</li>
+          <li><b>1층</b>은 판정 한 줄과 금리 성적표입니다. 줄마다 지금 값, 1년 흐름(점선은 기준선), 기준선, 지금 위치, 왜 중요한가를 둡니다. 판정 한 줄은 이 탭 숫자로 쓴 문장입니다.</li>
+          <li><b>기준금리</b>는 FRED의 범위(상단, 하단)입니다. FOMC 결정은 다음 날 적용되는데 FRED는 하루쯤 늦게 올라와, 그사이엔 연준 발표문에서 읽은 범위를 씁니다.</li>
+          <li><b>연준 예고</b>는 최신 점도표(FOMC 경제전망) 중간값 중 올해 말과 내년 말의 높은 쪽입니다. 몇 번 더는 지금 범위 중간에서 0.25%p씩 셉니다. 점도표는 3, 6, 9, 12월 FOMC에 바뀝니다.</li>
+          <li><b>시장</b>은 미 2년물입니다. 앞으로 2년 기준금리 평균 기대에 가깝고, 기준금리 범위 중간보다 0.25%p 넘게 높으면 인상, 낮으면 인하를 반영한다고 봅니다. 점도표와 0.25%p 안이면 연준 예고와 비슷하다고 씁니다. 회의별 확률은 CME FedWatch에서 봅니다.</li>
+          <li>실질정책금리: 미국은 기준금리 범위 중간 − 근원 PCE 전년비, 한국은 기준금리 − 소비자물가 전년비. 0 아래면 물가가 금리보다 높아 중앙은행이 더 올릴 압력이 남고, 1%p 위면 확실한 긴축입니다.</li>
           <li>물가는 <b>전년비</b>(1년 전 같은 달 대비)로 봅니다. <b>3개월 연율</b>은 최근 석 달 속도를 1년으로 환산한 값이라, 전년비보다 높으면 속도가 다시 붙는 중입니다.</li>
           <li>2025년 10월 CPI는 미국 정부 셧다운으로 발표되지 않았습니다. 그 달이 걸린 CPI 전년비와 연율은 9월과 11월 사이 값으로 계산한 <b>추정</b>입니다. PCE는 그 달 자료가 있습니다.</li>
-          <li>2년물은 앞으로 2년 기준금리 평균 기대에 가깝습니다. 기준금리 범위 중간보다 0.25%p 넘게 높으면 시장이 인상을, 낮으면 인하를 반영한다고 봅니다(금리 경로 차트).</li>
-          <li>달러 인덱스는 연준 광의 지수(교역 상대국 통화 바구니, 2006년 1월 = 100)입니다. 흔히 보는 ICE 달러인덱스(DXY)는 FRED에 없어서 숫자는 다르지만 방향은 비슷합니다.</li>
-          <li>달러 인덱스와 엔/달러는 연준이 일주일에 한 번 몰아서 올려 5~10일 늦습니다. 미시간대 기대인플레는 FRED에 한 달 늦게 올라옵니다.</li>
-          <li>칩 규칙(내가 정함): 탭 칩은 하이일드 5.2%p 위 '신용 위험', 시장이 연준보다 0.25%p 넘게 더 올릴 쪽(또는 3개월 새 정점 +0.25%p)이고 10년물 4.5% 위나 물가 재가속, 고착이면 '금리 부담', 시장이 인하를 보고 물가가 식고 10년물 4.5% 아래면 '금리 우호', 나머지 '엇갈림'. 연준 칸은 점도표까지 남은 인상 둘 이상 '긴축 더', 하나 '완만'. 시장 칸은 3개월 새 정점 ±0.25%p. 장기금리 5% 위 부담, 4.5% 위 주의. 하이일드 4.5 경계, 5.2 위험, 3개월 +0.5%p 주의. 달러는 강세나 1년 범위 85% 위, 엔은 158엔 위나 급강세면 부담.</li>
+          <li>달러는 ICE 달러인덱스(DXY, 유로 비중이 큰 6개 통화 대비)이고, 엔/달러와 함께 야후 파이낸스 매일 종가로 받습니다. 받지 못한 날은 FRED(연준 광의 달러, 엔)로 대신하며 그때는 5~10일 늦습니다. 미시간대 기대인플레는 FRED에 한 달 늦게 올라옵니다.</li>
+          <li>칩 규칙(내가 정함): 탭 칩은 하이일드 5.2%p 위 '신용 위험', 연준 예고나 시장(2년물)이 더 올릴 쪽이고 10년물 4.5% 위나 물가 재가속, 고착이면 '긴축 부담', 인하 쪽이고 물가가 식고 10년물 4.5% 아래면 '금리 우호', 나머지 '엇갈림'. 연준 예고는 남은 인상 둘 이상 '긴축 더', 하나 '완만'. 장기금리 5% 위 부담, 4.5% 위 주의. 하이일드 4.5 경계, 5.2 위험, 3개월 +0.5%p 주의. 달러는 강세나 1년 범위 80% 위, 엔은 158엔 위면 부담.</li>
           <li>지표별 차트 칩 규칙: 근원 PCE는 3개월 새 0.2%p 넘게 오르거나 3개월 연율이 전년비보다 0.3%p 넘게 높으면 재가속, 0.2%p 넘게 내리면 둔화. 5Y5Y 2.6% 이상 기대 불안. 시간당 임금 4% 이상 임금 압력. WTI 3개월 ±10%나 한 달 ±8%. 달러 한 달 ±2%나 3개월 ±4%. 엔/달러 한 달 −3%면 엔 급강세, 160엔 이상 개입 경계.</li>
           <li>색: 초록은 주식에 우호(물가 둔화, 인하 쪽, 달러 약세), 빨강은 부담, 노랑은 엇갈림이나 보합. 판정 문장은 규칙으로 만든 참고용입니다.</li>
         </ul>
@@ -3162,8 +3161,8 @@
       switch (id) {
         case 'op': { const r = VIEW.opPick?.day?.row;
           return r?.headline ? (r.headline.length > 48 ? r.headline.slice(0, 47) + '…' : r.headline) : '매일 08:30 투자의견'; }
-        case 'price': { const C = VIEW.P?.L?.COREPCE, m = VIEW.P?.mkt, y10 = VIEW.P?.long;
-          if (m || C) return [m && `시장 정점 ${m.now.peak.toFixed(2)}%`, y10 && `미 10년 ${y10.v.toFixed(2)}%`, !m && C && `근원 PCE ${C.yoy.toFixed(1)}%`].filter(Boolean).join(', ');
+        case 'price': { const C = VIEW.P?.L?.COREPCE, fed = VIEW.P?.fed, y10 = VIEW.P?.long;
+          if (fed || C) return [fed && `기준금리 ${fed.range}`, y10 && `미 10년 ${y10.v.toFixed(2)}%`, !fed && C && `근원 PCE ${C.yoy.toFixed(1)}%`].filter(Boolean).join(', ');
           return R?.us10 != null ? `미 10년 ${R.us10.toFixed(2)}%` + (R.hy != null ? `, 하이일드 ${R.hy.toFixed(2)}%p` : '') : '물가, 금리차, 신용'; }
         case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 쪽 경고 ${C.phase.recAlarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '급락 조건, 선행지수, 적정 코스피'; }
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'), T = VIEW.CH?.trend;
@@ -3503,21 +3502,21 @@
       // 7. 달러 인덱스, 8. 엔/달러
       if (dollar && CH.dollar) {
         box('priceDollar').innerHTML =
-          dHead(7, '달러 인덱스', `한 달 ${pc(dollar.m1.pct)}`, '연준 광의 달러 인덱스(교역 상대국 통화 대비). 달러가 강하면 신흥국 돈이 빠지기 쉽다', chip(v.dollar)) +
-          relLine(relOne('H10', '연준 H.10(매주 월요일 지난주 치)') + `, 지금 <b>${md(dollar.d)}</b>까지`) +
+          dHead(7, P.dollarName, `한 달 ${pc(dollar.m1.pct)}`, P.dxy ? 'ICE 달러인덱스(유로, 엔, 파운드 등 6개 통화 대비). 달러가 강하면 신흥국 돈이 빠지기 쉽다' : '연준 광의 달러 인덱스(교역 상대국 통화 대비, DXY를 못 받아 대신함). 달러가 강하면 신흥국 돈이 빠지기 쉽다', chip(v.dollar)) +
+          relLine(P.dxy ? daily('야후 파이낸스 종가', dollar.d) : relOne('H10', '연준 H.10(매주 월요일 지난주 치)') + `, 지금 <b>${md(dollar.d)}</b>까지`) +
           dTiles([
-            { label: `지금 (${md(dollar.d)})`, value: p1(dollar.v), sub: '2006년 1월 = 100', tone: v.dollar?.[1], hl: true },
+            { label: `지금 (${md(dollar.d)})`, value: p1(dollar.v), sub: P.dxy ? '1973년 3월 = 100' : '2006년 1월 = 100', tone: v.dollar?.[1], hl: true },
             { label: '한 달', value: pc(dollar.m1.pct), sub: `3개월 ${pc(dollar.m3.pct)}`, tone: dTone(dollar.m1.pct, -1) },
             { label: '1년 전보다', value: pc(dollar.y1.pct), sub: `1년 범위 ${p1(dollar.lo)}~${p1(dollar.hi)}`, tone: dTone(dollar.y1.pct, -1) },
           ]) +
-          dLegend([['', FCH.blue, '달러 인덱스']]) + `<div class="d-chart" id="cPriceDollar"></div>` +
+          dLegend([['', FCH.blue, P.dollarName]]) + `<div class="d-chart" id="cPriceDollar"></div>` +
           dGauge('최근 1년 범위에서 지금 위치', dollar.lo, dollar.hi, dollar.v, null, x => x.toFixed(1)) +
           `<div class="d-ins"><b>해석</b>${esc(T.dollar)}</div>`;
-      } else wait('priceDollar', 7, '달러 인덱스', missM);
+      } else wait('priceDollar', 7, '달러인덱스', missM);
       if (yen && CH.yen) {
         box('priceYen').innerHTML =
           dHead(8, '엔/달러', `${p1(yen.v)}엔, 한 달 ${pc(yen.m1.pct)}`, '1달러당 엔. 오르면 엔 약세. 엔이 갑자기 강해지면 엔 캐리 자금이 빠지며 세계 증시가 흔들린다', chip(v.yen)) +
-          relLine(relOne('H10', '연준 H.10(매주 월요일 지난주 치)') + `, 지금 <b>${md(yen.d)}</b>까지`) +
+          relLine(P.yenDaily ? daily('야후 파이낸스 종가', yen.d) : relOne('H10', '연준 H.10(매주 월요일 지난주 치)') + `, 지금 <b>${md(yen.d)}</b>까지`) +
           dTiles([
             { label: `지금 (${md(yen.d)})`, value: p2(yen.v) + '엔', sub: '1달러당', tone: v.yen?.[1], hl: true },
             { label: '한 달', value: pc(yen.m1.pct), sub: `3개월 ${pc(yen.m3.pct)}`, tone: '' },
@@ -3547,7 +3546,7 @@
       if (path && CH.path) mkFlowChart(box('cPricePath'), { dates: CH.path.dates, ym: true, fmt: pct2, axFmt: ax,
         series: [{ label: '2년물', color: FCH.blue, values: col(CH.path, 0) }, { label: '10년물', color: FCH.orange, width: 1.5, values: col(CH.path, 1) }, { label: '기준금리 중간', color: FCH.gray, width: 1.5, dash: [4, 3], values: col(CH.path, 2) }] });
       if (dollar && CH.dollar) mkFlowChart(box('cPriceDollar'), { dates: CH.dollar.dates, ym: true, fmt: x => x.toFixed(2), axFmt: x => String(x),
-        series: [{ label: '달러 인덱스', color: FCH.blue, values: col(CH.dollar, 0) }] });
+        series: [{ label: P.dollarName, color: FCH.blue, values: col(CH.dollar, 0) }] });
       if (yen && CH.yen) mkFlowChart(box('cPriceYen'), { dates: CH.yen.dates, ym: true, fmt: x => x.toFixed(2) + '엔', axFmt: x => String(x), refs: [{ v: 160, label: '160엔' }],
         series: [{ label: '엔/달러', color: FCH.blue, values: col(CH.yen, 0) }] });
 
@@ -3953,11 +3952,10 @@
     // 탭에 칸을 새로 만들면 여기에도 넣는다. 값은 스냅숏 경로, 'db:표 이름'(지시문이 직접 읽음), 'skip:까닭'(판단에 안 씀)
     const SNAP_SCREEN = {
       '1 물가금리정책': {
-        '1층 판정 한 줄과 사슬 여섯 고리': 'price.verdict, price.chain, price.fedVsMarketGap',
-        '판정이 바뀌는 신호': 'price.triggers',
+        '1층 판정 한 줄과 금리 성적표(지금, 기준선, 위치, 왜 중요한가)': 'price.verdict, price.scorecard',
         '1층 아래 정부정책(판정 한 줄, 받침과 부담, 정책 표: 단계, 증시에, 다음 확인)': 'policy',
         '2층 연준은 어디로 가겠다고 하나': 'price.fed',
-        '2층 시장은 어디로 갈 거라고 보나': 'price.market, price.ratePath',
+        '2층 시장은 몇 번 더 볼까': 'price.market, price.ratePath',
         '2층 장기금리가 주식을 누르나': 'price.long10y, rates',
         '2층 달러와 엔': 'price.fxRead, price.dollarIndex, price.usdjpy',
         '2층 신용은 괜찮나': 'price.credit, rates.usHighYieldSpread',
@@ -4108,31 +4106,29 @@
       const ln = l => l && { month: l.ym, yoy: r2(l.yoy), prevMonth: r2(l.prev), threeMonthsAgo: r2(l.prev3), ann3m: r2(l.ann3), mom: r2(l.mom), ...(l.est ? { estimated: true } : {}) };
       const dl = x => x && { asOf: x.d, v: r2(x.v), chg1m: r2(x.m1.abs), pct1m: r2(x.m1.pct), pct3m: r2(x.m3.pct), pct1y: r2(x.y1.pct), lo1y: r2(x.lo), hi1y: r2(x.hi) };
       const pick = (x, keys) => x && Object.fromEntries(keys.filter(k => x[k] != null).map(k => [k, typeof x[k] === 'number' ? r2(x[k]) : x[k]]));
-      const path = p => p && { asOf: p.d, peak: r2(p.peak), low: r2(p.low), points: p.pts.map(([m, v]) => [m, r2(v)]) };
       const { fed, mkt, long, fx, credit, bok, infl } = P;
       return {
         // 화면 1층, 2층과 같은 숫자(price-core.js top). verdict는 규칙 판정(주간의견 grades["1"]이 화면에선 앞섬)
         verdict: P.verdict,
-        chain: P.chain.map(n => ({ step: `${n.no} ${n.name}`, value: n.big, sub: n.sub, note: n.note, tone: n.tone })),
+        scorecard: (P.card || []).map(r => ({ name: r.name, now: r.big, asOf: r.asOf, line: r.line, position: r.pos, detail: r.sub, tone: r.tone, why: r.why })),
         fedVsMarketGap: r2(P.gap),
-        fed: fed && { asOf: fed.d, range: [fed.lo, fed.hi], mid: r2(fed.mid), lastChange: fed.last, dotsMedian: fed.dots, dotsDate: fed.sepDate, longRun: fed.longRun,
-          fedTarget: fed.peak, stepsLeft: fed.steps, cutFromYear: fed.cutFrom, chip: fed.chip?.[0], realPolicyRate: r2(fed.real), realBasis: `기준금리 범위 중간 − PCE 전년비(${fed.realYm})`, meaning: fed.meaning },
-        market: mkt && { now: path(mkt.now), m1Ago: path(mkt.m1), m3Ago: path(mkt.m3), m6Ago: path(mkt.m6), peakChg1m: r2(mkt.c1), peakChg3m: r2(mkt.c3), peakChg6m: r2(mkt.c6),
-          trend: mkt.trend, cutsIn2y: mkt.cuts, steps: mkt.steps, chip: mkt.chip[0], meaning: mkt.meaning },
+        fed: fed && { asOf: fed.d, range: [fed.lo, fed.hi], mid: r2(fed.mid), lastChange: fed.last, hikesThisYear: fed.ups, cutsThisYear: fed.dns, fromStatement: fed.fromStatement || null,
+          dotsMedian: fed.dots, dotsDate: fed.sepDate, longRun: fed.longRun,
+          fedTarget: fed.peak, fedTargetYear: fed.peakYear, fedTargetRange: fed.peakRange, stepsLeft: fed.steps, cutFromYear: fed.cutFrom, chip: fed.chip?.[0], realPolicyRate: r2(fed.real), realBasis: `기준금리 범위 중간 − 근원 PCE 전년비(${fed.realYm})`, meaning: fed.meaning },
+        market: mkt && { us2y: r2(mkt.y2), asOf: mkt.d, gapVsFedMid: r2(mkt.gap), gapVsDots: r2(mkt.vsDots), vsDots: mkt.vsWord, chg1m: r2(mkt.m1), chip: mkt.chip?.[0], meaning: mkt.meaning },
         long10y: long && { ...pick(long, ['d', 'v', 'since', 's3', 's2', 's3lab', 's2lab', 'zone', 'meaning']), chg1m: r2(long.m1.abs), chg3m: r2(long.m3.abs), chip: long.chip[0] },
         fxRead: fx && { chip: fx.chip[0], dollarPosIn1yPct: fx.pos, text: fx.small, meaning: fx.meaning },
         credit: credit && { asOf: credit.d, highYield: r2(credit.v), chg3m: r2(credit.m3.abs), lo1y: r2(credit.lo), hi1y: r2(credit.hi), chip: credit.chip[0], meaning: credit.meaning },
         korea: bok && { baseRate: bok.rate, baseRateMonth: bok.rYm, moves12m: bok.moves, cpiYoy: r2(bok.cpi), cpiMonth: bok.cpiYm, realPolicyRate: r2(bok.real), signFlip: bok.flip, chip: bok.chip[0], meaning: bok.meaning },
         inflation: infl && { chip: infl.short, speeds: infl.rows.map(r => ({ name: r.name, yoy: r2(r.yoy), ann3m: r2(r.ann3), ...(r.est ? { estimated: true } : {}) })), forces: infl.forces.map(f => ({ name: f.name, v: f.val, what: f.what, tone: f.tone, note: f.note })), meaning: infl.meaning },
-        triggers: P.triggers.map(t => ({ side: t.side === 'good' ? '좋아지는 신호' : '나빠지는 신호', name: t.name, now: r2(t.cur), line: r2(t.thr), state: t.st, closenessPct: Math.round(t.prog * 100) })),
         verdicts: Object.fromEntries(Object.entries(P.v).map(([k, x]) => [k, x ? { v: x[0], tone: x[1], why: x[2] } : null])),
         corePCE: ln(P.L.COREPCE), coreCPI: ln(P.L.CORECPI), pce: ln(P.L.PCE), cpi: ln(P.L.CPI), hourlyWage: ln(P.W),
         michigan1y: P.mich ? { month: P.mich.ym, v: P.mich.v, prevMonth: P.mich.prev } : null,
         breakeven5y5y: dl(P.b5), breakeven10y: dl(P.bei), wti: dl(P.oil),
         ratePath: P.path ? { us2y: dl(P.path.y2), us10y: dl(P.path.y10), fedRange: [P.path.fedL, P.path.fedU], gap2yVsFedMid: r2(P.path.gap) } : null,
-        dollarIndex: dl(P.dollar), usdjpy: dl(P.yen),
+        dollarIndex: dl(P.dollar), dollarIndexName: P.dollarName, usdjpy: dl(P.yen),
         nextReleases: P.rel.map(r => ({ d: r.d, name: r.name, of: r.of })), releases: P.relOf || null, fedInflationProjection: P.infl?.proj || null, inflationNowcast: P.infl?.nowcast || null,
-        note: '1층은 사슬(① 물가 → ② 연준 점도표 ≠ ③ 시장 기대 → ④ 장기금리 → ⑤ 달러 → ⑥ 신용). market은 단기 국채(3개월, 6개월, 1년, 2년)로 만든 선도금리 근사로, points는 [몇 개월 뒤, %]이고 peak가 시장이 보는 정점(기간 프리미엄이 섞여 조금 높게 나올 수 있음). fed.fedTarget은 점도표 중간값 중 올해 말과 내년 말의 높은 쪽, fedVsMarketGap = 시장 정점 − 연준 목표. 실질정책금리가 0 아래면 물가가 금리보다 높아 더 올릴 압력. triggers는 판정이 바뀌는 신호와 기준선까지 얼마나 왔나(closenessPct). verdicts는 2층 지표별 차트 칩. releases는 발표마다 지난(last), 다음(next) 발표일과 그 발표에 담기는 달. fedInflationProjection은 연준 경제전망의 연말 근원 PCE(core)와 PCE 중간값. inflationNowcast는 다음 CPI, PCE 발표에 나올 달(ym)의 클리블랜드 연은 나우캐스트(head 헤드라인, core 근원, mom 전월비 %, yoy 전년비 %, asOf 추정일). 월가 컨센서스가 아니라 모형 추정이므로 sched exp에 쓸 때는 출처를 "클리블랜드 연은 나우캐스트 M/D"로 밝힌다. 다음 미국 CPI와 PCE 발표(releases의 next)는 14일 밖이어도 30일 안이면 sched에 꼭 넣는다(다섯 개에 세지 않음). 1번 탭 물가 카드의 다음 발표 상자가 그 exp, good, bad를 읽는다. 컨센서스가 아직 없으면 exp는 "컨센서스 아직 없음. 연은 나우캐스트 근원 PCE 전월비 0.27%, 전년비 3.38% (클리블랜드 연은 12/4)"처럼 쓴다(12/7 사용자: PCE 시장 예상도). 물가는 전년비 %, ann3m은 최근 3개월 연율, mom은 전월비 %. 연준 목표는 근원 PCE 2%. estimated는 2025년 10월 CPI 미발표로 앞뒤 달 사이 값을 쓴 추정. 기대인플레와 금리는 %, chg1m은 %p. gap2yVsFedMid가 +0.25 넘으면 시장이 인상, −0.25 밑이면 인하를 반영. 달러 인덱스는 연준 광의 지수(DXY와 숫자 다름). usdjpy는 1달러당 엔, 오르면 엔 약세. 달러와 엔은 FRED가 주 1회 올려 5~10일 늦음',
+        note: '1층은 금리 성적표(scorecard: 기준금리, 연준 예고, 시장 2년물, CPI, PCE, 실질정책금리, 미 10년, 달러인덱스 DXY, 엔, 하이일드마다 지금 값, 기준선 line, 위치 position). market은 미 2년물(앞으로 2년 기준금리 평균 기대에 가까움)이다. 예전의 단기 국채 선도금리 정점(시장 기대 정점)은 어디서도 확인되지 않는 근사라 12/10에 뺐다. 그래서 fedVsMarketGap은 이제 2년물 − 연준 예고(fed.fedTarget)이고, 0.25%p 안이면 연준과 시장이 같은 길을 본다. 지시문의 "시장 기대 정점과 그 이동"은 market.us2y, market.gapVsFedMid(인상, 인하 반영), market.chg1m으로 읽는다. fed.fedTarget은 점도표 중간값 중 올해 말과 내년 말의 높은 쪽(fedTargetRange는 그 값이 든 범위, stepsLeft는 지금에서 몇 번). fed.fromStatement가 있으면 FRED 반영 전이라 연준 발표문에서 읽은 범위다. 실질정책금리 = 기준금리 범위 중간 − 근원 PCE, 0 아래면 더 올릴 압력, 1 위면 확실한 긴축. verdicts는 2층 지표별 차트 칩. releases는 발표마다 지난(last), 다음(next) 발표일과 그 발표에 담기는 달. fedInflationProjection은 연준 경제전망의 연말 근원 PCE(core)와 PCE 중간값. inflationNowcast는 다음 CPI, PCE 발표에 나올 달(ym)의 클리블랜드 연은 나우캐스트(head 헤드라인, core 근원, mom 전월비 %, yoy 전년비 %, asOf 추정일). 월가 컨센서스가 아니라 모형 추정이므로 sched exp에 쓸 때는 출처를 "클리블랜드 연은 나우캐스트 M/D"로 밝힌다. 다음 미국 CPI와 PCE 발표(releases의 next)는 14일 밖이어도 30일 안이면 sched에 꼭 넣는다(다섯 개에 세지 않음). 1번 탭 물가 카드의 다음 발표 상자가 그 exp, good, bad를 읽는다. 컨센서스가 아직 없으면 exp는 "컨센서스 아직 없음. 연은 나우캐스트 근원 PCE 전월비 0.27%, 전년비 3.38% (클리블랜드 연은 12/4)"처럼 쓴다(12/7 사용자: PCE 시장 예상도). 물가는 전년비 %, ann3m은 최근 3개월 연율, mom은 전월비 %. 연준 목표는 근원 PCE 2%. estimated는 2025년 10월 CPI 미발표로 앞뒤 달 사이 값을 쓴 추정. 기대인플레와 금리는 %, chg1m은 %p. gap2yVsFedMid가 +0.25 넘으면 시장이 인상, −0.25 밑이면 인하를 반영. dollarIndex는 ICE 달러인덱스 DXY(dollarIndexName이 연준 광의면 DXY를 못 받은 날). usdjpy는 1달러당 엔, 오르면 엔 약세. 둘 다 야후 매일 종가(못 받으면 FRED 주 1회, 5~10일 늦음)',
       };
     }
     // 2 경기와 밸류: 화면 1, 2층과 같은 숫자(cycle-core.js). 긴 차트 기록은 줄여서(방향 최근 12개 값, 적정 밴드 최근 24개월)

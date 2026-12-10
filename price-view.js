@@ -1,5 +1,5 @@
 // 1 물가금리정책 탭 그리기 (시안 docs/구성안/2026-12-03_물가금리_시안.html)
-// 계산은 price-core.js(PriceCore.build 결과 P), 틀은 frame.js. 1층 판정과 사슬 → 정부정책(policy-core.js) → 2층 근거 카드 일곱. 지표별 원래 차트(2층 아래)는 index.html.
+// 계산은 price-core.js(PriceCore.build 결과 P), 틀은 frame.js. 1층 판정과 금리 성적표 → 정부정책(policy-core.js) → 2층 근거 카드 일곱. 지표별 원래 차트(2층 아래)는 index.html.
 // 판정 문장은 이 탭 숫자로 쓴 자동 문장(투자의견은 투자의견 탭에만), nextSep = 다음 점도표 FOMC 결정일(캘린더)
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -11,73 +11,34 @@
   const yy = d => `${d.slice(2, 4)}/${d.slice(5, 7)}`;
   const diamond = (x, y, c, s = 6) => `<rect x="${(x - s).toFixed(1)}" y="${(y - s).toFixed(1)}" width="${s * 2}" height="${s * 2}" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})" fill="${c}"/>`;
 
-  // ── 1층 ──
-  // 사슬 6칸: 칸마다 이름, 큰 글, 작은 글, 1년 흐름, 한 줄
-  function spark(v, c) {
-    if (!v || v.length < 2) return '';
-    const W = 150, H = 36, lo = Math.min(...v), hi = Math.max(...v), p = (hi - lo) * 0.1 || 0.1;
-    const X = i => sc(i, 0, v.length - 1, 3, W - 3), Y = x => sc(x, lo - p, hi + p, H - 3, 4);
-    return `<svg viewBox="0 0 ${W} ${H}" width="100%" height="${H}" preserveAspectRatio="none" class="f-svg">` +
-      `<path d="${path(v.map((_, i) => X(i)), v.map(Y))}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
-  }
-  function chain(P) {
-    const N = P.chain;
-    if (!N.length) return '';
-    const neq = P.gap != null && Math.abs(P.gap) >= 0.25;
-    return `<div class="pr-chain">` + N.map((n, i) => {
-      const c = col(n.tone);
-      const ar = i === 0 ? '' : `<div class="pr-ar${n.name === '시장 기대' && neq ? ' ne' : ''}">${n.name === '시장 기대' ? (neq ? '≠' : '=') : '→'}</div>`;
-      return ar + `<div class="pr-nd"><div class="nh"><i style="background:${c}"></i>${esc(n.no)} ${esc(n.name)}</div>` +
-        `<div class="nv" style="color:${c}">${esc(n.big)}</div><div class="ns">${esc(n.sub)}</div>${spark(n.spark, c)}<div class="nt">${esc(n.note)}</div></div>`;
-    }).join('') + `</div>`;
-  }
-  // ② 연준과 ③ 시장의 엇갈림: 지금, 연준 목표, 시장 기대 정점을 한 줄에
-  function gapLine(P) {
-    const fed = P.fed, m = P.mkt;
-    if (!fed || !m) return '';
-    const vals = [fed.mid, fed.peak, m.now.peak].filter(x => x != null);
-    const a = Math.floor((Math.min(...vals) - 0.15) * 4) / 4, z = Math.ceil((Math.max(...vals) + 0.15) * 4) / 4;
-    const X = v => sc(v, a, z, 30, 490);
-    let o = `<line x1="20" y1="48" x2="500" y2="48" stroke="${K.line2}" stroke-width="2"/>`;
-    for (let t = a; t <= z + 1e-9; t += 0.25) o += T(X(t), 106, t.toFixed(2), { size: 10, anchor: 'middle' });
-    if (fed.peak != null) {
-      const x0 = X(Math.min(fed.peak, m.now.peak)), x1 = X(Math.max(fed.peak, m.now.peak));
-      o += `<rect x="${x0.toFixed(1)}" y="40" width="${(x1 - x0).toFixed(1)}" height="16" fill="${K.mid}" opacity=".18"/>` +
-        T((x0 + x1) / 2, 72, `엇갈림 ${sg(P.gap)}%p`, { size: 12, weight: 800, fill: K.mid, anchor: 'middle' });
-      o += dot(X(fed.peak), 48, 8, K.info, true) + T(X(fed.peak), 20, `연준 목표 ${f2(fed.peak)}%`, { size: 11.5, weight: 800, fill: K.info, anchor: 'middle' });
-    }
-    const mc = col(m.chip[1]);
-    o += dot(X(fed.mid), 48, 8, K.tx, true) + T(X(fed.mid), 88, `지금 ${f2(fed.mid)}%`, { size: 11.5, weight: 800, fill: K.tx, anchor: 'middle' });
-    o += dot(X(m.now.peak), 48, 8, mc, true) + T(X(m.now.peak), 88, `시장 기대 ${f2(m.now.peak)}%`, { size: 11.5, weight: 800, fill: mc, anchor: 'middle' });
-    return svg(520, 110, o);
-  }
-  // ③ 시장 기대 정점: 6개월 전, 3개월 전, 1개월 전, 지금 + 연준 목표 점선
-  function peakBars(P) {
-    const m = P.mkt, fed = P.fed;
-    const bars = [['6개월 전', m.m6], ['3개월 전', m.m3], ['1개월 전', m.m1], ['지금', m.now]].filter(x => x[1]);
-    const vals = bars.map(x => x[1].peak).concat(fed?.peak != null ? [fed.peak] : []);
-    const a = Math.min(...vals, fed?.mid ?? Infinity) - 0.4, z = Math.max(...vals) + 0.05, Y = v => sc(v, a, z, 74, 14);
-    let o = '';
-    bars.forEach(([lb, x], i) => {
-      const cx = 80 + i * 120, y = Y(x.peak), last = i === bars.length - 1;
-      o += `<rect x="${cx - 36}" y="${y.toFixed(1)}" width="72" height="${(74 - y).toFixed(1)}" rx="4" fill="${last ? col(m.chip[1]) : K.grey}" opacity="${last ? 1 : 0.55}"/>` +
-        T(cx, y - 5, f2(x.peak), { size: 12, weight: 800, fill: K.tx, anchor: 'middle' }) + T(cx, 92, lb, { anchor: 'middle' });
+  // ── 1층 금리 성적표 (12/10 사용자): 줄마다 항목과 왜 중요한가 | 지금 | 1년 흐름 | 기준선 | 위치 ──
+  // 1년 흐름: 첫 선은 그 줄 색, 둘째 선(근원과 헤드라인 중 다른 쪽)은 흐리게, ref는 기준선 점선
+  function spark(lines, c, ref) {
+    const ls = (lines || []).filter(v => v && v.length > 1);
+    if (!ls.length) return '';
+    const W = 130, H = 34, all = ls.flat().concat(ref == null ? [] : [ref]);
+    const lo = Math.min(...all), hi = Math.max(...all), p = (hi - lo) * 0.12 || 0.1;
+    const Y = x => sc(x, lo - p, hi + p, H - 3, 3);
+    let o = ref == null ? '' : `<line x1="2" x2="${W - 2}" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" stroke="${K.info}" stroke-dasharray="3 3" opacity=".7"/>`;
+    ls.forEach((v, k) => {
+      const X = i => sc(i, 0, v.length - 1, 3, W - 5);
+      o += `<path d="${path(v.map((_, i) => X(i)), v.map(Y))}" fill="none" stroke="${k ? K.grey : c}" stroke-width="${k ? 1.4 : 2}" opacity="${k ? 0.7 : 1}"/>`;
+      if (!k) o += dot(X(v.length - 1), Y(v.at(-1)), 3, c, true);
     });
-    if (fed?.peak != null) o += hline(20, 500, Y(fed.peak), { stroke: K.info, dash: true }) + T(22, Y(fed.peak) + 13, `연준 목표 ${f1(fed.peak)}%`, { fill: '#7fb0ff' });
-    return svg(520, 96, o);
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="f-svg">${o}</svg>`;
   }
-  // 판정이 바뀌는 신호: 이름, 막대, 지금 → 기준, 상태
-  function triggers(P) {
-    const row = s => {
-      const c = s.tone === 'grey' ? K.grey : col(s.tone);
-      const u = s.unit.split(' ')[0];
-      return `<div class="pr-tg"><span class="tn">${esc(s.name)}</span><span class="tb"><i style="width:${Math.round(s.prog * 100)}%;background:${c}"></i></span>` +
-        `<span class="tv">${esc(`${s.side === 'good' && s.name.includes('꺾임') ? sg(s.cur) : f2(s.cur)}${u} → ${f2(s.thr)}${u}`)}</span><span class="ts" style="color:${c}">${s.st}</span></div>`;
-    };
-    const g = P.triggers.filter(s => s.side === 'good'), b = P.triggers.filter(s => s.side === 'bad');
-    return `<div class="f-mini">판정이 바뀌는 신호 <span class="t3">(막대가 찰수록 기준선에 가까움)</span></div>` +
-      (g.length ? `<div class="pr-tgh up">좋아지는 신호</div>${g.map(row).join('')}` : '') +
-      (b.length ? `<div class="pr-tgh dn">나빠지는 신호</div>${b.map(row).join('')}` : '');
+  function scorecard(P) {
+    const rows = P.card || [];
+    if (!rows.length) return '';
+    const hd = `<div class="pr-sc-r hd"><span>항목과 왜 중요한가</span><span>지금</span><span>1년 흐름</span><span>기준선</span><span>위치</span></div>`;
+    return `<div class="pr-sc">${hd}` + rows.map(r => {
+      const c = col(r.tone), sp = r.dots ? spark([[P.fed.mid, ...r.dots.map(x => x[1])]], c) : spark(r.spark, c, r.ref);
+      return `<div class="pr-sc-r"><div class="nm"><b>${esc(r.name)}</b><div class="w">${esc(r.why)}</div></div>` +
+        `<div class="nw"><span class="big" style="color:${c}">${esc(r.big)}</span><div class="t3">${esc(r.asOf || '')}</div></div>` +
+        `<div class="sp">${sp}${r.dots ? `<div class="t3 f-sm">${r.dots.map(x => `${String(x[0]).slice(2)}말 ${f1(x[1])}`).join(' · ')}</div>` : ''}</div>` +
+        `<div class="ln">${esc(r.line || '')}</div>` +
+        `<div class="ps"><b style="color:${c}">${esc(r.pos || '')}</b><div class="t3">${esc(r.sub || '')}</div></div></div>`;
+    }).join('') + `</div>`;
   }
 
   // ── 2층 그림 ──
@@ -198,29 +159,6 @@
     for (let y = t0; y <= tEnd; y++) o += T(X(y), H - 6, String(y), { anchor: 'middle' });
     return svg(W, H, o);
   }
-  // 시장: 지금, 1, 3, 6개월 전에 본 앞으로 2년 금리 길 + 점도표 연말
-  function mktChart(m, fed, today) {
-    const W = 560, H = 230, l = 60, r = 530, t = 14, b = 200, X = mo => sc(mo, 0, 26, l, r);
-    const lines = [['6개월 전', m.m6, '#4b5a78'], ['3개월 전', m.m3, K.grey], ['1개월 전', m.m1, K.mid], ['지금', m.now, col(m.chip[1])]].filter(x => x[1]);
-    const y0 = +today.slice(0, 4), mo0 = +today.slice(5, 7);
-    const dots = (fed?.dots || []).map(([y, v]) => [(y - y0) * 12 + (12 - mo0) + 0.5, v, y]).filter(([mo]) => mo >= 0 && mo <= 26);
-    const vs = [...lines.flatMap(x => x[1].pts.map(p => p[1])), ...dots.map(d => d[1])];
-    const lo = Math.floor((Math.min(...vs) - 0.1) * 2) / 2, hi = Math.ceil((Math.max(...vs) + 0.1) * 2) / 2, Y = v => sc(v, lo, hi, b, t);
-    let o = '';
-    for (let v = lo; v <= hi + 1e-9; v += 0.5) o += hline(l, r, Y(v)) + T(l - 6, Y(v) + 4, `${v.toFixed(1)}%`, { anchor: 'end' });
-    [[0, '지금'], [3, '3개월'], [6, '6개월'], [12, '1년'], [24, '2년 뒤']].forEach(([mo, s]) => { o += T(X(mo), H - 6, s, { anchor: 'middle' }); });
-    // 이름표가 겹치지 않게 아래에서 위로 14px 이상 띄움
-    const tags = lines.map(([lb, p, c]) => ({ lb, c, y: Y(p.peak), v: p.peak })).sort((p, q) => q.y - p.y);
-    tags.forEach((g, i) => { if (i && tags[i - 1].y - g.y < 14) g.y = tags[i - 1].y - 14; });
-    for (const [lb, p, c] of lines) {
-      const last = lb === '지금', xs = p.pts.map(q => X(q[0])), ys = p.pts.map(q => Y(q[1]));
-      o += `<path d="${path(xs, ys)}" fill="none" stroke="${c}" stroke-width="${last ? 3 : 2}"/>` + dot(xs.at(-1), ys.at(-1), 4, c);
-      const g = tags.find(q => q.lb === lb);
-      o += T(xs.at(-1) + 8, g.y + 4, `${lb} ${f2(g.v)}%`, { size: 11, weight: 800, fill: c });
-    }
-    dots.forEach(([mo, v, y], i) => { o += diamond(X(mo), Y(v), K.info) + T(X(mo) + (i ? 0 : 12), Y(v) + 22, `점도표 ${y}말 ${f1(v)}%`, { size: 10.5, fill: '#7fb0ff', anchor: i ? 'middle' : 'start' }); });
-    return svg(W, H, o) + `<div class="pr-lg">${lines.map(([lb, , c]) => `<span><i style="background:${c}"></i>${lb}</span>`).join('')}<span><i class="dm"></i>연준 점도표</span></div>`;
-  }
   // 게이지: 값 하나를 lo~hi 줄 위에. marks = [{v, label, c}] (그 값부터 오른쪽은 그 색)
   function gauge(v, lo, hi, marks, label, c) {
     const X = x => sc(Math.max(lo, Math.min(hi, x)), lo, hi, 20, 540);
@@ -265,20 +203,19 @@
   // ops = 투자의견 목록(최근 것부터, 물가 발표의 시장 예상을 일정 sched에서 찾는다), PL = 정부정책(PolicyCore.build), plErr = 그 오류
   function render(P, fail, nextSep, today, ops, PL, plErr) {
     const wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
-    const V = P.verdict, head = V?.why || '자료를 불러오는 중입니다';
+    const V = P.verdict, head = V ? `${V.v}: ${V.why}` : '자료를 불러오는 중입니다';
     const fed = P.fed, m = P.mkt, I = P.infl;
-    const sepLine = fed?.peak != null && m ? `<div class="pr-cs">${nextSep ? `${md(nextSep)} 점도표` : '다음 점도표'}가 ${f1(fed.peak)}%를 지키면 시장 기대가 내려올 여지, 올라오면 부담 확인</div>` : '';
-    const body = chain(P) +
-      `<div class="pr-twin"><div class="pr-pn">` + (m && fed ? `<div class="f-mini">② 연준과 ③ 시장의 엇갈림 <span class="t3">(앞으로 1~2년 금리)</span></div>${gapLine(P)}` +
-        `<div class="f-mini" style="margin-top:6px">③ 시장 기대 정점은 어떻게 움직였나</div>${peakBars(P)}${sepLine}` : wait) +
-      `</div><div class="pr-pn">${P.triggers.length ? triggers(P) : wait}</div></div>`;
+    const fd = P.fed?.fromStatement;
+    const body = scorecard(P) +
+      `<div class="t3 f-sm" style="margin-top:8px">${fd ? `기준금리는 ${md(fd.d)} 연준 발표문 값(FRED는 하루쯤 늦게 반영). ` : ''}` +
+      `2년물, 10년물, 하이일드는 FRED 매 영업일, ${P.dxy ? 'DXY와 엔은 야후 파이낸스 매일 종가' : '달러와 엔은 FRED 주 1회(5~10일 늦음)'}, 물가는 월별 발표</div>`;
     let h = F.hero({
       head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정',
       body,
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;
     h += policy(PL, plErr, today);
-    h += F.sec('2층 근거', '사슬 여섯 고리를 하나씩');
+    h += F.sec('2층 근거', '성적표 줄을 하나씩 자세히');
 
     // 물가 (두 칸 너비): 한 줄 → 물가 성적표 → 다음 발표와 예상 | 앞으로(연준 전망) → 미는 힘
     if (I) {
@@ -298,16 +235,17 @@
     const cards = [];
     if (fed) cards.push(F.card({ title: '연준은 어디로 가겠다고 하나', small: fed.peak != null ? `${f1(fed.peak)}%에서 멈춤` : '', chip: fed.chip,
       body: (fed.dots.length ? fedChart(fed, today) : '<div class="f-wait">점도표 자료가 없습니다</div>') + tiles([
-        ['정책금리', `${f2(fed.lo)}~${f2(fed.hi)}%`, fed.last ? `${md(fed.last.d)} ${fed.last.dir === 'up' ? '인상' : '인하'}` : ''],
-        fed.dots.length && [`점도표 ${fed.dots.slice(0, 2).map(x => String(x[0]).slice(2) + '말').join(' / ')}`, fed.dots.slice(0, 2).map(x => f1(x[1])).join(' / ') + '%', `${md(fed.sepDate)} 발표, ${fed.steps}`],
-        fed.real != null && ['실질정책금리', `${sg(fed.real)}%p`, `기준금리 − PCE(${+fed.realYm.slice(5)}월)${Math.abs(fed.real) < 0.25 ? ', 0에 붙음' : ''}`, fed.real < 0 ? 'dn' : fed.real < 0.5 ? 'mid' : 'up'],
+        ['기준금리', fed.range, fed.last ? `${md(fed.last.d)} ${fed.last.dir === 'up' ? '인상' : '인하'}${fed.fromStatement ? ' (발표문)' : ''}` : ''],
+        fed.dots.length && [`점도표 ${fed.dots.slice(0, 2).map(x => String(x[0]).slice(2) + '말').join(' / ')}`, fed.dots.slice(0, 2).map(x => f1(x[1])).join(' / ') + '%', `${md(fed.sepDate)} 발표, ${fed.steps}${fed.peakRange ? ` → ${fed.peakRange}` : ''}`],
+        fed.real != null && ['실질정책금리', `${sg(fed.real)}%p`, `기준금리 − 근원 PCE(${+fed.realYm.slice(5)}월)`, fed.real < 0 ? 'dn' : fed.real < 1 ? 'mid' : 'up'],
       ]), mean: fed.meaning }));
-    if (m) cards.push(F.card({ title: '시장은 어디로 갈 거라고 보나', small: `정점 ${f2(m.now.peak)}%`, chip: m.chip,
-      body: mktChart(m, fed, today) + tiles([
-        ['기대 정점', `${f2(m.now.peak)}%`, m.steps, m.now.peak > m.now.mid + 0.25 ? 'dn' : m.now.peak < m.now.mid - 0.25 ? 'up' : ''],
-        ['6개월 변화', m.c6 == null ? '–' : `${sg(m.c6)}%p`, m.rising ? '계속 높아짐' : m.falling ? '계속 낮아짐' : `한 달 ${sg(m.c1)}%p`, tn(m.c6, -1)],
-        ['인하 기대', m.cuts ? `있음` : '없음', m.cuts ? `가장 낮은 곳 ${f2(m.now.low)}%` : '2년 안', m.cuts ? 'up' : 'dn'],
-      ]) + `<div class="t3 f-sm" style="margin-top:6px">단기 국채(3개월, 6개월, 1년, 2년)로 만든 근사. 기간 프리미엄이 섞여 실제 기대보다 조금 높게 나올 수 있다</div>`,
+    if (m) cards.push(F.card({ title: '시장은 몇 번 더 볼까', small: `2년물 ${f2(m.y2)}%`, chip: m.chip,
+      body: `<div class="f-mini">미 2년물 <span class="t3">(1년, 점선은 지금 기준금리 중간과 연준 예고)</span></div>` +
+        lineChart(m.hist, { h: 150, refs: [fed && { v: fed.mid, label: '기준', c: K.grey }, fed?.peak != null && { v: fed.peak, label: '예고', c: K.info }].filter(Boolean), fmt: x => f2(x) + '%' }) + tiles([
+        ['2년물', `${f2(m.y2)}%`, `한 달 ${m.m1 == null ? '–' : sg(m.m1)}%p`],
+        ['기준금리 대비', `${sg(m.gap)}%p`, m.chip?.[0] || '', m.gap >= 0.25 ? 'dn' : m.gap <= -0.25 ? 'up' : ''],
+        m.vsDots != null && ['연준 예고 대비', `${sg(m.vsDots)}%p`, m.vsWord, m.vsDots >= 0.25 ? 'dn' : m.vsDots <= -0.25 ? 'up' : ''],
+      ]) + `<div class="t3 f-sm" style="margin-top:6px">2년물은 앞으로 2년 기준금리 평균 기대에 가깝다. 정확한 회의별 확률은 CME FedWatch(연방기금 선물)에서 본다</div>`,
       mean: m.meaning }));
     const L = P.long;
     if (L) cards.push(F.card({ title: '장기금리가 주식을 누르나', small: `${f2(L.v)}%`, chip: L.chip,
@@ -318,7 +256,7 @@
       ]), mean: L.meaning }));
     const D = P.dollar, Yn = P.yen, X = P.fx;
     if (X) cards.push(F.card({ title: '달러와 엔', small: X.small, chip: X.chip,
-      body: (D ? `<div class="f-mini">달러 인덱스 <span class="t3">(연준 광의, 1년)</span></div>${lineChart(X.hist, { h: 120, fmt: x => f1(x) })}` : '') +
+      body: (D ? `<div class="f-mini">${esc(P.dollarName)} <span class="t3">(1년)</span></div>${lineChart(X.hist, { h: 120, fmt: x => f1(x) })}` : '') +
         (Yn ? `<div class="f-mini" style="margin-top:4px">엔/달러 <span class="t3">(160엔 위는 일본 개입 경계)</span></div>` +
           gauge(Yn.v, 140, 166, [{ v: 155, label: '155', c: K.mid }, { v: 160, label: '160', c: K.dn }], `${f1(Yn.v)}엔`, Yn.v >= 160 ? K.dn : Yn.v >= 155 ? K.mid : K.tx2) : ''),
       mean: X.meaning }));
@@ -336,7 +274,7 @@
     return h;
   }
 
-  const api = { render, policy, chain, gapLine, peakBars, scoreTable, expOf, aheadChart, lineChart, fedChart, mktChart, gauge };
+  const api = { render, policy, scorecard, scoreTable, expOf, aheadChart, lineChart, fedChart, gauge };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PriceView = api;
 })(this);
