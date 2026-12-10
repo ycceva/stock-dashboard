@@ -828,18 +828,44 @@
       .d-hist .miss { grid-template-columns: 68px minmax(0, 1fr); }
     }
   
+    /* ── 4 종목과 섹터 1층 어장 (fish-view.js, 시안 docs/구성안/2026-12-10_어장_시안.html) ── */
+    .fs-wrap { margin-bottom: 14px; } .fs-wrap .au { color: #f2c94c; } .fs-modal .au { color: #f2c94c; }
+    .fs-sea { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0b2a4a; }
+    .fs-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0d1630; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+    .fs-ti { font-weight: 800; font-size: 16px; margin-right: 4px; } .fs-sp { flex: 1; } .fs-asof { display: flex; gap: 6px; flex-wrap: wrap; }
+    .fs-tabs { display: flex; gap: 3px; background: #16223a; border: 1px solid var(--line2); border-radius: 9px; padding: 3px; }
+    .fs-tabs button { font: inherit; font-size: 13px; font-weight: 800; color: var(--tx2); background: none; border: 0; border-radius: 6px; padding: 3px 11px; cursor: pointer; }
+    .fs-tabs button.on { background: #2a5bd7; color: #fff; }
+    .fs-bar input, .fs-bar select, .fs-b { font: inherit; font-size: 12.5px; font-weight: 700; color: var(--tx); background: #16223a; border: 1px solid var(--line2); border-radius: 8px; padding: 5px 10px; }
+    .fs-bar input { width: 140px; } .fs-b { cursor: pointer; } .fs-b.go { background: #f2c94c; color: #1b1a10; border-color: #f2c94c; }
+    .fs-chip { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; border-radius: 6px; padding: 2px 8px; white-space: nowrap; background: #232d42; color: var(--tx2); }
+    .fs-chip.au { background: #3a3010; color: #f2c94c; }
+    .fs-ocean { position: relative; overflow-x: auto; overflow-y: hidden; } .fs-ocean canvas { display: block; }
+    .fs-tip { position: absolute; pointer-events: none; background: rgba(8,14,28,.92); border: 1px solid var(--line2); border-radius: 8px; padding: 6px 9px; font-size: 12px; white-space: nowrap; display: none; z-index: 3; line-height: 1.5; } .fs-tip b { font-size: 13px; }
+    .fs-pop { position: absolute; background: rgba(8,14,28,.96); border: 1px solid #f2c94c; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; display: none; z-index: 4; min-width: 210px; box-shadow: 0 6px 20px rgba(0,0,0,.45); line-height: 1.5; }
+    .fs-pn { font-size: 14px; font-weight: 800; } .fs-ps { color: var(--tx2); margin-top: 2px; } .fs-ps2 { color: var(--tx3); font-size: 12px; margin-top: 4px; max-width: 360px; white-space: normal; } .fs-pb { display: flex; gap: 6px; margin-top: 8px; }
+    .fs-pop button, .fs-mbt button { font: inherit; font-size: 12.5px; font-weight: 800; border-radius: 7px; padding: 5px 10px; cursor: pointer; border: 1px solid #f2c94c; }
+    .fs-add { background: #f2c94c; color: #1b1a10; } .fs-add.on { background: none; color: #f2c94c; } .fs-add[disabled] { opacity: .5; }
+    .fs-go2, .fs-x { background: none; color: var(--tx2); border-color: var(--line2) !important; }
+    .fs-lg { display: flex; gap: 6px 22px; flex-wrap: wrap; align-items: center; padding: 7px 12px; background: #0d1630; border-top: 1px solid var(--line); font-size: 12px; color: var(--tx2); }
+    .fs-lg b { color: var(--tx); margin-right: 4px; } .fs-lg i { display: inline-block; width: 18px; height: 8px; border-radius: 5px; margin: 0 2px 0 4px; }
+    .fs-modal { position: fixed; inset: 0; background: rgba(3,8,18,.72); display: none; align-items: center; justify-content: center; z-index: 200; padding: 12px; }
+    .fs-modal.on { display: flex; }
+    .fs-mbox { background: var(--card); border: 1px solid var(--line2); border-radius: 14px; width: min(960px, 100%); padding: 14px 16px 12px; box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+    .fs-mh { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .fs-mn { font-size: 18px; font-weight: 800; } .fs-mm { font-size: 12.5px; color: var(--tx2); margin-top: 2px; } .fs-mbt { display: flex; gap: 6px; }
+    .fs-mc { position: relative; margin-top: 10px; min-height: 120px; } .fs-mc canvas { display: block; width: 100%; } .fs-mload { padding: 40px 0; text-align: center; }
+    .fs-mk { display: flex; gap: 4px 16px; flex-wrap: wrap; font-size: 12px; color: var(--tx2); margin-top: 6px; }
+    .fs-mk i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: 3px; margin-right: 4px; }
+    .fs-mtip { position: absolute; pointer-events: none; background: rgba(8,14,28,.94); border: 1px solid var(--line2); border-radius: 7px; padding: 5px 8px; font-size: 12px; white-space: nowrap; display: none; line-height: 1.5; }
+    @media (max-width: 640px) { .fs-bar input { width: 110px; } }
     /* ── 4 종목과 섹터 (stock-view.js, 시안 4판) ── */
-    .sk-hls { margin-top: 8px; font-size: 15px; font-weight: 700; line-height: 1.75; } .sk-hls span { display: inline-block; min-width: 76px; margin-right: 8px; }
-    .sk-hl2 { font-size: 13.5px; color: var(--tx2); margin-top: 6px; font-weight: 700; }
     .gup { color: #4ade80; } .gdn { color: #ff7b7b; } .gau { color: #c4b5fd; } .gmid { color: #fbb315; } .gn { color: var(--tx3); }
     .sk-pnl { background: #0f1726; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; margin-top: 14px; }
     .sk-qh { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; } .sk-qh > .t3 { font-size: 12px; flex: 1; min-width: 240px; }
     .sk-qt { font-size: 16px; font-weight: 800; }
     .sk-addin { font-size: 12px; color: var(--tx2); border: 1px solid var(--line2); border-radius: 7px; padding: 3px 10px; background: none; cursor: pointer; text-decoration: none; white-space: nowrap; margin-left: auto; }
     .sk-addin:hover { border-color: #4c3d7a; color: #c4b5fd; }
-    .sk-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .sk-tile { display: flex; flex-direction: column; gap: 6px; background: #111a2c; border: 1px solid var(--line); border-radius: 10px; padding: 11px 13px; color: inherit; text-decoration: none; min-width: 0; }
-    .sk-tile:hover { border-color: var(--line2); } .sk-tile.quiet { opacity: .5; }
     .sk-tn { display: flex; align-items: center; gap: 7px; } .sk-tn > i { width: 9px; height: 9px; border-radius: 50%; flex: none; } .sk-tn b { font-size: 14.5px; }
     .sk-dw { font-size: 13px; font-weight: 800; white-space: nowrap; } .sk-tn .sk-dw { margin-left: auto; }
     .sk-tl { font-size: 13px; line-height: 1.5; } .sk-tm { font-size: 12px; color: var(--tx2); line-height: 1.5; }
@@ -858,16 +884,12 @@
     .sk-star { font-size: 16px; color: #6b7280; cursor: pointer; line-height: 1; background: none; border: none; padding: 0; } .sk-star.on { color: #f2c94c; } .sk-star:disabled { opacity: .4; }
     .sk-add { display: flex; gap: 8px; margin-top: 12px; } .sk-add input, .sk-add select { background: var(--tile); border: 1px solid var(--line2); color: var(--tx); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12.5px; }
     .sk-add input { width: 220px; } .sk-add button { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 7px; padding: 3px 12px; background: none; cursor: pointer; }
-    .sk-cds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .sk-cd { background: #111a2c; border: 1px dashed #4c3d7a; border-radius: 10px; padding: 11px 13px; display: flex; flex-direction: column; gap: 6px; }
-    .sk-cdh { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; } .sk-cdh b { font-size: 14.5px; }
-    .sk-cd ul { margin: 0; padding-left: 16px; font-size: 12.5px; color: var(--tx2); line-height: 1.55; }
-    .sk-cdj { font-size: 12.5px; border-top: 1px dashed var(--line2); padding-top: 6px; margin-top: auto; line-height: 1.5; }
     .sk-addbtn { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 8px; padding: 2px 8px; background: none; cursor: pointer; }
     .sk-note { font-size: 12.5px; line-height: 1.6; margin-top: 6px; }
-    .sk-scd > summary { display: flex; gap: 8px; align-items: center; list-style: none; cursor: pointer; } .sk-scd > summary::-webkit-details-marker { display: none; }
+    .sk-scd > summary { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; list-style: none; cursor: pointer; } .sk-scd > summary::-webkit-details-marker { display: none; }
     .sk-scd > summary::before { content: '▸'; color: var(--tx3); } .sk-scd[open] > summary::before { content: '▾'; } .sk-scd[open] > summary { margin-bottom: 12px; }
-    .sk-sdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; } .sk-sone { font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+    .sk-sdot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; } .sk-sone { flex: 1 1 100%; order: 9; font-size: 13px; color: var(--tx2); line-height: 1.6; padding-left: 18px; }
+    .sk-s2bar { display: flex; margin: -4px 0 8px; }
     .sk-rm { margin-left: auto; font-size: 11.5px; color: var(--tx3); border: 1px solid var(--line2); border-radius: 7px; padding: 1px 7px; background: none; cursor: pointer; white-space: nowrap; }
     .sk-sc2 { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-bottom: 12px; }
     .sk-one { font-size: 13.5px; line-height: 1.6; color: var(--tx2); }
@@ -892,12 +914,11 @@
     #p-stock .gc-dot { position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; }
     #p-stock .gc-dot.up { background: #f2c94c; box-shadow: 0 0 0 2px var(--card); } #p-stock .gc-dot.dn { border: 1.5px solid #5fa0e8; background: var(--card); }
     #p-stock .gc-dot.up.weak { background: var(--card); border: 1.5px solid #8a7430; box-shadow: none; }
-    @media (max-width: 640px) { .sk-tiles { grid-template-columns: 1fr; } }
     /* 좁은 창: 관심종목 줄과 대표 종목 줄을 두 줄로(윗줄 이름, 상태, 등락이나 목표가, 별 / 아랫줄 차트와 소식) */
     .sk-row { grid-template-areas: "n c s w t x"; } .sk-rn { grid-area: n; } .sk-rc { grid-area: c; } .sk-rs { grid-area: s; } .sk-why { grid-area: w; } .sk-row > .sk-tg { grid-area: t; } .sk-row > .sk-star { grid-area: x; }
     .sk-mr { grid-template-areas: "n c s g t x"; } .sk-mn { grid-area: n; } .sk-mc { grid-area: c; } .sk-ms { grid-area: s; } .sk-mchg { grid-area: g; } .sk-mr > .sk-tg { grid-area: t; } .sk-mr > .sk-star { grid-area: x; }
     @media (max-width: 1100px) {
-      .sk-cds, .sk-qrs { grid-template-columns: 1fr; } .sk-sc2 { grid-template-columns: 1fr; }
+      .sk-qrs { grid-template-columns: 1fr; } .sk-sc2 { grid-template-columns: 1fr; }
       .sk-row { grid-template-columns: 150px minmax(0, 1fr) 100px 24px; grid-template-areas: "n s t x" "c w w w"; row-gap: 6px; }
       .sk-mr { grid-template-columns: 150px minmax(0, 1fr) 80px 100px 24px; grid-template-areas: "n s g t x" "c c c c c"; row-gap: 4px; }
     }
@@ -1347,7 +1368,9 @@
   <script src="kchart.js?v=20261206"></script>
   <script src="flow-view.js?v=20261207"></script>
   <script src="stock-core.js?v=20261207"></script>
-  <script src="stock-view.js?v=20261207"></script>
+  <script src="stock-view.js?v=20261210"></script>
+  <script src="fish-core.js?v=20261210b"></script>
+  <script src="fish-view.js?v=20261210b"></script>
   <script src="ch-core.js?v=20261210b"></script>
   <script src="ch-view.js?v=20261210b"></script>
   <script src="people-core.js?v=20261209"></script>
@@ -3167,7 +3190,7 @@
         case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 쪽 경고 ${C.phase.recAlarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '급락 조건, 선행지수, 적정 코스피'; }
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'), T = VIEW.CH?.trend;
           return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` + (T ? `, 20일선 ${T.above20 ? '위' : '아래'} ${dSgn(T.gap20Pct, '%', 1)}` : '') : '외국인, ETF, 공매도, 차트'; }
-        case 'stock': { const M = SK.M; return M ? `내 종목 신호 ${M.sig.length}개` + (M.W ? `, 새 후보 ${M.cands.length}` : '') : '관심섹터, 관심종목, 골든크로스'; }
+        case 'stock': { const M = SK.M; return M ? (SK.FM ? `어장 명당 ${SK.FM.kr.fish.filter(f => f.show && FishCore.inZone(f)).length}, ` : '') + `내 종목 신호 ${M.sig.length}개` : '어장, 관심종목, 관심섹터'; }
         case 'ch': { const M = VIEW.CHM; return M?.chip ? `효친 ${M.hyo?.tone || '판단 없음'}, 낙관 쪽 ${M.cnt.up}곳` : '효친클럽, 유튜브 4곳, 추적 인물'; }
         case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
       }
@@ -3819,18 +3842,25 @@
     // ── 4 종목과 섹터 (계산 stock-core.js, 그리기 stock-view.js, 시안 4판) ──
     // 재료: 관심 목록 study_notes 'follow'(골든크로스 찜과 하나), sector_weekly(일요일 주간 인사이트), stock_extra(미국 주봉, 국내 목표가),
     //       research_reports(최근 3주), data/weekly.json(국내 주봉). 별과 추가 칸은 follow를 고쳐 쓴다.
-    const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], err: null, warn: [], M: null, busy: false };
+    // 1층 어장: data/fish.json(scan_fish.py, 매일 수집)을 FishCore.build가 섹터 점수(매일 투자의견 body.secs, 없으면 주간 기록),
+    //   종목 재료(body.cats), 리포트, 채널 언급 급증(yt_videos 22일: 최근 5일 대 그 전 10일), 관심종목과 합친다.
+    //   주봉 차트 data/fish_wk.json은 차트 창을 처음 열 때만 읽는다.
+    const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], fish: null, yt: [], FM: null, wk: null, err: null, warn: [], M: null, busy: false };
+    // 어장 섹터 이름 → 관심섹터 이름(관심섹터 쪽 표기가 다른 것만)
+    const FISH_SEC = { '전력ESS': '전력, ESS' };
     async function loadStock() {
       try {
         const since = DashCore.addDays(todayKey(), -24);
         const soft = (q, name) => q.then(r => { if (r.error) { SK.warn.push(name); console.warn(name + ' 로드 실패', r.error); return []; } return r.data || []; });
-        const [D, F, weeks, extra, reports] = await Promise.all([
+        const [D, F, weeks, extra, reports, fish, yt] = await Promise.all([
           GC.loadData(), GC.loadFollow(db),
           soft(db.from('sector_weekly').select('*').order('for_date', { ascending: false }).limit(9), '관심섹터 기록'),
           soft(db.from('stock_extra').select('k,data'), '미국 주봉과 목표가'),
           soft(db.from('research_reports').select('kind,nid,d,code,name,broker,title,op,goal,prev,sum,indepth').gte('d', since).order('d', { ascending: false }).limit(400), '증권사 리포트'),
+          fetch('data/fish.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(e => { SK.warn.push('어장'); console.warn('어장 로드 실패', e); return null; }),
+          soft(db.from('yt_videos').select('title,summary,stocks,uploaded_at').gte('uploaded_at', DashCore.addDays(todayKey(), -22)).order('uploaded_at', { ascending: false }).limit(1500), '채널 언급'),
         ]);
-        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, err: null });
+        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, fish, yt, err: null });
         // 대표 종목에 새로 넣은 미국 종목(예: 앤트로픽 ANT)은 다음 수집 전이라 주봉이 없을 수 있어 그 종목만 바로 받는다
         const need = Object.values(F?.reps || {}).flat().filter(([mk, c]) => mk === 'US' && !SK.extra['US:' + c]).map(([mk, c]) => ({ mk, c }));
         if (need.length) invokeRates('stock-extra', { only: need }).then(r => { Object.assign(SK.extra, r?.data || {}); renderStock(); }).catch(e => console.warn('stock-extra 실패', e));
@@ -3846,7 +3876,20 @@
       if (!SK.F) { if (SK.err) el.innerHTML = `<div class="d-card"><div class="rates-msg">종목과 섹터를 못 불러옴: ${esc(SK.err)}</div></div>`; return; }
       SK.M = StockCore.build(GC, { weekly: SK.D, follow: SK.F, weeks: SK.weeks, extra: SK.extra, reports: SK.reports, daily: (VIEW.ops || []).filter(x => x.kind === 'daily') });
       el.innerHTML = StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
+      renderFish();
       renderMenu();
+    }
+    function renderFish() {
+      const box = document.getElementById('fishSea');
+      if (!box) return;
+      if (!SK.fish) { box.innerHTML = '<div class="d-card"><div class="rates-msg">어장 자료(data/fish.json)가 아직 없음. 다음 수집 뒤에 보인다</div></div>'; SK.FM = null; return; }
+      try {
+        SK.FM = FishCore.build(SK.fish, { weeks: SK.weeks, daily: (VIEW.ops || []).filter(x => x.kind === 'daily'), reports: SK.reports, yt: SK.yt, follow: SK.F, today: todayKey() });
+        FishView.mount(box, SK.FM, {
+          onStar: f => toggleFollow(f.mk.toUpperCase(), f.c, f.n, FISH_SEC[f.sec] || f.sec),
+          loadWk: () => SK.wk || (SK.wk = fetch('data/fish_wk.json', { cache: 'no-cache' }).then(r => r.json()).catch(e => { SK.wk = null; throw e; })),
+        });
+      } catch (e) { console.error('어장 그리기 실패', e); box.innerHTML = `<div class="d-card"><div class="rates-msg">어장을 못 그림: ${esc(e.message || e)}</div></div>`; }
     }
     const ymdNow = () => todayKey().replace(/-/g, '');
     // follow 고쳐 쓰기: 저장 직전 DB에서 다시 읽어 바꾼다(다른 화면에서 바꾼 것을 덮지 않게)
@@ -3943,7 +3986,7 @@
       put('calendar', snapCal);
       put('channels', snapChannels);
       put('gc', snapGc);
-      put('stock', () => (SK.M ? StockCore.snapshot(SK.M) : SK.err ? { error: SK.err } : null));
+      put('stock', () => (SK.M ? { ...StockCore.snapshot(SK.M), fish: SK.FM ? FishCore.snapshot(SK.FM) : null } : SK.err ? { error: SK.err } : null));
       out.screen = SNAP_SCREEN;
       return out;
     }
@@ -3987,10 +4030,8 @@
         '이 탭 보는 법': 'skip:계산법과 출처 설명',
       },
       '4 종목과 섹터': {
-        '1층 판정 줄': 'stock.head, stock.sub, stock.lines',
-        '1층 내 관심섹터': 'stock.sectors[].word, stock.sectors[].one',
+        '1층 어장(국내와 미국 바다: 차트, 수급, 핫이슈, 팔딱)': 'stock.fish',
         '1층 내 관심종목(신호, 소식, 목표가)': 'stock.stocks',
-        '1층 새 후보': 'stock.candidates',
         '2층 섹터 상세(판단, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
         '2층 지난 관심': 'stock.removed',
         '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',
@@ -4288,7 +4329,7 @@
 
     // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
     //    평소엔 Supabase 예약이 한국 08:00(월~토), 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
-    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트', policy: '정부정책 목록' };
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트', policy: '정부정책 목록', fish: '어장' };
     const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
     async function showCollect() {

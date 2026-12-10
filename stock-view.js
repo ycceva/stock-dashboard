@@ -45,24 +45,7 @@
   const hist = r => (r.ev?.length ? r.ev.map(e => `<span class="${e.up ? (e.vol ? 'u' : 'w') : 'd'}">${md(e.d)}${e.up ? '↑' + (e.vr != null ? e.vr.toFixed(1) + '배' : '') : '↓'}</span>`).join(' ') : '기간 안 돌파, 이탈 없음');
   const wkLabel = r => (r.partial ? '이번 주(진행 중)' : '이번 주');
 
-  // ── 1층 ──
-  function head(M) {
-    const lines = M.groups.map(g => `<div><span class="${g.cls}">${esc(g.word)}</span>` +
-      (g.items.length === 1 && g.items[0].cur?.one ? `${esc(g.items[0].name)}: ${esc(g.items[0].cur.one)}` : esc(g.items.map(s => s.name).join(', '))) + `</div>`).join('');
-    const src = M.W ? (/시안/.test(M.W.coverage || '') ? M.W.coverage : `${md(M.weekOf)}(월) 주간의견의 관심섹터 기록`)
-      : '섹터 방향과 한 줄, 새 후보는 일요일 주간 인사이트가 쓴다. 종목 신호는 지금도 자동 계산';
-    return `<div class="f-headbox"><div class="f-h1">${esc(M.head)}</div><div class="f-src">${esc(src)}</div></div>` +
-      (lines ? `<div class="sk-hls">${lines}</div>` : '') + `<div class="sk-hl2">${esc(M.sub)}</div>`;
-  }
-  function tiles(M) {
-    return M.sectors.map((s, i) => {
-      const ms = s.mine.slice(0, 3).map(r => `${esc(r.n)} <span class="${cls(r.chg)}">${sg(r.chg)}</span>`).join(', ') + (s.mine.length > 3 ? ` 외 ${s.mine.length - 3}` : '');
-      return `<a class="sk-tile${s.quiet ? ' quiet' : ''}" href="#stock" data-open="sk-s-${i}">` +
-        `<div class="sk-tn"><i style="background:${s.color}"></i><b>${esc(s.name)}</b><span class="sk-dw ${s.cls}">${esc(s.word)}</span></div>` +
-        `<div class="sk-tl">${s.cur?.one ? esc(s.cur.one) : '<span class="t3">월요일 기록 전</span>'}</div>` +
-        `<div class="sk-tm">${s.mine.length ? '내 종목 ' + ms : '<span class="t3">따라가는 종목 없음</span>'}</div></a>`;
-    }).join('');
-  }
+  // ── 1층: 어장(fish-view.js, #fishSea) 아래 내 관심종목 ──
   // 소식이나 리포트가 없을 때의 설명: 주봉 자리(12/8 사용자: 조용한 종목도 차트와 설명을 똑같이)
   function chartNote(r) {
     if (r.missing) return '주가 자료 없음';
@@ -84,19 +67,6 @@
     const opts = M.sectors.map(s => `<option>${esc(s.name)}</option>`).join('');
     return `<form class="sk-add" data-act="add-stock"><input name="q" placeholder="국내 종목명 또는 미국 티커" autocomplete="off"><select name="s"><option value="">섹터 없음</option>${opts}</select><button>추가</button></form>`;
   }
-  function cands(M) {
-    if (!M.W) return `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 채워진다</div>`;
-    if (!M.cands.length) return `<div class="t3 sk-note">이번 주 새 후보 없음. 대부분의 주는 없음이 정상</div>`;
-    return `<div class="sk-cds">` + M.cands.map(c => {
-      const isSec = c.kind === '섹터';
-      const btn = isSec ? `<button class="sk-addbtn" data-act="add-sector" data-name="${esc(c.name)}">+ 관심섹터로</button>`
-        : c.code || /^[A-Z.]{1,6}$/.test(c.name) ? star({ mk: c.code ? 'KR' : 'US', c: c.code || c.name, n: c.name, s: c.sector || '', on: false }) : '';
-      return `<div class="sk-cd"><div class="sk-cdh"><span class="vchip sm ${isSec ? 'info' : 'mid'}">${esc(c.kind || '종목')}</span><b>${esc(c.name)}</b></div>` +
-        `<ul>${(Array.isArray(c.why) ? c.why : [c.why]).filter(Boolean).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` +
-        (c.judge ? `<div class="sk-cdj">${esc(c.judge)}</div>` : '') + `<div>${btn}</div></div>`;
-    }).join('') + `</div>`;
-  }
-
   // ── 2층 섹터 상세 ──
   const DIRC = { '좋아짐': 'up', '나빠짐': 'dn', '갈림': 'mid', '모름': 'ph' };
   function scard(GC, s, i, M) {
@@ -109,10 +79,10 @@
       `<div class="sk-mc">${chart(GC, r, 56)}</div><div class="sk-ms">${state(r)}<div class="sk-hist">${r.young ? '상장 뒤 주봉 종가' : hist(r)}</div></div>` +
       `<div class="sk-num sk-mchg ${cls(r.chg)}">${sg(r.chg)}<small>${wkLabel(r)}</small></div><div class="sk-num sk-tg">${tgt(r)}</div>${star({ ...r, on: true })}</div>`).join('');
     const log = s.hist.filter(h => h.dir).reverse().map(h => `<div class="sk-lg"><span class="t3">${md(h.d)}</span><span><span class="sk-dw ${SC.DIRS[h.dir]?.[1] || 'gn'}">${esc(SC.DIRS[h.dir]?.[0] || h.dir)}</span> ${esc(h.one)}</span></div>`).join('');
-    return `<details class="d-card sk-scd" id="sk-s-${i}"${i === 0 ? ' open' : ''}><summary><i class="sk-sdot" style="background:${s.color}"></i><span class="d-ct">${esc(s.name)}</span>` +
-      `<span class="sk-dw ${s.cls}">${esc(s.word)}</span><span class="t3 sk-sone">${esc(c.one || '')}</span>` +
+    return `<details class="d-card sk-scd" id="sk-s-${i}"><summary><i class="sk-sdot" style="background:${s.color}"></i><span class="d-ct">${esc(s.name)}</span>` +
+      `<span class="sk-dw ${s.cls}">${esc(s.word)}</span><span class="sk-sone">${esc(c.view || c.one || '')}</span>` +
       `<button class="sk-rm" data-act="rm-sector" data-name="${esc(s.name)}">관심 해제</button></summary>` +
-      (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${s.cls}">${esc(s.word)}</span></div><div class="sk-one">${esc(c.view || c.one || '')}</div></div>` +
+      (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${s.cls}">${esc(s.word)}</span></div><div class="sk-one">${esc(c.one || '')}</div></div>` +
         `<div><div class="f-mini">다음 확인할 것</div>${nxt.length ? nxt.map(x => `<div class="sk-nx"><b>${esc(x.d || '')}</b>${esc(x.what || '')}</div>`).join('') : '<div class="t3 sk-nx">재료에 날짜 있는 일정 없음</div>'}</div></div>`
         : `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 이번 주 판단과 다음 확인할 것이 채워진다</div>`) +
       `<div class="f-mini" style="margin-top:12px">대표 종목 <span class="t3">주봉 30주, 5주선 노랑과 20주선 파랑. 목표가는 여섯 증권사의 1년 안 최근 리포트(미국은 네이버에 없어 비움). ★는 내 관심종목</span></div>` +
@@ -155,15 +125,12 @@
   function render(M, GC) {
     M.sectors.forEach((s, i) => { s.color = PAL[i % PAL.length]; });
     const wk = M.wk ? `${md(M.wk)} 주` : '이번 주';
-    return `<div class="f-hero sk">${head(M)}` +
-      `<div class="sk-pnl"><div class="sk-qh"><span class="sk-qt">내 관심섹터</span><span class="t3">달라진 곳이 앞, 조용한 곳은 흐리게. 방향은 주가가 아니라 내 논리가 이번 주 리포트와 채널에서 강해졌나. 누르면 2층 상세</span>` +
-        `<button class="sk-addin" data-act="add-sector">섹터 추가</button></div><div class="sk-tiles">${tiles(M) || '<div class="t3 sk-note">관심섹터 없음</div>'}</div></div>` +
-      `<div class="sk-pnl"><div class="sk-qh"><span class="sk-qt">내 관심종목</span><span class="t3">골든크로스 화면과 같은 주봉(5주선, 20주선). 이번 주 돌파나 이탈, 큰 등락, 리포트, 소식이 있는 것만 펼침. 목표가는 여섯 증권사 최근 리포트(미국은 비움). ★를 누르면 관심 해제</span></div>` +
+    return `<div id="fishSea" class="fs-wrap"></div>` +
+      `<div class="f-hero sk"><div class="sk-pnl"><div class="sk-qh"><span class="sk-qt">내 관심종목</span><span class="t3">골든크로스 화면과 같은 주봉(5주선, 20주선). 이번 주 돌파나 이탈, 큰 등락, 리포트, 소식이 있는 것만 펼침. 목표가는 여섯 증권사 최근 리포트(미국은 비움). ★를 누르면 관심 해제</span></div>` +
         `<div class="sk-rows">${sigRows(GC, M.sig) || '<div class="t3 sk-note">이번 주 신호나 소식 있는 종목 없음</div>'}</div>` +
-        (M.quiet.length ? `<div class="sk-qh2">조용한 종목 ${M.quiet.length}개 <span class="t3">이번 주 신호와 소식은 없고, 설명은 주봉 자리</span></div><div class="sk-rows">${sigRows(GC, M.quiet)}</div>` : '') + addForm(M) + `</div>` +
-      `<div class="sk-pnl"><div class="sk-qh"><span class="sk-qt">새 후보</span><span class="t3">있을 때만, 많아야 3개. 섹터는 인뎁스 리포트 둘 이상이나 리포트와 채널이 같은 계기, 종목은 내 섹터 안 거래량 실린 돌파나 두 곳 이상 언급</span></div>${cands(M)}</div>` +
-      `</div>` +
-      F.sec('2층 관심섹터 상세', '섹터를 누르면 다 펼쳐진다') + M.sectors.map((s, i) => scard(GC, s, i, M)).join('') + removed(M) +
+        (M.quiet.length ? `<div class="sk-qh2">조용한 종목 ${M.quiet.length}개 <span class="t3">이번 주 신호와 소식은 없고, 설명은 주봉 자리</span></div><div class="sk-rows">${sigRows(GC, M.quiet)}</div>` : '') + addForm(M) + `</div></div>` +
+      F.sec('2층 관심섹터 상세', '늘 접혀 있고 누르면 펼쳐진다. 한 줄 아래는 이번 주 왜 뜨거운지') +
+      `<div class="sk-s2bar"><button class="sk-addin" data-act="add-sector">섹터 추가</button></div>` + M.sectors.map((s, i) => scard(GC, s, i, M)).join('') + removed(M) +
       F.sec('3층 따로 볼 자료', '접지 않고 다 보여 준다. 관심 생긴 종목은 ☆로 추가') +
       `<div class="d-card"><div class="sk-qh"><span class="d-ct">주봉 골든크로스 이번 주 새 돌파</span><span class="t3">${M.fresh.length}종목, ${M.asOf ? md(M.asOf) : ''} 주${M.partial ? '(잠정, 금요일 마감에 확정)' : ''}, 거래량 동반, 시총순. 내 섹터 종목은 노란 글씨</span>` +
         `<a class="sk-addin" href="screener.html">골든크로스 화면 ↗</a></div>${fresh(GC, M)}</div>` +
