@@ -15,6 +15,7 @@ import html
 import json
 import re
 import sys
+import time
 import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
@@ -39,9 +40,16 @@ KR_DEPTS = {
 }
 
 
-def get(url):
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
-        return r.read().decode("utf-8", "ignore")
+def get(url, tries=3):
+    # 12/10 아침 정책브리핑이 한 번 연결을 끊어 한국 목록 전체가 빠졌다. 잠깐 끊긴 것은 쉬었다 다시 받는다
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=40) as r:
+                return r.read().decode("utf-8", "ignore")
+        except Exception:
+            if i == tries - 1:
+                raise
+            time.sleep(10 * (i + 1))
 
 
 def clean(s, n=None):

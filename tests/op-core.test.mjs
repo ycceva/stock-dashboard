@@ -91,7 +91,9 @@ test('탭별 그림 재료', () => {
 test('특이점, 일정, 주목: 새 형식이 없으면 옛 형식으로', () => {
   assert.deepEqual(OC.issues(rows[1].body).map(x => [x.tag, x.head, x.body, x.tone]), [['반응 엇갈림', '전력기기 급락.', '4주 급등 뒤', 'mid']]);
   assert.equal(OC.issues({ issues: [{ head: 'A', tone: 'weird' }] })[0].tone, 'mid');
-  const s1 = OC.sched({ sched: [{ d: '2026-12-10', when: '새벽', t: 'FOMC', w: '왜' }, { d: '2026-12-30', t: '먼 일' }] }, [], [], '2026-12-06', t => /FOMC/.test(t));
+  // 의견의 sched는 30일 안 정책 확인 날까지 넣으므로 30일 안만 남긴다(12/31은 들어가고 1/7은 빠짐)
+  const s1 = OC.sched({ sched: [{ d: '2026-12-10', when: '새벽', t: 'FOMC', w: '왜' }, { d: '2027-01-07', t: '먼 일' }] }, [], [], '2026-12-06', t => /FOMC/.test(t));
+  assert.deepEqual(OC.sched({ sched: [{ d: '2026-12-31', t: '국민연금 외환스와프 만료' }] }, [], [], '2026-12-06').items.map(x => x.t), ['국민연금 외환스와프 만료']);
   // 예상, 좋음, 주의는 글이 있는 것만 넘긴다
   const sp = OC.sched({ sched: [{ d: "2026-12-10", t: "美 CPI", w: '왜', exp: '근원 전월비 0.3%', good: '0.2% 이하', bad: ' ', x: 1 }] }, [], [], '2026-12-06');
   assert.deepEqual([sp.items[0].exp, sp.items[0].good, "bad" in sp.items[0], "x" in sp.items[0]], ['근원 전월비 0.3%', '0.2% 이하', false, false]);
