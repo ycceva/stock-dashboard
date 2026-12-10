@@ -8,7 +8,7 @@
   const STANCES = ['비중 확대', '분할 매수', '비중 유지', '관망', '경계', '비중 축소'];
   const norm = s => String(s || '').replace(/\s/g, '');
   const stanceIdx = s => STANCES.findIndex(x => norm(x) === norm(s));
-  const TABS = { 1: ['물가금리정책', 'price'], 2: ['경기와 밸류', 'cycle'], 3: ['수급과 차트', 'flow'], 4: ['종목과 섹터', 'stock'], 5: ['채널과 블로그', 'ch'], 6: ['경제 일정', 'cal'] };
+  const TABS = { 1: ['물가금리정책', 'price'], 2: ['경기와 밸류', 'cycle'], 3: ['수급과 차트', 'flow'], 4: ['종목과 섹터', 'stock'], 5: ['채널과 인물', 'ch'], 6: ['경제 일정', 'cal'] };
   const SIDES = [['up', '우호'], ['mid', '엇갈림'], ['dn', '부담']];
   const TONE = t => (['up', 'mid', 'dn'].includes(t) ? t : 'mid');
   const DAY = 86400e3;
@@ -165,11 +165,12 @@
     return strs(body?.changes).slice(0, 4).map(s => { const x = splitChange(s); return { tag: x.label || '달라진 점', tone: x.tone, head: x.first, body: x.more, src: '', nos: x.nos.join(', ') }; });
   }
   // 다가오는 일정: 의견의 sched(왜 중요한지 포함), 없으면 6번 탭 세 칸 기록, 그것도 없으면 일정 이름만. 오늘부터 14일 안
+  // 의견의 sched는 30일 안 정책 확인 날(예: 국민연금 외환스와프 12/31 만료)도 넣으니 30일까지 둔다(투자의견 v8, 12/10)
   // 예상치와 판단 기준: exp 시장 예상, good 이렇게 나오면 좋음, bad 이렇게 나오면 주의(의견과 6번 탭 세 칸이 씀, 12/6 추가)
   const plan = x => Object.fromEntries(['exp', 'good', 'bad'].filter(k => x && typeof x[k] === 'string' && x[k].trim()).map(k => [k, x[k].trim()]));
   function sched(body, cells, events, today, isBig) {
     const end = addDays(today, 14);
-    const own = arr(body?.sched).filter(x => x && x.d && x.t && x.d >= today && x.d <= end)
+    const own = arr(body?.sched).filter(x => x && x.d && x.t && x.d >= today && x.d <= addDays(today, 30))
       .map(x => ({ d: x.d, when: x.when || '', t: x.t, w: x.w || '', ...plan(x), big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
     if (own.length) return { src: 'day', items: own.slice(0, 7) };
     const fromCal = arr(cells).flatMap(c => c.items || []).filter(x => x.end && x.end >= today && x.end <= end)
