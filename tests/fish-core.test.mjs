@@ -4,16 +4,16 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const FC = require('../fish-core.js');
 
-const fishRow = (o) => ({ c: '000001', n: '가나전자', sec: '전력ESS', sub: '', cap: 5000, in: true, x: 70, y: 70, x5: 70, y5: 70, vr: 1, chg: 1, new: 0, cons: {}, ...o });
+const fishRow = (o) => ({ c: '000001', n: '가나전자', sec: '전력 ESS 원전', cap: 5000, in: true, x: 70, y: 70, x5: 70, y5: 70, vr: 1, chg: 1, new: 0, cons: {}, ...o });
 const weeks = [
-  { for_date: '2026-12-07', sectors: [{ name: '전력, ESS', dir: '강화', one: '송전망 법', view: '두세 문장' }, { name: '피지컬 AI', dir: '그대로' }] },
-  { for_date: '2026-11-30', sectors: [{ name: '전력, ESS', dir: '갈림' }] },
+  { for_date: '2026-12-07', sectors: [{ name: '전력, ESS, 원전', dir: '강화', one: '송전망 법', view: '두세 문장' }, { name: '피지컬 AI', dir: '그대로' }] },
+  { for_date: '2026-11-30', sectors: [{ name: '전력, ESS, 원전', dir: '갈림' }] },
 ];
 const data = (fish, us = []) => ({ updated: 'x', kr: { asof: { chart: '20261210', flow: '20261209', d5: '20261203' }, fish }, us: { asof: { chart: '20261209', d5: '20261202' }, fish: us } });
 
 test('섹터 점수는 그 날짜에 쓰여 있던 주간 기록의 방향, 이름은 띄어쓰기와 쉼표를 무시하고 맞춘다', () => {
-  assert.equal(FC.sector(weeks, '전력ESS', '20261210').z, 70);
-  assert.equal(FC.sector(weeks, '전력ESS', '20261203').z, 55);   // 12/3에는 11/30 기록(갈림)
+  assert.equal(FC.sector(weeks, '전력 ESS 원전', '20261210').z, 70);
+  assert.equal(FC.sector(weeks, '전력 ESS 원전', '20261203').z, 55);   // 12/3에는 11/30 기록(갈림)
   assert.equal(FC.sector(weeks, '엔터', '20261210').z, 50);      // 기록 없음 = 중립
   assert.equal(FC.sector(weeks, '피지컬 AI', '20261210').z, 50); // 그대로
 });
@@ -59,7 +59,7 @@ test('요약: 명당, 핫이슈만 모자란 상자, 팔딱을 나눈다', () =>
   const s = FC.snapshot(m);
   assert.deepEqual(s.kr.zone.map(r => r.name), ['명당']);
   assert.deepEqual(s.kr.quietBox.map(r => r.name), ['조용']);
-  assert.equal(s.sectorScore['전력ESS'].score, 70);
+  assert.equal(s.sectorScore['전력 ESS 원전'].score, 70);
 });
 
 test('매일 투자의견의 섹터 판단(body.secs)이 있으면 주간 기록보다 먼저 쓰고, 그 날짜 전에는 주간 기록', () => {
@@ -68,7 +68,7 @@ test('매일 투자의견의 섹터 판단(body.secs)이 있으면 주간 기록
   assert.equal(FC.sector(recs, '피지컬 AI', '20261210').z, 70);
   assert.equal(FC.sector(recs, '피지컬 AI', '20261210').daily, true);
   assert.equal(FC.sector(recs, '피지컬 AI', '20261208').z, 50);   // 12/8엔 아직 주간(그대로)
-  assert.equal(FC.sector(recs, '전력ESS', '20261210').z, 70);     // 매일 기록에 없는 섹터는 주간 기록
+  assert.equal(FC.sector(recs, '전력 ESS 원전', '20261210').z, 70);     // 매일 기록에 없는 섹터는 주간 기록
 });
 
 test('종목 재료: 3일 안 호재 +8, 7일 안 +4, 악재는 빼고, 5일 전 값엔 그 뒤 재료가 안 들어간다', () => {

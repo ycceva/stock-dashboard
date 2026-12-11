@@ -1369,8 +1369,8 @@
   <script src="flow-view.js?v=20261207"></script>
   <script src="stock-core.js?v=20261207"></script>
   <script src="stock-view.js?v=20261210"></script>
-  <script src="fish-core.js?v=20261210b"></script>
-  <script src="fish-view.js?v=20261211"></script>
+  <script src="fish-core.js?v=20261211s"></script>
+  <script src="fish-view.js?v=20261211s"></script>
   <script src="ch-core.js?v=20261210b"></script>
   <script src="ch-view.js?v=20261210b"></script>
   <script src="people-core.js?v=20261209"></script>
@@ -3857,8 +3857,6 @@
     //   종목 재료(body.cats), 리포트, 채널 언급 급증(yt_videos 22일: 최근 5일 대 그 전 10일), 관심종목과 합친다.
     //   주봉 차트 data/fish_wk.json은 차트 창을 처음 열 때만 읽는다.
     const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], fish: null, yt: [], FM: null, wk: null, err: null, warn: [], M: null, busy: false };
-    // 어장 섹터 이름 → 관심섹터 이름(관심섹터 쪽 표기가 다른 것만)
-    const FISH_SEC = { '전력ESS': '전력, ESS' };
     async function loadStock() {
       try {
         const since = DashCore.addDays(todayKey(), -24);
@@ -3897,7 +3895,7 @@
       try {
         SK.FM = FishCore.build(SK.fish, { weeks: SK.weeks, daily: (VIEW.ops || []).filter(x => x.kind === 'daily'), reports: SK.reports, yt: SK.yt, follow: SK.F, today: todayKey() });
         FishView.mount(box, SK.FM, {
-          onStar: f => toggleFollow(f.mk.toUpperCase(), f.c, f.n, FISH_SEC[f.sec] || f.sec),
+          onStar: f => toggleFollow(f.mk.toUpperCase(), f.c, f.n, f.sec),
           loadWk: () => SK.wk || (SK.wk = fetch('data/fish_wk.json', { cache: 'no-cache' }).then(r => r.json()).catch(e => { SK.wk = null; throw e; })),
         });
       } catch (e) { console.error('어장 그리기 실패', e); box.innerHTML = `<div class="d-card"><div class="rates-msg">어장을 못 그림: ${esc(e.message || e)}</div></div>`; }
