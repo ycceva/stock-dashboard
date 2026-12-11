@@ -29,8 +29,11 @@
   const H = 640, L = 76, R = 24, TOP = 34, BOT = H - 56, ZONE = 60;
   const PX = [[0, 0], [25, 0.1], [50, 0.34], [60, 0.5], [75, 0.76], [100, 1]], PY = [[0, 0], [25, 0.12], [50, 0.38], [60, 0.55], [75, 0.8], [100, 1]];
   const pwl = (T, s) => { s = Math.max(T[0][0], Math.min(T[T.length - 1][0], s)); for (let k = 1; k < T.length; k++) if (s <= T[k][0]) { const [a, fa] = T[k - 1], [b, fb] = T[k]; return fa + (fb - fa) * (s - a) / (b - a); } return 1; };
-  const lenOf = f => 0.8 * Math.max(20, Math.min(84, 20 + (f.z - 35) / 65 * 64));   // 사용자 12/10: 전체 20% 줄임
+  const lenOf = f => 0.64 * Math.max(20, Math.min(84, 20 + (f.z - 35) / 65 * 64));  // 사용자 12/10 20% 줄임, 12/11 다시 20% 줄임
   const FONT = '700 10.8px Pretendard Variable, Pretendard, sans-serif';            // 사용자 12/10: 12px에서 10% 줄임
+  // 이름표 빈자리 찾기: 제자리에서 가까운 순서의 후보(4px 간격, 가로 ±240, 세로 ±200)
+  const OFFS = []; for (let dy = -200; dy <= 200; dy += 4) for (let dx = -240; dx <= 240; dx += 4) OFFS.push([dx, dy]);
+  OFFS.sort((a, b) => (a[0] * a[0] + a[1] * a[1]) - (b[0] * b[0] + b[1] * b[1]));
   const labelOf = (f, mk) => (f.fav ? '★ ' : '') + (mk === 'us' ? f.c : f.n) + (f.new ? ' · 신규' : '');
 
   function mount(el, model, opts) {
@@ -74,28 +77,26 @@
       me.fish.forEach(o => { o.show = shown(o); o.tx = X(o.f.y); o.ty = Y(o.f.x); o.ax = o.tx; o.ay = o.ty; o.lw = ctx.measureText(o.label).width + 6; });
       pickLabels();
       const lab = me.fish.filter(o => o.show && me.labels.has(o.i));
-      const box = o => { const h = o.len * 0.34; return { x0: o.ax - Math.max(o.len / 2, o.lw / 2) - 3, x1: o.ax + Math.max(o.len / 2, o.lw / 2) + 3, y0: o.ay - h / 2, y1: o.ay + h / 2 + 14.5 }; };
-      for (let it = 0; it < 240; it++) {
-        let moved = false;
-        for (let a = 0; a < lab.length; a++) for (let b = a + 1; b < lab.length; b++) {
-          const A = lab[a], B = lab[b], p = box(A), r = box(B);
-          const ox = Math.min(p.x1, r.x1) - Math.max(p.x0, r.x0), oy = Math.min(p.y1, r.y1) - Math.max(p.y0, r.y0);
-          if (ox > 0 && oy > 0) { moved = true; if (ox < oy * 1.4) { const d = (ox / 2 + 0.5) * (A.ax < B.ax ? -1 : 1); A.ax += d; B.ax -= d; } else { const d = (oy / 2 + 0.5) * (A.ay < B.ay ? -1 : 1); A.ay += d; B.ay -= d; } }
-        }
-        lab.forEach(o => {
-          const dx = o.ax - o.tx, dy = o.ay - o.ty, dl = Math.hypot(dx, dy), M = 60;
-          if (dl > M) { o.ax = o.tx + dx / dl * M; o.ay = o.ty + dy / dl * M; }
-          o.ay = Math.max(TOP - 6, Math.min(BOT + 4, o.ay)); o.ax = Math.max(L + o.len / 2, Math.min(me.W - R - o.len / 2, o.ax));
-        });
-        if (!moved) break;
-      }
+      // 이름 붙은 물고기는 중요한 것(명당, 세 축 합)부터 제자리에서 가장 가까운 빈자리에 놓는다(12/11: 서로 밀어내기는 명당 구석에서 벽에 막혀 겹쳤음).
+      // 칸은 이름표 폭과 헤엄 폭(좌우 3~10px)까지 잡는다. 옮겨진 물고기는 고르거나 마우스를 올리면 제자리에 점과 선(frame)
+      const ext = o => ({ hw: Math.max(o.len / 2, o.lw / 2) + 6 + 7 * (o.f.pw || 0), up: o.len * 0.17 + 3, dn: o.len * 0.17 + 17.5 });
+      const placed = [];
+      const hit = (e, x, y) => placed.some(p => Math.abs(x - p.ax) < e.hw + p.e.hw && y - e.up < p.ay + p.e.dn && p.ay - p.e.up < y + e.dn);
+      [...lab].sort((a, b) => (FC.inZone(b.f) - FC.inZone(a.f)) || ((b.f.x + b.f.y + b.f.z) - (a.f.x + a.f.y + a.f.z))).forEach(o => {
+        const e = o.e = ext(o), x0 = L + e.hw, x1 = me.W - R - e.hw, y0 = TOP - 6 + e.up, y1 = BOT + 4;
+        const cx = Math.max(x0, Math.min(x1, o.tx)), cy = Math.max(y0, Math.min(y1, o.ty));
+        // 명당 상자(차트와 수급 60 이상) 안팎은 바꾸지 않는다: 같은 쪽 빈자리가 없을 때만 넘어간다
+        const zx = X(ZONE), zy = Y(ZONE), side = (x, y) => x >= zx && y <= zy, mine = FC.inBox(o.f);
+        const ok = (dx, dy, keep) => { const x = cx + dx, y = cy + dy; return x >= x0 && x <= x1 && y >= y0 && y <= y1 && (!keep || side(x, y) === mine) && !hit(e, x, y); };
+        const at = OFFS.find(([dx, dy]) => ok(dx, dy, true)) || OFFS.find(([dx, dy]) => ok(dx, dy, false));
+        o.ax = cx + (at ? at[0] : 0); o.ay = cy + (at ? at[1] : 0); placed.push(o);
+      });
     }
     function drawBg() {
       const W = me.W, c = document.createElement('canvas'); c.width = W * me.dpr; c.height = H * me.dpr; me.bg = c;
       const g = c.getContext('2d'); g.scale(me.dpr, me.dpr);
       let gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#1a6a98'); gr.addColorStop(0.5, '#0f4a78'); gr.addColorStop(1, '#08223c'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       const zx = X(ZONE), zy = Y(ZONE);
-      for (let k = 0; k < 6; k++) { g.fillStyle = `rgba(255,226,140,${0.03 + 0.01 * (k % 2)})`; g.beginPath(); const sx = W - 40 - k * 70; g.moveTo(sx, 0); g.lineTo(sx + 40, 0); g.lineTo(sx - 120 - k * 30, zy + 60); g.lineTo(sx - 200 - k * 30, zy + 60); g.fill(); }
       gr = g.createLinearGradient(zx, 0, W, zy); gr.addColorStop(0, 'rgba(242,201,76,.05)'); gr.addColorStop(1, 'rgba(242,201,76,.12)');
       g.fillStyle = gr; g.fillRect(zx, TOP - 22, W - R - zx, zy - TOP + 22);
       g.setLineDash([6, 5]); g.strokeStyle = 'rgba(242,201,76,.75)'; g.lineWidth = 1.3; g.strokeRect(zx, TOP - 22, W - R - zx, zy - TOP + 22); g.setLineDash([]);
@@ -168,6 +169,11 @@
         ctx.setLineDash([4, 4]); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(o.cx ?? o.ax, o.cy ?? o.ay); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(px, py, 4, 0, 7); ctx.fill(); ctx.font = FONT; ctx.textAlign = 'center'; ctx.fillText('5일 전', px, py - 8);
       }
+      me.fish.forEach(o => {  // 빈자리로 옮겨진 물고기는 고르거나 마우스를 올렸을 때만 제자리에 점, 옅은 선(12/11 사용자: 늘 보이는 줄은 어수선)
+        if (!o.show || (o.i !== si && o.i !== me.hov) || Math.hypot(o.ax - o.tx, o.ay - o.ty) < 18) return;
+        ctx.strokeStyle = 'rgba(220,235,255,.22)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(o.tx, o.ty); ctx.lineTo(o.cx ?? o.ax, o.cy ?? o.ay); ctx.stroke();
+        ctx.fillStyle = 'rgba(220,235,255,.55)'; ctx.beginPath(); ctx.arc(o.tx, o.ty, 2, 0, 7); ctx.fill();
+      });
       const order = me.fish.filter(o => o.show).sort((a, b) => (me.labels.has(a.i) - me.labels.has(b.i)) || (b.len - a.len));
       order.forEach(o => {
         const pw = o.f.pw, amp = 3 + 7 * pw, w = 0.35 + 1.4 * pw, s = Math.sin(t * w + o.ph), face = Math.cos(t * w + o.ph) >= 0 ? 1 : -1;
