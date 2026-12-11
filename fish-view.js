@@ -14,7 +14,6 @@
   const md = s => (s ? `${+String(s).slice(4, 6)}/${+String(s).slice(6, 8)}` : '');
   const capTxt = c => (c >= 10000 ? `${(c / 10000).toFixed(c >= 100000 ? 0 : 1)}조` : `${Math.round(c).toLocaleString()}억`);
   const sgn = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-  const secName = f => (f.sub ? `${f.sec} › ${f.sub}` : f.sec);
   const fmt = x => (x >= 1000 ? Math.round(x).toLocaleString() : (+x).toFixed(2));
 
   // 색: 차트 추세(상승 빨강, 하락 파랑, 가운데 회색) + 진하기 = 시총
@@ -62,8 +61,7 @@
       if (!o.f.show) return false;
       if (ST.net === '★') return o.f.fav;
       if (ST.net === '전체') return true;
-      const [s, sub] = ST.net.split(' › ');
-      return o.f.sec === s && (!sub || o.f.sub === sub);
+      return o.f.sec === ST.net;
     }
     function pickLabels() {
       me.labels = new Set();
@@ -132,8 +130,8 @@
       [...bar.querySelectorAll('.fs-tabs button')].forEach(b => b.classList.toggle('on', b.dataset.m === ST.mk));
       myBtn.classList.toggle('go', ST.net === '★');
       bar.querySelector('#fsNames').innerHTML = D().fish.filter(f => f.show).map(f => `<option value="${esc(f.n)}">` + (ST.mk === 'us' ? `<option value="${esc(f.c)}">` : '')).join('');
-      netSel.innerHTML = ['전체', ...FC.SECS.flatMap(s => (FC.SUBS[s] ? [s, ...FC.SUBS[s].map(k => `${s} › ${k}`)] : [s]))]
-        .map(s => `<option value="${esc(s)}"${s === ST.net ? ' selected' : ''}>${s === '전체' ? '섹터 투망: 전체' : FC.ICON[s.split(' › ')[0]] + ' ' + esc(s)}</option>`).join('');
+      netSel.innerHTML = ['전체', ...FC.SECS]
+        .map(s => `<option value="${esc(s)}"${s === ST.net ? ' selected' : ''}>${s === '전체' ? '섹터 투망: 전체' : FC.ICON[s] + ' ' + esc(s)}</option>`).join('');
     }
     function build() {
       me.fish = D().fish.map((f, i) => ({ f, i, len: lenOf(f), col: fishColor(f), ph: (i * 2.399) % 6.28, label: labelOf(f, ST.mk) }));
@@ -201,7 +199,7 @@
       const k = idxOf(ST.sel); if (k < 0 || !me.fish[k].show) { pop.style.display = 'none'; ST.pop = false; return; }
       const o = me.fish[k], f = o.f;
       pop.innerHTML = `<div class="fs-pn">${f.fav ? '★ ' : ''}${esc(f.n)}${ST.mk === 'us' ? ` <span class="t3">${esc(f.c)}</span>` : ''}${f.new ? ' <span class="fs-chip au">신규</span>' : ''}</div>
-        <div class="fs-ps">${esc(secName(f))} · 차트 ${Math.round(f.x)} · 수급 ${Math.round(f.y)} · 핫이슈 ${Math.round(f.z)}${FC.inZone(f) ? ' · <span class="au">명당</span>' : ''}${FC.isHot(f) ? ' · <span class="au">팔딱</span>' : ''}</div>
+        <div class="fs-ps">${esc(f.sec)} · 차트 ${Math.round(f.x)} · 수급 ${Math.round(f.y)} · 핫이슈 ${Math.round(f.z)}${FC.inZone(f) ? ' · <span class="au">명당</span>' : ''}${FC.isHot(f) ? ' · <span class="au">팔딱</span>' : ''}</div>
 ${whyHot(f)}
         <div class="fs-pb"><button class="fs-add${f.fav ? ' on' : ''}" data-a="fav">${f.fav ? '★ 관심종목 (빼기)' : '☆ 관심종목에 추가'}</button><button class="fs-go2" data-a="chart">주봉 차트 보기</button></div>`;
       pop.style.display = 'block'; ST.pop = true;
@@ -219,7 +217,7 @@ ${whyHot(f)}
       const [i, mx, my] = hit(e); me.hov = i; cv.style.cursor = i != null ? 'pointer' : 'default';
       if (i == null || (ST.pop && me.fish[i].f.c === ST.sel)) { tip.style.display = 'none'; return; }
       const f = me.fish[i].f; tip.style.display = 'block';
-      tip.innerHTML = `<b>${esc(f.n)}</b> <span class="t3">${esc(secName(f))}</span><br>차트 ${Math.round(f.x)} · 수급 ${Math.round(f.y)} · 핫이슈 ${Math.round(f.z)}<br><span class="t3">누르면 관심종목 등록, 주봉 차트</span>`;
+      tip.innerHTML = `<b>${esc(f.n)}</b> <span class="t3">${esc(f.sec)}</span><br>차트 ${Math.round(f.x)} · 수급 ${Math.round(f.y)} · 핫이슈 ${Math.round(f.z)}<br><span class="t3">누르면 관심종목 등록, 주봉 차트</span>`;
       tip.style.left = Math.min(mx + 14, me.W - 220) + 'px'; tip.style.top = (my + 12) + 'px';
     });
     cv.addEventListener('mouseleave', () => { me.hov = null; tip.style.display = 'none'; });
@@ -295,7 +293,7 @@ ${whyHot(f)}
   function modalHead(f) {
     mF = { ...f, _wc: mF?._wc }; const m = modalEl();
     m.querySelector('.fs-mn').innerHTML = `${f.fav ? '★ ' : ''}${esc(f.n)}${f.mk === 'us' ? ` <span class="t3" style="font-size:14px">${esc(f.c)}</span>` : ''}${f.new ? ' <span class="fs-chip au">신규 상장</span>' : ''}`;
-    m.querySelector('.fs-mm').innerHTML = `${esc(secName(f))} · 시총 ${capTxt(f.cap)} · 종가 ${fmt(f.px)}${f.mk === 'kr' ? '원' : '달러'} (${sgn(f.chg)}%) · 차트 ${Math.round(f.x)} · 수급 ${Math.round(f.y)} · 핫이슈 ${Math.round(f.z)}` +
+    m.querySelector('.fs-mm').innerHTML = `${esc(f.sec)} · 시총 ${capTxt(f.cap)} · 종가 ${fmt(f.px)}${f.mk === 'kr' ? '원' : '달러'} (${sgn(f.chg)}%) · 차트 ${Math.round(f.x)} · 수급 ${Math.round(f.y)} · 핫이슈 ${Math.round(f.z)}` +
       `${FC.inZone(f) ? ' · <span class="au">명당</span>' : ''}${FC.isHot(f) ? ' · <span class="au">팔딱</span>' : ''}`;
     const b = m.querySelector('[data-a=fav]'); b.disabled = false; b.className = 'fs-add' + (f.fav ? ' on' : ''); b.textContent = f.fav ? '★ 관심종목 (빼기)' : '☆ 관심종목에 추가';
   }

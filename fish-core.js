@@ -9,11 +9,10 @@
 //  - 팔딱(기세) = ① 차트+수급 5일 상승(+40점이면 1) ② 핫이슈 5일 상승(+20점이면 1) ③ 오늘 거래량(20일 평균 3.2배면 1, 내린 날은 30%)
 //                 셋을 더해 1.2 이상(pw 0.5 이상)이면 팔딱.
 //  - 보이는 물고기 = 어장 기준(in: 시총 3000억, 2500억 아래 2주면 빠짐, 신규 상장 규칙)을 넘었거나 내 관심종목.
-// 어장 섹터 '피지컬 AI'는 로봇과 같은 것(사용자 12/10).
+// 섹터 9개(사용자 12/11): 어장, 관심섹터(follow), 매일 투자의견 secs가 같은 이름을 쓴다. 종목 분류는 scanner/fish_universe.json.
 (function (root) {
-  const SECS = ['AI', '전력ESS', '우주', '피지컬 AI', '양자', '광네트워크', '사이버보안', 'AI 바이오'];
-  const ICON = { 'AI': '🧠', '전력ESS': '⚡', '우주': '🛰', '피지컬 AI': '🤖', '양자': '⚛️', '광네트워크': '💡', '사이버보안': '🔒', 'AI 바이오': '🧬' };
-  const SUBS = { 'AI': ['반도체', '소프트웨어', '부품·기판'] };
+  const SECS = ['AI SW', 'AI HW', '사이버보안', '우주', '피지컬 AI', '광네트워크', 'AI 바이오', '전력 ESS 원전', '양자'];
+  const ICON = { 'AI SW': '🧠', 'AI HW': '💾', '사이버보안': '🔒', '우주': '🛰', '피지컬 AI': '🤖', '광네트워크': '💡', 'AI 바이오': '🧬', '전력 ESS 원전': '⚡', '양자': '⚛️' };
   // sector_weekly 방향 → 섹터 점수
   const DIRZ = { '강화': 70, '바뀜': 58, '갈림': 55, '그대로': 50, '자료 없음': 45, '약화': 35 };
   const BASE = 50, ZONE = 60, HOT = 0.5;
@@ -139,7 +138,7 @@
 
   // 예약이 읽는 요약(DASH_SNAPSHOT.stock.fish): 화면의 어장에 보이는 판단 재료
   function snapshot(m) {
-    const row = f => ({ name: f.n, code: f.c, sector: f.sub ? `${f.sec} › ${f.sub}` : f.sec, chart: Math.round(f.x), flow: Math.round(f.y), hot: Math.round(f.z),
+    const row = f => ({ name: f.n, code: f.c, sector: f.sec, chart: Math.round(f.x), flow: Math.round(f.y), hot: Math.round(f.z),
       fav: f.fav || undefined, newListingDays: f.new || undefined });
     const why = f => [((f.x + f.y) - (f.x5 + f.y5)) >= 8 ? `차트+수급 5일 +${Math.round((f.x + f.y) - (f.x5 + f.y5))}` : '',
       f.z - f.z5 >= 4 ? `핫이슈 5일 +${Math.round(f.z - f.z5)}` : '', f.vr >= 1.5 ? `거래량 ${f.vr}배${f.chg <= 0 ? '(내린 날)' : ''}` : ''].filter(Boolean).join(', ');
@@ -160,7 +159,7 @@
       note: '4번 탭 1층 어장. 세 축 0~100(50 중립): chart = 일봉 5/20일선과 주봉 5/20주선 간격, flow = 국내 외국인+기관 순매수 ÷ 시총(20, 5거래일), 미국은 오른 날 − 내린 날 거래대금 비율, hot = 섹터 점수(매일 투자의견 body.secs, 없으면 일요일 주간 기록) + 종목 재료(투자의견 body.cats) + 뉴스 급증(제목에 종목 이름이 든 네이버 기사, 최근 24시간 대 평소 하루) + 여섯 증권사 리포트 + 채널 언급 급증(최근 5일이 그 전 10일 평소의 1.5배를 넘은 만큼) + 이익 컨센서스 변화. news = 뉴스 급증 종목과 제목(호재인지 악재인지는 제목으로 가려 cats에 쓴다), cats = 재료 가점이 붙은 종목. zone = 세 축 모두 60 이상(명당), quietBox = 차트와 수급은 60 이상인데 핫이슈가 모자란 종목(이슈가 붙으면 명당 후보), hot = 팔딱(5일 새 차트+수급 급등, 핫이슈 급등, 거래량 폭발 중 둘 이상이 받침). 대상은 8개 섹터 시총 3000억 이상(2500억 아래 2주면 빠짐) + 내 관심종목, 신규 상장은 20거래일부터(차트와 수급 65 이상이면 5거래일부터)' };
   }
 
-  const api = { SECS, ICON, SUBS, DIRZ, ZONE, HOT, inZone, inBox, isHot, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, snapshot, addDays, kstDay };
+  const api = { SECS, ICON, DIRZ, ZONE, HOT, inZone, inBox, isHot, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, snapshot, addDays, kstDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FishCore = api;
 })(this);

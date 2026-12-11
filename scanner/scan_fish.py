@@ -384,7 +384,7 @@ def main():
             m1, m3 = cons_kr(cons)
             p1, p3 = cons_kr(cons, datetime.strptime(sc["d5"], "%Y%m%d"))
             ok, low = member(p, cap, now, sc)
-            rec = {"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "sub": s["sub"], "cap": cap, "in": ok, "low": low, **sc,
+            rec = {"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc,
                    "cons": {"m1": m1, "m3": m3, "p1": p1, "p3": p3}, "news": None, "at": today}
             fish.append(rec); later.append((s, rec, p))
             wkout["kr"][s["c"]] = candles(week, True)
@@ -433,7 +433,7 @@ def main():
             lab = f"상장 뒤 {len(day)}거래일" if len(day) < NEW_FULL else "최근 20거래일"
             sc = score(day, wk, lambda k: flow_us(day[:len(day) - k] if k else day, lab), cap, cons)
             ok, low = member(p, cap, now, sc)
-            fish.append({"c": s["c"], "n": name, "sec": s["sec"], "sub": s["sub"], "cap": cap, "in": ok, "low": low, **sc, "cons": c, "at": today})
+            fish.append({"c": s["c"], "n": name, "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc, "cons": c, "at": today})
             wkout["us"][s["c"]] = candles(weekly_candles(day), False)
             asof = max(asof, day[-1][0]); d5 = max(d5, sc["d5"])
         except Exception as e:
