@@ -2691,6 +2691,8 @@
         const inp = {}, fail = [];
         got.forEach((r, i) => { if (r.status === 'fulfilled') inp[CYCLE_SRC[i][0]] = r.value; else { fail.push(CYCLE_SRC[i][1]); console.error('경기 탭 자료 실패:', CYCLE_SRC[i][0], r.reason); } });
         if (inp.krm && inp.krRates) inp.exp = ExportCore.dailyAvg(inp.krm, inp.krRates);
+        // 급락 조건 긴축 칸도 1번 탭처럼 연준 발표문으로 FRED 하루 늦음을 채운다(12/11: 인상 이틀 뒤에도 옛 범위가 보임)
+        if (inp.macro) inp.macro = PriceCore.withFomc(inp.macro);
         // 함수 배포 전에는 cycle 묶음에 10년−2년, CCC가 없다: 금리차는 10년물−2년물로, 신용은 하이일드만으로 본다
         let ai = null;
         try { ai = AiTracker.build(inp.ai); } catch (e) { console.error('AI 트래커 계산 실패:', e); }
@@ -3163,7 +3165,16 @@
         return [a.v, a.tone, `수급 ${FlowCore.STATES[VIEW.F.state] || '–'}, 차트 ${VIEW.CH ? VIEW.CH.trend.name : '없음'}`];
       }
       if (id === 'cal') return null;
-      if (id === 'stock') { const M = SK.M; return M?.chip ? [M.chip[0], M.chip[1], `${StockCore.md(M.weekOf)} 관심섹터 기록`] : [M ? '기록 전' : '불러오는 중', 'ph', '']; }
+      if (id === 'stock') {
+        // 매일 08:30 투자의견의 섹터 판단(body.secs)이 일요일 주간 기록보다 새로우면 그것으로 쓴다(12/11 사용자: 왜 12/7 관심섹터로 뜨나)
+        const M = SK.M, S = Object.entries(SK.FM?.sectors || {}), dd = S.filter(([, v]) => v.daily && v.d).map(([, v]) => v.d).sort().at(-1);
+        if (dd && (!M?.weekOf || dd > M.weekOf)) {
+          const pick = w => S.filter(([, v]) => v.d === dd && v.dir === w).map(([k]) => k), two = a => a.slice(0, 2).join(', ');
+          const c = pick('강화').length ? [two(pick('강화')) + ' 강화', 'up'] : pick('약화').length ? [two(pick('약화')) + ' 약화', 'dn']
+            : pick('갈림').length ? [two(pick('갈림')) + ' 갈림', 'mid'] : ['그대로', 'ph'];
+          return [c[0], c[1], `${StockCore.md(dd)} 섹터 판단`];
+        }
+        return M?.chip ? [M.chip[0], M.chip[1], `${StockCore.md(M.weekOf)} 관심섹터 기록`] : [M ? '기록 전' : '불러오는 중', 'ph', '']; }
       if (id === 'ch') { const L = VIEW.ch?.latest, M = VIEW.CHM; if (M?.chip) return [M.chip[0], M.chip[1], L ? `최근 7일 태도, ${L.slot || hm(L.run_at)} 정리까지` : '최근 7일 태도']; return L ? [`${L.slot || hm(L.run_at)} 정리`, 'info', ''] : ['첫 정리 대기', 'ph', '']; }
       const auto = id === 'price' ? priceAuto() : id === 'cycle' ? VIEW.cycle?.C.verdict : null;
       return auto ? [auto.v, auto.tone, '이 탭 숫자로 쓴 판정'] : ['불러오는 중', 'ph', ''];

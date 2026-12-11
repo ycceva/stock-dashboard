@@ -34,7 +34,10 @@ import json
 import math
 import re
 import time
+import threading
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+from urllib.parse import urlparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -50,24 +53,32 @@ CAP_IN, CAP_OUT, OUT_DAYS = 3000, 2500, 14   # 억 원, 2500억 아래로 머문
 NEW_MIN, NEW_FULL, NEW_BAR = 5, 20, 65
 STALE_DAYS = 7
 
+WORKERS = 6   # 국내 종목을 동시에 받는 수(12/10 깃허브 서버에서 한 종목 20초, 166종목 58분이 걸려서)
+T0 = time.time()
+STAT, STAT_LOCK = {}, threading.Lock()   # 주소별 걸린 시간과 실패 수(느린 곳 찾기)
 jar = http.cookiejar.CookieJar()
 op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 
 
-def get(url, ref=None, raw=False, enc=None):
+def get(url, ref=None, raw=False, enc=None, tries=3, timeout=25):
     h = {"User-Agent": UA}
     if ref:
         h["Referer"] = ref
-    for i in range(3):
+    u = urlparse(url)
+    host = u.netloc + "/" + "/".join(x for x in u.path.strip("/").split("/")[:4] if x and not re.search(r"\d|^[A-Z.\-]+$", x))
+    t0, ok = time.time(), None
+    for i in range(tries):
         try:
-            with op.open(urllib.request.Request(url, headers=h), timeout=25) as r:
+            with op.open(urllib.request.Request(url, headers=h), timeout=timeout) as r:
                 b = r.read()
-                if raw:
-                    return b
-                return b.decode(enc, "replace") if enc else json.loads(b)
+                ok = b if raw else (b.decode(enc, "replace") if enc else json.loads(b))
+                break
         except Exception:
             time.sleep(1 + i)
-    return None
+    with STAT_LOCK:
+        st = STAT.setdefault(host, [0, 0.0, 0])
+        st[0] += 1; st[1] += time.time() - t0; st[2] += ok is None
+    return ok
 
 
 def clamp(v, a=0.0, b=100.0):
@@ -212,7 +223,7 @@ def kr_raw(s, today, intraday, cyear):
         flow = [x for x in flow if x["d"] != today]
     cons = None
     j = get(f"https://navercomp.wisereport.co.kr/company/ajax/cF5001.aspx?cmp_cd={s['c']}&dt={today}&yymm={cyear + 1}12&frq=Y&acc_cd=121500&fingubun=MAIN&chartType=svg",
-            ref="https://navercomp.wisereport.co.kr/")
+            ref="https://navercomp.wisereport.co.kr/", tries=2, timeout=12)
     try:
         c2 = json.loads(j["chart2"])
         cons = {"d": c2["categories"], "v": c2["select_item"]}
@@ -327,6 +338,8 @@ def member(prev, cap, today_dt, sc):
 
 
 def main():
+    global T0
+    T0 = time.time()
     now = datetime.now(KST)
     today = now.strftime("%Y%m%d")
     intraday = now.weekday() < 5 and (now.hour, now.minute) < (15, 50)
@@ -340,29 +353,40 @@ def main():
     wkout = {"kr": {}, "us": {}}
     fails = {"kr": [], "us": []}
 
-    # 국내
-    fish, asof, asof_flow, d5 = [], "", "", ""
-    for s in uni["kr"]:
-        p = pk["kr"].get(s["c"])
+    # 국내: 받기는 동시에, 고르기는 명단 순서대로
+    def fetch_kr(s):
         cap = capkr.get(s["c"])
+        if cap is None:
+            raise ValueError("시총 없음(weekly.json 밖)")
+        day, week, flow, cons = kr_raw(s, today, intraday, now.year)
+        if len(day) < NEW_MIN or len(flow) < NEW_MIN:
+            raise ValueError(f"자료 모자람 {len(day)}일")
+        return cap, day, week, flow, cons
+
+    def safe(fn, s):
         try:
-            if cap is None:
-                raise ValueError("시총 없음(weekly.json 밖)")
-            day, week, flow, cons = kr_raw(s, today, intraday, now.year)
-            if len(day) < NEW_MIN or len(flow) < NEW_MIN:
-                raise ValueError(f"자료 모자람 {len(day)}일")
+            return fn(s), None
+        except Exception as e:
+            return None, e
+    with ThreadPoolExecutor(WORKERS) as ex:
+        got = list(ex.map(lambda s: safe(fetch_kr, s), uni["kr"]))
+    fish, asof, asof_flow, d5 = [], "", "", ""
+    later = []
+    for s, (r, err) in zip(uni["kr"], got):
+        p = pk["kr"].get(s["c"])
+        try:
+            if err:
+                raise err
+            cap, day, week, flow, cons = r
             wk = [w[4] for w in week]
             lab = f"상장 뒤 {len(day)}거래일" if len(day) < NEW_FULL else "최근 20거래일"
             sc = score(day, wk, lambda k: flow_kr(flow[:len(flow) - k] if k else flow, cap, lab), cap, cons)
             m1, m3 = cons_kr(cons)
             p1, p3 = cons_kr(cons, datetime.strptime(sc["d5"], "%Y%m%d"))
             ok, low = member(p, cap, now, sc)
-            try:
-                news = news_kr(s, now, sc["d5"], ((p or {}).get("news") or {}).get("h"))
-            except Exception:
-                news = None
-            fish.append({"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "sub": s["sub"], "cap": cap, "in": ok, "low": low, **sc,
-                         "cons": {"m1": m1, "m3": m3, "p1": p1, "p3": p3}, "news": news, "at": today})
+            rec = {"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "sub": s["sub"], "cap": cap, "in": ok, "low": low, **sc,
+                   "cons": {"m1": m1, "m3": m3, "p1": p1, "p3": p3}, "news": None, "at": today}
+            fish.append(rec); later.append((s, rec, p))
             wkout["kr"][s["c"]] = candles(week, True)
             asof = max(asof, day[-1][0]); asof_flow = max(asof_flow, flow[-1]["d"]); d5 = max(d5, sc["d5"])
         except Exception as e:
@@ -371,9 +395,20 @@ def main():
                 fish.append(p)
                 if s["c"] in prevwk.get("kr", {}):
                     wkout["kr"][s["c"]] = prevwk["kr"][s["c"]]
-        time.sleep(0.05)
+
+    # 종목 뉴스(동시에). 못 받으면 지난 날짜별 기록만 남긴다
+    def fetch_news(t):
+        s, rec, p = t
+        prev_news = (p or {}).get("news") or {}
+        try:
+            return news_kr(s, now, rec["d5"], prev_news.get("h"))
+        except Exception:
+            return {"n": None, "base": None, "n5": None, "base5": None, "t": [], "h": prev_news.get("h") or {}} if prev_news else None
+    with ThreadPoolExecutor(WORKERS) as ex:
+        for (s, rec, p), nw in zip(later, ex.map(fetch_news, later)):
+            rec["news"] = nw
     out["kr"] = {"asof": {"chart": asof, "flow": asof_flow, "d5": d5}, "fish": fish}
-    print("국내", len(fish), "어장", sum(1 for f in fish if f.get("in")), "실패", len(fails["kr"]), fails["kr"][:8])
+    print("국내", len(fish), "어장", sum(1 for f in fish if f.get("in")), "실패", len(fails["kr"]), fails["kr"][:8], f"{time.time() - T0:.0f}초", flush=True)
 
     # 미국
     get("https://fc.yahoo.com", raw=True)
@@ -409,7 +444,9 @@ def main():
                     wkout["us"][s["c"]] = prevwk["us"][s["c"]]
         time.sleep(0.15)
     out["us"] = {"asof": {"chart": asof, "flow": asof, "d5": d5}, "fish": fish, "cons": bool(crumb)}
-    print("미국", len(fish), "어장", sum(1 for f in fish if f.get("in")), "실패", len(fails["us"]), fails["us"][:8], "컨센서스", "받음" if crumb else "못 받음(지난 값)")
+    print("미국", len(fish), "어장", sum(1 for f in fish if f.get("in")), "실패", len(fails["us"]), fails["us"][:8], "컨센서스", "받음" if crumb else "못 받음(지난 값)", f"{time.time() - T0:.0f}초", flush=True)
+    for h, (n, sec, bad) in sorted(STAT.items(), key=lambda x: -x[1][1]):
+        print(f"  {h}: {n}번, 평균 {sec / n:.1f}초, 실패 {bad}", flush=True)
 
     if len(out["kr"]["fish"]) < 30 or len(out["us"]["fish"]) < 30:
         raise SystemExit("받은 종목이 너무 적어 저장하지 않는다")
