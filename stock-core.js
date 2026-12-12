@@ -1,7 +1,7 @@
 // 4 종목과 섹터 계산 (2026-12-06, 시안 4판 docs/구성안/2026-12-04_종목섹터_시안.html)
 // 목표: 내 관심섹터와 관심종목을 매주 따라가며 흐름을 보다가 빅사이클을 잡는다. 달라진 것만 눈에 띄게, 조용한 것은 흐리게.
 // 재료
-//  - follow: study_notes 'follow' {sectors: [이름], stocks: [{mk, c, n, s(섹터), at}], reps: {섹터: [[mk, c, n]]}, removed: [{..., off}]}
+//  - follow: study_notes 'follow' {sectors: [이름], stocks: [{mk, c, n, s(섹터), memo(사용자 메모), at}], reps: {섹터: [[mk, c, n]]}, removed: [{..., off}]}
 //  - weekly: data/weekly.json(국내 전 종목 주봉, GC.loadData 결과), extra: stock_extra {'US:MU': {dates, p, r, partial}, 'KR:005930': {tg}}
 //  - weeks: sector_weekly 최근 행들(for_date 내림차순): 섹터 방향과 한 줄, 근거, 늘릴 때와 줄일 때, 다음, 종목 소식, 새 후보, 좋은 리포트
 //  - reports: research_reports 최근 3주(종목과 산업, 여섯 증권사)
@@ -36,7 +36,7 @@
 
   // 종목 한 줄: 주봉 상태, 이번 주 등락, 신호. at(별을 누른 날)부터의 돌파와 이탈 기록
   function stockRow(GC, x, ctx) {
-    const row = { mk: x.mk, c: x.c, n: x.n, s: x.s || '', at: x.at || null, tg: ctx.extra?.['KR:' + x.c]?.tg ?? null };
+    const row = { mk: x.mk, c: x.c, n: x.n, s: x.s || '', memo: x.memo || '', at: x.at || null, tg: ctx.extra?.['KR:' + x.c]?.tg ?? null };
     const S = series(x.mk, x.c, ctx.weekly, ctx.extra);
     if (!S) return { ...row, missing: true, sig: [], hasSig: false, news: ctx.news.get(x.n) || '' };
     if (S.young) {
