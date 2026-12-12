@@ -57,7 +57,8 @@
   function sigRows(GC, rows) {
     return rows.map(r => {
       const why = r.news ? esc(r.news) : r.reps?.length ? esc(r.reps.map(x => `${brk(x.broker)} ${md(ymd(x.d))} ${x.title}`).join(' / ')) : `<span class="t2">${esc(chartNote(r))}</span>`;
-      return `<div class="sk-row"><div class="sk-rn"><b>${esc(r.n)}</b><span>${esc(r.s || '섹터 없음')} · ${mkName(r)}</span></div>` +
+      // 이름 아래는 사용자 메모(12/12 요청: 섹터, 국내 표시 대신). 고치면 바로 follow에 저장
+      return `<div class="sk-row"><div class="sk-rn"><b>${esc(r.n)}</b><input class="sk-memo" data-memo="${esc(r.mk)}:${esc(r.c)}" value="${esc(r.memo || '')}" placeholder="메모" maxlength="60" title="${esc(r.memo || '짧은 메모. 쓰고 Enter나 다른 곳을 누르면 저장')}"></div>` +
         `<div class="sk-rc">${r.a ? GC.mini(r.a, { from: r.from, h: 44 }) : r.young ? youngChart(r, 44) : ''}</div><div class="sk-rs">${state(r)}</div>` +
         `<div class="sk-why"><b class="${cls(r.chg)}" title="${wkLabel(r)}">${sg(r.chg)}</b> ${why}</div>` +
         `<div class="sk-tg">${tgt(r)}</div>${star({ ...r, on: true })}</div>`;

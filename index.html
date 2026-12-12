@@ -872,6 +872,8 @@
     .sk-row { display: grid; grid-template-columns: 150px 170px 110px 1fr 100px 24px; gap: 12px; align-items: center; padding: 9px 6px; border-top: 1px solid var(--line); background: linear-gradient(90deg, rgba(242,201,76,.06), transparent 70%); }
     .sk-row:first-child { border-top: none; }
     .sk-rn b { display: block; font-size: 14px; } .sk-rn span { font-size: 11px; color: var(--tx3); }
+    .sk-memo { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: none; background: none; font: inherit; font-size: 11px; line-height: normal; color: var(--tx2); outline: none; text-overflow: ellipsis; }
+    .sk-memo::placeholder { color: var(--tx3); opacity: .6; } .sk-memo:hover, .sk-memo:focus { box-shadow: inset 0 -1px 0 var(--line2); }
     .sk-why { font-size: 13px; line-height: 1.55; } .sk-why > b { margin-right: 6px; font-size: 14px; }
     .sk-tg { font-size: 12.5px; text-align: right; } .sk-tg .t3 { display: block; font-size: 11px; }
     .sk-chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
@@ -1367,8 +1369,8 @@
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261206"></script>
   <script src="flow-view.js?v=20261207"></script>
-  <script src="stock-core.js?v=20261207"></script>
-  <script src="stock-view.js?v=20261210"></script>
+  <script src="stock-core.js?v=20261212"></script>
+  <script src="stock-view.js?v=20261212"></script>
   <script src="fish-core.js?v=20261211s"></script>
   <script src="fish-view.js?v=20261211s"></script>
   <script src="ch-core.js?v=20261210b"></script>
@@ -3943,6 +3945,14 @@
       const t = e.target.closest('[data-open]');
       if (t) { e.preventDefault(); const d = document.getElementById(t.dataset.open); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } }
     });
+    // 관심종목 메모: 고친 뒤 Enter나 칸 밖을 누르면 저장
+    document.getElementById('stockTop')?.addEventListener('change', e => {
+      const m = e.target.closest('input[data-memo]');
+      if (!m) return;
+      const [mk, c] = m.dataset.memo.split(':'), v = m.value.trim();
+      editFollow(F => { const x = (F.stocks || []).find(s => s.mk === mk && s.c === c); if (x) { if (v) x.memo = v; else delete x.memo; } });
+    });
+    document.getElementById('stockTop')?.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches('input[data-memo]')) e.target.blur(); });
     document.getElementById('stockTop')?.addEventListener('submit', e => {
       const f = e.target.closest('form[data-act="add-stock"]');
       if (!f) return;
