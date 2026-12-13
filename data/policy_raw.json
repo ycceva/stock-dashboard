@@ -1,8 +1,64 @@
 {
- "at": "2026-12-12T08:03:09+09:00",
- "since": "2026-12-05",
+ "at": "2026-12-14T08:03:33+09:00",
+ "since": "2026-12-07",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
+  {
+   "id": "kr:156793505",
+   "d": "2026-12-14",
+   "src": "국토교통부",
+   "title": "더 안전한 배달, 더 편리한 택배를 위해 국민과 종사자의 목소리를 듣는다",
+   "lead": "더 안전한 배달, 더 편리한 택배를 위해 국민과 종사자의 목소리를 듣는다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793505"
+  },
+  {
+   "id": "kr:156793481",
+   "d": "2026-12-13",
+   "src": "재정경제부",
+   "title": "선진시장 수준의 주식투자 환경 조성 추진 - 제4차 글로벌 핵심 투자자 협의체 개최 -",
+   "lead": "제4차 글로벌 핵심투자자 협의체 개최 보도자료입니다. 문의. 재정경제부 국제금융국 국제금융과 홍석찬 (044-215-4714)",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793481"
+  },
+  {
+   "id": "kr:156793473",
+   "d": "2026-12-13",
+   "src": "재정경제부",
+   "title": "지식공유로 여는 경제협력의 길... 재정경제부, 학계와 KSP 혁신 논의",
+   "lead": "재정경제부는 12월 11일(금) 서울대학교 국제대학원에서 열린 「2026 한국개발정책학회 동계정책포럼」과 12월 12일(토) 한국외국어대학교에서 열린 「2026 국제개발협력학회 동계학술대회」에 연이어 참여하였다. * 자세한 내용은 첨부자료를 참고하여 주시기 바랍니다. 문의. 재정경제부 개발금융국 개...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793473"
+  },
+  {
+   "id": "kr:156793476",
+   "d": "2026-12-13",
+   "src": "국토교통부",
+   "title": "'27년 개관할 국립도시건축박물관, 서울에서 미리 만난다",
+   "lead": "'27년 개관할 국립도시건축박물관, 서울에서 미리 만난다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793476"
+  },
+  {
+   "id": "kr:156793479",
+   "d": "2026-12-13",
+   "src": "기후에너지환경부",
+   "title": "전기설비 안전성 강화 및 에너지산업 변화 대응을 위해 기술기준 제·개정 추진",
+   "lead": "▷ 한국전기기술기준위원회를 개최(12월 14일)하여 기술 기준 총 71건 심의 기후에너지환경부(장관 김성환)는 12월 14일 삼정호텔(서울 강남구 소재)에서 '2026년도 제2차 한국전기기술기준위원회*(이하 위원회)'를 개최한다고 밝혔다. *「전기설비기술기준 운영요령」제8에 따라 기술기준 등의 운영 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793479"
+  },
+  {
+   "id": "kr:156793478",
+   "d": "2026-12-13",
+   "src": "기후에너지환경부",
+   "title": "다회용기 지원 성과는 나누고, 지역 우수사례는 전국으로 확산",
+   "lead": "▷ 다회용기 확산 유공 지방정부·관계기관 담당자 대상 장관표창 수여 ▷ 기후부, 다회용기 보급 지원 실적과 향후 확산 계획 공개 ▷ 다회용기 촉진지원사업 성과 공유 및 우수사례 확산 방안 논의 기후에너지환경부(장관 김성환)는 12월 14일 오후 정부세종컨벤션센터(세종 어진동 소재)에서 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793478"
+  },
+  {
+   "id": "kr:156793477",
+   "d": "2026-12-13",
+   "src": "기후에너지환경부",
+   "title": "신규 액화천연가스(LNG) 열병합발전소 선정을 위한 용량시장 본입찰 추진",
+   "lead": "▷ 2026년 12월에 설명회를 거쳐 2027년 1월 중 입찰 공고 기후에너지환경부(장관 김성환)는 집단에너지 분야 신규 액화천연가스(LNG) 열병합발전소의 적정 용량을 확보하고 질서 있는 시장 진입을 유도하기 위해 용량시장 입찰을 추진한다고 밝혔다. 이번 입찰은 제11차 전력수급기본계획(이하 전기본...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793477"
+  },
   {
    "id": "kr:156793279",
    "d": "2026-12-11",
@@ -1282,54 +1338,6 @@
    "title": "국립생물자원관, 자생생물 연구성과로 양조 산업에 활력",
    "lead": "▷ 12월 7일 지평주조, 법무법인 지평과 3자 협약… 소재 개발에서 사업화까지 전 과정 협력 기후에너지환경부 소속 국립생물자원관(관장 유호)은 12월 7일 법무법인 지평(서울시 중구 소재)에서 자생생물의 산업적 활용 확대와 상호 발전을 위해 주식회사 지평주조, 법무법인(유한) 지평과 3자 간 업무협약...",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792471"
-  },
-  {
-   "id": "kr:156792439",
-   "d": "2026-12-06",
-   "src": "국토교통부",
-   "title": "국민 아이디어로 더 안전한 건설현장 만든다",
-   "lead": "국민 아이디어로 더 안전한 건설현장 만든다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792439"
-  },
-  {
-   "id": "kr:156792438",
-   "d": "2026-12-06",
-   "src": "국토교통부",
-   "title": "8일 광역교통 기본·시행계획 공청회 개최",
-   "lead": "8일 광역교통 기본·시행계획 공청회 개최 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792438"
-  },
-  {
-   "id": "kr:156792442",
-   "d": "2026-12-06",
-   "src": "기후에너지환경부",
-   "title": "화성 불법매립 '구속 송치' 이어 연천도 적발… 업체 관계자 등 8명 추가 송치",
-   "lead": "▷ 지난 7월 화성 농지에 폐기물 2만 4천 톤 매립한 실운영자 등 2명 구속 송치 ▷ 같은 업체, 일반토사 혼합기준(1:1) 무시하고 연천 농지에 2,600톤 추가 매립 ▷ 동종 전과에도 법인 명칭 바꾸고 폐기물처리시스템 거짓 입력… 다른 지역도 수사 중 경기 화성시 농지에 사업장폐기물 2만 4,...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792442"
-  },
-  {
-   "id": "kr:156792441",
-   "d": "2026-12-06",
-   "src": "기후에너지환경부",
-   "title": "섬마을 물 걱정 덜어줄 덕적도 지하수저류댐, 시범운영 시작",
-   "lead": "▷ 12월 7일부터 3개월간 시설 안정화 후 인천시·옹진군에 인계 ▷ 모래샘 방식 적용, 지역 특성에 맞는 지하수저류댐 지속 확대 예정 가뭄이 들 때마다 물 걱정을 해야 했던 인천광역시 옹진군 덕적도에 지하수를 모아 저장하는 시설이 들어서면서 섬 지역의 안정적인 물 공급에 숨통이 트일 전...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792441"
-  },
-  {
-   "id": "kr:156792443",
-   "d": "2026-12-06",
-   "src": "기후에너지환경부",
-   "title": "유엔 물 회의서 물 외교의 지평 넓히고, 중동 녹색산업 수주 지원도 함께 나선다",
-   "lead": "▷ 12월 8일부터 10일까지 아랍에미리트 아부다비에서 2026 유엔 물 회의 개최 ▷ 기후부, 12월 7일부터 10일까지 유엔 물 회의 계기 현지 수주 지원 병행 기후에너지환경부(장관 김성환)은 2026 유엔 물 회의(UN Water Conference)가 12월 8일부터 10일까지 아랍에미리트(U...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792443"
-  },
-  {
-   "id": "kr:156792433",
-   "d": "2026-12-05",
-   "src": "산업통상부",
-   "title": "(참고자료)남미 거대 시장의 문을 다시 두드린다",
-   "lead": "남미 거대 시장의 문을 다시 두드린다 - 한 - 메르코수르 무역협정 협상 , 5 년 만에 재개키로 - - 한 - 브라질 정상외교 성과가 메르코수르 차원의 합의로 이어져 - - 자동차 · 기계 ·K- 소비재 시장 다변화 , 핵심광물 공급망 협력 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792433"
   }
  ],
  "bok": [
@@ -1360,6 +1368,30 @@
  ],
  "us": [
   {
+   "id": "fr:2026-25325",
+   "d": "2026-12-14",
+   "src": "연방관보 상무부 BIS (Notice)",
+   "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget (OMB) for Review and Approval; Comment Request; Import, End-User, Delivery Verification Certificates and Firearms Entry Clearance Requirements",
+   "lead": "The Department of Commerce, in accordance with the Paperwork Reduction Act of 1995 (PRA), invites the general public and other Federal agencies to comment on proposed, and continuing information colle",
+   "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25325/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for"
+  },
+  {
+   "id": "fr:2026-25321",
+   "d": "2026-12-14",
+   "src": "연방관보 상무부 BIS (Notice)",
+   "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget (OMB) for Review and Approval; Comment Request; Rated Orders Under the Defense Priorities and Allocations System (DPAS)",
+   "lead": "The Department of Commerce, in accordance with the Paperwork Reduction Act of 1995 (PRA), invites the general public and other Federal agencies to comment on proposed, and continuing information colle",
+   "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25321/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for"
+  },
+  {
+   "id": "fr:2026-25319",
+   "d": "2026-12-14",
+   "src": "연방관보 상무부 BIS (Notice)",
+   "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget (OMB) for Review and Approval; Comment Request; Directive Allocation Orders Under the Defense Priorities and Allocations System in Response to Presidential Determination on Recoverable Critical Minerals and Materials",
+   "lead": "",
+   "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25319/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for"
+  },
+  {
    "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/presidential-permit-authorizing-the-general-service-administration-to-construct-maintain-and-operate-the-douglas-commercial-land-port-of-entry/",
    "d": "2026-12-12",
    "src": "백악관 대통령 조치",
@@ -1382,6 +1414,14 @@
    "title": "Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026",
    "lead": "By the authority vested in me as President by the Constitution and the laws of the United States of America, it is hereby ordered: Section 1. All executive departments and agencies of the Federal Gove",
    "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/"
+  },
+  {
+   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ustr-makes-determinations-section-301-investigation-mexico-relating-structural-excess-capacity-and",
+   "d": "2026-12-12",
+   "src": "USTR",
+   "title": "USTR Makes Determinations in Section 301 Investigation of Mexico Relating to Structural Excess Capacity and Production in Manufacturing Sectors",
+   "lead": "USTR Makes Determinations in Section 301 Investigation of Mexico Relating to Structural Excess Capacity and Production in Manufacturing Sectors myarbrough Fri, 12/11/2026 - 23:56 WASHINGTON – Today, U",
+   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ustr-makes-determinations-section-301-investigation-mexico-relating-structural-excess-capacity-and"
   },
   {
    "id": "us:https://www.federalreserve.gov/newsevents/speech/cook20261211a.htm",
@@ -1510,30 +1550,6 @@
    "title": "Notice of Clarifications to the Harmonized Tariff Schedule of the United States for Duties Imposed by Presidential Proclamation 11052",
    "lead": "This notice issues clarifications to modify certain existing heading numbers and article descriptions and creates new heading numbers in subchapter III of chapter 99 of the Harmonized Tariff Schedule ",
    "url": "https://www.federalregister.gov/documents/2026/12/07/2026-24712/notice-of-clarifications-to-the-harmonized-tariff-schedule-of-the-united-states-for-duties-imposed"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/national-pearl-harbor-remembrance-day-2026/",
-   "d": "2026-12-05",
-   "src": "백악관 대통령 조치",
-   "title": "NATIONAL PEARL HARBOR REMEMBRANCE DAY, 2026",
-   "lead": "Eighty-five years ago, a peaceful Sunday morning on the Hawaiian island of Oahu was shattered when Imperial Japanese air and naval forces launched an unprovoked surprise attack on the United States Pa",
-   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/national-pearl-harbor-remembrance-day-2026/"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/renaming-geographic-features-in-the-state-of-california-to-preserve-the-legacy-of-american-icon-john-wayne-5f4c/",
-   "d": "2026-12-05",
-   "src": "백악관 대통령 조치",
-   "title": "RENAMING GEOGRAPHIC FEATURES IN THE STATE OF CALIFORNIA TO PRESERVE THE LEGACY OF AMERICAN ICON JOHN WAYNE",
-   "lead": "By the authority vested in me as President by the Constitution and the laws of the United States of America, including 16 U.S.C. 473, it is hereby ordered: Section 1. Honoring John Wayne. (a) The San ",
-   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/renaming-geographic-features-in-the-state-of-california-to-preserve-the-legacy-of-american-icon-john-wayne-5f4c/"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-preserves-american-icon-john-waynes-legacy-against-radicals-who-seek-to-tear-down-american-culture/",
-   "d": "2026-12-05",
-   "src": "백악관 팩트시트",
-   "title": "Fact Sheet: President Donald J. Trump Preserves American Icon John Wayne’s Legacy Against Radicals Who Seek to Tear Down American Culture",
-   "lead": "RENAMING SIGNIFICANT GEOGRAPHIC FEATURES AFTER AMERICAN ICON JOHN WAYNE: Today, President Donald J. Trump signed an Executive Order to rename a National Forest and mountaintop after the great American",
-   "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-preserves-american-icon-john-waynes-legacy-against-radicals-who-seek-to-tear-down-american-culture/"
   }
  ],
  "fail": []
