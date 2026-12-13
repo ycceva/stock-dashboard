@@ -3,7 +3,7 @@
 //  - 정책: scanner/scan_policy.py와 같은 출처(정책브리핑 8개 부처, 한국은행 기준금리, 백악관, USTR, 연준, 연방관보 BIS와 USTR). 어제와 오늘 것만
 //  - 시세: 관심 종목(study_notes follow의 stocks와 reps)의 등락 ±7%, ±15%, 거래량 20일 평균의 3배. 한국은 네이버 일봉, 미국은 야후 일봉
 //  - 섹터: 한 섹터에서 3종목 이상이 같은 방향으로 4% 넘게 움직이면 한 건
-//  - DART: 함수 비밀값 DART_API_KEY가 있을 때만. 오늘 공시 중 관심 한국 종목 것
+//  - DART: 함수 비밀값 DART_API_KEY가 있을 때만. 오늘 공시 중 관심 한국 종목 것. 받기는 DB 함수 dart_get(아래 dart 설명)
 //  같은 것은 key가 같아 두 번 들어가지 않는다. 대신 판단 전 시세, 섹터 후보는 돌 때마다 지금 값으로 다시 맞춘다(recheck).
 //  판단 예약(10, 12, 14시)은 같은 시각에 도는 이 함수 뒤에 읽으므로 그 시각 최신 값을 본다.
 
@@ -24,6 +24,9 @@ const today = () => kst().slice(0, 10);
 const yesterday = () => kst(Date.now() - 24 * H).slice(0, 10);
 const UA = { "User-Agent": "Mozilla/5.0 (stock-dashboard trigger scan)" };
 
+// 오류 문장에 주소가 통째로 실리므로 키(crtfc_key 등)는 가린다(12/13 DART)
+const hideKey = (s: string) => s.replace(/(crtfc_key|api_key|key)=[^&)\s]+/gi, "$1=***");
+
 async function get(url: string, tries = 2): Promise<string> {
   for (let i = 0; ; i++) {
     try {
@@ -31,11 +34,10 @@ async function get(url: string, tries = 2): Promise<string> {
       if (!r.ok) throw new Error(`${r.status}`);
       return await r.text();
     } catch (e) {
-      // 오류 문장에 주소가 통째로 실리므로 키(crtfc_key 등)는 가리고, 잘려서 안 보이던 원인(cause)까지 붙인다(12/13 DART)
+      // 잘려서 안 보이던 원인(cause)까지 붙이고 키는 가린다
       if (i >= tries - 1) {
-        const hide = (s: string) => s.replace(/(crtfc_key|api_key|key)=[^&)\s]+/gi, "$1=***");
         const c = (e as Error & { cause?: unknown }).cause;
-        throw new Error(hide(`${(e as Error).message ?? e}${c ? ` / ${(c as Error).message ?? c}` : ""}`));
+        throw new Error(hideKey(`${(e as Error).message ?? e}${c ? ` / ${(c as Error).message ?? c}` : ""}`));
       }
       await new Promise((ok) => setTimeout(ok, 2000));
     }
@@ -254,14 +256,24 @@ async function recheck(db: any, moves: Move[]): Promise<{ fresh: number; faded: 
 }
 
 // ---------- DART(열쇠가 있을 때만) ----------
-async function dart(kr: Set<string>, names: Map<string, string>): Promise<Cand[]> {
+// DART 서버는 TLS 1.2 RSA 키 교환만 받아 이 함수(Deno, rustls)에서 직접 부르면 'HandshakeFailure'로 끊긴다(12/13).
+// 그래서 DB 함수 dart_get(http 확장, OpenSSL)이 대신 받는다. opendart 주소만, service_role만 부를 수 있다
+// deno-lint-ignore no-explicit-any
+async function dartGet(db: any, url: string): Promise<string> {
+  const { data, error } = await db.rpc("dart_get", { url });
+  if (error) throw new Error(hideKey(error.message));
+  return data as string;
+}
+// deno-lint-ignore no-explicit-any
+async function dart(db: any, kr: Set<string>, names: Map<string, string>): Promise<Cand[]> {
   const key = Deno.env.get("DART_API_KEY")?.trim();
   if (!key) return [];
   const d = today().replaceAll("-", "");
   const out: Cand[] = [];
   for (let p = 1; p <= 20; p++) {
-    const j = JSON.parse(await get(`https://opendart.fss.or.kr/api/list.json?crtfc_key=${key}&bgn_de=${d}&end_de=${d}&page_no=${p}&page_count=100`));
-    if (j.status !== "000") break;
+    const j = JSON.parse(await dartGet(db, `https://opendart.fss.or.kr/api/list.json?crtfc_key=${key}&bgn_de=${d}&end_de=${d}&page_no=${p}&page_count=100`));
+    if (j.status === "013") break;  // 조회된 데이터 없음(주말, 이른 아침)
+    if (j.status !== "000") throw new Error(`DART ${j.status} ${j.message ?? ""}`);  // 010 키 오류, 020 한도 초과 등은 실패로 남긴다
     for (const x of j.list ?? []) if (kr.has(x.stock_code)) {
       out.push({ key: `dart:${x.rcept_no}`, src: "dart", code: x.stock_code, title: `${names.get(x.stock_code) ?? x.corp_name} 공시: ${x.report_nm.trim()}`,
         url: `https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${x.rcept_no}`, meta: { name: x.corp_name, by: x.flr_nm } });
@@ -299,7 +311,7 @@ Deno.serve(async (req) => {
     run("ustr", () => rss("https://ustr.gov/rss.xml", "USTR")),
     run("fed", async () => [...await rss("https://www.federalreserve.gov/feeds/press_monetary.xml", "연준 통화정책 발표"), ...await rss("https://www.federalreserve.gov/feeds/speeches.xml", "연준 연설")]),
     run("fedreg", fedRegister),
-    run("dart", () => dart(px.kr, px.names)),
+    run("dart", () => dart(db, px.kr, px.names)),
   ]);
   const all = [...px.cands, ...lists.flat()];
   const uniq = [...new Map(all.map((c) => [c.key, c])).values()];
