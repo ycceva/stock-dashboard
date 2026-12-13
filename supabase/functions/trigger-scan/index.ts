@@ -44,8 +44,9 @@ async function get(url: string, tries = 2): Promise<string> {
   }
 }
 const unesc = (s: string) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#039;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&");
-const clean = (s = "", n?: number) => {
-  const t = unesc(unesc(s).replace(/<[^>]+>/g, " ")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+// 빈 값(null)도 받는다. 연방관보 공고는 요약(abstract)이 null인 것이 있어 수집 전체가 실패했다(12/13)
+const clean = (s?: string | null, n?: number) => {
+  const t = unesc(unesc(s ?? "").replace(/<[^>]+>/g, " ")).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   return n ? t.slice(0, n) : t;
 };
 
