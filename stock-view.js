@@ -123,6 +123,41 @@
         `<td class="t3">${esc(r.sum || '')}${naver('industry', r.nid)}</td></tr>`).join('') + `</table>`;
   }
 
+  // 공부 리포트(12/13): 산업 리포트 카드 맨 위에 늘 고정. 정답이 아닌 한 관점. 접힌 줄에 강연의 한 줄 요지와 강연이 본 지금 단계, 펼치면 강연 내용 → Claude가 맞대 본 것 순서
+  const yymm = d => { const s = ymd(d); return s ? `${s.slice(2, 4)}.${+s.slice(4, 6)}` : ''; };
+  function lensItem(it) {
+    const S = it.stageNow;
+    const stages = `<div class="sk-lst">${(it.stages || []).map(s => `<div class="${S && s.from === S.from ? 'on' : s.to < (S?.from ?? 0) ? 'past' : ''}"><span>${s.from}~${String(s.to).slice(2)}</span><b>${esc(s.k)}</b><em>${esc(s.key)}</em></div>`).join('')}</div>`;
+    const li = a => (a || []).map(x => `<li>${esc(x)}</li>`).join('');
+    const pick = p => `<span class="sk-lp${p.mine ? ' mine' : p.rep ? ' rep' : ''}" title="${esc(p.why)}">${p.mine ? '★ ' : ''}${esc(p.n)}${p.mk === 'US' && p.n !== p.c ? ` <i>${esc(p.c)}</i>` : ''}</span>`;
+    const groups = mk => [...new Set((it.picks || []).filter(p => p.mk === mk).map(p => p.g))]
+      .map(g => `<div class="sk-lpg"><b>${esc(g)}</b>${it.picks.filter(p => p.mk === mk && p.g === g).map(pick).join('')}</div>`).join('');
+    return `<details class="sk-lens"><summary>` +
+      `<div class="sk-lh"><span class="sk-lk">공부 리포트</span><b>${esc(it.title)}</b><span class="t3">${esc(it.who)}, ${esc(it.kind)}, ${yymm(it.made)} 자료</span><span class="mb">펼치기</span></div>` +
+      `<div class="sk-lone">${esc(it.one)}</div>` +
+      (S ? `<div class="sk-lnow"><span>강연이 본 지금</span><b>${S.from}~${S.to} ${esc(S.k)}</b> ${esc(S.key)}</div>` : '') + `</summary>` +
+      `<div class="sk-lb">` +
+      `<div class="sk-lt">5년 흐름 <span class="t3">강연 내용. 노란 칸이 올해</span></div>${stages}` +
+      (S ? `<div class="sk-ltx">${esc(S.what)}</div>` : '') +
+      `<div class="sk-l2"><div><div class="sk-lt">핵심 명제</div><ol class="sk-ll">${li(it.theses)}</ol></div>` +
+      `<div><div class="sk-lt">투자 바구니</div>${(it.baskets || []).map(b => `<div class="sk-lkv"><b>${esc(b.k)}</b><span>${esc(b.what)}</span></div>`).join('')}</div></div>` +
+      `<div class="sk-lt">볼 것: 5대 구조 변수</div><table class="f-t sk-rt sk-lvt"><tr><th style="width:150px">변수</th><th style="width:34%">왜</th><th>볼 숫자</th></tr>` +
+      (it.vars || []).map(v => `<tr><td><b>${esc(v.k)}</b></td><td class="t3">${esc(v.why)}</td><td>${esc(v.watch)}</td></tr>`).join('') + `</table>` +
+      `<div class="sk-l2"><div><div class="sk-lt">주의해서 볼 신호</div><ol class="sk-ll">${li(it.signals)}</ol>` +
+      (it.loop ? `<div class="sk-ltx t3">${esc(it.loop)}</div>` : '') + `</div>` +
+      (it.matrix ? `<div><div class="sk-lt">시나리오 <span class="t3">가로 ${esc(it.matrix.x)}, 세로 ${esc(it.matrix.y)}</span></div><div class="sk-lmx">` +
+        it.matrix.cells.map(c => `<div><b>${esc(c.k)}</b><span class="t3">${esc(c.at)}</span><span>${esc(c.what)}</span></div>`).join('') + `</div></div>` : '') + `</div>` +
+      (it.extra?.length ? `<ul class="sk-ll sk-lx">${li(it.extra)}</ul>` : '') +
+      `<div class="sk-lt">강연자가 꼽은 연구 출발점 <span class="t3">매수 추천 아님. ★ 내 관심종목, 노란 글씨 내 섹터 대표 종목. 이름에 마우스를 올리면 이유</span></div>` +
+      `<div class="sk-l2"><div><div class="sk-lm">한국</div>${groups('KR')}</div><div><div class="sk-lm">미국</div>${groups('US')}</div></div>` +
+      `<div class="sk-lcl">Claude가 정리한 것${it.added ? ` (${md(ymd(it.added))})` : ''}</div>` +
+      `<div class="sk-l2"><div><div class="sk-lt">내 관심섹터의 자리</div>${(it.sectors || []).map(s => `<div class="sk-lkv"><b>${esc(s.s)}</b><span><em class="sk-lr r-${esc(s.role)}">${esc(s.role)}</em> ${esc(s.why)}</span></div>`).join('')}</div>` +
+      `<div>${it.now ? `<div class="sk-lt">지금 자료와 맞대기 <span class="t3">${md(ymd(it.now.d))} 기준</span></div><ul class="sk-ll">${li(it.now.lines)}</ul>` : ''}` +
+      (it.use?.length ? `<div class="sk-lt">공부해서 얻은 관점 <span class="t3">정답이 아니라 판단의 시야를 넓히는 데 쓴다</span></div><ul class="sk-ll">${li(it.use)}</ul>` : '') +
+      (it.limits ? `<div class="sk-lt">한계</div><div class="sk-ltx t3">${esc(it.limits)}</div>` : '') + `</div></div>` +
+      `</div></details>`;
+  }
+
   function render(M, GC) {
     M.sectors.forEach((s, i) => { s.color = PAL[i % PAL.length]; });
     const wk = M.wk ? `${md(M.wk)} 주` : '이번 주';
@@ -137,6 +172,7 @@
         `<a class="sk-addin" href="screener.html">골든크로스 화면 ↗</a></div>${fresh(GC, M)}</div>` +
       `<div class="d-card"><div class="sk-qh"><span class="d-ct">좋은 종목 리포트</span><span class="t3">${wk} ${M.compWeek}건 중(신한, KB, 삼성, 메리츠, 대신, 미래에셋). 매일 아침 투자의견이 고름. 신규 커버, 근거가 분명한 목표가 변화, 깊은 분석만</span></div>${picks(M)}</div>` +
       `<div class="d-card"><div class="sk-qh"><span class="d-ct">산업 리포트</span><span class="t3">인뎁스만, 같은 여섯 곳. ${wk} ${M.indThis.length}건(Weekly, 판매 실적, 코멘트는 제목으로 거르고, 짧은 이슈 노트는 주간의견이 거름)</span></div>` +
+        (M.lens || []).map(lensItem).join('') + (M.lens?.length ? `<div class="f-mini" style="margin-top:14px">이번 주 ${M.indThis.length}건</div>` : '') +
         `${indTable(M.indThis)}<div class="f-mini" style="margin-top:14px">지난주 ${M.indPrev.length}건</div>${indTable(M.indPrev)}</div>`;
   }
 

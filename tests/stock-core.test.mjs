@@ -141,3 +141,27 @@ test('스냅샷: 종목마다 상태와 신호, 섹터 방향', () => {
   assert.deepEqual(S.sectors[0].log8w, ['11/30 갈림: x']);
   assert.ok(Array.isArray(S.freshAll) && Array.isArray(S.reportPicks) && Array.isArray(S.industryThisWeek));
 });
+
+test('공부 리포트: 올해가 든 단계를 고르고, 강연자 종목에 내 관심종목과 섹터 대표 표시, 스냅샷은 판정 기준이 아니라고 밝힘', () => {
+  const lens = { items: [{ title: 'T', one: '한 줄', made: '2025-10-22', added: '2026-12-13',
+    stages: [{ from: 2026, to: 2027, k: '용광로', what: 'w1', key: 'k1' }, { from: 2028, to: 2029, k: '속도전', what: 'w2', key: 'k2' }],
+    picks: [{ mk: 'KR', c: '000001', n: '조용', g: '코어', why: 'a' }, { mk: 'US', c: 'NVDA', n: '엔비디아', g: '코어', why: 'b' }, { mk: 'US', c: 'EQIX', n: '에퀴닉스', g: '코어', why: 'c' }],
+    sectors: [{ s: 'AI', role: '코어', why: 'x' }, { s: '우주', role: '없음', why: 'y' }] }] };
+  const follow = { sectors: ['AI'], stocks: [{ mk: 'KR', c: '000001', n: '조용', s: 'AI' }], reps: { AI: [['US', 'NVDA', '엔비디아']] } };
+  const M = SC.build(GC, { weekly, extra: {}, follow, weeks: [], reports: [], lens, today: '2026-12-13' });
+  const it = M.lens[0];
+  assert.equal(it.stageNow.k, '용광로');
+  assert.deepEqual(it.picks.map(p => [p.n, p.mine, p.rep]), [['조용', true, false], ['엔비디아', false, true], ['에퀴닉스', false, false]]);
+  assert.deepEqual(it.sectors.map(s => s.my), [true, false]);
+  assert.equal(SC.build(GC, { weekly, extra: {}, follow, weeks: [], reports: [], lens, today: '2028-03-01' }).lens[0].stageNow.k, '속도전');
+  const S = SC.snapshot(M).lens;
+  assert.match(S.note, /판정 기준이 아니라/);
+  assert.doesNotMatch(S.note, /분류하고/);
+  assert.equal(S.items[0].stageNow, '2026~2027 용광로: w1. k1');
+  assert.deepEqual(S.items[0].stagesNext, ['2028~2029 속도전: k2']);
+  assert.equal(S.items[0].picks[0], '조용(000001) 코어: a, mine');
+  // 공부 리포트가 없으면 빈 목록, 스냅샷에도 없음
+  const M0 = SC.build(GC, { weekly, extra: {}, follow, weeks: [], reports: [] });
+  assert.deepEqual(M0.lens, []);
+  assert.equal(SC.snapshot(M0).lens, undefined);
+});

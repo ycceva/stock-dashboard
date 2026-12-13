@@ -6,6 +6,7 @@
 //  - weeks: sector_weekly 최근 행들(for_date 내림차순): 섹터 방향과 한 줄, 근거, 늘릴 때와 줄일 때, 다음, 종목 소식, 새 후보, 좋은 리포트
 //  - reports: research_reports 최근 3주(종목과 산업, 여섯 증권사)
 //  - daily: market_opinions daily 행들. body.reps = 그날 아침 고른 좋은 종목 리포트(sector_weekly picks와 같은 모양)
+//  - lens: study_notes 'lens' {items: [공부 리포트]}(12/13, 첫 건 정지훈 '2035 테크 중심 미래 시나리오'). today: 강연이 본 지금 단계를 고를 날
 // 판단(섹터 방향, 한 줄, 새 후보, 리포트 고르기, 종목 소식)은 일요일 주간 인사이트가 쓴다(12/6 전에는 월요일 주간의견). 여기서는 주가 신호와 정렬, 묶기만 한다.
 (function (root) {
   const DIRS = {  // sector_weekly dir → 화면 말과 색 class
@@ -81,6 +82,23 @@
       out.push({ d, dir: s?.dir || null, one: s?.one || '' });
     }
     return out;
+  }
+
+  // 공부 리포트(study_notes 'lens', 12/13): 사용자가 공부하라고 준 산업 전망(세미나, 인뎁스). 정답도 판정 기준도 아닌 한 관점(사용자 12/13).
+  // 주마다 사라지는 산업 리포트와 달리 늘 보인다. 여기서는 강연이 본 지금 단계(올해가 든 stages)를 고르고, 강연자 종목과 내 섹터에 내 목록 표시만 붙인다
+  function lensOf(L, F, today) {
+    const items = Array.isArray(L?.items) ? L.items : [];
+    if (!items.length) return [];
+    const year = +ymd(today || new Date().toISOString()).slice(0, 4);
+    const mine = new Set((F.stocks || []).map(x => `${x.mk}:${x.c}`));
+    const rep = new Set(Object.values(F.reps || {}).flat().map(([mk, c]) => `${mk}:${c}`));
+    const mySec = new Set(F.sectors || []);
+    return items.map(it => ({
+      ...it,
+      stageNow: (it.stages || []).find(s => s.from <= year && year <= s.to) || null,
+      picks: (it.picks || []).map(p => ({ ...p, mine: mine.has(`${p.mk}:${p.c}`), rep: rep.has(`${p.mk}:${p.c}`) })),
+      sectors: (it.sectors || []).map(s => ({ ...s, my: mySec.has(s.s) })),
+    }));
   }
 
   function build(GC, o) {
@@ -170,7 +188,7 @@
       : changed.length ? [changed[0].name + ' ' + changed[0].word, 'mid'] : ['그대로', 'ph'];
 
     return { W, weekOf: W ? ymd(W.for_date) : null, head, sub, groups, sectors, stocks, sig, quiet, cands, fresh, picks,
-      indThis, indPrev, wk, compWeek, removed, chip, asOf: o.weekly?.dates?.at(-1) || null, partial: !!o.weekly?.partialWeek };
+      indThis, indPrev, wk, compWeek, removed, chip, lens: lensOf(o.lens, F, o.today), asOf: o.weekly?.dates?.at(-1) || null, partial: !!o.weekly?.partialWeek };
   }
 
   // 예약이 읽는 요약(DASH_SNAPSHOT.stock): 화면 1~3층에 글자와 숫자로 나온 것 전부(12/6 대조). 리포트 요약 전문은 research_reports에서 직접
@@ -200,11 +218,27 @@
       reportPicksSkip: M.W?.picks_skip || undefined, companyReportsThisWeek: M.compWeek,
       industryThisWeek: M.indThis.map(r => `${md(ymd(r.d))} ${r.broker} ${r.title}`), industryLastWeek: M.indPrev.map(r => `${md(ymd(r.d))} ${r.broker} ${r.title}`),
       removed: M.removed.length ? M.removed.map(r => ({ name: r.n, off: r.off || null, sincePct: r.since })) : undefined,
+      lens: M.lens.length ? {
+        note: '공부 리포트: 사용자가 공부하라고 준 산업 전망 자료(세미나, 인뎁스). 정답이나 판정 기준이 아니라 한 사람의 관점이고 미래는 모른다(사용자 12/13). 매일 대조하거나 이 틀로 뉴스를 분류하지 않는다. 판단의 시야를 넓히는 배경지식으로만 쓰고, 이 자료를 근거로 판정을 정하거나 바꾸지 않으며, 의견에서 언급할 의무도 없다. 판단은 늘 1~6번 탭과 리포트, 채널의 지금 자료로 한다. 강연 내용은 made 날짜 자료라 숫자는 지금 자료로 확인한다. sectors, now, limits, use는 Claude가 added 날 정리한 것. picks는 강연자가 꼽은 연구 출발점이지 매수 추천이 아니다(mine은 내 관심종목, rep은 내 섹터 대표 종목)',
+        items: M.lens.map(it => ({
+          title: it.title, who: it.who, kind: it.kind, made: it.made, added: it.added, one: it.one,
+          stageNow: it.stageNow ? `${it.stageNow.from}~${it.stageNow.to} ${it.stageNow.k}: ${it.stageNow.what}. ${it.stageNow.key}` : null,
+          stagesNext: (it.stages || []).filter(s => it.stageNow && s.from > it.stageNow.to).map(s => `${s.from}~${s.to} ${s.k}: ${s.key}`),
+          theses: it.theses, loop: it.loop, signals: it.signals,
+          vars: (it.vars || []).map(v => `${v.k}(${v.why}): ${v.watch}`),
+          baskets: (it.baskets || []).map(b => `${b.k}: ${b.what}`),
+          matrix: it.matrix ? `${it.matrix.x} x ${it.matrix.y}. ` + it.matrix.cells.map(c => `${c.k}(${c.at}): ${c.what}`).join(' / ') : undefined,
+          extra: it.extra,
+          picks: it.picks.map(p => `${p.n}(${p.c}) ${p.g}: ${p.why}${p.mine ? ', mine' : p.rep ? ', rep' : ''}`),
+          sectors: it.sectors.map(s => `${s.s} ${s.role}: ${s.why}`),
+          now: it.now ? { d: it.now.d, lines: it.now.lines } : undefined, limits: it.limits, use: it.use,
+        })),
+      } : undefined,
       note: '4번 탭 1층(판정 줄, 관심섹터, 관심종목, 새 후보), 2층(섹터 상세: 이번 주 판단 view, 늘릴 때 ifUp, 줄일 때 ifDown, 다음 확인 next, 근거 표 evidence, 대표 종목 reps, 8주 기록 log8w), 3층(골든크로스 새 돌파 전체 freshAll, 좋은 종목 리포트 reportPicks, 인뎁스 산업 리포트 제목). 리포트 요약 전문은 research_reports(nid)에서 읽는다. 주봉 5주선과 20주선(골든크로스 화면과 같은 기준). state는 5주선이 20주선 위 또는 아래, 몇 주째. 신호: 돌파, 이탈, 큰 등락(주 ±15%), 20주선 바로 아래(주가가 20주선 아래 5% 안), 리포트(여섯 증권사 이번 주), 소식(지난 주간 기록). target은 여섯 증권사 1년 안 최근 목표가(원). 미국은 Yahoo 주봉, partial이면 그 주 진행 중. 섹터 판단과 새 후보, 리포트 고르기는 일요일 주간 인사이트(12/6 전에는 월요일 주간의견)가 쓴 것. 4층 내 메모는 판단에 쓰지 않아 넣지 않았다',
     };
   }
 
-  const api = { DIRS, ORDER, BIG, NEAR, build, snapshot, stockRow, stateText, history, monday, md, ymd, pct };
+  const api = { DIRS, ORDER, BIG, NEAR, build, snapshot, lensOf, stockRow, stateText, history, monday, md, ymd, pct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StockCore = api;
 })(this);
