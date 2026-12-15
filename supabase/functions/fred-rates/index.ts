@@ -51,14 +51,15 @@ const MACRO: Record<string, string> = {
   FEDL: "DFEDTARL", // 기준금리 범위 하단
   B5Y5Y: "T5YIFR", // 5년 뒤 5년 기대인플레(국채와 물가연동채 차이)
   BEI10: "T10YIE", // 10년 기대인플레(BEI)
-  WTI: "DCOILWTICO", // 서부텍사스유(달러/배럴)
+  WTI: "DCOILWTICO", // 야후를 못 받을 때만: 서부텍사스유 현물(달러/배럴, FRED는 EIA 자료라 일주일쯤 늦다)
   DOLLAR: "DTWEXBGS", // 야후 DXY를 못 받을 때만: 광의 달러 인덱스(연준, 교역 상대국 통화 대비)
   JPY: "DEXJPUS", // 야후를 못 받을 때만: 엔/달러(1달러당 엔, FRED는 주 1회 올라와 5~10일 늦다)
   HY: "BAMLH0A0HYM2", // 하이일드 스프레드(%p)
 };
 // 달러인덱스 DXY(ICE)는 FRED에 없고 엔/달러는 FRED가 주 1회 늦게 올려, 야후 파이낸스 일별 종가로 받는다(12/10 사용자: DXY로).
+// 유가도 FRED 현물이 일주일쯤 늦어 야후 WTI 근월물 선물 일별 종가로 받는다(12/14: 대시보드가 12/8 값에 멈춰 의견이 채널 숫자로 대신함).
 // 비공식 주소라 막히면 위 FRED 값을 그대로 쓴다
-const YAHOO: Record<string, string> = { DOLLAR: "DX-Y.NYB", JPY: "JPY=X" };
+const YAHOO: Record<string, string> = { DOLLAR: "DX-Y.NYB", JPY: "JPY=X", WTI: "CL=F" };
 // 점도표(FOMC 경제전망) 중간값: 연말별(FEDTARMD, 최신 발표 것만 나온다)과 장기(FEDTARMDLR, 날짜가 발표일)
 // 같은 경제전망의 연말 물가 전망 중간값: 근원 PCE(JCXFEMD)와 PCE(PCECTPIMD). 1번 탭 '물가가 다시 붙나'의 앞으로(12/7)
 async function fetchSep(key: string) {
