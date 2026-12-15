@@ -3640,6 +3640,7 @@
     // ── 5. 채널과 인물 (Supabase yt_runs, yt_videos, study_notes 'people'. 예약 작업이 정리할 때마다 씀) ──
 
     async function loadChannels() {
+      VIEW.chAt = Date.now();
       try {
         const since = new Date(Date.now() - 8 * 86400e3).toISOString();
         const since31 = new Date(Date.now() - 31 * 86400e3).toISOString();
@@ -3922,10 +3923,12 @@
     document.addEventListener('click', e => {
       if (e.target.closest('[data-hist-more]')) { VIEW.histDays += 60; renderOpinions(); }
     });
-    // 다른 탭에 있다 돌아오면 새 의견을 다시 읽는다 (5분에 한 번까지)
+    // 다른 탭에 있다 돌아오면 새 의견과 채널 정리를 다시 읽는다 (5분에 한 번까지)
+    // 12/15: 채널은 앱을 켤 때 한 번만 읽어서, 전날부터 켜 둔 창은 08:10 정리 뒤에도 5번 탭이 어제 것으로 남았다
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && appStarted && Date.now() - VIEW.opsAt > 5 * 60e3) loadOpinions();
       if (document.visibilityState === 'visible' && appStarted && Date.now() - (VIEW.watchAt || 0) > 5 * 60e3) loadWatch();
+      if (document.visibilityState === 'visible' && appStarted && Date.now() - (VIEW.chAt || 0) > 5 * 60e3) loadChannels();
     });
     // 점검 목록은 바깥을 누르면 닫는다
     document.addEventListener('click', e => { if (!e.target.closest('.hc-wrap')) document.getElementById('healthPop')?.classList.remove('on'); });
