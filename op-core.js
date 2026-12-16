@@ -73,7 +73,12 @@
   // ── 탭별 그림 재료 (각 탭 계산 결과에서 고른다. 없으면 null) ──
   // 1 물가금리정책: 사슬 여섯 고리(price-core top의 chain)
   //  카드 6장은 같은 모양의 줄(k 항목, v 색 판정, note 옅은 보조 숫자)로 그린다(12/6 사용자: 물가와 금리 칸처럼)
-  const figPrice = chain => (arr(chain).length ? arr(chain).map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone) })) : null);
+  // 1 물가금리정책: 금리 성적표 줄마다 이름, 지금 값, 1년 흐름 미니 차트, 위치(12/16 사용자: 기준금리, 연준 예고, 2년물, 10년물, 금리차, CPI, PCE, DXY, 엔, 하이일드.
+  //  실질정책금리와 한국은행은 1번 탭 성적표에만)
+  const figPrice = chain => {
+    const rows = arr(chain).filter(n => n.key !== 'real' && n.key !== 'bok');
+    return rows.length ? rows.map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone), spark: arr(n.spark), ref: n.ref ?? null })) : null;
+  };
   // 2 경기와 밸류: 방향 넷(몇 월 값인지, 다음 발표일은 캘린더에서) + 잣대마다 잰 적정 코스피(cycle-core yardsticks)
   //  gapPct는 '지금 코스피가 그 잣대의 적정값보다 몇 % 위(+)나 아래(−)인가'. 지표가 늘었다는 뜻이 아니다(12/6 사용자 지적)
   const mdOf = d => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');

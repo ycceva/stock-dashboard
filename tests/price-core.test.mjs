@@ -164,14 +164,27 @@ test('장기금리, 신용, 금리 성적표', () => {
   assert.equal(o.long.chip[0], '부담');
   assert.ok(o.long.since && o.long.since > '2026-10-01');
   assert.equal(o.credit.chip[0], '안정');
-  assert.deepEqual(o.card.map(r => r.key), ['fed', 'dots', 'y2', 'y10', 'cpi', 'pce', 'real', 'dxy', 'yen', 'hy']);
+  assert.deepEqual(o.card.map(r => r.key), ['fed', 'dots', 'y2', 'y10', 'curve', 'cpi', 'pce', 'real', 'dxy', 'yen', 'hy']);
   const yen = o.card.find(r => r.key === 'yen');
   assert.equal(yen.pos, '개입선 바로 아래');
   assert.equal(yen.tone, 'dn');
   assert.equal(o.card.find(r => r.key === 'dxy').name, '달러 (연준 광의)'); // src 없으면 광의
   assert.equal(PC.build(priceM, { ...macroUp, src: { DOLLAR: 'DXY' } }, '2026-12-05').card.find(r => r.key === 'dxy').name, '달러인덱스 DXY');
   assert.equal(o.chain.length, o.card.length);
-  assert.deepEqual(Object.keys(o.chain[0]), ['name', 'big', 'sub', 'tone']);
+  assert.deepEqual(Object.keys(o.chain[0]), ['key', 'name', 'big', 'sub', 'tone', 'spark', 'ref']);
+  const cv = o.card.find(r => r.key === 'curve');
+  assert.match(cv.big, /^[+−]?\d\.\d\d \/ [+−]?\d\.\d\d$/);
+  assert.equal(cv.spark.length, 2);
+  assert.ok(cv.spark[0].length > 1 && cv.ref === 0);
+  assert.ok(o.chain.every(n => Array.isArray(n.spark)));
+  // 1층 표 칸(12/16): 묶음, 1년 전, 발표
+  const fedR = o.card.find(r => r.key === 'fed');
+  assert.equal(fedR.grp, '미국 금리');
+  assert.equal(fedR.y1, '3.50~3.75%');
+  assert.deepEqual(fedR.rel, { cal: 'FOMC' });
+  assert.deepEqual(o.card.find(r => r.key === 'y10').rel, { every: '매 영업일' });
+  assert.match(o.card.find(r => r.key === 'y10').y1, /^\d\.\d\d%$/);
+  assert.ok(o.card.every(r => r.grp));
 });
 
 test('한국은행: 1년 안 변경, 소비자물가 전년비, 실질정책금리 부호가 바뀐 달', () => {

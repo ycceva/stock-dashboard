@@ -35,11 +35,27 @@
   // ── 6개 탭 종합: 3열 2줄 작은 칸. 칸마다 같은 모양의 줄(항목, 색 판정, 옅은 보조 숫자)로 딱 보면 파악되게(12/6 사용자: 물가와 금리 칸처럼) ──
   const none = t => `<div class="op8-nofig">${esc(t)}</div>`;
   const errBox = t => `<div class="op8-nofig dn">${esc(t)}</div>`;
-  // 한 줄: 점, 항목, 판정(색), 보조 숫자. tone 'gold'는 큰 일정
-  const lines = rows => `<div class="op8-ln">${rows.map(x => `<div${x.note ? ` title="${esc(x.k + " " + x.v + ", " + x.note)}"` : ""}>${x.tone && x.tone !== 'gold' ? dot(x.tone) : `<i class="op8-dot ${x.tone === 'gold' ? 'gold' : 'n'}"></i>`}` +
-    `<span class="k">${esc(x.k)}</span><b class="${x.tone === 'gold' ? 'gold' : x.tone ? T(x.tone) : ''}">${esc(x.v)}</b>${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
+  // 1년 흐름 미니 차트(12/16 사용자: 영역을 많이 차지하지 않게 흐름만). 첫 선은 판정 색, 둘째 선(근원과 헤드라인, 10Y−3M)은 흐리게,
+  //  ref는 기준선 점선(2% 목표, 10년 5%, 금리차 0, 엔 160, 하이일드 4.5), 끝점은 지금 값
+  function mini(ls0, tone, ref) {
+    const ls = (ls0 || []).filter(v => Array.isArray(v) && v.length > 1);
+    if (!ls.length || !F.sc) return '<i class="op8-sp"></i>';
+    const W = 72, H = 20, all = ls.flat().concat(ref == null ? [] : [ref]);
+    const lo = Math.min(...all), hi = Math.max(...all), p = (hi - lo) * 0.12 || 0.1, c = F.C[tone] || F.C.grey;
+    const Y = v => F.sc(v, lo - p, hi + p, H - 2, 2);
+    let o = ref == null ? '' : `<line x1="0" x2="${W}" y1="${Y(ref).toFixed(1)}" y2="${Y(ref).toFixed(1)}" stroke="${F.C.grey}" opacity=".6" stroke-dasharray="2 2"/>`;
+    ls.forEach((v, k) => {
+      const X = i => F.sc(i, 0, v.length - 1, 1, W - 4);
+      o += `<path d="${F.path(v.map((_, i) => X(i)), v.map(Y))}" fill="none" stroke="${k ? F.C.grey : c}" opacity="${k ? 0.6 : 1}" stroke-width="${k ? 1 : 1.5}"/>`;
+      if (!k) o += `<circle cx="${X(v.length - 1).toFixed(1)}" cy="${Y(v.at(-1)).toFixed(1)}" r="2.2" fill="${c}"/>`;
+    });
+    return `<svg class="op8-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${o}</svg>`;
+  }
+  // 한 줄: 점, 항목, 판정(색), (미니 차트), 보조 숫자. tone 'gold'는 큰 일정
+  const lines = rows => `<div class="op8-ln${rows.some(x => x.spark) ? ' sp' : ''}">${rows.map(x => `<div${x.note ? ` title="${esc(x.k + " " + x.v + ", " + x.note)}"` : ""}>${x.tone && x.tone !== 'gold' ? dot(x.tone) : `<i class="op8-dot ${x.tone === 'gold' ? 'gold' : 'n'}"></i>`}` +
+    `<span class="k">${esc(x.k)}</span><b class="${x.tone === 'gold' ? 'gold' : x.tone ? T(x.tone) : ''}">${esc(x.v)}</b>${x.spark ? mini(x.spark, x.tone, x.ref) : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
   const figs = {
-    // 1 물가금리정책: 사슬 여섯 고리
+    // 1 물가금리정책: 금리 성적표 열 줄과 1년 흐름
     1: x => (x ? lines(x) : none('물가금리정책 자료를 불러오는 중')),
     // 2 경기와 밸류: 방향 넷(몇 월치, 다음 발표일) + 잣대마다 잰 적정 코스피
     2: x => {

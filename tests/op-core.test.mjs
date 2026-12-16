@@ -52,7 +52,8 @@ test('6개 탭 카드: 바뀐 카드가 앞, 어제와 비교, 세 칸 묶기', 
 });
 
 test('탭별 그림 재료', () => {
-  assert.deepEqual(OC.figPrice([{ name: '물가', big: '재가속', sub: '근원 PCE 3.26%', tone: 'dn' }]), [{ k: '물가', v: '재가속', note: '근원 PCE 3.26%', tone: 'dn' }]);
+  assert.deepEqual(OC.figPrice([{ name: '물가', big: '재가속', sub: '근원 PCE 3.26%', tone: 'dn', spark: [[1, 2]], ref: 2 }]), [{ k: '물가', v: '재가속', note: '근원 PCE 3.26%', tone: 'dn', spark: [[1, 2]], ref: 2 }]);
+  assert.deepEqual(OC.figPrice([{ key: 'real', name: '실질', big: '+1' }, { key: 'hy', name: '하이일드', big: '3%p' }]).map(r => r.k), ['하이일드']); // 실질정책금리는 1번 탭에만
   assert.equal(OC.figPrice([]), null);
   // 경기: 방향 넷은 판정과 '몇 월치, 다음 발표일'(캘린더), 잣대는 적정 코스피와 비쌈/쌈
   const ev = [{ d: '2026-12-30', t: '韓 산업활동동향(경기선행지수 순환변동치)' }, { d: '2026-12-10', t: '美 OECD 경기선행지수' }, { d: '2026-11-30', t: '韓 산업활동동향' }];

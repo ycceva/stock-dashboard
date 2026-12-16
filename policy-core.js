@@ -6,6 +6,7 @@
   const DIR = { up: { word: '받침', tone: 'up' }, down: { word: '부담', tone: 'dn' }, mixed: { word: '엇갈림', tone: 'mid' } };
   const days = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);  // b − a, 날짜 'YYYY-MM-DD'
   const NEW_DAYS = 3;  // 이 날수 안에 바뀐 정책은 '새'
+  const SHOW_DAYS = 7; // 화면 표는 이 날수 안에 바뀌었거나 다음 확인 날이 이 날수 안인 정책만(12/16 사용자: 발표 뒤 일주일 지나면 안 보여도 됨). 판정과 투자의견 스냅샷은 진행 중 전부
 
   function build(rows, today) {
     const all = (rows || []).map(r => ({
@@ -21,6 +22,8 @@
     live.sort((a, b) => (b.fresh - a.fresh) ||
       ((a.dday == null) - (b.dday == null)) || ((a.dday ?? 0) - (b.dday ?? 0)) ||
       (a.changed < b.changed ? 1 : a.changed > b.changed ? -1 : 0));
+    // 다음 확인 날이 7일 안에 다가오는 정책은 오래 안 바뀌었어도 남긴다(12/16 사용자)
+    const shown = live.filter(r => (r.changed && days(r.changed, today) <= SHOW_DAYS) || (r.dday != null && r.dday >= 0 && r.dday <= SHOW_DAYS));
     const up = live.filter(r => r.dir === 'up'), dn = live.filter(r => r.dir === 'down'), mx = live.filter(r => r.dir === 'mixed');
     const chip = !live.length ? null : up.length > dn.length ? ['받침 우세', 'up'] : dn.length > up.length ? ['부담 우세', 'dn'] : ['엇갈림', 'mid'];
     const lastChanged = all.reduce((m, r) => (r.changed && r.changed > m ? r.changed : m), '');
@@ -31,7 +34,7 @@
         : up.length ? `받치는 정책만 ${up.length}개 진행 중` : dn.length ? `누르는 정책만 ${dn.length}개 진행 중` : `방향이 엇갈리는 정책 ${mx.length}개`;
     // 30일 안에 확인할 날
     const soon = live.filter(r => r.dday != null && r.dday >= 0 && r.dday <= 30).sort((a, b) => a.dday - b.dday);
-    return { live, up, dn, mx, chip, head, soon, lastChanged, lastUpdated, count: all.length };
+    return { live, shown, up, dn, mx, chip, head, soon, lastChanged, lastUpdated, count: all.length };
   }
 
   // 투자의견이 읽는 모양(DASH_SNAPSHOT.policy)
@@ -48,7 +51,7 @@
     };
   }
 
-  const api = { build, snapshot, STAGES, days };
+  const api = { build, snapshot, STAGES, days, SHOW_DAYS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PolicyCore = api;
 })(this);

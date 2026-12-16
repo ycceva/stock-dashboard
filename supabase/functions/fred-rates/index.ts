@@ -94,7 +94,14 @@ async function fetchSeries(id: string, key: string, start?: string) {
   url.searchParams.set("api_key", key);
   url.searchParams.set("file_type", "json");
   if (start) url.searchParams.set("observation_start", start);
-  const res = await fetch(url);
+  // FRED는 키마다 1분 120번까지. 화면이 이 함수를 한꺼번에 여러 번 부르다 걸리면 429를 준다(12/16 macro 전체가 실패해 1번 칸이 물가 두 줄만 남음).
+  // 429면 2초, 4초 쉬고 두 번까지 다시 받는다
+  let res = await fetch(url);
+  for (let wait = 2000; res.status === 429 && wait <= 4000; wait *= 2) {
+    await res.body?.cancel();
+    await new Promise((r) => setTimeout(r, wait));
+    res = await fetch(url);
+  }
   if (!res.ok) {
     const detail = await res.json().then((j) => j.error_message).catch(() => "");
     throw new Error(`FRED ${id} ${res.status} ${detail ?? ""}`.trim());

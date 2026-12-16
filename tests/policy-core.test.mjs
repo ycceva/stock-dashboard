@@ -41,3 +41,13 @@ test('30일 안 확인 날, 스냅샷', () => {
   assert.equal(S.live.find(r => r.name === 'c').dday, -9);
   assert.equal(S.soon30d[0].nextDate, '2026-12-31');
 });
+
+test('화면 표는 최근 7일 안에 바뀐 정책만, 판정과 스냅샷은 진행 중 전부(12/16 사용자)', () => {
+  const P = PC.build([row('old', { changed: '2026-12-02' }), row('wk', { changed: '2026-12-09' }), row('now', { changed: '2026-12-16' })], '2026-12-16');
+  assert.deepEqual(P.shown.map(r => r.id).sort(), ['now', 'wk']);
+  assert.equal(P.live.length, 3);
+  assert.equal(PC.snapshot(P).live.length, 3);
+  // 오래 안 바뀌었어도 다음 확인 날이 7일 안이면 남긴다
+  const Q = PC.build([row('soon', { changed: '2026-11-01', next_date: '2026-12-20' }), row('far', { changed: '2026-11-01', next_date: '2027-01-30' })], '2026-12-16');
+  assert.deepEqual(Q.shown.map(r => r.id), ['soon']);
+});

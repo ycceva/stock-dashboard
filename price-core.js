@@ -333,7 +333,9 @@
         const ups = moves.filter(m => m.dir === 'up'), dns = moves.filter(m => m.dir === 'dn');
         const lastMove = moves.at(-1);
         const chip = !lastMove ? ['동결', 'mid'] : lastMove.dir === 'up' ? ['인상 중', 'mid'] : ['인하 중', 'up'];
-        bok = { rate, rYm, cpi: c.v, cpiYm: c.ym, real: rNow, flip, moves, chip,
+        // 1층 표(12/16): 13개월 기준금리와 소비자물가 선, 1년 전 기준금리
+        const r13 = rs.filter(([ym]) => ym >= addMonths(rYm, -12)), c13 = cpi.filter(x => x.ym >= addMonths(c.ym, -12)).map(x => x.v);
+        bok = { rate, rYm, cpi: c.v, cpiYm: c.ym, real: rNow, flip, moves, chip, spark: [r13.map(x => x[1]), c13], y1: R.get(addMonths(rYm, -12)) ?? null,
           small: [ups.length && `${times(ups.length)} 인상`, dns.length && `${times(dns.length)} 인하`, `실질 ${rNow >= 0 ? '플러스' : '마이너스'}`].filter(Boolean).join(', '),
           movesText: moves.length ? `${moves.map(m => +m.ym.slice(5, 7)).join(', ')}월 ${ups.length && dns.length ? '변경' : ups.length ? '인상' : '인하'}` : '1년 동안 그대로' };
         bok.meaning = rNow >= 0
@@ -418,6 +420,20 @@
       line: '4.5% 아래 양호, 5% 위 부담', pos: long.zone, tone: long.chip[1],
       why: '주식 할인율과 대출 금리의 기준. 높을수록 먼 미래 이익을 사는 성장주가 먼저 눌린다',
       spark: [spk(lastYear(long.hist, long.d))], ref: 5 });
+    // 장단기 금리차는 10년물 바로 아래(12/16 사용자: 투자의견 종합 1번 칸에 10Y−2Y, 10Y−3M이 없었다). 1년 흐름은 같은 날 값끼리 뺀다
+    if (long && (long.s2 != null || long.s3 != null)) {
+      const D = macro.dates, T10 = ser(macro, 'DGS10'), from = addDays(long.d, -365);
+      const diff = k => { const S = ser(macro, k); return D.map((d, i) => (d >= from && T10[i] != null && S[i] != null ? T10[i] - S[i] : null)).filter(x => x != null); };
+      const inv = (long.s2 ?? 0) < 0 || (long.s3 ?? 0) < 0;
+      card.push({ key: 'curve', name: '장단기 금리차 10Y−2Y / 10Y−3M', big: `${sg(long.s2, 2)} / ${sg(long.s3, 2)}`, asOf: `%p, ${md(long.d)}`,
+        short: '금리차 2Y/3M',
+        sub: `10년−2년 ${long.s2lab || '–'}, 10년−3개월 ${long.s3lab || '–'}`,
+        line: '0 아래 역전, 역전이 풀린 뒤 경기 침체가 온 적이 많다',
+        pos: long.s2lab === long.s3lab ? long.s2lab : [long.s2lab, long.s3lab].filter(Boolean).join(', '),
+        tone: inv ? 'dn' : long.s3lab === '역전 해소' || long.s2lab === '평탄' ? 'mid' : 'up',
+        why: '장기금리에서 단기금리를 뺀 값. 역전은 시장이 앞으로 금리 인하와 경기 둔화를 본다는 뜻이다',
+        spark: [diff('DGS2'), diff('DGS3MO')], ref: 0 });
+    }
     const two = (name, a, b, key, why, line, posTone) => {
       if (!a && !b) return;
       const x = b || a;
@@ -456,6 +472,40 @@
       line: '4.5%p 경계, 5.2%p 위험', pos: credit.chip[0], tone: credit.chip[1],
       why: '투기등급 회사가 국채보다 더 내는 이자. 벌어지면 돈줄이 막힌다는 경보로, 주가보다 먼저 움직인다',
       spark: [spk(credit.hist)], ref: 4.5 });
+    // 한국은행은 맨 아래 한 줄(12/16 사용자: 2층 '한국은행은' 카드를 1층에 녹임). 회색 선은 소비자물가라 두 선 사이가 실질정책금리
+    if (bok) card.push({ key: 'bok', name: '한국은행 기준금리', big: `${f2(bok.rate)}%`, asOf: `${mon(bok.rYm)}`,
+      sub: bok.meaning, line: '회색 선은 소비자물가. 기준금리가 위면 실질 플러스',
+      pos: `${bok.chip[0]}, 실질 ${sg(bok.real, 2)}%p`, tone: bok.chip[1],
+      why: '한국 대출과 원화 금리의 기준. 미국과의 금리 차가 벌어지면 원화가 약해지기 쉽다',
+      spark: bok.spark });
+
+    // ── 1층 표의 나머지 칸(12/16 사용자: 2층 물가 표의 좋은 점을 1층에): 묶음, 1년 전, 발표 ──
+    //  rel = 발표. 물가는 FRED 발표일(relOf), 금리 결정(FOMC, 점도표, 금통위)은 화면이 캘린더로 채우는 cal, 시장 금리는 매 영업일
+    const at = (k, d) => atOrBefore(macro?.dates, ser(macro, k), d);
+    const y1v = x => (x?.y1?.abs == null ? null : x.v - x.y1.abs);
+    const pct = a => (a == null ? null : `${a.toFixed(2)}%`);
+    const GRP = { fed: '미국 금리', dots: '미국 금리', y2: '미국 금리', y10: '미국 금리', curve: '미국 금리', cpi: '미국 물가', pce: '미국 물가', real: '미국 물가',
+      dxy: '달러, 엔, 신용', yen: '달러, 엔, 신용', hy: '달러, 엔, 신용', bok: '한국' };
+    const DAY = { every: '매 영업일' };
+    const relOfK = k => out.relOf?.[k] || null;
+    // 물가 두 줄(헤드라인 / 근원)의 1년 전
+    const y1Two = (a, b) => { const y = n => infl?.rows.find(r => r.name === n)?.y1 ?? null; return y(a) != null || y(b) != null ? `${f2(y(a))} / ${f2(y(b))}%` : null; };
+    const extra = {
+      fed: () => { const d1 = addDays(fed.d, -365), lo = at('FEDL', d1), hi = at('FEDU', d1); return { y1: lo != null && hi != null ? `${f2(lo)}~${f2(hi)}%` : null, rel: { cal: 'FOMC' } }; },
+      dots: () => ({ y1: null, rel: { cal: 'SEP', last: fed.sepDate } }),
+      y2: () => ({ y1: pct(y1v(out.path?.y2)), rel: DAY }),
+      y10: () => ({ y1: pct(y1v(long)), rel: DAY }),
+      curve: () => { const d = addDays(long.d, -365), t = at('DGS10', d), a = at('DGS2', d), b = at('DGS3MO', d);
+        return { y1: t == null ? null : `${sg(a == null ? null : t - a, 2)} / ${sg(b == null ? null : t - b, 2)}`, rel: DAY }; },
+      cpi: () => ({ y1: y1Two('CPI', '근원 CPI'), rel: relOfK('CPI') }),
+      pce: () => ({ y1: y1Two('PCE', '근원 PCE'), rel: relOfK('PCE') }),
+      real: () => { const rs = card.find(r => r.key === 'real').spark[0]; return { y1: rs.length >= 13 ? `${sg(rs[0], 2)}%p` : null, rel: relOfK('PCE') }; },
+      dxy: () => ({ y1: y1v(dollar) == null ? null : f1(y1v(dollar)), rel: DAY }),
+      yen: () => ({ y1: y1v(yen) == null ? null : f2(y1v(yen)), rel: DAY }),
+      hy: () => ({ y1: y1v(credit) == null ? null : `${f2(y1v(credit))}%p`, rel: DAY }),
+      bok: () => ({ y1: bok.y1 == null ? null : `${f2(bok.y1)}%`, rel: { cal: 'BOK' } }),
+    };
+    card.forEach(r => Object.assign(r, { grp: GRP[r.key] }, extra[r.key]?.() || {}));
 
     // ── 자동 판정 한 줄과 칩 (주간의견 grades["1"]이 있으면 그쪽이 화면에 나옴) ──
     let verdict = null;
@@ -477,8 +527,10 @@
       ].filter(Boolean);
       verdict = { v: cv, tone: ct, why: parts.join('. ') };
     }
-    // chain은 투자의견 탭 숫자 칸(OpCore.figPrice)이 읽는 모양: 이름, 큰 값, 위치 한마디, 색
-    const chain = card.map(r => ({ name: r.name, big: r.big, sub: r.pos, tone: r.tone }));
+    // chain은 투자의견 탭 숫자 칸(OpCore.figPrice)이 읽는 모양: 이름, 큰 값, 위치 한마디, 색, 1년 흐름(미니 차트, 12/16)
+    //  연준 예고는 지금 범위 중간에서 점도표 연말 값들로 가는 선. 칸이 좁아 short가 있으면 그 이름(금리차)
+    const chain = card.map(r => ({ key: r.key, name: r.short || r.name, big: r.big, sub: r.pos, tone: r.tone,
+      spark: r.dots ? [[fed.mid, ...r.dots.map(x => x[1])]] : r.spark || [], ref: r.ref ?? null }));
     Object.assign(out, { fed, mkt, gap, long, fx, credit, bok, infl, card, chain, verdict });
   }
 
