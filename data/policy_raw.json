@@ -1,8 +1,296 @@
 {
- "at": "2026-12-16T08:03:48+09:00",
+ "at": "2026-12-16T18:53:37+09:00",
  "since": "2026-12-09",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
+  {
+   "id": "kr:156794114",
+   "d": "2026-12-16",
+   "src": "금융위원회",
+   "title": "사업보고서 등에 대한 조사·감리결과 조치 - 제22차 금융위원회('26.12.16.) 조치 의결",
+   "lead": "금융위원회 (위원장 이억원) 는 12월 16일 제22차 회의에서 회계처리기준을 위반 하여 재무제표를 작성·공시한 한주에이알티㈜ 및 회사관계자, ㈜셀바스헬스케어 및 회사관계자, 대우산업개발㈜ 의 회사관계자와 대우산업개발에 대한 중요한 감사절차를 위반 하여 감사업무를 수행...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794114"
+  },
+  {
+   "id": "kr:156793953",
+   "d": "2026-12-16",
+   "src": "금융위원회",
+   "title": "상호저축은행법 시행령·감독규정 개정안 입법·규정변경예고 실시('26.12.16.~'27.1.25.)",
+   "lead": "금융위원회는 ｢ 포용금융 확대를 위한 금융권 건전성 규제 합리화 방안 ｣ ('26.11월 발표) , ｢ 중금리대출 활성화 방안 ｣ ('26.4월 발표) , ｢ 저축은행 건전 발전방안 ｣ ('26.2월 발표) ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793953"
+  },
+  {
+   "id": "kr:156794094",
+   "d": "2026-12-16",
+   "src": "금융위원회",
+   "title": "이억원 금융위원장, 금융연구기관과내년 금융정책방향 논의 - `27년 금융위원회 업무계획 수립을 위한 금융연구기관 간담회 개최",
+   "lead": "1. 개요 금융위원회 는 지난 12월 14일과 12월 16일, 정부서울청사 에서 이억원 금융위원장 주재로 금융연구기관 간담회를 개최 하였다. 이번 간담회는 연말을 맞이하여 그간의 금융정책 성과 와 최근 경제·금융환경 변화에 대한 인식을 공유 하고, 내년 금융정책 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794094"
+  },
+  {
+   "id": "kr:156794092",
+   "d": "2026-12-16",
+   "src": "금융위원회",
+   "title": "증권사 유동성 관리 강화를 위한 ｢금융투자업규정｣ 개정안 의결",
+   "lead": "금융위원회(위원장:이억원)는 12.16일(수) 14:00 제22차 금융위원회 정 례회의를 통해 증권사 유동성 관리 강화 를 위한 ｢금융투자업규정｣ 개정을 의결 하였다. 금일 의결된 개정안은 ➀ 현재 증권사 중 종투사와 파생결합증권 발행사에 대해서만 적용되는 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794092"
+  },
+  {
+   "id": "kr:156794066",
+   "d": "2026-12-16",
+   "src": "금융위원회",
+   "title": "제4차 「외환건전성협의회 겸 MSCI 선진국 지수 편입추진 TF」 개최",
+   "lead": "허장 재정경제부 제2차관 은 12.16(수) 정부 서울청사에서 제4차 ｢외환 건전성협의회 겸 MSCI 선진국 지수 편입추진 TF｣ 를 개최하였다. 이번 회 의에는 재정경제부 , 금융위원회 , 한국은행 , 금융감독원 등이 참석하여 7.6일부터 24시간 운...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794066"
+  },
+  {
+   "id": "kr:156793947",
+   "d": "2026-12-16",
+   "src": "재정경제부",
+   "title": "제14차 관계부처 합동 일자리전담반(TF) 개최",
+   "lead": "권대영 재정경제부 1차관은 12.16(수) 08:00 정부서울청사에서 관계부처 합동 일자리 전담반(TF)을 주재하여 '26년 11월 고용동향, 국민일자리 프로젝트 추진방안, 공모방식의 일자리 발굴방안, 청년고용 지원현황 및 향후계획을 논의·점검하였습니다. 자세한 내용은 첨부된 보도자료를 참...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793947"
+  },
+  {
+   "id": "kr:156794075",
+   "d": "2026-12-16",
+   "src": "재정경제부",
+   "title": "국가바이오혁신위원회 제2차 전체회의 개최",
+   "lead": "국무총리 주재 (재정경제부 1차관 참석)로 12월 16일(수) 정부서울청사에서 국가바이오혁신위원회 제2차 전체회의가 개최되었습니다. 자세한 내용은 첨부파일을 참고바랍니다. 문의. 재정경제부 전략경제정책관 인공지능경제과 유경원 (044-215-4991)",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794075"
+  },
+  {
+   "id": "kr:156793948",
+   "d": "2026-12-16",
+   "src": "재정경제부",
+   "title": "[보도참고] '26.11월 고용동향 및 평가",
+   "lead": "'26.11월 고용동향 보도참고자료입니다. ※ 자세한 내용은 첨부자료를 참고해 주시기 바랍니다. 문의. 재정경제부 민생경제국 인력정책과 박종운 (044-215-2842)",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793948"
+  },
+  {
+   "id": "kr:156794059",
+   "d": "2026-12-16",
+   "src": "재정경제부",
+   "title": "거시경제·정책 전문가 간담회 개최",
+   "lead": "권대영 재정경제부 제 1 차관 은 12.16 일 ( 수 ) 10:00 정부서울청사 에서 거시 경제 · 정책 전문가 간담회 를 주재하고 , 거시경제 · 금융 · 산업 분야 전문가 들과 내년도 경제 여건 과 「 2027 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794059"
+  },
+  {
+   "id": "kr:156793962",
+   "d": "2026-12-16",
+   "src": "재정경제부",
+   "title": "국제입찰 대상금액 변경 고시",
+   "lead": "재정경제부는 공공계약 에서의 국제입찰 대상금액 을 변경고시 하였습니다 . 이는 세계무역기구 (WTO) 정부조달협정 등 에 따라 국제입찰 대상 이 되는 금액기준 의 원화환산액 을 변경고시 한 것으로 , '27 년 부터 '28 년까지 공공계약 입찰시 적용될 예...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793962"
+  },
+  {
+   "id": "kr:156794071",
+   "d": "2026-12-16",
+   "src": "재정경제부",
+   "title": "제4차 외환건전성협의회 겸 MSCI 선진국 지수 편입 추진 TF 회의 개최",
+   "lead": "허장 재정경제부 제 2 차관 은 12.16( 수 ) 정부 서울청사에서 제 4 차 외환 건전성협의회 겸 MSCI 선진국 지수 편입추진 TF 를 개최하였습니다. 문의. 재정경제부 국제금융국 국제금융과 홍석찬 (044-215-4714)",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794071"
+  },
+  {
+   "id": "kr:156794036",
+   "d": "2026-12-16",
+   "src": "산업통상부",
+   "title": "수열원 히트펌프 국가표준 제정 추진",
+   "lead": "수열원 히트펌프 국가표준 제정 추진 - 대용량 수열원 히트펌프 보급 촉진 및 업계 수요 대응을 위한 KS 제정 예고 - 산업통상부 국가기술표준원 ( 원장 직무대리 박종섭 , 이하 국표원 ) 은 대용량 (1,000 냉동톤 (RT) 이하 ) 수열원 히트펌프 에 관한 한...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794036"
+  },
+  {
+   "id": "kr:156794035",
+   "d": "2026-12-16",
+   "src": "산업통상부",
+   "title": "「알키미스트 성과보고회」 개최, 투자 684억원·창업 9개사 성과",
+   "lead": "「 알키미스트 성과보고회 」 개최 , 투자 684 억원 · 창업 9 개사 성과 - 초기 창업기업 투자확약 등 7 건의 기술이전 · 투자 · 사업화 협력 결실 - 산업통상부 ( 이하 산업부 ) 는 12 월 16 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794035"
+  },
+  {
+   "id": "kr:156794051",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "[관계부처 합동] '제각각 바이오' 바꾼다 데이터 한 곳에 모으고, 거점 클러스터 지정 - 한 총리, \"바이오산업, 글로벌 경쟁력 갖추도록 국가 역량 총결집 -",
+   "lead": "- 흩어진 바이오데이터 , 검색부터 분석까지 한 번에 … 국가 통합연계플랫폼 구축 (~'30 년 ) - - 전국을 하나의 바이오 혁신생태계 로 … 최대 5 개 거점 클러스터 지정 · 육성 (~'30 년 ) - - 세계 2 위 화장품 수출국 넘어...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794051"
+  },
+  {
+   "id": "kr:156794041",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "대한민국 과학기술의 새로운 20년을 설계하다",
+   "lead": "｢ 2045 과학기술 프런티어 전략위원회 ｣ 제 4 차 총괄위원회 개최 - - 2045 년 대한민국에 새로운 미래 를 안겨줄 수 있는 30 대 미래기술 후보 및 국가 과학기술 시스템 대전환 방향 ( 안 ) 논의 - - 각계 의견수렴을 거쳐 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794041"
+  },
+  {
+   "id": "kr:156794033",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "인공지능 시대 핵심 자산 '데이터', 가치 입증과 품질 신뢰로 기업 성장 견인",
+   "lead": "- 과기정통부 , 「 2026 년 데이터 가치평가 및 품질인증제도 사례 공유회 」 개최 - - 의료 인공지능 · 지능형 농업 · 법률 정보 기술 등 6 개 분야 현장 활용 사례 확산 -",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794033"
+  },
+  {
+   "id": "kr:156794034",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "소아 건강상담부터 치료 후 회복까지, 의료 인공지능 활용 범위 넓어진다",
+   "lead": "- 과기정통부 · 정보통신산업진흥원 , 「 2026 년 의료 인공지능 혁신 성과보고회 」 열고 8 개 과제 성과 공유 - - 지역 · 공공의료기관 29 곳 실증 성과 , 인허가 · 현장 확산으로 연계 강화 - - 의료 인공...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794034"
+  },
+  {
+   "id": "kr:156794047",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "국내 연구진, 인공지능 기상예측 연산 효율을 획기적으로 개선 제한된 연산자원으로 고해상도 전 지구 기상예측 구현",
+   "lead": "- 서울대 수리과학부 홍영준 교수 연구팀 , 최장 15 일간의 전 지구 날씨를 예측하는 인공지능 모델 개발 - - 구글 딥마인드 ' 젠캐스트 ' 와 대등한 예측성능 구현 ... 학습 연산자원 약 90% 절감 - - 국제 기상예측 평가 플랫폼 ' 웨더벤치 2' 에 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794047"
+  },
+  {
+   "id": "kr:156793967",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "'연결'을 넘어 '혁신'으로, 전파 기술의 미래를 만나다",
+   "lead": "'연결'을 넘어 '혁신'으로, 전파 기술의 미래를 만나다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793967"
+  },
+  {
+   "id": "kr:156793968",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "2026 과학기술 문화 학술회의 개최",
+   "lead": "- 과학문화확산 유공 19 점 포상 - - 연구자 28 명 , 대학생 과학동아리 18 팀 , 과학 유튜버 9 명으로 구성된 과학기술 문화 자문단 발족 -",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793968"
+  },
+  {
+   "id": "kr:156793969",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "대한민국 첨단바이오 대도약, '바이오 데이터와 인공지능'으로 연다",
+   "lead": "- 과기정통부 , 「 제 1 회 바이오 융합 혁신 포럼 」 개최 … 미 · 일 · 유럽 바이오 데이터 분야 선도자들과 국제 바이오 데이터 전략 논의 - - 국가생명연구자원정보센터 (KOBIC), 국제 염기서열 데이터베이스 협력체 (INSDC) ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793969"
+  },
+  {
+   "id": "kr:156794048",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "겨울방학, 국립중앙과학관에서 과학으로 미래를 꿈꾸다!",
+   "lead": "- 참여기회를 확대하고 과학관 전시물과 인공지능을 활용한 겨울방학 과학 교실 운영 - - 인공지능과 우주 환경을 융합한 주제로 겨울방학 과학 캠프 운영 -",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794048"
+  },
+  {
+   "id": "kr:156794101",
+   "d": "2026-12-16",
+   "src": "국무조정실",
+   "title": "[보도자료] 초안전사회 대책 후속점검 TF 1차 회의",
+   "lead": "초안전사회 모두의 안심 365 프로젝트 후속점검 TF 제1차 회의 개최 안심순찰대 신설 등 중점 관리과제 선정, 추진상황 집중 점검 예정 조기 성과창출과 부처 간 협업 강화 방안 등 논의 □ 국무조정실은 12.16(수) 오후 국무1차장 주재로 '초안전사회 대책 후속점검 TF' 제1차 회의를 개최했...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794101"
+  },
+  {
+   "id": "kr:156794086",
+   "d": "2026-12-16",
+   "src": "국무조정실",
+   "title": "[보도자료] 지속가능발전 국가위원회 위촉식 및 1차 회의",
+   "lead": "지속가능발전 국가위원회 민간위원 위촉 및 제1차 전체회의 개최 - ▲제5차 지속가능발전 국가기본전략 ▲국가지속가능성 평가결과 등 논의 - 홍미영 위원장, \"국제사회와의 약속을 정책으로 실현하여 국민들께서 체감할 수 있도록 지속가능발전 국가위원회 역할에 최선을 다할 것\"을 강조 □ 국무조정실(실장 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794086"
+  },
+  {
+   "id": "kr:156794085",
+   "d": "2026-12-16",
+   "src": "국무조정실",
+   "title": "[보도자료] 한성숙 국무총리 주재 국가바이오혁신위원회 제2차 전체회의",
+   "lead": "'제각각 바이오' 바꾼다 데이터 한 곳에 모으고, 거점 클러스터 지정 - 한 총리, \"바이오산업, 글로벌 경쟁력 갖추도록 국가 역량 총결집 - - 흩어진 바이오데이터, 검색부터 분석까지 한 번에…국가 통합연계플랫폼 구축(~'30년) - 전국을 하나의 바이오 혁신생태계로… ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794085"
+  },
+  {
+   "id": "kr:156793941",
+   "d": "2026-12-16",
+   "src": "국무조정실",
+   "title": "[보도자료] 한성숙 국무총리, 서울 서대문구 주택화재 관련 긴급지시",
+   "lead": "한성숙 국무총리, 서울 서대문구 주택화재 관련 긴급지시 □ 한성숙 국무총리는 12월 16일(수), 서울 서대문구 남가좌동 주택화재 관련하여 아래와 같이 긴급 지시했다. ㅇ 소방청은 가용 소방력과 장비를 총동원하여 화재진압 및 인명구조 최선을 다할 것 ㅇ 행정안전부, 경찰청, 지방정부 등 관계기관은 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793941"
+  },
+  {
+   "id": "kr:156794116",
+   "d": "2026-12-16",
+   "src": "국토교통부",
+   "title": "[장관동정] 정의경 제2차관, \"교통약자도 광역버스를 불편없이 이용하도록 도입 준비에 만전\"",
+   "lead": "[장관동정] 정의경 제2차관, \"교통약자도 광역버스를 불편없이 이용하도록 도입 준비에 만전\" 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794116"
+  },
+  {
+   "id": "kr:156794037",
+   "d": "2026-12-16",
+   "src": "국토교통부",
+   "title": "[차관동정] 정의경 제2차관, \"모빌리티 상용화 골든타임... 민관 원팀으로 국민 체감 성과 앞당긴다\"",
+   "lead": "[차관동정] 정의경 제2차관, \"모빌리티 상용화 골든타임... 민관 원팀으로 국민 체감 성과 앞당긴다\" 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794037"
+  },
+  {
+   "id": "kr:156794004",
+   "d": "2026-12-16",
+   "src": "국토교통부",
+   "title": "공공 건설현장 안전관리 수준 개선…357개 참여자 평가 결과 공개",
+   "lead": "공공 건설현장 안전관리 수준 개선…357개 참여자 평가 결과 공개 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794004"
+  },
+  {
+   "id": "kr:156794005",
+   "d": "2026-12-16",
+   "src": "국토교통부",
+   "title": "안전하고 촘촘한 도로망 연결로 지역성장을 뒷받침한다",
+   "lead": "안전하고 촘촘한 도로망 연결로 지역성장을 뒷받침한다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794005"
+  },
+  {
+   "id": "kr:156793963",
+   "d": "2026-12-16",
+   "src": "국토교통부",
+   "title": "[참고] 한-이집트 항공 운수권 확대, 직항 재개 기반 마련",
+   "lead": "[참고] 한-이집트 항공 운수권 확대, 직항 재개 기반 마련 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793963"
+  },
+  {
+   "id": "kr:156794044",
+   "d": "2026-12-16",
+   "src": "기후에너지환경부",
+   "title": "석탄발전 폐지 및 지원 로드맵 발표… 탄소중립과 정의로운 전환의 첫 이정표",
+   "lead": "▷ 2040년까지 석탄발전 단계적 폐지, 안정적 전력수급 고려한 이행방안 마련 ▷ 폐지지역 대체산업 육성과 노동자 고용안정 등 정의로운 전환 지원 ▷ 지역과 노동자가 참여하는 임시위원회 출범, 지속적인 소통으로 지원대책 구체화 기후에너지환경부(장관 김성환)는 12월 16일 오후 한국중부발전 서울발전...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794044"
+  },
+  {
+   "id": "kr:156794017",
+   "d": "2026-12-16",
+   "src": "기후에너지환경부",
+   "title": "댐 안전성 강화한다… 지진 등 복합재난 대비해 예산 81% 증액 투자",
+   "lead": "▷ 2027년 '댐 안전성 강화 사업' 737억 원 편성, 전년 대비 81% 늘어나 ▷ 극한호우·지진 등 복합 재난에도 흔들림 없는 댐 안전관리 체계 구축 기후에너지환경부(장관 김성환)는 내년(2027년)도 '댐 안전성 강화 사업' 예산을 전년(407억)에 비해 81% 증액한 737억 원...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794017"
+  },
+  {
+   "id": "kr:156794015",
+   "d": "2026-12-16",
+   "src": "기후에너지환경부",
+   "title": "시범적용 도시침수예보, 2030년까지 6개 광역 지방정부 자치구로 확대",
+   "lead": "▷ 기후부 '도시침수예보 확대를 위한 유관기관 협의체 회의' 개최 ▷ 2031년부터는 6개 광역 지방정부 이외의 전국 주요 도시하천으로 단계적 확대 올해(2026년) 홍수기(6월 21일~9월 20일) 동안 서울 강남역·신대방역 일대 6개 자치구(강남·서초·관악&m...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794015"
+  },
+  {
+   "id": "kr:156794016",
+   "d": "2026-12-16",
+   "src": "기후에너지환경부",
+   "title": "우수 생태관광 프로그램 인증제 도입, 전북 고창 등 5개 최초 인증 획득",
+   "lead": "▷ 전북 고창, 제주, 전남광주, 울산 등 탐방 프로그램 4개와 반디가 키운 청정 생태밥상 생태관광 상품 1개에 인증 부여 기후에너지환경부(장관 김성환)는 생태관광의 인지도를 높이고 우수사례를 확산하기 위해 '우수 생태관광 프로그램 인증제'를 새로 도입하고 올해 처음으로 5개 프로그램을 선정해 인증을 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794016"
+  },
+  {
+   "id": "kr:156794006",
+   "d": "2026-12-16",
+   "src": "기후에너지환경부",
+   "title": "경쟁에서 협력으로, 국내 인버터 7개사·한전, '케이-인버터' 합작법인 첫발",
+   "lead": "▷ 기후부, '제2차 태양광 인버터산업 발전 협의체' 개최 ▷ 국내 제조사 7개사·한전기술지주, 합작법인(JV) 설립 주주 간 계약 체결 국내 인버터 제조사 7개사와 한전기술지주가 국산 인버터 산업 재건을 위해 공동구매, 공동 연구개발(R&D)을 수행할 '케이(K)-인버터 합작법인...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794006"
+  },
   {
    "id": "kr:156793737",
    "d": "2026-12-15",
@@ -1406,6 +1694,22 @@
    "title": "The Trump Route for International Peace and Prosperity Accords Declaration",
    "lead": "We, the undersigned, recognize the importance of building lasting peace, cooperation, and prosperity across the South Caucasus and Central Asia, and between Asia and Europe. We honor the courage of Ar",
    "url": "https://www.whitehouse.gov/presidential-actions/2026/12/the-trump-route-for-international-peace-and-prosperity-accords-declaration/"
+  },
+  {
+   "id": "fr:2026-25558",
+   "d": "2026-12-16",
+   "src": "연방관보 USTR (Notice)",
+   "title": "Notice of Determination in the Section 301 Investigation of Acts, Policies, and Practices of Mexico Relating to Structural Excess Capacity and Production in Manufacturing Sectors",
+   "lead": "The United States Trade Representative (Trade Representative) has determined that Mexico's acts, policies, and practices relating to structural excess capacity and production in manufacturing sectors ",
+   "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25558/notice-of-determination-in-the-section-301-investigation-of-acts-policies-and-practices-of-mexico"
+  },
+  {
+   "id": "fr:2026-25552",
+   "d": "2026-12-16",
+   "src": "연방관보 상무부 BIS (Notice)",
+   "title": "Notice of Request for Public Comments on Section 232 National Security Investigation of Imports of Batteries and Their Derivatives",
+   "lead": "On November 3, 2026, the Secretary of Commerce initiated an investigation to determine the effects on the national security of imports of batteries and their derivatives. For purposes of this investig",
+   "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25552/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of"
   },
   {
    "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/",
