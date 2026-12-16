@@ -1,8 +1,24 @@
 {
- "at": "2026-12-16T18:53:37+09:00",
- "since": "2026-12-09",
+ "at": "2026-12-17T08:02:53+09:00",
+ "since": "2026-12-10",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
+  {
+   "id": "kr:156794156",
+   "d": "2026-12-17",
+   "src": "국토교통부",
+   "title": "누구나, 어디서나, 편안하게 이동하는 대한민국, 국민과 함께 만들어 갑니다",
+   "lead": "누구나, 어디서나, 편안하게 이동하는 대한민국, 국민과 함께 만들어 갑니다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794156"
+  },
+  {
+   "id": "kr:156794157",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "파도가 밀려오면 모래 속으로 '쏙'… 제주 바닷가서 두더지게 국내 첫 발견",
+   "lead": "▷ 열대·아열대 연안에 분포하는 갑각류… 국내 생물다양성 정보 새롭게 확보 기후에너지환경부 소속 국립생물자원관(관장 유호)은 제주도 서귀포시 바닷가에서 국내에 기록된 적이 없는 두더지게(가칭)를 처음 발견했다고 밝혔다. 국립생물자원관 연구진은 올해 7월 '아열대성 동물의 한반도 유입 현황...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794157"
+  },
   {
    "id": "kr:156794114",
    "d": "2026-12-16",
@@ -1322,334 +1338,6 @@
    "title": "과기정통부, LG 계열사* 대상 침해사고 조사 착수 * LG CNS, LG에너지솔루션, LG전자",
    "lead": "과기정통부, LG 계열사* 대상 침해사고 조사 착수 * LG CNS, LG에너지솔루션, LG전자 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793276"
-  },
-  {
-   "id": "kr:156793004",
-   "d": "2026-12-09",
-   "src": "금융위원회",
-   "title": "상장폐지 등 회피 목적의 부정거래행위에 대한 조치 - 제22차 증권선물위원회(12.9.) 의결",
-   "lead": "[ 조치개요 ] 증권선물위원회 (위원장: 신진창) 는 제22차 정례회의 ( ' 26.12.9일) 에서 신규 현금 유입이 없는 허위성 유상증자 등으로 상장폐지 및 관리종목 지정 등을 회피한 코스닥 상장법인의 前 대표이사 등을 「자본시장법」상 부정거래행위 금지 위반 혐의 등 으로 중대...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793004"
-  },
-  {
-   "id": "kr:156792863",
-   "d": "2026-12-09",
-   "src": "금융위원회",
-   "title": "대전환위 보도참고 > > 자본시장 대전환위원회 국제자문단 위원 위촉, 글로벌 투자자 시각으로 자본시장 개혁 박차",
-   "lead": "",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792863"
-  },
-  {
-   "id": "kr:156793003",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "KSP 업계 라운드 테이블 개최",
-   "lead": "재정경제부는 12월 9일(수) 16시 「제1회 AI·디지털 분야 KSP 업계 라운드 테이블」을 개최하였다. * 자세한 내용은 첨부자료를 참고하여 주시기 바랍니다. 문의. 재정경제부 개발금융국 개발정책협력과 최인철 (044-215-8761)",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793003"
-  },
-  {
-   "id": "kr:156792847",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "제278차 대외경제장관회의 개최",
-   "lead": "이형일 부총리 겸 재정경제부 장관은 12.9일(수) 08:00 정부서울청사에서 제278차 대외경제장관회의를 주재하였다. 문의. 재정경제부 대외경제국 대외경제총괄과 우지완 (044-215-7613)",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792847"
-  },
-  {
-   "id": "kr:156792945",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "우리 청년 5명, 글로벌 기후 금융 무대에 진출",
-   "lead": "재정경제부는 우리 청년들의 국제기구 진출을 지원하고 국제기후 분야 전문 인력을 양성하기 위해 녹색기후기금(Green Climate Fund) 초급전문가(Junior Professional Officer) 프로그램을 도입하고 총 5명의 초급전문가 선발을 완료했습니다. * 자세한 내용은 첨부파일을 참고...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792945"
-  },
-  {
-   "id": "kr:156792924",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "경제협력개발기구(OECD) 고위급 투자위원회의 참석 및 주요인사 면담",
-   "lead": "허장 재정경제부 제 2 차관은 12.7( 화 )~8( 수 ) , 프랑스 파리 를 방문하여 ' 2026 년 경제협력개발기구 (OECD) 고위급 투자위원회의 ' 에 참석 하고 , 프랑스 개발청 (AFD) 최고경영자 (CEO) 및 페루 재무장관과 양자면담 을 진행...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792924"
-  },
-  {
-   "id": "kr:156792861",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "비상경제장관회의 개최",
-   "lead": "이형일 부총리 겸 재정경제부장관은 12.9(수) 09:00 정부서울청사에서 비상경제장관회의를 주재하였습니다. ※ 자세한 내용은 첨부자료를 참고하여 주시기 바랍니다. 문의. 재정경제부 정책조정관 정책조정총괄과 임강빈 (044-215-4513)",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792861"
-  },
-  {
-   "id": "kr:156792860",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "\"새로운 시장은 열고, 투자의 길은 넓힙니다\", 「현장중심 기업투자·혁신 지원방안(3차)」 발표",
-   "lead": "정부는 12.9일(수) 09:00 이형일 부총리 겸 재정경제부 장관 주재 로 개최된 비상경제장관회의 에서 관계부처 합동으로 ｢ 현장중심 기업투자 · 혁신 지원방안 (3 차 ) ｣ 을 발표하였습니다 . * 자세한 내용은 첨부자료를 참고하여 주...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792860"
-  },
-  {
-   "id": "kr:156793012",
-   "d": "2026-12-09",
-   "src": "재정경제부",
-   "title": "무늬만 Made In Korea, 한국을 경유한 우회 수출 대응 방안 마련",
-   "lead": "정부는 우리나라 경유 우회 수출에 대한 대응 방안을 마련 하였습니다. 자세한 내용은 첨부를 참조하여 주시기 바랍니다. 문의. 재정경제부 관세정책관 관세제도과 남우현 (044-215-4412)",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793012"
-  },
-  {
-   "id": "kr:156792995",
-   "d": "2026-12-09",
-   "src": "기획예산처",
-   "title": "범정부 성과공유형 재정전환 추진 TF 개최",
-   "lead": "기획예산처는 12.9(수), 「범정부 성과공유형 재정전환 추진 TF」를 개최하였습니다. 자세한 내용은 첨부를 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792995"
-  },
-  {
-   "id": "kr:156792895",
-   "d": "2026-12-09",
-   "src": "산업통상부",
-   "title": "수입을 통해 교역국과 함께 성장",
-   "lead": "수입을 통해 교역국과 함께 성장 - ' 제 17 회 수입의 날 ' 기념식 개최 , 산업포장 등 총 19 점 포상 수여 - - 올해 우리나라 수입은 7,900 억불로 사상최대 예상 - 12. 9.( 수 ) 저녁 서울 신라호텔에서 제 17 회 수입의 날 기념식이 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792895"
-  },
-  {
-   "id": "kr:156792894",
-   "d": "2026-12-09",
-   "src": "산업통상부",
-   "title": "핵심광물부터 통상 인재까지, 한-아세안 경제협력 지평을 넓힌다",
-   "lead": "핵심광물부터 통상 인재까지 , 한 - 아세안 경제협력 지평을 넓힌다 - 통상교섭본부장 , 아세안 사무총장 면담 … 한 - 아세안 FTA 개선협상 성과 창출 역할 당부 - - 핵심광물 공급망 협력 (PRISM) · 통상아카데미 등 협력사업 성과 확산 - ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792894"
-  },
-  {
-   "id": "kr:156792893",
-   "d": "2026-12-09",
-   "src": "산업통상부",
-   "title": "통상교섭본부장, 「G7 핵심광물 장관회의(화상)」 참석",
-   "lead": "통상교섭본부장 , 「 G7 핵심광물 장관회의 ( 화상 ) 」 참석 핵심광물 공급망 다변화 · 안정화를 위한 G7 협력 논의 참여 산업통상부 ( 장관 김정관 , 이하 산업부 ) 박정성 통상교섭본부장은 12 월 9 일 ( 수 ) G7 의...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792893"
-  },
-  {
-   "id": "kr:156792858",
-   "d": "2026-12-09",
-   "src": "산업통상부",
-   "title": "EU 집행委와 직접 소통으로 기술규제 해법 모색",
-   "lead": "EU 집행 委 와 직접 소통으로 기술규제 해법 모색 - EU 집행 委 배터리 규제 책임자 초청 , 수출 현장의 목소리 전달 - 산업통상부 ( 장관 김정관 , 이하 산업부 ) 는 EU 배터리 여권 의무화를 앞두고 우...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792858"
-  },
-  {
-   "id": "kr:156792857",
-   "d": "2026-12-09",
-   "src": "산업통상부",
-   "title": "제30차 한-중남미 비즈니스 포럼 개최",
-   "lead": "제 30 차 한 - 중남미 비즈니스 포럼 개최 - 정상 순방 협력 성과 구체화 및 K- 소비재 등 우리 기업 진출 지원 - 산업통상부 ( 장관 김정관 , 이하 산업부 ) 와 한 - 중남미 협회 ( 회장 한병길 ) 은 12 월 9 일 ( 수 ) 서...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792857"
-  },
-  {
-   "id": "kr:156792856",
-   "d": "2026-12-09",
-   "src": "산업통상부",
-   "title": "'수출 1조달러 저력', 혁신기술로 이어간다.",
-   "lead": "' 수출 1 조달러 저력 ', 혁신기술로 이어간다 . 2026 코리아테크페스티벌 , 12 월 9 일 ~11 일 코엑스 개최 - 3 대 메가프로젝트 , M.AX 기술 한 자리에 - - 기술혁신 주역 포상 , 전주기 기술사업화 지원의 장 - 산업통상부 (...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792856"
-  },
-  {
-   "id": "kr:156793011",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "부처 역량 하나로 모아 '창업의 벽' 허문다 국무총리 주재 「국가창업시대 전략위원회」 가동",
-   "lead": "부처 역량 하나로 모아 '창업의 벽' 허문다 국무총리 주재 「국가창업시대 전략위원회」 가동 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793011"
-  },
-  {
-   "id": "kr:156793010",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "(보도참고) 딥테크 창업을 통해 7대 SEED를 대한민국의 미래 성장동력으로 키운다",
-   "lead": "(보도참고) 딥테크 창업을 통해 7대 SEED를 대한민국의 미래 성장동력으로 키운다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793010"
-  },
-  {
-   "id": "kr:156793006",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "'정보보호산업이 만드는 모두가 안전한 인공지능 대전환 시대' '2026 정보보호 산업인의 밤' 기념행사 개최",
-   "lead": "- \" 정보보호산업이 만드는 모두가 안전한 인공지능 대전환 시대 \" 주제로 산학연 관계자 200 명 참여 - - 정보보호 산업발전 유공자에 표창 · 상장 수여 등 민관학 협력 의지 다져 -",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793006"
-  },
-  {
-   "id": "kr:156792899",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "연구조합, 기술교류와 협력을 통해 산업기술 미래를 열다",
-   "lead": "연구조합, 기술교류와 협력을 통해 산업기술 미래를 열다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792899"
-  },
-  {
-   "id": "kr:156792898",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "과학기술인이 존중받는 나라, 출입국 심사부터 국가가 예우한다",
-   "lead": "과학기술인이 존중받는 나라, 출입국 심사부터 국가가 예우한다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792898"
-  },
-  {
-   "id": "kr:156792880",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "첨단기술의 공통 병목과 미지 영역 개척, 융합연구로 돌파구 찾는다",
-   "lead": "- ｢ 2026 미래융합포럼 ｣ 12 월 9 일 개최 - - 세계적 원천기술을 보유한 국내 대표 융합 연구자 노준석 교수 기조 강연 - - 차세대 융합 원천기술 정책 등 미래 융합 연구개발 추진 방향 공유 -",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792880"
-  },
-  {
-   "id": "kr:156792879",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "배경훈 부총리, 「6G Vision Fest 2026」에서 한국 통신산업 재도약 미래상 제시 - 인공지능 기지국에서 저궤도 위성까지... 민관 생태계 협력 통해 6세대 이동통신 승부 건다 -",
-   "lead": "- 「 6G Leaders Summit 」 개회 기념사 를 통해 대한민국의 코드 분할 다중접속 · 엘티이 · 5 세대 이동통신 세계 최초 상용화의 경험과 저력 을 바탕으로 인공지능 시대 민관 협력을 통한 6 세대 이동통신 세계 시장 선도 의지 표명 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792879"
-  },
-  {
-   "id": "kr:156792869",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "과기정통부, '양자내성암호 전환' 민간 확산 발판 마련",
-   "lead": "- 2026 년도 양자내성암호 전환 성과공유회 개최 (12.9) - 통신 · 금융 · 국방 등 5 대 핵심 산업 시범전환 , 전환 생태계 기반 조성 등 - - 민간 양자내성암호 전환 안내서 초안 배포 -",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792869"
-  },
-  {
-   "id": "kr:156792839",
-   "d": "2026-12-09",
-   "src": "과학기술정보통신부",
-   "title": "[관계부처 합동] 한국이 제시하는 글로벌 과학기술의 미래, ｢2026 K-S&T 글로벌 포럼｣ 개최",
-   "lead": "- '24 년 첫발 이후 3 회차 개최 , 과학기술 국제협력의 대표 소통의 장으로 자리매김 - - 과학기술 국제협력 · 외교 전략 , 다자 연구 협력 , 인공지능 기반 과학기술 발전 등 논의 -",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792839"
-  },
-  {
-   "id": "kr:156793013",
-   "d": "2026-12-09",
-   "src": "국무조정실",
-   "title": "[보도자료] 한성숙 국무총리 주재 제1차 국가창업시대 전략위원회",
-   "lead": "부처 역량 하나로 모아 '창업의 벽' 허문다 국무총리 주재 「국가창업시대 전략위원회」 가동 - 한 총리, \"일자리 패러다임 대전환기, 창업정책 범부처 역량 결집해야\" - '모두의 창업' 2만명으로 확대, '30년까지 창업초기펀드 3조원 규모 조성 - '35년까지 딥테크 유니콘기업 50개 육성, '...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793013"
-  },
-  {
-   "id": "kr:156793009",
-   "d": "2026-12-09",
-   "src": "국무조정실",
-   "title": "[보도자료] 지속가능발전 국가보고서(VNR) 종합회의 개최",
-   "lead": "지속가능발전 국가보고서(VNR) 국민과 함께 만든다 - VNR 초안에 권역·청년·이해관계자별 숙의공론장(63회) 거친 국민 166명의 목소리 집대성…종합회의서 그간 논의 결과 공유하고 최종보고서 작성방향 논의 - 숙의공론장 참여자 16명 현장 목소리 직접 발표&h...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793009"
-  },
-  {
-   "id": "kr:156793008",
-   "d": "2026-12-09",
-   "src": "국무조정실",
-   "title": "[보도자료] 한성숙 국무총리 주재 AI 행정혁신 우수공직자 격려 오찬 간담회",
-   "lead": "공직자의 AI 활용은 적극 지원하고,관리자의 AI 리더십 교육은 대폭 강화 추진 -한 총리, '공공AI 대전환 챌린지' 수상자 등 격려를 위한 오찬 간담회 개최 -｢AX 혁신스토어｣ 오픈, ｢AI 정부실험실｣ 확대, 과감한 인센티브 제공 등 통해 AI...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793008"
-  },
-  {
-   "id": "kr:156792954",
-   "d": "2026-12-09",
-   "src": "국무조정실",
-   "title": "[보도자료] 한성숙 국무총리 주재 국가기후위기대응위원회 제5차 전체회의",
-   "lead": "기후시민회의 첫 정책권고안 정부에 전달… 부처별 '정책 반영 여부' 검토 착수 - 한성숙 국무총리 주재 국가기후위기대응위원회…기후시민회의 참여단 참석해 회의 전 과정 참관 - 범정부 첫 순환경제 법정계획, 제1차 순환경제기본계획(2027~2036) 의결 - 내년 초 석탄화력...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792954"
-  },
-  {
-   "id": "kr:156792925",
-   "d": "2026-12-09",
-   "src": "국무조정실",
-   "title": "[보도자료] 제2차 규제합리화 정례브리핑",
-   "lead": "규제합리화, 현장에서 답을 찾다 - 국무조정실, 제2차 규제합리화 정례브리핑 개최 - - 11월 규제합리화 주요 기존 규제 개선 과제는 총 91건 * 이차전지 규제합리화, 대국민공모전을 통한 국민불편 해소, 외국인투자기업 간담회 등 - 11월, 총 77건의 신설·강화 규제심사를 통해 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792925"
-  },
-  {
-   "id": "kr:156792867",
-   "d": "2026-12-09",
-   "src": "국무조정실",
-   "title": "[보도자료] 2026 ODA 국민인식도 조사 결과",
-   "lead": "국민 10명 중 8명, 공적개발원조(ODA) 지지 ODA 인지도 2년 새 50%에서 61.2%로 상승 - 성인 54.4%는 ODA규모의 현 수준 유지 선호… 확대 31.4%, 축소 14.2% - 청소년 ODA 인지도 38.6%, 지지도 61.4%… 미래세대 이해와 참여 확대...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792867"
-  },
-  {
-   "id": "kr:156792978",
-   "d": "2026-12-09",
-   "src": "국토교통부",
-   "title": "[참고] 철도파업 대비 국민 이동에 불편 없도록 비상수송대책 점검",
-   "lead": "[참고] 철도파업 대비 국민 이동에 불편 없도록 비상수송대책 점검 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792978"
-  },
-  {
-   "id": "kr:156792891",
-   "d": "2026-12-09",
-   "src": "국토교통부",
-   "title": "전세사기피해자등 472건 추가 결정",
-   "lead": "전세사기피해자등 472건 추가 결정 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792891"
-  },
-  {
-   "id": "kr:156792889",
-   "d": "2026-12-09",
-   "src": "국토교통부",
-   "title": "\"지역과 산업을 잇는 철도산업의 미래\"「제5차 철도산업발전기본계획」('26~'30) 수립",
-   "lead": "\"지역과 산업을 잇는 철도산업의 미래\"「제5차 철도산업발전기본계획」('26~'30) 수립 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792889"
-  },
-  {
-   "id": "kr:156792890",
-   "d": "2026-12-09",
-   "src": "국토교통부",
-   "title": "K-드론의 성과와 미래를 한자리에… 민·관 협력으로 드론산업 경쟁력 높인다",
-   "lead": "K-드론의 성과와 미래를 한자리에… 민·관 협력으로 드론산업 경쟁력 높인다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792890"
-  },
-  {
-   "id": "kr:156792837",
-   "d": "2026-12-09",
-   "src": "국토교통부",
-   "title": "\"디지털 건설기준으로, 설계·시공을 보다 효율적이고 안전하게\"",
-   "lead": "\"디지털 건설기준으로, 설계·시공을 보다 효율적이고 안전하게\" 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792837"
-  },
-  {
-   "id": "kr:156792994",
-   "d": "2026-12-09",
-   "src": "기후에너지환경부",
-   "title": "무채굴·순환으로 새로운 녹색문명 설계, 대한민국 '순환경제' 10년 대계(大計) 가동",
-   "lead": "▷ 범정부 첫 순환경제 법정계획 '제1차 순환경제 기본계획(2027~2036)' 수립 ▷ 2036년까지 폐기물 순환이용률 82.1% 달성, 매립률 절반 감축(5.1%→2.6%) ▷ 플라스틱~핵심광물부터 일상~산업경쟁력까지 사회·경제의 대전환 전략 총망라 기후에너지환경부(장관 김성환)는 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792994"
-  },
-  {
-   "id": "kr:156792993",
-   "d": "2026-12-09",
-   "src": "기후에너지환경부",
-   "title": "제2차 격년투명성보고서(BTR) 국가기후위기대응위원회 심의·의결",
-   "lead": "▷ 온실가스 통계, 감축정책, 적응, 개발도상국 지원 등 기후정책 전반의 이행상황 국제사회에 제출 기후에너지환경부(장관 김성환)는 파리협정에 따라 2년마다 유엔(UN)에 제출하는 제2차 격년투명성보고서(BTR, 이하 보고서)*를 관계부처 합동으로 마련하여, 12월 9일 오전 정부서울청사에서 열리는 국가...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792993"
-  },
-  {
-   "id": "kr:156792906",
-   "d": "2026-12-09",
-   "src": "기후에너지환경부",
-   "title": "국립공원공단, 에너지 자립마을 조성 추진",
-   "lead": "▷ 2026년 사업 첫해 37곳의 마을 173가구에 태양광 발전설비 지원 ▷ 2030년까지 국립공원 전체 마을지구에 태양광 보급 확대 목표 기후에너지환경부 산하 국립공원공단(이사장 주대영)은 기후위기 대응과 주민 에너지 복지 향상을 위해 국립공원 에너지 자립마을 37곳을 조성했으며, 2030년까지 국...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792906"
-  },
-  {
-   "id": "kr:156792859",
-   "d": "2026-12-09",
-   "src": "기후에너지환경부",
-   "title": "2026년도 2차 태양광 경쟁입찰 공고",
-   "lead": "▷ 현행 재생에너지 공급의무화(RPS) 제도 아래 마지막 경쟁입찰, 물량 상한 없이 장기계약 기회 확대 ▷ 신규 설비 상한가격 146.915원/kWh, 준공 연도별 상한가격 차등 적용 기후에너지환경부(장관 김성환)는 2026년도 제2차 태양광 고정가격계약 경쟁입찰을 12월 9일 오전 9시에 한국에너지...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792859"
-  },
-  {
-   "id": "kr:156792838",
-   "d": "2026-12-09",
-   "src": "기후에너지환경부",
-   "title": "담수식물 '대가래'에서 피부 미백 효능 확인",
-   "lead": "▷ 세포실험에서 멜라닌 생성량 약 24% 감소…피부 미백 소재로서의 가능성 보여 기후에너지환경부 산하 국립낙동강생물자원관(관장 용석원)은 담수식물 '대가래(Potamogeton wrightii)' 추출물에서 피부세포의 멜라닌* 생성을 억제하는 효능을 최근 발견했다고 밝혔다. * 멜라닌: 피부색 결정에...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792838"
   }
  ],
  "bok": [
@@ -1679,6 +1367,30 @@
   }
  ],
  "us": [
+  {
+   "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/",
+   "d": "2026-12-17",
+   "src": "백악관 팩트시트",
+   "title": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
+   "lead": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and ",
+   "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/"
+  },
+  {
+   "id": "us:https://ustr.gov/about/policy-offices/press-office/fact-sheets/2026/december/fact-sheet-united-states-and-colombia-reach-framework-agreement-reciprocal-trade",
+   "d": "2026-12-17",
+   "src": "USTR",
+   "title": "Fact Sheet: The United States and Colombia Reach a Framework for an Agreement on Reciprocal Trade",
+   "lead": "Fact Sheet: The United States and Colombia Reach a Framework for an Agreement on Reciprocal Trade pbrouillette Wed, 12/16/2026 - 16:32 DELIVERING RECIPROCAL TRADE: President Donald J. Trump announced ",
+   "url": "https://ustr.gov/about/policy-offices/press-office/fact-sheets/2026/december/fact-sheet-united-states-and-colombia-reach-framework-agreement-reciprocal-trade"
+  },
+  {
+   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/united-states-calls-more-member-driven-world-trade-organization-achieve-meaningful-reform-and-secure",
+   "d": "2026-12-17",
+   "src": "USTR",
+   "title": "The United States Calls for a More Member-Driven World Trade Organization to Achieve Meaningful Reform and Secure Lasting Benefits for American Workers",
+   "lead": "The United States Calls for a More Member-Driven World Trade Organization to Achieve Meaningful Reform and Secure Lasting Benefits for American Workers myarbrough Wed, 12/16/2026 - 10:51 GENEVA — Toda",
+   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/united-states-calls-more-member-driven-world-trade-organization-achieve-meaningful-reform-and-secure"
+  },
   {
    "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/doral-declaration/",
    "d": "2026-12-16",
@@ -1710,6 +1422,14 @@
    "title": "Notice of Request for Public Comments on Section 232 National Security Investigation of Imports of Batteries and Their Derivatives",
    "lead": "On November 3, 2026, the Secretary of Commerce initiated an investigation to determine the effects on the national security of imports of batteries and their derivatives. For purposes of this investig",
    "url": "https://www.federalregister.gov/documents/2026/12/16/2026-25552/notice-of-request-for-public-comments-on-section-232-national-security-investigation-of-imports-of"
+  },
+  {
+   "id": "us:https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm",
+   "d": "2026-12-16",
+   "src": "연준 연설",
+   "title": "Bowman, Cross Currents in the U.S. Economy and Outlook for Monetary Policy",
+   "lead": "Speech At \"Balancing Innovation with Ideals and Integrity: Evolution and Revolution with Lessons from Legacies\" Yale CEO Summit hosted by the Chief Executive Leadership Institute, Yale School of Manag",
+   "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm"
   },
   {
    "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/",
