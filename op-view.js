@@ -1,5 +1,5 @@
 // ★ 투자의견 탭 그리기 (시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html). 계산은 op-core.js, 스타일은 index.html의 '.op8' 묶음.
-// 오늘 의견(네 문장 안팎, 마지막 문장이 할 일 | 바뀌는 조건, 자료 점검) → 6개 탭 종합(세 칸 + 카드 6장) → 특이점 | 일정 → 주목 → 주간 인사이트 → 월간 인사이트.
+// 맨 위 한 칸(판정, 한 줄 결론, 누르는 것, 받치는 것, 할 일, 조건. 12/18 시안) → 6개 탭 종합(카드 6장) → 특이점 | 일정(두 줄씩, 누르면 원문) → 주목 → 주간 인사이트 → 월간 인사이트.
 // 그림은 HTML로 그려 글자가 줄지 않게 한다(코스피 선만 SVG, 칸 폭과 비슷한 viewBox). 의견 글(DB)은 모두 esc를 거친다.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -21,15 +21,20 @@
     const r = D.row, b = r.body || {};
     const old = D.current ? '' : `<div class="op8-old">오늘 의견은 08:30에 씁니다. 아래는 ${esc(dayL(r.for_date))} 의견입니다</div>`;
     const back = b.back?.days ? `<span class="op8-tag">복귀 의견, ${esc(String(b.back.days))}일 만</span>` : '';
-    const same = M.prevDay?.stance && r.stance ? (M.prevDay.stance === r.stance ? '어제와 같음' : `어제 ${M.prevDay.stance}에서 바뀜`) : '';
-    const say = M.say.map(p => `<p class="op8-say">${esc(p)}</p>`).join('');
-    // 한 열: 의견 → 판단이 바뀌는 조건. 자료 점검(check)은 저장만 하고 화면엔 안 보인다(12/6 사용자: 정기 피드백 때 품질 검사로 확인)
-    const C = M.conds;
-    const conds = C ? `<div class="op8-box"><h3>판단이 바뀌는 조건${C.src === 'weekly' ? ' <small>주간의견 기준</small>' : ''}</h3><ul class="op8-cond">` +
-      C.items.map(x => `<li>${pill(x.label, x.tone === 'up' ? 'up' : 'dn')}<span>${esc(x.t)}</span></li>`).join('') + `</ul></div>` : '';
-    return `<section class="op8-hero op8-one"><div>` +
-      `<div class="op8-htop">${pill(r.stance || '의견', r.tone)}${back}<span class="op8-when">오늘 의견, ${esc(dayL(r.for_date))} ${esc(M.slot || '')}${same ? `, ${esc(same)}` : ''}</span></div>` +
-      old + say + conds + `</div></section>`;
+    const when = `${dayL(r.for_date)} ${M.slot || ''}`.trim() + (M.prevDay?.stance && r.stance && M.prevDay.stance !== r.stance ? `, 어제 ${M.prevDay.stance}에서 바뀜` : M.days > 1 ? `, ${r.stance} ${M.days}일째` : '');
+    const X = M.top, Gt = M.gates, C = M.conds;
+    const scale = M.scale?.some(x => x.on) ? `<div class="op8-scale">${M.scale.map(x => `<span class="${x.on ? 'on ' + T(r.tone) : ''}">${esc(x.t)}</span>`).join('')}</div>` : '';
+    const side = (t, cls, xs) => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${xs.length ? `<ul>${xs.map(i => `<li><div><b>${esc(i.t)}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div>${i.no ? `<i title="${i.no}번 탭">${i.no}</i>` : ''}</li>`).join('')}</ul>` : '<p class="t3">뚜렷한 것이 없습니다</p>'}</div>`;
+    const three = X ? `<div class="op8-three">${side('누르는 것', 'dn', X.press)}${side('받치는 것', 'up', X.hold)}<div class="op8-sd3 do"><h3>오늘 할 일</h3><ol>${X.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></div>` : '';
+    const gate = Gt ? `<div class="op8-gh"><b>${esc(Gt.label)} 조건</b><span>${Gt.items.length}개 중 <em>${Gt.done}개</em> 충족</span></div><div class="op8-gs">${Gt.items.map(i => `<div class="${i.ok ? 'ok' : ''}"><i></i><span>${esc(i.t)}</span>${i.now ? `<small>지금 ${esc(i.now)}</small>` : ''}</div>`).join('')}</div>` +
+      (Gt.changed ? `<div class="op8-gchg">어제와 조건이 달라졌습니다${Gt.chg ? `: ${esc(Gt.chg)}` : '. 이유가 적혀 있지 않습니다'}</div>` : '') : '';
+    // 조건 칸으로 이미 보인 줄은 빼고 나머지 조건만 글로
+    const rest = C ? C.items.filter(x => !(Gt && x.label === Gt.label)) : [];
+    const conds = gate || rest.length ? `<div class="op8-box">${gate || `<h3>판단이 바뀌는 조건${C.src === 'weekly' ? ' <small>주간의견 기준</small>' : ''}</h3>`}<ul class="op8-cond">${rest.map(x => `<li>${pill(x.label, x.tone === 'up' ? 'up' : 'dn')}<span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : '';
+    const say = M.say.map(p => `<p>${esc(p)}</p>`).join('');
+    return `<section class="op8-hero op8-one"><div>${old}` +
+      `<div class="op8-top">${r.stance ? `<span class="op8-st ${T(r.tone)}">${esc(r.stance)}</span>` : ''}<div><div class="op8-line">${esc(X ? X.line : r.headline || '')}</div><span class="op8-when">${esc(when)}${X?.next ? `. 다음 고비 ${esc(X.next)}` : ''}</span>${back}</div></div>` +
+      scale + three + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
   }
 
   // ── 6개 탭 종합: 3열 2줄 작은 칸. 칸마다 같은 모양의 줄(항목, 색 판정, 옅은 보조 숫자)로 딱 보면 파악되게(12/6 사용자: 물가와 금리 칸처럼) ──
@@ -91,20 +96,26 @@
   }
 
   // ── 특이점과 일정 ──
+  // 한 줄에 제목과 '그래서'만, 누르면 의견의 원문과 출처가 다 나온다(12/18 사용자: 글이 많고 두꺼워 눈에 안 들어온다, 한눈에)
+  const sents = t => String(t).split(/(?<=[.。])\s+/).filter(Boolean);
   function issuesHtml(I) {
     if (!I.length) return `<div class="op8-empty">오늘 의견에 특이점이 없습니다</div>`;
-    // 꼬리표와 근거 번호는 윗줄, 제목은 따로 한 줄, 본문은 문장마다 줄을 나눠 읽기 쉽게(12/6)
-    const sent = t => String(t).split(/(?<=[.。])\s+/).filter(Boolean).map(x => `<p>${esc(x)}</p>`).join('');
-    return I.map(x => `<div class="op8-issue is-${T(x.tone)}"><div class="op8-ih">${pill(x.tag, x.tone)}${x.nos ? `<span class="op8-nos">근거 ${esc(x.nos)}</span>` : ''}</div>` +
-      `<div class="op8-ihd">${esc(x.head)}</div>` + (x.body ? `<div class="op8-ib">${sent(x.body)}</div>` : '') + (x.src ? `<div class="op8-src">출처 ${esc(x.src)}</div>` : '') + `</div>`).join('');
+    return `<div class="op8-list">` + I.map(x => { const so = x.so || sents(x.body).at(-1) || '';
+      return `<details class="op8-row"><summary>${dot(x.tone)}<div>${x.tag ? `<em>${esc(x.tag)}</em>` : ''}<b>${esc(x.head)}</b>${so ? `<span class="so">${esc(so)}</span>` : ''}</div></summary>` +
+        `<div class="op8-full">${sents(x.body).map(t => `<p>${esc(t)}</p>`).join('')}<small>${[x.nos ? `근거 ${esc(x.nos)}` : '', x.src ? `출처 ${esc(x.src)}` : ''].filter(Boolean).join(', ')}</small></div></details>`; }).join('') + `</div>`;
   }
   // 예상, 좋음, 주의 세 줄(있는 것만). 6번 탭(cal-view.js)도 같은 모양
   const planHtml = x => (x.exp || x.good || x.bad ? `<div class="pl-box">` + [['exp', '예상'], ['good', '좋음'], ['bad', '주의']]
     .filter(([k]) => x[k]).map(([k, l]) => `<div class="pl-row"><i class="pl-${k}">${l}</i><span>${esc(x[k])}</span></div>`).join('') + `</div>` : '');
   function schedHtml(S) {
     if (!S.items.length) return `<div class="op8-empty">14일 안 일정이 없습니다</div>`;
-    return `<div class="op8-sched">` + S.items.map(x => `<div class="op8-sr${x.big ? ' hot' : ''}"><div class="op8-sd">${esc(md(x.d))}${x.when ? `<small>${esc(x.when)}</small>` : ''}</div>` +
-      `<div class="op8-sb"><b>${esc(x.t)}</b>${x.w ? `<span>${esc(x.w)}</span>` : ''}${planHtml(x)}</div></div>`).join('') + `</div>`;
+    // 좋음과 주의는 기준까지만(콜론 앞), 예상과 이유는 펼치면
+    const cut = t => String(t).split(/:\s/)[0];
+    const row = x => `<details class="op8-row${x.big ? ' hot' : ''}"><summary><div class="op8-sd">${esc(md(x.d))}${x.when ? `<small>${esc(x.when.replace(/\s*\(.*\)\s*$/, ''))}</small>` : ''}</div><div><b>${esc(x.t)}</b>` +
+      (x.good || x.bad ? [['good', '좋음'], ['bad', '주의']].filter(([k]) => x[k]).map(([k, l]) => `<span class="gb"><i class="pl-${k}">${l}</i>${esc(cut(x[k]))}</span>`).join('') : x.w ? `<span class="so">${esc(x.w)}</span>` : '') +
+      `</div></summary><div class="op8-full">${x.when ? `<p>${esc(x.when)}</p>` : ''}${x.w ? `<p>${esc(x.w)}</p>` : ''}${planHtml(x)}</div></details>`;
+    const more = S.items.slice(5);
+    return `<div class="op8-list">${S.items.slice(0, 5).map(row).join('')}${more.length ? `<details class="op8-rest"><summary>일정 ${more.length}개 더 보기</summary>${more.map(row).join('')}</details>` : ''}</div>`;
   }
   const SCHED_SRC = { day: '14일 안, 한국 시간. 왜 중요한지는 오늘 의견', cal: '14일 안. 왜 중요한지는 6번 탭 세 칸 기록', events: '14일 안. 6번 탭 일정 이름' };
 

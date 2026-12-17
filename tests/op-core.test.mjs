@@ -119,3 +119,19 @@ test('인사이트: 새 형식과 옛 주간의견, 코스피 구간', () => {
   assert.deepEqual(K.pts.map(p => p[1]), [3, 4, 5, 6]); assert.equal(K.band, 2);
   assert.equal(OC.kospiSpan(['a'], [1], 'z'), null);
 });
+
+test('맨 위 한 칸: top, 되돌리는 조건과 기준 밀림, 같은 판정 며칠째', () => {
+  assert.equal(OC.top({}), null);
+  const X = OC.top({ top: { line: '사지 않는다', press: [{ no: 3, t: '외국인이 판다', n: '−11조' }, { no: 9, t: '탭 밖' }, { n: '이름 없음' }], todo: ['쫓지 않는다'] } });
+  assert.deepEqual(X, { line: '사지 않는다', next: '', press: [{ no: '3', t: '외국인이 판다', n: '−11조' }, { no: '', t: '탭 밖', n: '' }], hold: [], todo: ['쫓지 않는다'] });
+  const row = (d, stance, ts, chg) => ({ kind: 'daily', for_date: d, stance, body: { conds: [{ tone: 'dn', label: '비중 축소', if: 'x' }, { tone: 'up', label: '비중 유지로 복귀', if: 'y', chg, items: ts.map((t, i) => ({ t, now: '지금', ok: i === 0 })) }] } });
+  const a = row('2026-12-14', '경계', ['외국인 순매수', '20일선 회복']), b = row('2026-12-15', '경계', ['외국인 순매수', '20일선 이틀 지킴']);
+  const g = OC.gates(b, a);
+  assert.deepEqual([g.label, g.items.length, g.done, g.changed, g.chg], ['비중 유지로 복귀', 2, 1, true, '']);
+  assert.equal(OC.gates(a, a).changed, false);
+  assert.equal(OC.gates(b, { ...a, stance: '관망' }).changed, false); // 판정이 바뀐 날은 조건이 달라도 된다
+  assert.equal(OC.gates({ body: { conds: [{ label: '옛', if: 'x' }] } }, a), null);
+  const days = [row('2026-12-11', '비중 유지', ['a']), row('2026-12-12', '경계', ['a']), a, b];
+  assert.equal(OC.stanceDays(days, b), 4); assert.equal(OC.stanceDays(days, days[0]), 1); assert.equal(OC.stanceDays([], null), 0);
+  assert.equal(OC.issues({ issues: [{ head: 'A', so: '그래서' }] })[0].so, '그래서');
+});

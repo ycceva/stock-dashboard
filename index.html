@@ -1030,8 +1030,6 @@
     .op8-htop .op8-pill { font-size: 15px; font-weight: 800; padding: 4px 14px; }
     .op8-when { font-size: 13px; color: var(--tx3); }
     .op8-old { margin: 0 0 12px; font-size: 13px; color: #fcd34d; background: rgba(251,191,36,.07); border: 1px solid rgba(251,191,36,.3); border-radius: 8px; padding: 6px 12px; }
-    .op8-say { font-size: 18px; font-weight: 600; line-height: 1.75; letter-spacing: -.3px; margin: 0; }
-    .op8-say + .op8-say { margin-top: 10px; }
     .op8-hero .op8-box { margin-top: 18px; }
     .op8-box { background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
     .op8-box h3 { font-size: 13px; color: var(--tx3); font-weight: 700; margin: 0 0 8px; } .op8-box h3 small { font-weight: 600; margin-left: 6px; }
@@ -1084,21 +1082,10 @@
     .op8-wrv { margin-top: 16px; border-top: 1px solid #1f2c47; padding-top: 12px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
     .op8-srow { display: flex; align-items: center; gap: 12px; } .op8-srow .op8-pill { flex: 0 0 70px; text-align: center; } .op8-snames { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-    .op8-two { display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: start; }
-    .op8-issue { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; } .op8-issue + .op8-issue { margin-top: 12px; }
-    .op8-issue { border-left: 3px solid #3a4a6a; } .op8-issue.is-up { border-left-color: #22c55e; } .op8-issue.is-mid { border-left-color: #fbb315; } .op8-issue.is-dn { border-left-color: #ef5350; } .op8-issue.is-info { border-left-color: #5b8def; }
-    .op8-ih { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
-    .op8-ihd { font-size: 16px; font-weight: 800; line-height: 1.5; margin-bottom: 8px; }
-    .op8-ib p { font-size: 14px; color: var(--tx2); margin: 0; line-height: 1.7; } .op8-ib p + p { margin-top: 4px; }
-    .op8-nos { margin-left: auto; font-size: 12.5px; color: #8fb6ff; white-space: nowrap; }
-    .op8-issue p, .op8-pick p { font-size: 14px; color: var(--tx2); margin: 0; line-height: 1.65; }
+    .op8-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+    .op8-pick p { font-size: 14px; color: var(--tx2); margin: 0; line-height: 1.65; }
     .op8-src { font-size: 12.5px; color: var(--tx3); margin-top: 8px; }
-    .op8-sched { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 6px 18px; }
-    .op8-sr { display: grid; grid-template-columns: 64px 1fr; gap: 2px 14px; padding: 13px 0; } .op8-sr + .op8-sr { border-top: 1px solid var(--line); }
     .op8-sd { font-size: 15px; font-weight: 800; color: var(--tx2); line-height: 1.3; } .op8-sd small { display: block; font-size: 12.5px; font-weight: 600; color: var(--tx3); }
-    .op8-sr.hot .op8-sd, .op8-sr.hot b { color: var(--op-gold); }
-    .op8-sb { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
-    .op8-sr b { font-size: 14.5px; } .op8-sb > span { font-size: 13.5px; color: var(--tx2); line-height: 1.55; }
     /* 일정의 예상, 좋음, 주의 (투자의견 다가오는 일정, 6번 탭 세 칸 같이 씀) */
     .pl-box { margin-top: 5px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
     .pl-row { display: flex; gap: 8px; align-items: baseline; line-height: 1.5; } .pl-row span { color: var(--tx2); min-width: 0; }
@@ -1119,8 +1106,33 @@
     .op8-rv .op8-pill { flex: 0 0 64px; text-align: center; }
     .op8-mo { border: 1px dashed var(--line2); border-radius: 14px; padding: 18px 20px; color: var(--tx2); font-size: 14px; line-height: 1.65; }
     .op8-mo b { display: block; color: var(--tx); font-size: 16px; margin-bottom: 6px; }
-    @media (max-width: 1100px) { .op8-grid, .op8-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-hero, .op8-two, .op8-wk { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) { .op8-grid, .op8-picks { grid-template-columns: 1fr; } .op8-hero { padding: 18px; } .op8-say { font-size: 16.5px; } }
+    /* 맨 위 한 칸: 판정, 누르는 것과 받치는 것, 할 일, 되돌리는 조건 (12/18) */
+    .op8-top { display: flex; align-items: center; gap: 18px; } .op8-top > div { min-width: 0; } .op8-top .op8-tag { margin-left: 8px; }
+    .op8-st { flex: 0 0 auto; font-size: 26px; font-weight: 800; padding: 10px 20px; border-radius: 12px; } .op8-st.up { background: #0f2e1d; color: #4ade80; } .op8-st.mid { background: #33270a; color: #fbbf24; } .op8-st.dn { background: #3a1416; color: #f87171; }
+    .op8-line { font-size: 20px; font-weight: 800; line-height: 1.4; letter-spacing: -.3px; word-break: keep-all; margin-bottom: 4px; }
+    .op8-scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 16px 0 0; } .op8-scale span { font-size: 12px; text-align: center; color: var(--tx3); border-top: 4px solid #26334f; padding-top: 5px; }
+    .op8-scale .on { font-weight: 800; } .op8-scale .on.up { border-color: #22c55e; color: #4ade80; } .op8-scale .on.mid { border-color: #fbb315; color: #fbbf24; } .op8-scale .on.dn { border-color: #ef5350; color: #f87171; }
+    .op8-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 16px; } .op8-hero .op8-three + .op8-box { margin-top: 12px; }
+    .op8-sd3 { background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; word-break: keep-all; } .op8-sd3 h3 { font-size: 13.5px; font-weight: 800; margin: 0 0 4px; }
+    .op8-sd3.dn h3 { color: #f87171; } .op8-sd3.up h3 { color: #4ade80; } .op8-sd3.do h3 { color: var(--op-gold); }
+    .op8-sd3 ul { list-style: none; margin: 0; padding: 0; } .op8-sd3 ul li { display: flex; align-items: center; gap: 8px; padding: 7px 0; } .op8-sd3 li + li { border-top: 1px solid var(--line); } .op8-sd3 ul li > div { flex: 1; min-width: 0; }
+    .op8-sd3 li b { display: block; font-size: 14.5px; line-height: 1.4; } .op8-sd3 li small { font-size: 12.5px; color: var(--tx3); } .op8-sd3 li i { font-style: normal; font-size: 12px; font-weight: 800; width: 20px; height: 20px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; display: grid; place-items: center; flex: 0 0 20px; }
+    .op8-sd3 ol { margin: 0; padding-left: 18px; } .op8-sd3 ol li { font-size: 14.5px; font-weight: 600; line-height: 1.45; padding: 8px 0; }
+    .op8-gh { display: flex; align-items: baseline; gap: 10px; font-size: 14px; } .op8-gh span { color: var(--tx3); font-size: 13px; } .op8-gh em { font-style: normal; font-weight: 800; color: var(--tx); }
+    .op8-gs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0; } .op8-gs div { display: grid; grid-template-columns: 16px 1fr; gap: 2px 8px; } .op8-gs i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #5a6885; margin-top: 2px; box-sizing: border-box; }
+    .op8-gs .ok i { background: #22c55e; border-color: #22c55e; } .op8-gs span { font-size: 13.5px; font-weight: 700; } .op8-gs small { grid-column: 2; font-size: 12.5px; color: #f5a3a1; } .op8-gs .ok small { color: #4ade80; }
+    .op8-gchg { font-size: 12.5px; color: #fcd34d; margin-bottom: 6px; } .op8-gs ~ .op8-cond { border-top: 1px solid var(--line); } .op8-cond:empty { display: none; }
+    .op8 summary { cursor: pointer; list-style: none; } .op8 summary::-webkit-details-marker { display: none; }
+    .op8-more { margin-top: 12px; } .op8-more summary, .op8-rest > summary { font-size: 13px; font-weight: 700; color: #8fb6ff; } .op8-more p { font-size: 14px; line-height: 1.7; color: var(--tx2); margin: 8px 0 0; }
+    /* 특이점과 일정: 두 줄씩, 누르면 원문 */
+    .op8-list { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; word-break: keep-all; } .op8-row + .op8-row, .op8-rest { border-top: 1px solid var(--line); } .op8-rest > summary { padding: 11px 0; }
+    .op8-row > summary { display: flex; gap: 12px; padding: 11px 0; } .op8-row > summary > div:last-child { flex: 1; min-width: 0; } .op8-row .op8-dot { margin-top: 6px; } .op8-dot.info { background: #5b8def; }
+    .op8-row b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.4; } .op8-row em { float: right; font-style: normal; font-size: 12px; color: var(--tx3); margin: 2px 0 0 8px; }
+    .op8-row .so, .op8-row .gb { font-size: 13px; color: var(--tx2); line-height: 1.5; margin-top: 2px; } .op8-row .so { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .op8-row .gb { display: block; } .op8-row .gb i { font-style: normal; font-size: 11.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; margin-right: 5px; }
+    .op8-row .op8-sd { flex: 0 0 48px; } .op8-row.hot .op8-sd, .op8-row.hot b { color: var(--op-gold); }
+    .op8-full { background: var(--op-tile); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; } .op8-full p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin: 0 0 4px; } .op8-full > small { font-size: 12px; color: var(--tx3); }
+    @media (max-width: 1100px) { .op8-grid, .op8-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-hero, .op8-wk { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .op8-grid, .op8-picks, .op8-two, .op8-three, .op8-gs { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
   </style>
 </head>
 <body>
@@ -1426,8 +1438,8 @@
   <script src="people-core.js?v=20261209"></script>
   <script src="cal-core.js?v=20261206j"></script>
   <script src="cal-view.js?v=20261206j"></script>
-  <script src="op-core.js?v=20261216b"></script>
-  <script src="op-view.js?v=20261216b"></script>
+  <script src="op-core.js?v=20261218"></script>
+  <script src="op-view.js?v=20261218"></script>
   <script src="watch-core.js?v=20261211"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3906,7 +3918,8 @@
       const W = K.weekly, kd = VIEW.kospi?.dates, kv = VIEW.kospi?.series?.KOSPI;
       const M = {
         day: K.day, prevDay: K.prevDay, slot: D ? `${hm(D.written_at).split(' ')[1]} 작성` : '', say: OpCore.sayParts(D),
-        conds: OpCore.conds(b, lastWeekly?.body?.view?.scenarios),
+        conds: OpCore.conds(b, lastWeekly?.body?.view?.scenarios), top: OpCore.top(b), gates: OpCore.gates(D, K.prevDay), days: OpCore.stanceDays(VIEW.ops, D),
+        scale: [...OpCore.STANCES].reverse().map(t => ({ t, on: OpCore.stanceIdx(D?.stance) === OpCore.stanceIdx(t) })),
         graded: K.graded, cards, overview: OpCore.overview(cards),
         figs: {
           1: OpCore.figPrice(VIEW.P?.chain),

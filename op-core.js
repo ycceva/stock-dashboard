@@ -55,6 +55,35 @@
     return f.length ? { src: 'weekly', items: f } : null;
   }
 
+  // ── 맨 위 한 칸(12/18 사용자: 바쁜 날 이것만 봐도 시장이 파악되게, 6개 탭을 통합) ──
+  // body.top: line 한 줄 결론, next 다음 고비, press 누르는 것, hold 받치는 것 [{no 탭, t, n 숫자}], todo 오늘 할 일. 없으면(옛 의견) null
+  function top(body) {
+    const x = body?.top;
+    if (!x || !x.line) return null;
+    const side = a => arr(a).filter(i => i && i.t).slice(0, 3).map(i => ({ no: TABS[i.no] ? String(i.no) : '', t: i.t, n: i.n || '' }));
+    return { line: x.line, next: x.next || '', press: side(x.press), hold: side(x.hold), todo: strs(x.todo).slice(0, 3) };
+  }
+  // 판정을 되돌리는 조건: conds 중 items [{t 조건, now 지금, ok}]가 있는 첫 줄. 같은 판정 안에서 조건 글이 어제와 달라졌으면 changed(기준이 조용히 밀리지 않게)
+  const gateOf = body => arr(body?.conds).find(c => c && c.label && arr(c.items).some(i => i && i.t)) || null;
+  function gates(row, prev) {
+    const c = gateOf(row?.body);
+    if (!c) return null;
+    const items = c.items.filter(i => i && i.t).map(i => ({ t: i.t, now: i.now || '', ok: i.ok === true }));
+    const p = prev && norm(prev.stance) === norm(row.stance) ? gateOf(prev.body) : null;
+    const key = x => arr(x.items).filter(i => i && i.t).map(i => norm(i.t)).sort().join('|');
+    return { label: c.label, items, done: items.filter(i => i.ok).length, changed: !!p && key(p) !== key(c), chg: c.chg || '' };
+  }
+  // 같은 판정이 며칠째인가(매일 의견 기준, 날짜로 센다)
+  function stanceDays(rows, row) {
+    if (!row?.stance) return 0;
+    let first = row.for_date;
+    for (const r of arr(rows).filter(r => r && r.kind === 'daily' && r.for_date <= row.for_date).sort(byNew)) {
+      if (norm(r.stance) !== norm(row.stance)) break;
+      first = r.for_date;
+    }
+    return daysBetween(first, row.for_date) + 1;
+  }
+
   // ── 6개 탭 종합 ──
   // 카드 6장: 판정(v, tone), 한 줄(why), 어제와 비교. 판정이 바뀐 카드가 앞
   function cards(graded, prev) {
@@ -165,7 +194,7 @@
     return { label, first, more, tone: /엇갈림/.test(label) ? 'mid' : 'info', nos };
   }
   function issues(body) {
-    const a = arr(body?.issues).filter(x => x && x.head).slice(0, 4).map(x => ({ tag: x.tag || '', tone: ['up', 'mid', 'dn', 'info'].includes(x.tone) ? x.tone : 'mid', head: x.head, body: x.body || '', src: x.src || '', nos: x.nos || '' }));
+    const a = arr(body?.issues).filter(x => x && x.head).slice(0, 4).map(x => ({ tag: x.tag || '', tone: ['up', 'mid', 'dn', 'info'].includes(x.tone) ? x.tone : 'mid', head: x.head, so: x.so || '', body: x.body || '', src: x.src || '', nos: x.nos || '' }));
     if (a.length) return a;
     return strs(body?.changes).slice(0, 4).map(s => { const x = splitChange(s); return { tag: x.label || '달라진 점', tone: x.tone, head: x.first, body: x.more, src: '', nos: x.nos.join(', ') }; });
   }
@@ -210,7 +239,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
     splitChange, issues, sched, picks, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;
