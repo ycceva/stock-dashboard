@@ -2,7 +2,7 @@
 //   계획 docs/구성안/2026-12-06_매일한번_재구성_계획.md). 판단 글은 의견(market_opinions)이 쓰고, 여기서는 고르기와 묶기만 한다.
 // 의견 body(투자의견 지시문 v2): say(네 문장 안팎, 줄바꿈 \n, 마지막 문장이 할 일. v1의 action은 옛 의견만), conds[{tone,label,if}], check[{k,v,miss}],
 //   grades{1~6:{v,tone,why,chg}}, issues[{tag,tone,head,body,src,nos}], sched[{d,when,t,w}], picks[{kind,name,tone,reason,cond,sources}], back{days,from}
-//   주간(kind weekly, 일요일): title, flow(이번 주 판단까지 한 본문), review[{tone,label,t}]. 월간(kind monthly, 1일): title, flow, review, next[{tone,label,t}]
+//   주간(kind weekly, 일요일): title, flow(이번 주 판단까지 한 본문), review[{tone,label,t}].
 // 옛 의견(오늘의견 v6, 주간의견 v7)도 보이게 한다: headline, changes, view.scenarios, review{hit,miss}로 대신 채운다.
 (function (root) {
   const STANCES = ['비중 확대', '분할 매수', '비중 유지', '관망', '경계', '비중 축소'];
@@ -21,14 +21,14 @@
 
   // ── 의견 고르기 ──
   // day: 오늘 의견(없으면 가장 최근 것, current false). graded: 탭별 판정이 있는 가장 최근 의견(매일 의견이 우선, 없으면 옛 주간의견)
-  // prevGraded: graded 바로 앞의 같은 종류 판정(어제와 비교). weekly, monthly: 가장 최근 인사이트
+  // prevGraded: graded 바로 앞의 같은 종류 판정(어제와 비교). weekly, prevWeekly: 가장 최근 주간과 그 앞(월간은 12/18 사용자가 없앰)
   function pick(rows, today) {
     const all = arr(rows).filter(r => r && r.for_date && r.for_date <= today).sort(byNew);
     const of = k => all.filter(r => r.kind === k);
     const daily = of('daily'), graded = all.find(hasGrades) || null;
     const prevGraded = graded ? all.find(r => r !== graded && r.kind === graded.kind && r.for_date < graded.for_date && hasGrades(r)) || null : null;
     return { day: daily[0] ? { row: daily[0], current: daily[0].for_date === today } : null, prevDay: daily[1] || null,
-      graded, prevGraded, weekly: of('weekly')[0] || null, monthly: of('monthly')[0] || null };
+      graded, prevGraded, weekly: of('weekly')[0] || null, prevWeekly: of('weekly')[1] || null };
   }
 
   // ── 1층 오늘 의견 ──
@@ -182,7 +182,7 @@
     }) };
   }
 
-  // ── 특이점, 일정, 주목 ──
+  // ── 특이점, 일정 ── (주목할 섹터와 종목 picks는 12/18 사용자가 이 탭에서 뺌. 저장은 계속하고 '지난 의견'에서 보인다)
   // 달라진 점 한 줄(옛 형식): "3 수급: …"나 "반응 엇갈림: …"의 머리말, 첫 문장, 나머지
   function splitChange(s) {
     s = String(s || '').trim();
@@ -214,19 +214,23 @@
       .map(e => ({ d: e.d, when: '', t: e.t, w: '', big: isBig ? isBig(e.t) : false }));
     return { src: 'events', items: ev.slice(0, 7) };
   }
-  const picks = body => arr(body?.picks).filter(p => p && p.name).slice(0, 3).map(p => ({ kind: p.kind || '', name: p.name,
-    tone: ['up', 'mid', 'dn'].includes(p.tone) ? p.tone : 'up', reason: p.reason || '', cond: p.cond || '', sources: strs(p.sources) }));
-
-  // ── 주간, 월간 인사이트 ──
+  // ── 주간 인사이트 ──
   // 새 형식(title, flow, review[], next[])이 없으면 옛 주간의견(headline, view.flow, review{hit,miss}, view.phase, 시나리오)으로
   function insight(row) {
     if (!row) return null;
     const b = row.body || {}, v = b.view || {};
-    const review = arr(b.review).length ? arr(b.review).filter(x => x && x.t).map(x => ({ tone: TONE(x.tone), label: x.label || '', t: x.t }))
+    const review = arr(b.review).length ? arr(b.review).filter(x => x && x.t).map(x => ({ tone: TONE(x.tone), label: x.label || '', t: x.t, s: x.s || '' }))
       : [b.review?.hit && { tone: 'up', label: '맞음', t: b.review.hit }, b.review?.miss && { tone: 'dn', label: '놓침', t: b.review.miss }].filter(Boolean);
     const next = arr(b.next).length ? arr(b.next).filter(x => x && x.t).map(x => ({ tone: TONE(x.tone), label: x.label || '', t: x.t }))
       : [v.phase && { tone: 'mid', label: '국면', t: v.phase }, ...ifs(v.scenarios).map(x => ({ tone: x.tone, label: x.tone === 'up' ? '강세면' : '약세면', t: `${x.cond} → ${x.act}` }))].filter(Boolean);
-    return { row, title: b.title || row.headline || '', text: b.flow || v.flow || '', review, next };
+    return { row, title: b.title || row.headline || '', text: b.flow || v.flow || '', review, next, top: weekTop(b) };
+  }
+  // 주간 한눈에(12/18 사용자: 맨 위 칸처럼 딱 보면 파악되게). body.top: line, next 이번 주 고비, happened 지난주 일 [{tone, t, n}], moved 옮겨 간 것 [{k, from, to}], todo 이번 주 할 일, up과 dn 판단이 바뀌는 조건
+  function weekTop(b) {
+    const x = b?.top;
+    if (!x || !x.line) return null;
+    return { line: x.line, next: x.next || '', happened: arr(x.happened).filter(i => i && i.t).slice(0, 3).map(i => ({ tone: TONE(i.tone), t: i.t, n: i.n || '' })),
+      moved: arr(x.moved).filter(i => i && i.k && i.from && i.to).slice(0, 3).map(i => ({ k: i.k, from: i.from, to: i.to })), todo: strs(x.todo).slice(0, 3), up: x.up || '', dn: x.dn || '' };
   }
   // 코스피 선: endDate까지 최근 n거래일, 마지막 k거래일(그 주)은 띠로
   function kospiSpan(dates, values, endDate, n = 15, k = 5) {
@@ -240,7 +244,7 @@
   }
 
   const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
-    splitChange, issues, sched, picks, insight, kospiSpan, addDays, daysBetween };
+    splitChange, issues, sched, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;
 })(this);

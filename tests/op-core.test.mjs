@@ -19,7 +19,6 @@ test('고르기: 오늘 의견, 판정 있는 최근 의견과 그 앞, 인사�
   assert.equal(K.graded.id, 3);
   assert.equal(K.prevGraded, null); // 같은 종류(매일) 중 앞선 판정이 없다
   assert.equal(K.weekly.id, 1);
-  assert.equal(K.monthly, null);
   const L = OC.pick(rows, '2026-12-07');
   assert.equal(L.prevGraded.id, 3);
   // 오늘 의견이 아직이면 가장 최근 것(current false), 판정은 옛 주간의견
@@ -89,7 +88,7 @@ test('탭별 그림 재료', () => {
   assert.equal(OC.figCal([], '2026-12-06'), null);
 });
 
-test('특이점, 일정, 주목: 새 형식이 없으면 옛 형식으로', () => {
+test('특이점, 일정: 새 형식이 없으면 옛 형식으로', () => {
   assert.deepEqual(OC.issues(rows[1].body).map(x => [x.tag, x.head, x.body, x.tone]), [['반응 엇갈림', '전력기기 급락.', '4주 급등 뒤', 'mid']]);
   assert.equal(OC.issues({ issues: [{ head: 'A', tone: 'weird' }] })[0].tone, 'mid');
   // 의견의 sched는 30일 안 정책 확인 날까지 넣으므로 30일 안만 남긴다(12/31은 들어가고 1/7은 빠짐)
@@ -103,8 +102,6 @@ test('특이점, 일정, 주목: 새 형식이 없으면 옛 형식으로', () =
   assert.equal(s2.src, 'cal');
   const s3 = OC.sched({}, [], [{ d: '2026-12-08', t: '옵션만기' }], '2026-12-06');
   assert.equal(s3.src, 'events'); assert.equal(s3.items[0].t, '옵션만기');
-  const p = OC.picks({ picks: [{ name: '앤트로픽', reason: 'r', sources: ['효친'] }, { reason: '이름 없음' }] });
-  assert.deepEqual(p, [{ kind: '', name: '앤트로픽', tone: 'up', reason: 'r', cond: '', sources: ['효친'] }]);
 });
 
 test('인사이트: 새 형식과 옛 주간의견, 코스피 구간', () => {
@@ -134,4 +131,12 @@ test('맨 위 한 칸: top, 되돌리는 조건과 기준 밀림, 같은 판정 
   const days = [row('2026-12-11', '비중 유지', ['a']), row('2026-12-12', '경계', ['a']), a, b];
   assert.equal(OC.stanceDays(days, b), 4); assert.equal(OC.stanceDays(days, days[0]), 1); assert.equal(OC.stanceDays([], null), 0);
   assert.equal(OC.issues({ issues: [{ head: 'A', so: '그래서' }] })[0].so, '그래서');
+});
+
+test('주간 한눈에: top이 있으면 고르고, 없으면 null(옛 주간), 지난 주간', () => {
+  assert.equal(OC.insight(rows[0]).top, null);
+  const W = OC.insight({ headline: 'h', body: { flow: 'f', top: { line: '사지 않는다', happened: [{ tone: 'x', t: '급락', n: '−5%' }, { n: '이름 없음' }], moved: [{ k: '걱정', from: '금리', to: 'AI 자금' }, { k: '끝 없음', from: 'a' }], todo: ['기다린다'], up: '회복' }, review: [{ tone: 'up', label: '맞음', t: '긴 글', s: '짧게' }] } });
+  assert.deepEqual(W.top, { line: '사지 않는다', next: '', happened: [{ tone: 'mid', t: '급락', n: '−5%' }], moved: [{ k: '걱정', from: '금리', to: 'AI 자금' }], todo: ['기다린다'], up: '회복', dn: '' });
+  assert.equal(W.review[0].s, '짧게');
+  assert.equal(OC.pick([rows[0], { ...rows[0], id: 9, for_date: '2026-12-06' }], '2026-12-07').prevWeekly.id, 1);
 });

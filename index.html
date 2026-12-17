@@ -1077,33 +1077,17 @@
     .op8-chip.up { border-left-color: #22c55e; } .op8-chip.mid { border-left-color: #fbb315; } .op8-chip.dn { border-left-color: #ef5350; }
     .op8-chip span { color: var(--tx3); } .op8-chip b { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .op8-chip small { color: var(--tx3); font-size: 11.5px; }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .op8-mt { margin-top: 10px; } .op8-mt2 { margin-top: 16px !important; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
-    .op8-wrv { margin-top: 16px; border-top: 1px solid #1f2c47; padding-top: 12px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
     .op8-srow { display: flex; align-items: center; gap: 12px; } .op8-srow .op8-pill { flex: 0 0 70px; text-align: center; } .op8-snames { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
     .op8-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
-    .op8-pick p { font-size: 14px; color: var(--tx2); margin: 0; line-height: 1.65; }
-    .op8-src { font-size: 12.5px; color: var(--tx3); margin-top: 8px; }
     .op8-sd { font-size: 15px; font-weight: 800; color: var(--tx2); line-height: 1.3; } .op8-sd small { display: block; font-size: 12.5px; font-weight: 600; color: var(--tx3); }
     /* 일정의 예상, 좋음, 주의 (투자의견 다가오는 일정, 6번 탭 세 칸 같이 씀) */
     .pl-box { margin-top: 5px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
     .pl-row { display: flex; gap: 8px; align-items: baseline; line-height: 1.5; } .pl-row span { color: var(--tx2); min-width: 0; }
     .pl-row i { font-style: normal; flex: 0 0 auto; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 6px; }
     .pl-exp { background: #1c2740; color: #a9b4c6; } .pl-good { background: #0f2e1d; color: #4ade80; } .pl-bad { background: #3a1416; color: #f87171; }
-    .op8-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-    .op8-pick { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; }
-    .op8-ph { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; } .op8-ph b { font-size: 17px; font-weight: 800; }
-    .op8-pick p { flex: 1; }
-    .op8-pc { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 13.5px; } .op8-pc span { color: var(--tx3); margin-right: 8px; }
-    .op8-wk { display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; } .op8-wk.op8-one { grid-template-columns: 1fr; }
-    .op8-panel { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; min-width: 0; }
-    .op8-panel h3 { font-size: 16px; font-weight: 800; margin: 0 0 10px; line-height: 1.45; }
-    .op8-panel p { font-size: 14px; color: var(--tx2); margin: 10px 0 0; line-height: 1.65; }
     .op8-kl { width: 100%; height: auto; display: block; } .op8-kl .ax { font-size: 12px; fill: #7d89a3; } .op8-kl .lb { font-size: 13px; font-weight: 700; fill: #e8edf5; }
-    .op8-rv { list-style: none; margin: 0; padding: 0; }
-    .op8-rv li { display: flex; gap: 12px; padding: 8px 0; font-size: 14px; color: var(--tx2); line-height: 1.55; align-items: baseline; } .op8-rv li + li { border-top: 1px solid var(--line); }
-    .op8-rv .op8-pill { flex: 0 0 64px; text-align: center; }
     .op8-mo { border: 1px dashed var(--line2); border-radius: 14px; padding: 18px 20px; color: var(--tx2); font-size: 14px; line-height: 1.65; }
     .op8-mo b { display: block; color: var(--tx); font-size: 16px; margin-bottom: 6px; }
     /* 맨 위 한 칸: 판정, 누르는 것과 받치는 것, 할 일, 되돌리는 조건 (12/18) */
@@ -1124,6 +1108,11 @@
     .op8-gchg { font-size: 12.5px; color: #fcd34d; margin-bottom: 6px; } .op8-gs ~ .op8-cond { border-top: 1px solid var(--line); } .op8-cond:empty { display: none; }
     .op8 summary { cursor: pointer; list-style: none; } .op8 summary::-webkit-details-marker { display: none; }
     .op8-more { margin-top: 12px; } .op8-more summary, .op8-rest > summary { font-size: 13px; font-weight: 700; color: #8fb6ff; } .op8-more p { font-size: 14px; line-height: 1.7; color: var(--tx2); margin: 8px 0 0; }
+    /* 주간 인사이트 한눈에: 맨 위 칸과 같은 틀, 파란 테두리 */
+    .op8-wh { background: linear-gradient(160deg,#10203c 0%,#111a2e 55%); border-color: #2f4f86; } .op8-three.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-three.n1 { grid-template-columns: 1fr; } .op8-three + .op8-three { margin-top: 12px; }
+    .op8-sd3 h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; } .op8-sd3 li i.op8-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; align-self: flex-start; margin-top: 6px; }
+    .op8-mv li { display: block !important; } .op8-mv li div { font-size: 14.5px; } .op8-mv li span { color: var(--tx2); } .op8-mv li b { display: inline; }
+    .op8-wr li { align-items: baseline !important; font-size: 13.5px; line-height: 1.5; } .op8-wr li .op8-pill { flex: 0 0 auto; } .op8-wr li > span:last-child { color: var(--tx2); }
     /* 특이점과 일정: 두 줄씩, 누르면 원문 */
     .op8-list { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; word-break: keep-all; } .op8-row + .op8-row, .op8-rest { border-top: 1px solid var(--line); } .op8-rest > summary { padding: 11px 0; }
     .op8-row > summary { display: flex; gap: 12px; padding: 11px 0; } .op8-row > summary > div:last-child { flex: 1; min-width: 0; } .op8-row .op8-dot { margin-top: 6px; } .op8-dot.info { background: #5b8def; }
@@ -1131,8 +1120,8 @@
     .op8-row .so, .op8-row .gb { font-size: 13px; color: var(--tx2); line-height: 1.5; margin-top: 2px; } .op8-row .so { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .op8-row .gb { display: block; } .op8-row .gb i { font-style: normal; font-size: 11.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; margin-right: 5px; }
     .op8-row .op8-sd { flex: 0 0 48px; } .op8-row.hot .op8-sd, .op8-row.hot b { color: var(--op-gold); }
     .op8-full { background: var(--op-tile); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; } .op8-full p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin: 0 0 4px; } .op8-full > small { font-size: 12px; color: var(--tx3); }
-    @media (max-width: 1100px) { .op8-grid, .op8-picks { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-hero, .op8-wk { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) { .op8-grid, .op8-picks, .op8-two, .op8-three, .op8-gs { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
+    @media (max-width: 1100px) { .op8-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-kl .ax { font-size: 17px; } .op8-kl .lb { font-size: 18px; } .op8-hero { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .op8-grid, .op8-two, .op8-three, .op8-three.n2, .op8-gs { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
   </style>
 </head>
 <body>
@@ -1187,7 +1176,7 @@
 
     <!-- ───────── 투자의견 (종합) ───────── -->
     <section class="d-page" id="p-op">
-      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합 → 특이점과 일정 → 주목 → 주간, 월간 인사이트 → 원문과 기록 -->
+      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합 → 특이점과 일정 → 주간 인사이트 → 원문과 기록 -->
       <div id="opTop"><div class="d-card"><div class="d-bars"><span style="width:92%"></span><span style="width:64%"></span></div></div></div>
       <details class="d-card d-fold" id="opTrigCard" data-fold="opTrig" style="display:none">
         <summary class="d-ch">
@@ -1200,7 +1189,7 @@
       <details class="d-card d-fold" id="opHistCard" data-fold="opHist">
         <summary class="d-ch">
           <div><div class="d-ct">원문과 기록</div>
-            <div class="d-cs">매일 의견과 주간, 월간 인사이트가 날짜순으로 쌓입니다. 오른쪽은 의견을 쓴 뒤 코스피 변화. 펼치면 전문과 주목 종목의 그 뒤 주가가 나옵니다. 맥이 꺼져 의견이 없는 날도 표시합니다.</div></div>
+            <div class="d-cs">매일 의견과 주간 인사이트가 날짜순으로 쌓입니다. 오른쪽은 의견을 쓴 뒤 코스피 변화. 펼치면 전문과 주목 종목의 그 뒤 주가가 나옵니다. 맥이 꺼져 의견이 없는 날도 표시합니다.</div></div>
           <span class="vchip ph" id="opHistChip">기록 없음</span>
         </summary>
         <div id="opHist"><div class="d-bars"><span style="width:92%"></span><span style="width:70%"></span></div></div>
@@ -1438,8 +1427,8 @@
   <script src="people-core.js?v=20261209"></script>
   <script src="cal-core.js?v=20261206j"></script>
   <script src="cal-view.js?v=20261206j"></script>
-  <script src="op-core.js?v=20261218"></script>
-  <script src="op-view.js?v=20261218"></script>
+  <script src="op-core.js?v=20261218b"></script>
+  <script src="op-view.js?v=20261218b"></script>
   <script src="watch-core.js?v=20261211"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3223,7 +3212,7 @@
       verdicts: {}, ops: [], opv: null, opPick: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 5곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일, 월간 인사이트는 매달 1일.' },
+      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 5곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일에 씁니다.' },
       price: { grp: '근거', no: 1, title: '물가금리정책', q: '물가가 다시 오르나, 금리와 신용은 어디로 가나, 정부정책은 어느 쪽인가' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
@@ -3929,8 +3918,8 @@
           5: CHM ? OpCore.figChannel(CHM.G, VIEW.chVideos, ChCore.CHANNELS, ChCore.SHORT, ChCore.SIDE, t) : null,
           6: OpCore.figCal(S.items, t),
         },
-        issues: OpCore.issues(b), sched: S, picks: OpCore.picks(b),
-        weekly: OpCore.insight(W), monthly: OpCore.insight(K.monthly),
+        issues: OpCore.issues(b), sched: S,
+        weekly: OpCore.insight(W), prevWeekly: K.prevWeekly,
         kline: W && kd ? OpCore.kospiSpan(kd, kv, DashCore.kst(W.written_at || W.for_date + 'T00:00:00Z').key) : null,
       };
       el.innerHTML = OpView.render(M);
@@ -3941,7 +3930,7 @@
       const el = document.getElementById('opHist'), chip = document.getElementById('opHistChip');
       if (!el) return;
       if (!VIEW.ops.length) {
-        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 투자의견은 매일 08:30, 주간 인사이트는 일요일, 월간 인사이트는 매달 1일에 쌓입니다.' : '불러오는 중'}</div>`;
+        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 투자의견은 매일 08:30, 주간 인사이트는 일요일에 쌓입니다.' : '불러오는 중'}</div>`;
         return;
       }
       chip.className = 'vchip info'; chip.textContent = `의견 ${VIEW.ops.length}개`;
