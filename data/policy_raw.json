@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T08:02:53+09:00",
+ "at": "2026-12-17T18:53:25+09:00",
  "since": "2026-12-10",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
@@ -18,6 +18,214 @@
    "title": "파도가 밀려오면 모래 속으로 '쏙'… 제주 바닷가서 두더지게 국내 첫 발견",
    "lead": "▷ 열대·아열대 연안에 분포하는 갑각류… 국내 생물다양성 정보 새롭게 확보 기후에너지환경부 소속 국립생물자원관(관장 유호)은 제주도 서귀포시 바닷가에서 국내에 기록된 적이 없는 두더지게(가칭)를 처음 발견했다고 밝혔다. 국립생물자원관 연구진은 올해 7월 '아열대성 동물의 한반도 유입 현황...",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794157"
+  },
+  {
+   "id": "kr:156794322",
+   "d": "2026-12-17",
+   "src": "금융위원회",
+   "title": "주주권익 제고를 위한 기업공시 개선방안 등 2026년 하반기 적극행정 우수공무원 시상",
+   "lead": "I. '26년 하반기 적극행정 우수공무원 선정 '26.12.17일(목) 이억원 금융위원장 은 금융위원회 적극행정 우수사례 경진대회 를 통해 「2026년 하반기 적극행정 우수공무원」 으로 선정된 8명의 담당 공무원 을 시상 하였다. 이번 우수공무원 선정을 위해 공모를 통해 12개...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794322"
+  },
+  {
+   "id": "kr:156794321",
+   "d": "2026-12-17",
+   "src": "재정경제부",
+   "title": "제 26회 광역두만개발계획(GTI) 총회 참석",
+   "lead": "12월 17일 몽골(울란바토르)에서 제 26회 광역두만개발계획(GTI) 총회가 개최되었습니다. 자세한 내용은 첨부파일 참고 바랍니다. 문의. 재정경제부 대외경제국 남북경제과 박재영 (044-215-7753)",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794321"
+  },
+  {
+   "id": "kr:156794209",
+   "d": "2026-12-17",
+   "src": "재정경제부",
+   "title": "[보도참고] 2026년 12월 최근 경제동향",
+   "lead": "최근 경제동향 2026년 12월호입니다. * 자세한 내용은 첨부파일을 참고하시기 바랍니다. ** \"최근 경제동향\"은 정부 간행물 판매센터(☎02)394-0337)에서 판매하고 있습니다. 장기간 정기구독도 가능하오니 많이 애용하여 주시기 바랍니다. [참고] 경제동향 관련 문의처 고용(044-215...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794209"
+  },
+  {
+   "id": "kr:156794279",
+   "d": "2026-12-17",
+   "src": "산업통상부",
+   "title": "무역위, 중국산 초산에틸 덤핑조사 예비판정",
+   "lead": "무역위 , 중국산 초산에틸 덤핑조사 예비판정 - 중국산 플로트 판유리 덤핑 재심사 (5 차 ) 개시 - - 중국산 봉강 국내산업피해조사 공청회도 개최 - 산업통상부 무역위원회 ( 위원장 이재형 ) 는 12 월 17 일 ( 목 ), 제 481 차 무역...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794279"
+  },
+  {
+   "id": "kr:156794278",
+   "d": "2026-12-17",
+   "src": "산업통상부",
+   "title": "상생금융 해외로 뻗는다 자동차 협력사 현지자금 4,000억원 지원",
+   "lead": "상생금융 해외로 뻗는다 자동차 협력사 현지자금 4,000 억원 지원 - 현대차 · 하나은행 · 무보 , 해외 동반진출 금융지원 협약 체결 - 상생 무역금융을 외화대출에 처음 적용 ... 현지 공급망 경쟁력 강화 산 업통상부 ( 장관 김정관 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794278"
+  },
+  {
+   "id": "kr:156794275",
+   "d": "2026-12-17",
+   "src": "산업통상부",
+   "title": "산업용 양자컴퓨팅 플랫폼 '큐브릿지', 기업 대상 서비스 최초 공개",
+   "lead": "산업용 양자컴퓨팅 플랫폼 ' 큐브릿지 ', 기업 대상 서비스 최초 공개 - 자체 양자컴퓨터 없이도 산업 현장의 난제에 양자컴퓨팅 적용 · 검증 - - 4 종의 양자컴퓨터와 AI 를 한 플랫폼에서 연계 활용 - 산업통상부 ( 이하 산업부 ) 는 12 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794275"
+  },
+  {
+   "id": "kr:156794274",
+   "d": "2026-12-17",
+   "src": "산업통상부",
+   "title": "2026년 11월 자동차산업 동향",
+   "lead": "2026 년 11 월 자동차산업 동향 자동차 수출액 ( △ 2.8%) , 내수량 ( △ 1.5%) 은 감소 , 생산량 (2.3%) 은 증가 - - '26 년 1~11 월 친환경 자동차 수출액 (286.4 억불 ) 은 작년 연간 실적 상회 - 산업통상...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794274"
+  },
+  {
+   "id": "kr:156794189",
+   "d": "2026-12-17",
+   "src": "산업통상부",
+   "title": "한-중앙아 정상회의 성과, 실질협력으로 이어간다",
+   "lead": "한 - 중앙아 정상회의 성과 , 실질협력으로 이어간다 - ｢ 제 2 회 중앙아 정책포럼 ｣ 개최 , 5 개국 투자설명회 및 경제협력 유공자 표창 - 중앙아 22 개사 · 국내 38 개사 참여 ｢ 중앙아 소비재 수입...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794189"
+  },
+  {
+   "id": "kr:156794184",
+   "d": "2026-12-17",
+   "src": "산업통상부",
+   "title": "(참고자료)산업부 장관, 美 러트닉 상무장관과 전략투자 등 한미 통상현안 논의",
+   "lead": "산업부 장관 , 美 러트닉 상무장관과 전략투자 등 한미 통상현안 논의 - 한미 전략투자 프로젝트 후속조치 이행현황 점검 - 美 상원의원 면담 등 의회 주요인사 아웃리치 - 산업통상부 ( 이하 산업부 ) 김정관 장관은 12 월 15 일 ( 火 ) 부터 12 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794184"
+  },
+  {
+   "id": "kr:156794234",
+   "d": "2026-12-17",
+   "src": "과학기술정보통신부",
+   "title": "세상을 바꾸는 연구 미래를 여는 기술 2026년 국가연구개발 우수성과 100선 선정",
+   "lead": "세상을 바꾸는 연구 미래를 여는 기술 2026년 국가연구개발 우수성과 100선 선정 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794234"
+  },
+  {
+   "id": "kr:156794213",
+   "d": "2026-12-17",
+   "src": "과학기술정보통신부",
+   "title": "2026 「Brain to Korea」 성과공유회 개최, 유치부터 정착까지, 과학기술의 미래를 함께 연다",
+   "lead": "- 과기정통부 , 12 월 17 일 ( 목 )~18 일 ( 금 ) 대전 · 서울에서 「 Brain to Korea 」 사업 통합 성과공유회 개최 - - 해외 인재 유치 · 정착 지원사업 참여 연구자와 유관기관 관계자 한자리에 -",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794213"
+  },
+  {
+   "id": "kr:156794168",
+   "d": "2026-12-17",
+   "src": "과학기술정보통신부",
+   "title": "7대 SEED 양자 분야 추진 가속화…국산 양자컴퓨터 개발 본격 착수",
+   "lead": "- 배경훈 부총리 주재 ｢ 7 대 SEED ｣ 양자 산업계 간담회 개최 - - ｢ 국산 양자컴퓨터 그랜드 제조 챌린지 ('27~'29, 990 억 원 ) ｣ 내년 1 월 조기 착수 - - 정부의 중장기 지원과 기업의 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794168"
+  },
+  {
+   "id": "kr:156794311",
+   "d": "2026-12-17",
+   "src": "국무조정실",
+   "title": "[보도자료] 한성숙 국무총리 주재 제1차 북극항로위원회",
+   "lead": "'북극항로 시대' 열 범정부 컨트롤타워 첫 가동 - 한 총리, \"북극항로, 해상물류망 다변화 및 글로벌 공급망 안정성 높일 중요한 기회- - 국내 최초 컨테이너선 북극항로 왕복 시범운항 성공(8.22~10.11)…수에즈항로 대비 운항거리(약35%), 기간(약10일) 단축, 내년부터 상업운...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794311"
+  },
+  {
+   "id": "kr:156794271",
+   "d": "2026-12-17",
+   "src": "국무조정실",
+   "title": "[보도자료] 한성숙 국무총리, 동남권 초광역 협력 현장 간담회 개최",
+   "lead": "동남권의 '세계적 해양경제 거점 도약' 뒷받침 - 한 총리, \"'동남권 초광역 협력'과 '북극항로 개척' 시너지 창출 지원\"- - '5극3특 국토대전환' 추진과 연계한 두 번째 초광역 협력 현장 간담회 - 동남권 발전전략 공유 및 4대 성장엔진* 육성을 위한 지방정부, 기업, 학계 의견청취 및 초광...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794271"
+  },
+  {
+   "id": "kr:156794306",
+   "d": "2026-12-17",
+   "src": "국토교통부",
+   "title": "택시 노사와 상생협약 맺고 자율주행차 3천대 달린다",
+   "lead": "택시 노사와 상생협약 맺고 자율주행차 3천대 달린다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794306"
+  },
+  {
+   "id": "kr:156794269",
+   "d": "2026-12-17",
+   "src": "국토교통부",
+   "title": "[장관동정] 홍지선 장관, 통합 대한항공 출범 기념식 참석… 안전관리 강화 당부",
+   "lead": "[장관동정] 홍지선 장관, 통합 대한항공 출범 기념식 참석… 안전관리 강화 당부 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794269"
+  },
+  {
+   "id": "kr:156794221",
+   "d": "2026-12-17",
+   "src": "국토교통부",
+   "title": "공공 건설현장 안전관리 강화… 건설사고 예방 총력",
+   "lead": "공공 건설현장 안전관리 강화… 건설사고 예방 총력 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794221"
+  },
+  {
+   "id": "kr:156794222",
+   "d": "2026-12-17",
+   "src": "국토교통부",
+   "title": "안심신탁 월세도 받고 주택연금도 받으세요. 전월세 안심신탁-주택연금 연계, '27.1.1일부터 시행",
+   "lead": "안심신탁 월세도 받고 주택연금도 받으세요. 전월세 안심신탁-주택연금 연계, '27.1.1일부터 시행 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794222"
+  },
+  {
+   "id": "kr:156794214",
+   "d": "2026-12-17",
+   "src": "국토교통부",
+   "title": "[참고] 현재 유포되고 있는 2차 공공기관 지방이전 계획 관련 게시글의 보도에 유의하여 주시기 바랍니다.",
+   "lead": "[참고] 현재 유포되고 있는 2차 공공기관 지방이전 계획 관련 게시글의 보도에 유의하여 주시기 바랍니다. 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794214"
+  },
+  {
+   "id": "kr:156794319",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "현장에서 함께 길을 찾다… 김성환 기후부 장관, 순창 햇빛소득마을 방문",
+   "lead": "▷ 김성환 장관, 유촌·지산마을 주민 만나 현장 애로사항과 지원방안 논의 기후에너지환경부(장관 김성환)는 12월 17일 오후 김성환 장관이 전북특별자치도 순창군 유촌마을 마을회관을 방문하여, 순창군 햇빛소득마을(유촌마을·지산마을) 대표 등과 현장 간담회를 갖고, 주민들이 사업을...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794319"
+  },
+  {
+   "id": "kr:156794239",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "탄소중립부터 자연회복·순환경제까지 한중일 환경산업 협력 모색",
+   "lead": "▷ 제11차 한중일 환경산업 원탁회의 개최, 복합 환경문제 통합 해결방안 논의 및 3국 우수사례 공유 기후에너지환경부(장관 김성환)는 12월 18일 일본 요코하마 제2합동청사에서 우리나라를 비롯해 중국, 일본 정부 관계자와 산업계, 전문가 등이 참여하는 '제11차 한중일 환경산업 원탁회의(비즈니스 라운...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794239"
+  },
+  {
+   "id": "kr:156794238",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "순환경제를 향한 한국 대표 청년의 목소리, 기후부 장관이 듣는다",
+   "lead": "▷ 제27차 한중일 환경장관회의 계기 한국 청년대표단 간담회 개최 ▷ 청년대표단의 녹색제안서(그린 레터) 전달 및 청년 정책 참여 확대 논의 기후에너지환경부(장관 김성환)는 12월 19일 오후 일본 요코하마 티케이피(TKP) 미나토미라이 컨퍼런스센터에서 '제27차 한중일 환경장관회의 청년 토론회(포럼...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794238"
+  },
+  {
+   "id": "kr:156794240",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "건설폐기물 재활용 확대… 건설폐기물법 하위법령 개정안 입법예고",
+   "lead": "▷ 순환아스팔트콘크리트 제품 제조 시 폐아스콘 혼입률 확대(25%→30%) ▷ 공공부문 의무사용 공사 범위 확대(9종→12종) ▷ 건설폐기물 처리업체 행정처분 기준 완화 등 운영 미비점 개선 기후에너지환경부(장관 김성환)는 건설폐기물의 고부가가치 재활용을 확대하고 현장의 제도운영 미비점을 개선하기 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794240"
+  },
+  {
+   "id": "kr:156794237",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "한중일, 기후위기 극복과 지속가능한 동북아 위해 머리 맞댄다",
+   "lead": "▷ 12월 19일~20일 일본 요코하마에서 제27차 3국 환경장관회의 개최 ▷ 제4차 공동행동계획(2026~2030) 이행성과 점검 및 환경협력 발전방안 논의 기후에너지환경부(장관 김성환)는 12월 19일부터 20일까지 일본 요코하마 티케이피(TKP) 미나토미라이 컨퍼런스센터에서 열리는 '제27차 3...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794237"
+  },
+  {
+   "id": "kr:156794241",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "어린이활동공간 환경안전관리 지원 대상은 넓히고 혜택은 키운다… 지원 예산 30% 증액",
+   "lead": "▷ 내년(2027년)부터 지역아동센터 및 초등 체육관까지 폭넓게 지원 기후에너지환경부(장관 김성환)와 한국환경산업기술원(원장 남광우)은 내년(2027년)도 '어린이활동공간 환경안전관리 지원사업' 예산을 전년에 비해 30% 증액한 58억 원으로 편성하고 관련 지원사업을 확대 추진한다고 밝혔다. '어린이...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794241"
+  },
+  {
+   "id": "kr:156794223",
+   "d": "2026-12-17",
+   "src": "기후에너지환경부",
+   "title": "전력수급기본계획을 위한 원전 공론화 결과",
+   "lead": "▷ 2040년 전력수요 750TWh 이상시, 원전 발전량 비중 30%~50% 범위로 권고 ▷ 원전과 다른 전력수단과의 역할을 구체화하여, 그에 따른 사회적·환경적 부담에 대응할 것을 권고 '전력수급기본계획을 위한 원전 공론화위원회(위원장 은재호, 이하 위원회)'는 12월 17일 시민참여단...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794223"
   },
   {
    "id": "kr:156794114",
@@ -231,8 +439,8 @@
    "id": "kr:156794116",
    "d": "2026-12-16",
    "src": "국토교통부",
-   "title": "[장관동정] 정의경 제2차관, \"교통약자도 광역버스를 불편없이 이용하도록 도입 준비에 만전\"",
-   "lead": "[장관동정] 정의경 제2차관, \"교통약자도 광역버스를 불편없이 이용하도록 도입 준비에 만전\" 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "title": "[차관동정] 정의경 제2차관, \"교통약자도 광역버스를 불편없이 이용하도록 도입 준비에 만전\"",
+   "lead": "[차관동정] 정의경 제2차관, \"교통약자도 광역버스를 불편없이 이용하도록 도입 준비에 만전\" 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794116"
   },
   {
@@ -1374,6 +1582,22 @@
    "title": "President Trump’s Strong Leadership Delivers Billions in Deals for Americans at G20 Miami",
    "lead": "DELIVERING EXTRAORDINARY DEALS TO STRENGTHEN AMERICAN JOBS AND U.S. LEADERSHIP: President Donald J. Trump concluded G20 Miami, where he completed historic trade deals to increase American exports and ",
    "url": "https://www.whitehouse.gov/fact-sheets/2026/12/president-trumps-strong-leadership-delivers-billions-in-deals-for-americans-at-g20-miami/"
+  },
+  {
+   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/president-trump-delivers-lasting-wins-american-farmers-workers-and-businesses-g20-leaders-summit",
+   "d": "2026-12-17",
+   "src": "USTR",
+   "title": "President Trump Delivers Lasting Wins for American Farmers, Workers, and Businesses at the G20 Leaders’ Summit",
+   "lead": "President Trump Delivers Lasting Wins for American Farmers, Workers, and Businesses at the G20 Leaders’ Summit pbrouillette Wed, 12/16/2026 - 19:11 WASHINGTON – This week, the G20 Leaders adopted the ",
+   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/president-trump-delivers-lasting-wins-american-farmers-workers-and-businesses-g20-leaders-summit"
+  },
+  {
+   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ambassador-greer-issues-statement-framework-agreement-reciprocal-trade-colombia",
+   "d": "2026-12-17",
+   "src": "USTR",
+   "title": "Ambassador Greer Issues a Statement on Framework for Agreement on Reciprocal Trade with Colombia",
+   "lead": "Ambassador Greer Issues a Statement on Framework for Agreement on Reciprocal Trade with Colombia pbrouillette Wed, 12/16/2026 - 17:02 WASHINGTON – Today, Ambassador Jamieson Greer issued a statement f",
+   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ambassador-greer-issues-statement-framework-agreement-reciprocal-trade-colombia"
   },
   {
    "id": "us:https://ustr.gov/about/policy-offices/press-office/fact-sheets/2026/december/fact-sheet-united-states-and-colombia-reach-framework-agreement-reciprocal-trade",
