@@ -115,9 +115,8 @@ const GC = (() => {
   async function saveWatch(db, list) {
     const F = await loadFollow(db), old = new Map((F.stocks || []).filter(x => x.mk === 'KR').map(x => [x.c, x]));
     const kr = list.map(w => ({ ...(old.get(w.c) || {}), mk: 'KR', c: w.c, n: w.n, at: w.at }));
-    const gone = [...old.values()].filter(x => !list.some(w => w.c === x.c)).map(x => ({ ...x, off: ymdToday() }));
     F.stocks = [...kr, ...(F.stocks || []).filter(x => x.mk !== 'KR')];
-    if (gone.length) F.removed = [...gone, ...(F.removed || [])].slice(0, 40);
+    delete F.removed;  // 해제한 종목은 남기지 않는다(12/18 사용자)
     await saveFollow(db, F);
   }
   const ymdToday = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10).replace(/-/g, '');

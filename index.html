@@ -870,7 +870,10 @@
     .sk-rn b { display: block; font-size: 14px; } .sk-rn span { font-size: 11px; color: var(--tx3); }
     .sk-memo { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: none; background: none; font: inherit; font-size: 11px; line-height: normal; color: var(--tx2); outline: none; text-overflow: ellipsis; }
     .sk-memo::placeholder { color: var(--tx3); opacity: .6; } .sk-memo:hover, .sk-memo:focus { box-shadow: inset 0 -1px 0 var(--line2); }
-    .sk-why { font-size: 13px; line-height: 1.55; } .sk-why > b { margin-right: 6px; font-size: 14px; }
+    .sk-why { font-size: 13px; line-height: 1.55; } .sk-why > .sk-chg { margin-right: 6px; }
+    .sk-add input.sk-addwhy { flex: 1 1 260px; width: auto; } .sk-add .sk-addask input { width: auto; padding: 0; } .sk-addask { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); white-space: nowrap; }
+    .sk-bl { font-size: 13px; line-height: 1.55; } .sk-bl + .sk-bl { margin-top: 1px; }
+    .sk-story { margin-top: 2px; font-size: 12px; color: var(--tx2); line-height: 1.5; } .sk-story.off { color: var(--tx3); }
     .sk-tg { font-size: 12.5px; text-align: right; } .sk-tg .t3 { display: block; font-size: 11px; }
     .sk-chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
     .sk-chip.hold { background: rgba(242,201,76,.12); color: #f2c94c; } .sk-chip.down { background: rgba(95,160,232,.12); color: #5fa0e8; } .sk-chip.miss { color: var(--tx3); border: 1px dashed var(--line2); } .sk-chip.new { background: rgba(196,181,253,.12); color: #c4b5fd; }
@@ -880,7 +883,7 @@
     .sk-qr b { color: var(--tx2); font-weight: 600; }
     .sk-qr.off { opacity: .6; } /* 해제한 종목 목록만 흐리게 */
     .sk-star { font-size: 16px; color: #6b7280; cursor: pointer; line-height: 1; background: none; border: none; padding: 0; } .sk-star.on { color: #f2c94c; } .sk-star:disabled { opacity: .4; }
-    .sk-add { display: flex; gap: 8px; margin-top: 12px; } .sk-add input, .sk-add select { background: var(--tile); border: 1px solid var(--line2); color: var(--tx); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12.5px; }
+    .sk-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; } .sk-add input, .sk-add select { background: var(--tile); border: 1px solid var(--line2); color: var(--tx); border-radius: 7px; padding: 4px 9px; font: inherit; font-size: 12.5px; }
     .sk-add input { width: 220px; } .sk-add button { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 7px; padding: 3px 12px; background: none; cursor: pointer; }
     .sk-addbtn { font-size: 12px; color: #c4b5fd; border: 1px solid #4c3d7a; border-radius: 8px; padding: 2px 8px; background: none; cursor: pointer; }
     .sk-note { font-size: 12.5px; line-height: 1.6; margin-top: 6px; }
@@ -1403,7 +1406,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 주식+자산 통합 백업 -->
   <script src="backup.js?v=20261203"></script>
-  <script src="gc-core.js?v=20261206"></script>
+  <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261207"></script>
@@ -1418,8 +1421,8 @@
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261206"></script>
   <script src="flow-view.js?v=20261207"></script>
-  <script src="stock-core.js?v=20261213"></script>
-  <script src="stock-view.js?v=20261213"></script>
+  <script src="stock-core.js?v=20261218b"></script>
+  <script src="stock-view.js?v=20261218b"></script>
   <script src="fish-core.js?v=20261211s"></script>
   <script src="fish-view.js?v=20261211s"></script>
   <script src="ch-core.js?v=20261210b"></script>
@@ -4001,7 +4004,7 @@
           GC.loadData(), GC.loadFollow(db),
           soft(db.from('sector_weekly').select('*').order('for_date', { ascending: false }).limit(9), '관심섹터 기록'),
           soft(db.from('stock_extra').select('k,data'), '미국 주봉과 목표가'),
-          soft(db.from('research_reports').select('kind,nid,d,code,name,broker,title,op,goal,prev,sum,indepth').gte('d', since).order('d', { ascending: false }).limit(400), '증권사 리포트'),
+          soft(db.from('research_reports').select('kind,nid,d,code,name,broker,title,op,goal,prev,sum,brief,indepth').gte('d', since).order('d', { ascending: false }).limit(400), '증권사 리포트'),
           fetch('data/fish.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(e => { SK.warn.push('어장'); console.warn('어장 로드 실패', e); return null; }),
           soft(db.from('yt_videos').select('title,summary,stocks,uploaded_at').gte('uploaded_at', DashCore.addDays(todayKey(), -22)).order('uploaded_at', { ascending: false }).limit(1500), '채널 언급'),
           soft(db.from('study_notes').select('content').eq('id', 'lens'), '공부 리포트'),
@@ -4052,13 +4055,17 @@
       try { const r = await invokeRates('stock-extra', { only: [{ mk, c }] }); Object.assign(SK.extra, r?.data || {}); renderStock(); }
       catch (e) { console.warn('stock-extra 실패', e); }
     }
-    async function toggleFollow(mk, c, n, s) {
+    // 별로 더하면 담은 이유 없이 ask(다음 아침 투자의견이 찾아 채움). 추가 칸은 쓴 이유와 체크를 story로. 해제한 종목은 남기지 않는다(12/18 사용자)
+    async function toggleFollow(mk, c, n, s, why, ask = true) {
       let added = false;
       await editFollow(F => {
-        F.stocks = F.stocks || []; F.removed = F.removed || [];
+        F.stocks = F.stocks || []; delete F.removed;
         const i = F.stocks.findIndex(x => x.mk === mk && x.c === c);
-        if (i >= 0) { F.removed = [{ ...F.stocks[i], off: ymdNow() }, ...F.removed.filter(x => !(x.mk === mk && x.c === c))].slice(0, 40); F.stocks.splice(i, 1); }
-        else { F.stocks.push({ mk, c, n, s: s || '', at: ymdNow() }); F.removed = F.removed.filter(x => !(x.mk === mk && x.c === c)); added = true; }
+        if (i >= 0) F.stocks.splice(i, 1);
+        else {
+          const story = why || ask ? { d: ymdNow(), why: why || '', ...(ask ? { ask: true } : {}) } : undefined;
+          F.stocks.push({ mk, c, n, s: s || '', at: ymdNow(), ...(story ? { story } : {}) }); added = true;
+        }
       });
       if (added) fillExtra(mk, c);
     }
@@ -4093,13 +4100,13 @@
       const f = e.target.closest('form[data-act="add-stock"]');
       if (!f) return;
       e.preventDefault();
-      const q = f.q.value.trim(), s = f.s.value;
+      const q = f.q.value.trim(), s = f.s.value, why = f.why.value.trim(), ask = f.ask.checked;
       if (!q) return;
-      if (/^[A-Za-z][A-Za-z.\-]{0,5}$/.test(q)) { toggleFollow('US', q.toUpperCase(), q.toUpperCase(), s); return; }
+      if (/^[A-Za-z][A-Za-z.\-]{0,5}$/.test(q)) { toggleFollow('US', q.toUpperCase(), q.toUpperCase(), s, why, ask); return; }
       const st = SK.D?.stocks.find(x => x.c === q || x.n === q) || SK.D?.stocks.find(x => x.n.replace(/\s/g, '') === q.replace(/\s/g, ''));
       if (!st) { alert(`'${q}'을(를) 국내 종목 주봉 자료에서 못 찾았어요. 종목명이나 6자리 코드, 미국은 티커로 넣어 주세요.`); return; }
       if ((SK.F?.stocks || []).some(x => x.mk === 'KR' && x.c === st.c)) { alert(`${st.n}은(는) 이미 관심종목이에요.`); return; }
-      toggleFollow('KR', st.c, st.n, s);
+      toggleFollow('KR', st.c, st.n, s, why, ask);
     });
 
     // ── 예약 작업이 읽는 판단 재료: window.DASH_SNAPSHOT ──
@@ -4188,10 +4195,9 @@
         '1층 어장(국내와 미국 바다: 차트, 수급, 핫이슈, 팔딱)': 'stock.fish',
         '1층 내 관심종목(신호, 소식, 목표가)': 'stock.stocks',
         '2층 섹터 상세(판단, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
-        '2층 지난 관심': 'stock.removed',
         '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',
-        '3층 좋은 종목 리포트(원문 요약은 접힌 칸)': 'stock.reportPicks, db:research_reports(nid로 요약)',
-        '3층 산업 리포트(요약은 접힌 칸)': 'stock.industryThisWeek, stock.industryLastWeek, db:research_reports(요약)',
+        '3층 좋은 종목 리포트(투자의견 한 줄)': 'stock.reportPicks, db:research_reports(nid로 요약)',
+        '3층 산업 리포트(brief 세 줄)': 'stock.industryThisWeek, stock.industryLastWeek, db:research_reports(요약)',
         '3층 공부 리포트(산업 리포트 카드 맨 위, 접힌 칸)': 'stock.lens',
         '4층 내 메모': 'skip:화면에 섹터 판단에 쓰지 않는다고 밝힌 기록',
       },

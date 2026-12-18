@@ -165,3 +165,20 @@ test('공부 리포트: 올해가 든 단계를 고르고, 강연자 종목에 �
   assert.deepEqual(M0.lens, []);
   assert.equal(SC.snapshot(M0).lens, undefined);
 });
+
+test('담은 이유(story): 주간 기록의 판정을 붙이고 스냅샷에 넘긴다, 없으면 빈칸', () => {
+  const st = { d: '20261218', why: '피지컬 AI 말단 칩', on: ['MHS 제품 탑재'], off: ['로봇 매출 공개 없음'] };
+  const M = SC.build(GC, {
+    weekly, extra: {},
+    follow: { sectors: ['피지컬 AI'], stocks: [{ mk: 'KR', c: '000001', n: '조용', s: '피지컬 AI', story: st }, { mk: 'KR', c: '000002', n: '돌다', s: '피지컬 AI' }] },
+    weeks: [{ for_date: '2026-12-21', sectors: [], stock_news: [{ name: '조용', news: '', story: '이어짐', sw: 'NXP eIQ에 MHS 탑재' }] }], reports: [],
+  });
+  const r = M.stocks.find(x => x.n === '조용');
+  assert.equal(r.story.now.word, '이어짐');
+  assert.equal(M.stocks.find(x => x.n === '돌다').story, null);
+  const S = SC.snapshot(M).stocks;
+  assert.equal(S[0].story.why, '피지컬 AI 말단 칩');
+  assert.equal(S[0].story.since, '12/18');
+  assert.equal(S[0].story.lastWeek, '이어짐: NXP eIQ에 MHS 탑재');
+  assert.equal(S[1].story, undefined);
+});
