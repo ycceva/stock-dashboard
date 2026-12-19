@@ -265,7 +265,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets-core.js"></script>
+  <script src="assets-core.js?v=20261219"></script>
   <script src="backup.js"></script>
   <script>
     // ── Supabase (index.html과 같은 프로젝트·로그인) ──
@@ -286,22 +286,26 @@
 
     let RECORDS = [];
     let REVIEWS = [];
+    let GOAL = 0; // 목표 은퇴현금(원). 개인 정보라 코드에 적지 않고 study_notes 'assetgoal'에서 읽는다
     const view = { flow: 'm', trend: 'm' };
 
     // ━━━━━━━━━━ 데이터 ━━━━━━━━━━
     async function loadAll() {
-      const [m, r] = await Promise.all([
+      const [m, r, g] = await Promise.all([
         db.from('asset_months').select('*').order('month'),
         db.from('asset_reviews').select('*').order('created_at', { ascending: false }),
+        db.from('study_notes').select('content').eq('id', 'assetgoal').maybeSingle(),
       ]);
       if (m.error || r.error) { alert('불러오기 실패: ' + (m.error || r.error).message); return; }
+      if (g.error) console.error(g.error);
+      else GOAL = AC.parseWon(g.data?.content);
       renderAll(m.data || [], r.data || []);
     }
 
     function renderAll(records, reviews) {
       RECORDS = AC.sortRecords(records);
       REVIEWS = reviews || [];
-      const s = AC.summary(RECORDS);
+      const s = AC.summary(RECORDS, GOAL);
       renderKpis(s);
       renderComposition(s);
       renderFlows();
@@ -328,7 +332,7 @@
         <div class="kpi"><div class="k">현금 (부동산 제외)</div><div class="v">${W(t.cash)}</div><div class="s">본인 ${W(t.mine)} · 배우자 ${W(t.spouse)}</div></div>
         <div class="kpi"><div class="k">부동산</div><div class="v">${W(t.realEstate)}</div><div class="s">현 시세</div></div>
         <div class="kpi"><div class="k">전달 대비</div><div class="v" style="color:${diffC}">${diffV}</div><div class="s">${diffS}</div></div>
-        <div class="kpi"><div class="k">은퇴준비율</div><div class="v" style="color:var(--cash)">${fmtPct(s.ready)}</div><div class="s">현금 ÷ 목표 3억 3,000만</div></div>
+        <div class="kpi"><div class="k">은퇴준비율</div><div class="v" style="color:var(--cash)">${fmtPct(s.ready)}</div><div class="s">현금 ÷ 목표 ${GOAL ? W(GOAL) : '금액'}</div></div>
       </div>`;
     }
 
@@ -526,13 +530,14 @@
     // ━━━━━━━━━━ ⑤ 은퇴준비도 ━━━━━━━━━━
     const RETIRE_ITEMS = ['월생활비', '의료비', '여행비', '취미·운동비', '세금', '기타 비상금'];
     function renderRetire(s) {
-      const cash = s ? s.t.cash : 0, pct = cash / AC.GOAL * 100, left = AC.GOAL - cash;
+      if (!GOAL) { $('retire').innerHTML = '<div class="empty">목표 금액을 불러오지 못했어요. 새로고침해 주세요.</div>'; return; }
+      const cash = s ? s.t.cash : 0, pct = cash / GOAL * 100, left = GOAL - cash;
       $('retire').innerHTML = `
-        <div class="ret-top"><span>현금 <b>${W(cash)}</b></span><span style="color:var(--muted)">목표 은퇴현금 <b style="color:var(--text)">3억 3,000만</b></span></div>
+        <div class="ret-top"><span>현금 <b>${W(cash)}</b></span><span style="color:var(--muted)">목표 은퇴현금 <b style="color:var(--text)">${W(GOAL)}</b></span></div>
         <div class="prog"><div style="width:${Math.min(pct, 100)}%"></div></div>
         <div class="ret-pct">${pct.toFixed(1)}% 달성 · ${left > 0 ? '남은 금액 ' + W(left) : '목표 달성!'}</div>
         <div class="chips">${RETIRE_ITEMS.map(t => `<span>${t}</span>`).join('')}</div>
-        <div style="font-size:11px;color:var(--dim);margin-top:8px">목표 3억 3,000만은 위 지출을 예상해서 정한 금액이에요.</div>`;
+        <div style="font-size:11px;color:var(--dim);margin-top:8px">목표 ${W(GOAL)}은 위 지출을 예상해서 정한 금액이에요.</div>`;
     }
 
     // ━━━━━━━━━━ ⑥ AI 점검 ━━━━━━━━━━

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const AC = createRequire(import.meta.url)('../assets-core.js');
 
+// 아래 금액은 모두 지어낸 숫자다. 공개 저장소라 실제 금액을 쓰지 않는다
 const acc = (...amounts) => amounts.map((amount, i) => ({ name: '계좌' + i, amount }));
 const rec = (month, o = {}) => ({
   month, income: 0, expense: 0, real_estate: 612_000_000,
@@ -39,8 +40,8 @@ test('monthTotals: 금액이 비어 있는 계좌는 0으로 본다', () => {
   assert.ok(Number.isFinite(t.total));
 });
 
-test('summary: 최신 달 기준, 은퇴준비율 = 현금 ÷ 3억 3,000만', () => {
-  const s = AC.summary([rec('2026-10'), rec('2026-09', { real_estate: 594_000_000 })]);
+test('summary: 최신 달 기준, 은퇴준비율 = 현금 ÷ 목표', () => {
+  const s = AC.summary([rec('2026-10'), rec('2026-09', { real_estate: 594_000_000 })], 330_000_000);
   assert.equal(s.base.month, '2026-10');
   assert.equal(s.prev.month, '2026-09');
   assert.equal(s.diff, 18_000_000);
@@ -115,8 +116,10 @@ test('prefillFor: 이전 기록이 없으면 가장 최신 기록, 하나도 없
   assert.equal(p.real_estate, 0);
 });
 
-test('GOAL은 3억 3,000만', () => {
-  assert.equal(AC.GOAL, 330_000_000);
+test('목표 금액은 코드에 없고, 목표를 못 받으면 은퇴준비율은 비운다', () => {
+  assert.equal(AC.GOAL, undefined);
+  assert.equal(AC.summary([rec('2026-10')]).ready, null);
+  assert.equal(AC.summary([rec('2026-10')], 0).ready, null);
 });
 
 test('axisLabel: 눈금 간격이 좁아도 이웃 눈금 글자가 겹치지 않는다', () => {

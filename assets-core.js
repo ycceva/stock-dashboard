@@ -2,8 +2,6 @@
 // 기록 한 건 = { month:'YYYY-MM', income, expense, real_estate, my_accounts:[{name,amount}], spouse_accounts:[...] }
 // 현금 = 본인 계좌 합 + 배우자 계좌 합 (= 총자산 − 부동산). 입금·지출은 기록용이라 계산에 넣지 않는다.
 (function (root) {
-  const GOAL = 330_000_000; // 목표 은퇴현금 3억 3,000만
-
   const num = v => (Number.isFinite(+v) ? +v : 0);
   const comma = n => n.toLocaleString('en-US');
 
@@ -47,7 +45,8 @@
 
   const sortRecords = recs => [...(recs || [])].sort((a, b) => a.month.localeCompare(b.month));
 
-  function summary(recs) {
+  // goal = 목표 은퇴현금(원). 개인 정보라 코드에 적지 않고 화면이 DB(study_notes 'assetgoal')에서 읽어 넘긴다
+  function summary(recs, goal) {
     const s = sortRecords(recs);
     if (!s.length) return null;
     const base = s[s.length - 1];
@@ -59,7 +58,7 @@
       diff = t.total - pt;
       diffPct = pt ? diff / pt * 100 : null;
     }
-    return { base, prev, t, diff, diffPct, ready: t.cash / GOAL * 100 };
+    return { base, prev, t, diff, diffPct, ready: num(goal) > 0 ? t.cash / num(goal) * 100 : null };
   }
 
   function composition(t) {
@@ -104,7 +103,7 @@
     };
   }
 
-  const api = { GOAL, parseWon, fmtWon, axisLabel, monthTotals, sortRecords, summary, composition, yearlyFlows, yearlyBalances, prefillFor };
+  const api = { parseWon, fmtWon, axisLabel, monthTotals, sortRecords, summary, composition, yearlyFlows, yearlyBalances, prefillFor };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AssetCore = api;
 })(this);
