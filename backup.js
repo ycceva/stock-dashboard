@@ -1,24 +1,99 @@
-// 주식 대시보드 백업 (index.html에서 쓴다)
-// 페이지의 전역 db, SUPABASE_URL, SUPABASE_KEY를 그대로 쓴다.
-// ── 백업 ── (btn: 누른 버튼. 글자를 "수집 중"으로 바꿨다가 되돌린다)
+// 주식 대시보드 백업 (index.html에서 쓴다). 페이지의 전역 db, SUPABASE_URL, SUPABASE_KEY를 그대로 쓴다.
+// Supabase의 모든 표를 한 파일에 담는다. 새 표를 만들면 TABLES에 한 줄 넣는다(빠지면 tests/backup.test.mjs가 실패한다).
+const BackupCore = (() => {
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // 시각은 한국 시간으로 보여 준다
+  const kst = s => {
+    const t = new Date(s);
+    return isNaN(t) ? String(s ?? '') : new Date(t.getTime() + 9 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+  };
+  const join = (...a) => a.filter(Boolean).join(' · ');
+
+  // 순서 = 파일에서 보이는 순서이자 복원 순서(yt_videos가 yt_runs를 가리키므로 yt_runs가 먼저).
+  // key: 기본 키(쪽 나눠 읽기와 복원에 쓴다), date: 최근 날짜로 보여 줄 칸, title: 한 건의 제목
+  const TABLES = [
+    { t: 'market_opinions',  name: '투자의견',              key: ['id'], date: 'for_date', title: r => join(r.for_date, r.kind === 'weekly' ? '매주' : '매일', r.stance, r.headline) },
+    { t: 'yt_runs',          name: '채널 정리',             key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, `영상 ${r.video_count ?? 0}개`) },
+    { t: 'yt_videos',        name: '채널과 인물 영상',      key: ['video_id'], date: 'uploaded_at', title: r => join(kst(r.uploaded_at), r.channel, r.guests, r.title) },
+    { t: 'sector_weekly',    name: '섹터 주간 정리',        key: ['for_date'], date: 'for_date', title: r => r.for_date },
+    { t: 'stock_extra',      name: '종목별 추가 자료',      key: ['k'], date: 'at', title: r => r.k },
+    { t: 'research_reports', name: '증권사 리포트',         key: ['kind', 'nid'], date: 'd', title: r => join(r.d, r.broker, r.name || r.ind, r.title) },
+    { t: 'gov_policy',       name: '정부정책',              key: ['id'], date: 'updated_at', title: r => join(r.region, r.name, r.stage) },
+    { t: 'triggers',         name: '트리거',                key: ['id'], date: 'created_at', title: r => join(kst(r.created_at), r.kind, r.headline) },
+    { t: 'trigger_candidates', name: '트리거 후보',         key: ['id'], date: 'found_at', title: r => join(kst(r.found_at), r.src, r.title) },
+    { t: 'calendar_events',  name: '연간 캘린더',           key: ['id'], date: 'event_date', title: r => join(r.event_date + (r.end_date ? ' ~ ' + r.end_date : ''), r.category, r.title) },
+    { t: 'study_notes',      name: '노트와 관심 목록',      key: ['id'], date: 'updated_at', title: r => NOTE_NAMES[r.id] || r.id },
+    { t: 'entries',          name: '월별 분석',             key: ['id'], title: r => r.month },
+    { t: 'timeline',         name: '연간 타임라인(예전)',   key: ['month'], title: r => r.month + '월' },
+    { t: 'health_runs',      name: '자동 점검 기록',        key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, r.status) },
+  ];
+  const NOTE_NAMES = { freenote: '자유노트 1', freenote2: '자유노트 2', follow: '팔로업 종목', gc_watch: '골든크로스 관심 종목', lens: '공부 리포트', people: '추적 인물' };
+
+  // 표 하나를 끝까지 읽는다. 한 번에 주는 행 수에 한도가 있어 나눠 읽고, 전체 건수와 맞는지 확인한다.
+  async function readTable(db, T) {
+    const rows = [];
+    for (;;) {
+      let q = db.from(T.t).select('*', { count: 'exact' });
+      for (const k of T.key) q = q.order(k);
+      const { data, error, count } = await q.range(rows.length, rows.length + 999);
+      if (error) throw new Error(`${T.name}(${T.t}) 읽기 실패: ${error.message}`);
+      rows.push(...data);
+      if (rows.length >= count) return rows;
+      if (!data.length) throw new Error(`${T.name}(${T.t}) ${count}건 중 ${rows.length}건만 읽혔습니다`);
+    }
+  }
+  async function readAll(db, onStep) {
+    let n = 0;
+    const got = await Promise.all(TABLES.map(async T => {
+      const rows = await readTable(db, T);
+      onStep?.(++n, TABLES.length);
+      return [T.t, rows];
+    }));
+    // 로그인이 풀리면 서버는 오류 대신 0건을 준다 → 빈 파일을 백업으로 남기지 않는다
+    if (got.every(([, rows]) => !rows.length)) throw new Error('읽힌 자료가 없습니다. 로그인이 풀렸는지 확인해 주세요.');
+    return { exported_at: new Date().toISOString(), ...Object.fromEntries(got) };
+  }
+
+  const latest = (T, rows) => {
+    if (!T.date) return '';
+    const v = rows.map(r => r[T.date]).filter(Boolean).sort().pop();
+    return !v ? '' : v.length > 10 ? kst(v) : v;
+  };
+
+  // 값 하나를 읽을 수 있게: 묶음은 안쪽까지 펼친다
+  function show(v) {
+    if (v === null || v === undefined || v === '') return '';
+    if (Array.isArray(v)) return v.length ? `<ul>${v.map(x => `<li>${show(x)}</li>`).join('')}</ul>` : '';
+    if (typeof v === 'object') return Object.entries(v).map(([k, x]) => [k, show(x)]).filter(([, h]) => h)
+      .map(([k, h]) => `<div class="kv"><span class="k">${esc(k)}</span> ${h}</div>`).join('');
+    if (typeof v === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d/.test(v)) return kst(v);
+    return `<span class="tx">${esc(v)}</span>`;
+  }
+
+  // 복원: 백업 파일 안에서 돈다(이 함수의 글자를 그대로 파일에 넣으므로 바깥 이름을 쓰지 않는다)
+  async function restoreAll(db, backup, plan, say) {
+    const bad = [];
+    for (const { t, name, key } of plan) {
+      const rows = backup[t] || [];
+      for (let i = 0; i < rows.length; i += 200) {
+        say(`${name} 복원 중... ${i}/${rows.length}`);
+        const { error } = await db.from(t).upsert(rows.slice(i, i + 200), { onConflict: key.join(',') });
+        if (error) { bad.push(`${name}: ${error.message}`); break; }
+      }
+    }
+    return bad;
+  }
+
+  return { TABLES, NOTE_NAMES, esc, kst, show, latest, readAll, restoreAll };
+})();
+
+// ── 백업 ── (btn: 누른 버튼. 글자를 "모으는 중"으로 바꿨다가 되돌린다)
 async function backupAll(btn) {
-  btn = btn || document.querySelector('.header .backup-btn, .header .btn');
+  const B = BackupCore, { esc } = B;
   const btnText = btn.textContent;
-  btn.textContent = '이미지 수집 중...'; btn.disabled = true;
+  btn.textContent = '자료 모으는 중...'; btn.disabled = true;
   try {
-    const [tl, en, sn] = await Promise.all([
-      db.from('timeline').select('*'),
-      db.from('entries').select('*').order('order'),
-      db.from('study_notes').select('*'),
-    ]);
-    const failed = [tl, en, sn].find(r => r.error);
-    if (failed) throw failed.error;
-    const data = {
-      exported_at: new Date().toISOString(),
-      timeline:    tl.data  || [],
-      entries:     en.data  || [],
-      study_notes: sn.data  || [],
-    };
+    const data = await B.readAll(db, (n, all) => { btn.textContent = `자료 모으는 중 ${n}/${all}`; });
 
     // ── 이미지 URL 수집 ──
     const imgUrls = new Set();
@@ -82,78 +157,81 @@ async function backupAll(btn) {
       return html;
     };
 
-    // 타임라인 HTML
-    const BK_MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
-    const tlRows = BK_MONTHS.map((m, i) => {
-      const row = data.timeline.find(r => r.month == i+1) || {};
-      return `<tr><td>${m}</td><td>${renderRaw(row.quant||'')}</td><td>${renderRaw(row.market||'')}</td></tr>`;
-    }).join('');
-
-    // 월별분석 HTML
-    const entryRows = data.entries.map(e =>
-      `<tr><td>${e.month||''}</td><td>${renderRaw(e.macro||'')}</td><td>${renderRaw(e.company||'')}</td><td>${renderRaw(e.top_pick||'')}</td></tr>`
-    ).join('');
-
-    // 노트 HTML (img src → base64 치환)
-    const note1 = embedImgs(data.study_notes.find(n=>n.id==='freenote')?.content || '');
-    const note2 = embedImgs(data.study_notes.find(n=>n.id==='freenote2')?.content || '');
+    // 한 건의 본문. 노트는 쓴 모양 그대로(관심 목록은 JSON이라 펼쳐서), 월별 분석은 칩과 그림까지, 나머지는 칸 이름과 값
+    const RAW = { entries: ['macro', 'company', 'top_pick', 'watchlist'], timeline: ['quant', 'market'] };
+    const bodyOf = (t, r) => {
+      if (t === 'study_notes') {
+        try { const j = JSON.parse(r.content); if (j && typeof j === 'object') return B.show(j); } catch {}
+        return embedImgs(r.content || '');
+      }
+      if (RAW[t]) return RAW[t].filter(k => r[k]).map(k => `<div class="kv"><span class="k">${k}</span> ${renderRaw(r[k])}</div>`).join('');
+      return B.show(r);
+    };
+    const sections = B.TABLES.map(T => {
+      const rows = [...data[T.t]];
+      if (T.date) rows.sort((a, b) => String(b[T.date] || '').localeCompare(String(a[T.date] || '')));
+      return `<details class="sec" id="s-${T.t}"><summary>${T.name} <span class="n">${rows.length.toLocaleString('ko-KR')}건</span></summary>
+${rows.map(r => `<details class="row"><summary>${esc(T.title(r))}</summary><div class="note-box">${bodyOf(T.t, r) || '<span class="k">내용 없음</span>'}</div></details>`).join('\n')}
+</details>`;
+    }).join('\n');
+    const total = B.TABLES.reduce((s, T) => s + data[T.t].length, 0);
+    const index = B.TABLES.map(T => `<tr><td><a href="#s-${T.t}" onclick="document.getElementById('s-${T.t}').open=true">${T.name}</a></td><td class="r">${data[T.t].length.toLocaleString('ko-KR')}</td><td>${B.latest(T, data[T.t])}</td></tr>`).join('');
 
     const html = `<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주식 대시보드 백업 — ${data.exported_at.slice(0,10)}</title>
+<title>주식 대시보드 백업 — ${B.kst(data.exported_at).slice(0,10)}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, sans-serif; font-size: 13px; background: #141414; color: #e2e2e2; padding: 20px; }
-  h1 { font-size: 15px; margin-bottom: 4px; }
-  .meta { font-size: 11px; color: #555; margin-bottom: 24px; }
-  h2 { font-size: 11px; color: #777; text-transform: uppercase; letter-spacing: .6px; margin: 24px 0 8px; }
-  table { width: 100%; border-collapse: collapse; background: #1c1c1c; border: 1px solid #2e2e2e; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
-  th { background: #252525; padding: 6px 10px; font-size: 11px; text-align: left; border-bottom: 1px solid #333; color: #ccc; }
-  td { padding: 6px 10px; font-size: 11px; border-bottom: 1px solid #222; vertical-align: top; color: #bbb; }
-  tr:last-child td { border-bottom: none; }
-  .note-box { background: #1c1c1c; border: 1px solid #2e2e2e; border-radius: 6px; padding: 12px 14px; font-size: 12px; line-height: 1.7; color: #bbb; margin-bottom: 12px; min-height: 60px; }
+  body { font-family: -apple-system, sans-serif; font-size: 14px; line-height: 1.6; background: #141414; color: #e2e2e2; padding: 24px; max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .meta { font-size: 13px; color: #999; margin-bottom: 20px; }
+  a { color: #8ab8ec; }
+  table { width: 100%; max-width: 620px; border-collapse: collapse; background: #1c1c1c; border: 1px solid #2e2e2e; margin-bottom: 24px; }
+  th, td { padding: 7px 12px; font-size: 13px; text-align: left; border-bottom: 1px solid #2a2a2a; }
+  th { background: #252525; color: #ccc; }
+  .r { text-align: right; font-variant-numeric: tabular-nums; }
+  .sec { border: 1px solid #2e2e2e; border-radius: 8px; margin-bottom: 10px; background: #191919; }
+  .sec > summary { padding: 12px 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .sec .n { font-size: 12px; font-weight: 400; color: #999; }
+  .row { border-top: 1px solid #262626; }
+  .row > summary { padding: 8px 14px; font-size: 13px; color: #ccc; cursor: pointer; overflow-wrap: anywhere; }
+  .note-box { padding: 10px 16px 14px; font-size: 13px; line-height: 1.7; color: #c4c4c4; overflow-wrap: anywhere; }
   .note-box img { max-width: 100%; border-radius: 4px; margin: 4px 0; }
+  .note-box ul { padding-left: 18px; }
+  .kv { margin: 2px 0; }
+  .kv .kv { margin-left: 14px; }
+  .k { color: #8d8d8d; font-size: 12px; margin-right: 4px; }
+  .tx { white-space: pre-wrap; }
   .restore-box { margin-top: 32px; padding: 18px; background: #1a2030; border: 1px solid #2a3a55; border-radius: 8px; }
-  .restore-box h2 { margin-top: 0; color: #6a9fd8; }
-  .restore-box p { font-size: 11px; color: #778; margin: 8px 0 14px; line-height: 1.7; }
-  .restore-btn { padding: 8px 22px; background: #2a5a9a; border: none; border-radius: 5px; color: #fff; font-size: 12px; cursor: pointer; font-family: inherit; }
+  .restore-box h2 { font-size: 15px; color: #8ab8ec; }
+  .restore-box p { font-size: 13px; color: #aab; margin: 8px 0 14px; }
+  .restore-btn { padding: 8px 22px; background: #2a5a9a; border: none; border-radius: 5px; color: #fff; font-size: 13px; cursor: pointer; font-family: inherit; }
   .restore-btn:hover { background: #3a6aaa; }
   .restore-btn:disabled { opacity: .5; cursor: default; }
-  #restoreLog { margin-top: 12px; font-size: 11px; color: #5a9e4a; min-height: 18px; }
-  .chip { display:inline-block; font-size:9px; font-weight:500; padding:1px 6px; border-radius:3px; margin:0 2px 2px 0; background:#1a3050; color:#7ab0e0; }
+  #restoreLog { margin-top: 12px; font-size: 13px; min-height: 18px; white-space: pre-wrap; }
+  .chip { display:inline-block; font-size:11px; font-weight:500; padding:1px 6px; border-radius:3px; margin:0 2px 2px 0; background:#1a3050; color:#7ab0e0; }
   .chip-orange { background:#2e1a08; color:#e8924a; }
   .chip-green  { background:#0e2414; color:#52c46e; }
 </style>
 </head>
 <body>
-<h1>📊 주식 매크로 대시보드 — 백업본</h1>
-<div class="meta">백업 일시: ${new Date(data.exported_at).toLocaleString('ko-KR')}</div>
+<h1>주식 대시보드 백업</h1>
+<div class="meta">백업 일시 ${B.kst(data.exported_at)} · 자료 ${B.TABLES.length}가지, 모두 ${total.toLocaleString('ko-KR')}건</div>
 
-<h2>연간 타임라인</h2>
 <table>
-  <thead><tr><th>월</th><th>퀀트일정</th><th>시장메모</th></tr></thead>
-  <tbody>${tlRows}</tbody>
+  <thead><tr><th>담긴 자료</th><th class="r">건수</th><th>마지막 날짜</th></tr></thead>
+  <tbody>${index}</tbody>
 </table>
 
-<h2>월별 분석</h2>
-<table>
-  <thead><tr><th>월</th><th>매크로·산업</th><th>기업보고서</th><th>최선호주</th></tr></thead>
-  <tbody>${entryRows}</tbody>
-</table>
-
-<h2>자유노트 1</h2>
-<div class="note-box">${note1 || '<span style="color:#444">내용 없음</span>'}</div>
-
-<h2>자유노트 2</h2>
-<div class="note-box">${note2 || '<span style="color:#444">내용 없음</span>'}</div>
+${sections}
 
 <div class="restore-box">
   <h2>↩ Supabase에 복원하기</h2>
-  <p>이 버튼을 누르면 이 백업 파일의 데이터를 Supabase에 덮어씁니다.<br>
-  <strong>현재 Supabase에 있는 데이터는 이 백업본으로 교체됩니다.</strong></p>
+  <p>위 자료 전부를 Supabase에 다시 넣습니다.<br>
+  <strong>백업에 있는 기록은 지금 내용 대신 백업 때 내용으로 바뀝니다.</strong> 백업 뒤에 새로 생긴 기록은 지워지지 않습니다.</p>
   <button class="restore-btn" onclick="doRestore()">복원 시작</button>
   <div id="restoreLog"></div>
 </div>
@@ -161,75 +239,61 @@ async function backupAll(btn) {
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
 <script>
 const BACKUP = ${JSON.stringify(data).replace(/</g, '\\u003c')};
+const PLAN = ${JSON.stringify(B.TABLES.map(({ t, name, key }) => ({ t, name, key })))};
 const SUPA_URL = '${SUPABASE_URL}';
 const SUPA_KEY = '${SUPABASE_KEY}';
+${B.restoreAll}
 
 async function doRestore() {
   const btn = document.querySelector('.restore-btn');
   const log = document.getElementById('restoreLog');
-  btn.disabled = true; log.textContent = '복원 중...'; log.style.color = '#888';
+  const say = (m, c) => { log.textContent = m; log.style.color = c || '#999'; };
+  btn.disabled = true; say('복원 중...');
   try {
-const db = supabase.createClient(SUPA_URL, SUPA_KEY);
-
-const email = prompt('복원하려면 로그인이 필요합니다. 이메일:');
-const password = email ? prompt('비밀번호:') : null;
-if (!email || !password) throw new Error('로그인 정보가 없어 취소했습니다.');
-const { error: authError } = await db.auth.signInWithPassword({ email, password });
-if (authError) throw authError;
-
-log.textContent = '타임라인 복원 중...';
-if (BACKUP.timeline.length) {
-  const { error } = await db.from('timeline').upsert(BACKUP.timeline, { onConflict: 'month' });
-  if (error) throw error;
-}
-
-log.textContent = '월별분석 복원 중...';
-if (BACKUP.entries.length) {
-  const { error } = await db.from('entries').upsert(BACKUP.entries, { onConflict: 'id' });
-  if (error) throw error;
-}
-
-log.textContent = '노트 복원 중...';
-if (BACKUP.study_notes.length) {
-  const { error } = await db.from('study_notes').upsert(BACKUP.study_notes, { onConflict: 'id' });
-  if (error) throw error;
-}
-
-log.textContent = '✓ 복원 완료! 대시보드를 새로고침하면 반영됩니다.';
-log.style.color = '#5a9e4a';
+    const db = supabase.createClient(SUPA_URL, SUPA_KEY);
+    const email = prompt('복원하려면 로그인이 필요합니다. 이메일:');
+    const password = email ? prompt('비밀번호:') : null;
+    if (!email || !password) throw new Error('로그인 정보가 없어 취소했습니다.');
+    const { error } = await db.auth.signInWithPassword({ email, password });
+    if (error) throw error;
+    const bad = await restoreAll(db, BACKUP, PLAN, say);
+    if (bad.length) throw new Error('다음은 복원하지 못했습니다. 나머지는 복원했습니다.\\n' + bad.join('\\n'));
+    say('✓ 복원 완료! 대시보드를 새로고침하면 반영됩니다.', '#6fd37f');
   } catch(e) {
-log.textContent = '오류: ' + e.message;
-log.style.color = '#d95a5a';
-btn.disabled = false;
+    say('오류: ' + e.message, '#e88b8b');
+    btn.disabled = false;
   }
 }
 <\/script>
 </body>
 </html>`;
 
-    const filename = '주식대시보드_백업_' + data.exported_at.slice(0,10) + '.html';
+    const filename = '주식대시보드_백업_' + B.kst(data.exported_at).slice(0,10) + '.html';
     const blob = new Blob([html], { type: 'text/html' });
 
-    // Chrome/Edge: 저장 위치 선택 가능
+    // Chrome/Edge: 저장 위치 선택. 버튼을 누른 지 오래되면 브라우저가 창을 막으므로 그때는 다운로드 폴더로 받는다.
     if (window.showSaveFilePicker) {
-      const fh = await window.showSaveFilePicker({
-        suggestedName: filename,
-        types: [{ description: 'HTML 파일', accept: { 'text/html': ['.html'] } }],
-      });
-      const writable = await fh.createWritable();
-      await writable.write(blob);
-      await writable.close();
-    } else {
-      // Safari 등: 다운로드 폴더로 저장
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      a.click();
-      URL.revokeObjectURL(a.href);
+      try {
+        const fh = await window.showSaveFilePicker({
+          suggestedName: filename,
+          types: [{ description: 'HTML 파일', accept: { 'text/html': ['.html'] } }],
+        });
+        const writable = await fh.createWritable();
+        await writable.write(blob);
+        await writable.close();
+        return;
+      } catch(e) { if (e.name !== 'SecurityError') throw e; }
     }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   } catch(e) {
     if (e.name !== 'AbortError') alert('백업 실패: ' + e.message);
   } finally {
     btn.textContent = btnText; btn.disabled = false;
   }
 }
+
+if (typeof module !== 'undefined') module.exports = { BackupCore, backupAll };
