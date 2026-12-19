@@ -1,27 +1,23 @@
-// 주식대시보드 + 우리집 자산 통합 백업 (index.html, assets.html 공용)
-// 두 페이지의 전역 db, SUPABASE_URL, SUPABASE_KEY를 그대로 쓴다.
+// 주식 대시보드 백업 (index.html에서 쓴다)
+// 페이지의 전역 db, SUPABASE_URL, SUPABASE_KEY를 그대로 쓴다.
 // ── 백업 ── (btn: 누른 버튼. 글자를 "수집 중"으로 바꿨다가 되돌린다)
 async function backupAll(btn) {
   btn = btn || document.querySelector('.header .backup-btn, .header .btn');
   const btnText = btn.textContent;
   btn.textContent = '이미지 수집 중...'; btn.disabled = true;
   try {
-    const [tl, en, sn, am, ar] = await Promise.all([
+    const [tl, en, sn] = await Promise.all([
       db.from('timeline').select('*'),
       db.from('entries').select('*').order('order'),
       db.from('study_notes').select('*'),
-      db.from('asset_months').select('*').order('month'),
-      db.from('asset_reviews').select('*').order('created_at'),
     ]);
-    const failed = [tl, en, sn, am, ar].find(r => r.error);
+    const failed = [tl, en, sn].find(r => r.error);
     if (failed) throw failed.error;
     const data = {
       exported_at: new Date().toISOString(),
       timeline:    tl.data  || [],
       entries:     en.data  || [],
       study_notes: sn.data  || [],
-      asset_months:  am.data || [],
-      asset_reviews: ar.data || [],
     };
 
     // ── 이미지 URL 수집 ──
@@ -102,27 +98,12 @@ async function backupAll(btn) {
     const note1 = embedImgs(data.study_notes.find(n=>n.id==='freenote')?.content || '');
     const note2 = embedImgs(data.study_notes.find(n=>n.id==='freenote2')?.content || '');
 
-    // 우리집 자산 HTML
-    const bkEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const won = n => (Number(n) || 0).toLocaleString('ko-KR');
-    const accSum = list => (list || []).reduce((s, a) => s + (Number(a.amount) || 0), 0);
-    const accList = list => (list || []).map(a => `${bkEsc(a.name)} ${won(a.amount)}`).join('<br>');
-    const assetRows = data.asset_months.map(r => {
-      const cash = accSum(r.my_accounts) + accSum(r.spouse_accounts);
-      return `<tr><td>${bkEsc(r.month)}</td><td>${won(r.real_estate)}</td><td>${accList(r.my_accounts)}</td><td>${accList(r.spouse_accounts)}</td>` +
-        `<td>${won(cash)}</td><td>${won((Number(r.real_estate) || 0) + cash)}</td><td>${won(r.income)}</td><td>${won(r.expense)}</td></tr>`;
-    }).join('');
-    const assetNote = data.study_notes.find(n => n.id === 'assetnote')?.content || '';
-    const reviewHtml = data.asset_reviews.map(r =>
-      `<div class="note-box"><div style="color:#666;margin-bottom:6px">${bkEsc(String(r.created_at).slice(0,10))} 점검 · ${bkEsc(r.base_month || '')} 기준</div><div style="white-space:pre-wrap">${bkEsc(r.content)}</div></div>`
-    ).join('');
-
     const html = `<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주식 + 자산 백업 — ${data.exported_at.slice(0,10)}</title>
+<title>주식 대시보드 백업 — ${data.exported_at.slice(0,10)}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, sans-serif; font-size: 13px; background: #141414; color: #e2e2e2; padding: 20px; }
@@ -148,7 +129,7 @@ async function backupAll(btn) {
 </style>
 </head>
 <body>
-<h1>📊 주식 매크로 대시보드 + 🏠 우리집 자산 — 백업본</h1>
+<h1>📊 주식 매크로 대시보드 — 백업본</h1>
 <div class="meta">백업 일시: ${new Date(data.exported_at).toLocaleString('ko-KR')}</div>
 
 <h2>연간 타임라인</h2>
@@ -168,18 +149,6 @@ async function backupAll(btn) {
 
 <h2>자유노트 2</h2>
 <div class="note-box">${note2 || '<span style="color:#444">내용 없음</span>'}</div>
-
-<h2>🏠 우리집 자산 (원)</h2>
-<table>
-  <thead><tr><th>월</th><th>부동산</th><th>본인 계좌</th><th>배우자 계좌</th><th>현금</th><th>총자산</th><th>입금</th><th>지출</th></tr></thead>
-  <tbody>${assetRows || '<tr><td colspan="8" style="color:#444">기록 없음</td></tr>'}</tbody>
-</table>
-
-<h2>자산 메모</h2>
-<div class="note-box">${assetNote || '<span style="color:#444">내용 없음</span>'}</div>
-
-<h2>AI 점검</h2>
-${reviewHtml || '<div class="note-box"><span style="color:#444">점검 기록 없음</span></div>'}
 
 <div class="restore-box">
   <h2>↩ Supabase에 복원하기</h2>
@@ -224,25 +193,6 @@ log.textContent = '노트 복원 중...';
 if (BACKUP.study_notes.length) {
   const { error } = await db.from('study_notes').upsert(BACKUP.study_notes, { onConflict: 'id' });
   if (error) throw error;
-}
-
-// 예전 백업 파일에는 자산 키가 없다 → 건너뜀
-log.textContent = '자산 기록 복원 중...';
-if (BACKUP.asset_months?.length) {
-  const { error } = await db.from('asset_months').upsert(BACKUP.asset_months, { onConflict: 'month' });
-  if (error) throw error;
-}
-// AI 점검은 id 없이 넣는다(id를 직접 넣으면 번호 카운터가 안 움직여 다음 점검 저장이 충돌). 이미 있는 글은 작성 시각으로 건너뜀.
-if (BACKUP.asset_reviews?.length) {
-  const { data: have, error: e1 } = await db.from('asset_reviews').select('created_at');
-  if (e1) throw e1;
-  const seen = new Set((have || []).map(r => new Date(r.created_at).getTime()));
-  const rows = BACKUP.asset_reviews.filter(r => !seen.has(new Date(r.created_at).getTime()))
-    .map(({ id, ...rest }) => rest);
-  if (rows.length) {
-    const { error } = await db.from('asset_reviews').insert(rows);
-    if (error) throw error;
-  }
 }
 
 log.textContent = '✓ 복원 완료! 대시보드를 새로고침하면 반영됩니다.';

@@ -320,21 +320,6 @@
     .rates-msg { height: 100%; display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 12px; font-size: 13px; color: #aaa; }
     .rates-foot { font-size: 11px; color: #555; padding: 4px 6px 0; }
 
-    /* ── 우리집 자산관리 버튼 (하단 섹션 폭의 20%, 왼쪽) ── */
-    .asset-link {
-      display: block; width: 20%; min-width: 160px; margin: 4px 0 12px;
-      background: #f2c94c; color: #1a1a1a; text-decoration: none;
-      font-size: 14px; font-weight: 600; text-align: center;
-      padding: 10px 12px; border-radius: 6px;
-    }
-    .asset-link:hover { background: #f6d76e; }
-    /* 머리 줄의 우리집 자산관리(가계부) 버튼 */
-    .top-link {
-      font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap;
-      background: #f2c94c; color: #1a1a1a; border-radius: 4px; padding: 4px 10px;
-    }
-    .top-link:hover { background: #f6d76e; }
-
     /* ── 자유노트 ── */
     .free-note {
       background: #161616;
@@ -447,7 +432,6 @@
     .d-tbr { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .d-bell { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--tx2); border: 1px solid var(--line2); border-radius: 8px; padding: 4px 9px; background: var(--card); white-space: nowrap; }
     .d-bell b { font-size: 10.5px; color: var(--tx3); border: 1px solid var(--line2); border-radius: 6px; padding: 0 6px; font-weight: 600; }
-    .top-link { font-size: 12.5px; font-weight: 700; border-radius: 8px; padding: 5px 11px; }
     .backup-btn { border-color: var(--line2); color: var(--tx2); }
     .backup-btn:hover { border-color: #3b4a66; color: var(--tx); }
     .save-status { color: var(--tx3); }
@@ -1160,7 +1144,6 @@
         </div>
       </div>
       <div class="d-tbr">
-        <a class="top-link" href="assets.html">🏠 우리집 자산관리</a>
         <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
         <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받습니다. 채널 정리와 투자의견은 앱의 예약에서 지금 실행">🔄 전부 다시 돌리기</button>
         <span class="save-status" id="runAllStat"></span>
@@ -1404,8 +1387,8 @@
 
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <!-- 주식+자산 통합 백업 -->
-  <script src="backup.js?v=20261203"></script>
+  <!-- 백업 -->
+  <script src="backup.js?v=20261219"></script>
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
