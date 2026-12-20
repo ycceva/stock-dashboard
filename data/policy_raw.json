@@ -1,8 +1,88 @@
 {
- "at": "2026-12-19T08:02:45+09:00",
- "since": "2026-12-12",
+ "at": "2026-12-21T08:03:20+09:00",
+ "since": "2026-12-14",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
+  {
+   "id": "kr:156794616",
+   "d": "2026-12-21",
+   "src": "국토교통부",
+   "title": "공간정보산업, 데이터·SW 날개 달고 '내실 성장'",
+   "lead": "공간정보산업, 데이터·SW 날개 달고 '내실 성장' 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794616"
+  },
+  {
+   "id": "kr:156794617",
+   "d": "2026-12-21",
+   "src": "기후에너지환경부",
+   "title": "버려지는 플라스틱을 고품질 원료로… 순환경제 규제특례 참여기업 모집",
+   "lead": "▷ 폐플라스틱을 활용한 고품질 열분해유 제조, 폐섬유류 순환자원 관리방안 마련 등을 위한 규제특례(샌드박스) 추진 ▷ 기획형 과제로 정부 제안에 적합한 업체는 누구나 참여 가능 기후에너지환경부(장관 김성환)는 순환경제 분야 '기획형 규제특례(샌드박스)' 2건의 과제를 추진할 사업자를 올해(2026년)...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794617"
+  },
+  {
+   "id": "kr:156794581",
+   "d": "2026-12-20",
+   "src": "국토교통부",
+   "title": "2026년 공동주택 우수관리단지 선정",
+   "lead": "2026년 공동주택 우수관리단지 선정 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794581"
+  },
+  {
+   "id": "kr:156794578",
+   "d": "2026-12-20",
+   "src": "국토교통부",
+   "title": "인천 제물포역에 주택 3,497호 첫 삽, 도심 공공주택 복합사업 본격화",
+   "lead": "인천 제물포역에 주택 3,497호 첫 삽, 도심 공공주택 복합사업 본격화 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794578"
+  },
+  {
+   "id": "kr:156794580",
+   "d": "2026-12-20",
+   "src": "국토교통부",
+   "title": "소화물배송대행서비스사업자 인증제 시행 5년, 안전과 상생의 문화 확산",
+   "lead": "소화물배송대행서비스사업자 인증제 시행 5년, 안전과 상생의 문화 확산 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794580"
+  },
+  {
+   "id": "kr:156794579",
+   "d": "2026-12-20",
+   "src": "국토교통부",
+   "title": "양양공항, 3년 7개월 만에국제선 정기편 하늘길 다시 열린다",
+   "lead": "양양공항, 3년 7개월 만에국제선 정기편 하늘길 다시 열린다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794579"
+  },
+  {
+   "id": "kr:156794587",
+   "d": "2026-12-20",
+   "src": "기후에너지환경부",
+   "title": "국립생물자원관, 국회와 함께 독도 생물다양성 보전과 미래 논의",
+   "lead": "▷ 12월 24일 국회의원회관에서 '독도의 생명, 함께 지키는 미래' 토론회 개최 기후에너지환경부 소속 국립생물자원관(관장 유호)은 12월 24일 오후 2시부터 국회의원회관 제2소회의실(서울 영등포구 소재)에서 국회 김정호, 박정, 안호영, 김주영, 곽상언, 박해철, 이건태 의원실과 공동으로 '독도의 ...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794587"
+  },
+  {
+   "id": "kr:156794584",
+   "d": "2026-12-20",
+   "src": "기후에너지환경부",
+   "title": "규제 넘어 지원으로 냉매 전환 문턱 낮춘다… 친환경 냉매사용기기 교체 지원사업 본격 추진",
+   "lead": "▷ 자연냉매 또는 저GWP 냉매사용기기로 교체 시 50~70% 설치비 보조 ▷ 2026년 12월 21일부터 2027년 1월 22일 18:00까지 사업 신청 접수 기후에너지환경부(장관 김성환)와 한국환경공단은 내년(2027년)부터 새롭게 추진하는 '친환경 냉매사용기기 교체 지원사업'의 지원대상을 선정하...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794584"
+  },
+  {
+   "id": "kr:156794585",
+   "d": "2026-12-20",
+   "src": "기후에너지환경부",
+   "title": "자연과 사람이 어우러지는 생태여행, 경남 고성과 전북 부안 생태관광지역 신규 지정",
+   "lead": "▷ 2026년 신규 생태관광 지역으로 경남 고성 마동호, 전북 부안 줄포만 선정 기후에너지환경부(장관 김성환)는 경남 고성군 마동호와 전북 부안군 줄포만을 생태관광지역으로 신규 지정(12월 21일 자)했다고 밝혔다. 기후에너지환경부는 우수한 자연환경을 보전하고, 지역 주도의 지속가능한 이용을 촉진하기...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794585"
+  },
+  {
+   "id": "kr:156794586",
+   "d": "2026-12-20",
+   "src": "기후에너지환경부",
+   "title": "찍고 보고 머무는 국립공원 여권 여행 즐겨요",
+   "lead": "▷ 12월 21일부터 전국 24개 국립공원에서 도장찍기여행(스탬프투어) 운영 ▷ 총 96개 도장(스탬프) 수집 가능한 여권 1만 1천 부 제작 ▷ 내년(2027년) 하반기 디지털 스탬프투어 도입으로 탐방객 편의 높여 기후에너지환경부 산하 국립공원공단(이사장 주대영)은 전국 24개 국립공원을 여행하며...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794586"
+  },
   {
    "id": "kr:156794374",
    "d": "2026-12-18",
@@ -548,6 +628,22 @@
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794508"
   },
   {
+   "id": "kr:156794261",
+   "d": "2026-12-17",
+   "src": "과학기술정보통신부",
+   "title": "'26년 디지털플랫폼 정책 포럼 및 자율기구 최종보고회 개최",
+   "lead": "- '26 년 한 해 활동 · 성과 공유 및 인공지능 대전환 시대 플랫폼 혁신 · 성장 방안 모색 - - 디지털플랫폼 생태계 내 ' 인공지능 비서의 안전한 이용 활성화 ' 위한 정책 논의 본격화 -",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794261"
+  },
+  {
+   "id": "kr:156794260",
+   "d": "2026-12-17",
+   "src": "과학기술정보통신부",
+   "title": "국민의 안전, 국산 인공지능 반도체가 24시간 지킨다 「국산 신경망 처리 장치 기반 인공지능 폐쇄회로 텔레비전 전환 성과보고회」 개최",
+   "lead": "- 경상남도 · 울산광역시 · 한국도로공사 , 1 만 7,600 여 대 규모의 폐쇄회로 텔레비전 관제 체계 인공지능 전환 - - 자연 재난 · 안전사고 대응 등 주요성과 공유 , 공공부문 신경망 처리 장치 활용 확산 방안 논의 -",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794260"
+  },
+  {
    "id": "kr:156794114",
    "d": "2026-12-16",
    "src": "금융위원회",
@@ -858,6 +954,14 @@
    "title": "제19기 행복공감봉사단 제6차 봉사활동",
    "lead": "기획예산처 복권위원회 행복공감봉사단 은 12월 16일(수) 서울 서대문구 홍제동 개미마을에서 취약계층의 따뜻한 겨울나기를 돕기 위한 연탄 기부 및 생필품 나눔 봉사활동 을 진행하였습니다. * 자세한 내용은 첨부를 참조하시기 바랍니다.",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794505"
+  },
+  {
+   "id": "kr:156793992",
+   "d": "2026-12-16",
+   "src": "과학기술정보통신부",
+   "title": "대한민국의 기술 주권을 이끌 국가전략기술, 민관이 함께 미래를 그리다",
+   "lead": "- 과기정통부 , NEXT 얼라이언스 소속 산학연 전문가 등 300 여 명이 참여한 가운데 ｢ 국가 전략기술 서밋 ｣ 개최 - - 'NEXT 국가 전략기술 ' 을 토대로 '7 대 SEED' 등 미래 성장동력 육성 본격화 ... 혁신 이행안과 연...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793992"
   },
   {
    "id": "kr:156793737",
@@ -1314,54 +1418,6 @@
    "title": "[보도자료] 한성숙 국무총리, 반사회적 강력범죄 대응 현장점검",
    "lead": "가해자 관리는 더욱 엄격하게, 국민의 일상은 더욱 안전하게 - 한성숙 국무총리, 초안전사회 모두의 안심 365프로젝트 후속 현장점검 실시 - 보호관찰소·위치추적관제센터 실태 점검 및 고위험 범죄자 관리 강화 당부 가정·교제폭력 피해자 보호·지원 현장 방문, 피...",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793767"
-  },
-  {
-   "id": "kr:156793481",
-   "d": "2026-12-13",
-   "src": "재정경제부",
-   "title": "선진시장 수준의 주식투자 환경 조성 추진 - 제4차 글로벌 핵심 투자자 협의체 개최 -",
-   "lead": "제4차 글로벌 핵심투자자 협의체 개최 보도자료입니다. 문의. 재정경제부 국제금융국 국제금융과 홍석찬 (044-215-4714)",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793481"
-  },
-  {
-   "id": "kr:156793473",
-   "d": "2026-12-13",
-   "src": "재정경제부",
-   "title": "지식공유로 여는 경제협력의 길... 재정경제부, 학계와 KSP 혁신 논의",
-   "lead": "재정경제부는 12월 11일(금) 서울대학교 국제대학원에서 열린 「2026 한국개발정책학회 동계정책포럼」과 12월 12일(토) 한국외국어대학교에서 열린 「2026 국제개발협력학회 동계학술대회」에 연이어 참여하였다. * 자세한 내용은 첨부자료를 참고하여 주시기 바랍니다. 문의. 재정경제부 개발금융국 개...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793473"
-  },
-  {
-   "id": "kr:156793476",
-   "d": "2026-12-13",
-   "src": "국토교통부",
-   "title": "'27년 개관할 국립도시건축박물관, 서울에서 미리 만난다",
-   "lead": "'27년 개관할 국립도시건축박물관, 서울에서 미리 만난다 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793476"
-  },
-  {
-   "id": "kr:156793479",
-   "d": "2026-12-13",
-   "src": "기후에너지환경부",
-   "title": "전기설비 안전성 강화 및 에너지산업 변화 대응을 위해 기술기준 제·개정 추진",
-   "lead": "▷ 한국전기기술기준위원회를 개최(12월 14일)하여 기술 기준 총 71건 심의 기후에너지환경부(장관 김성환)는 12월 14일 삼정호텔(서울 강남구 소재)에서 '2026년도 제2차 한국전기기술기준위원회*(이하 위원회)'를 개최한다고 밝혔다. *「전기설비기술기준 운영요령」제8에 따라 기술기준 등의 운영 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793479"
-  },
-  {
-   "id": "kr:156793478",
-   "d": "2026-12-13",
-   "src": "기후에너지환경부",
-   "title": "다회용기 지원 성과는 나누고, 지역 우수사례는 전국으로 확산",
-   "lead": "▷ 다회용기 확산 유공 지방정부·관계기관 담당자 대상 장관표창 수여 ▷ 기후부, 다회용기 보급 지원 실적과 향후 확산 계획 공개 ▷ 다회용기 촉진지원사업 성과 공유 및 우수사례 확산 방안 논의 기후에너지환경부(장관 김성환)는 12월 14일 오후 정부세종컨벤션센터(세종 어진동 소재)에서 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793478"
-  },
-  {
-   "id": "kr:156793477",
-   "d": "2026-12-13",
-   "src": "기후에너지환경부",
-   "title": "신규 액화천연가스(LNG) 열병합발전소 선정을 위한 용량시장 본입찰 추진",
-   "lead": "▷ 2026년 12월에 설명회를 거쳐 2027년 1월 중 입찰 공고 기후에너지환경부(장관 김성환)는 집단에너지 분야 신규 액화천연가스(LNG) 열병합발전소의 적정 용량을 확보하고 질서 있는 시장 진입을 유도하기 위해 용량시장 입찰을 추진한다고 밝혔다. 이번 입찰은 제11차 전력수급기본계획(이하 전기본...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793477"
   }
  ],
  "bok": [
@@ -1391,6 +1447,22 @@
   }
  ],
  "us": [
+  {
+   "id": "fr:2026-25903",
+   "d": "2026-12-21",
+   "src": "연방관보 상무부 BIS (Rule)",
+   "title": "Export Administration Regulations: Combined Space Reform (CSR)",
+   "lead": "This interim final rule (IFR) is a deregulatory action to advance the President's directives to strengthen U.S. leadership in space commerce, spur commercial innovation, and streamline federal regulat",
+   "url": "https://www.federalregister.gov/documents/2026/12/21/2026-25903/export-administration-regulations-combined-space-reform-csr"
+  },
+  {
+   "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-trump-administration-terminates-refugee-status-for-somali-nationals/",
+   "d": "2026-12-19",
+   "src": "백악관 팩트시트",
+   "title": "Fact Sheet: Trump Administration Terminates Refugee Status for Somali Nationals",
+   "lead": "PROTECTING AMERICANS FROM NATIONAL SECURITY AND PUBLIC SAFETY THREATS: President Donald J. Trump is taking decisive action to protect American communities, confront national security threats, crack do",
+   "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-trump-administration-terminates-refugee-status-for-somali-nationals/"
+  },
   {
    "id": "us:https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm",
    "d": "2026-12-19",
@@ -1566,54 +1638,6 @@
    "title": "Agency Information Collection Activities; Submission to the Office of Management and Budget (OMB) for Review and Approval; Comment Request; Directive Allocation Orders Under the Defense Priorities and Allocations System in Response to Presidential Determination on Recoverable Critical Minerals and Materials",
    "lead": "",
    "url": "https://www.federalregister.gov/documents/2026/12/14/2026-25319/agency-information-collection-activities-submission-to-the-office-of-management-and-budget-omb-for"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/presidential-permit-authorizing-the-general-service-administration-to-construct-maintain-and-operate-the-douglas-commercial-land-port-of-entry/",
-   "d": "2026-12-12",
-   "src": "백악관 대통령 조치",
-   "title": "Presidential Permit: Authorizing the General Service Administration to Construct, Maintain, And Operate the Douglas Commercial Land Port of Entry",
-   "lead": "AUTHORIZING THE GENERAL SERVICES ADMINISTRATION TO CONSTRUCT, MAINTAIN, AND OPERATE THE DOUGLAS COMMERCIAL LAND PORT OF ENTRY By virtue of the authority vested in me as President of the United States ",
-   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/presidential-permit-authorizing-the-general-service-administration-to-construct-maintain-and-operate-the-douglas-commercial-land-port-of-entry/"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/national-security-presidential-memorandum-nspm-19/",
-   "d": "2026-12-12",
-   "src": "백악관 대통령 조치",
-   "title": "National Security Presidential Memorandum/NSPM-19",
-   "lead": "MEMORANDUM FOR THE VICE PRESIDENT THE HEADS OF EXECUTIVE DEPARTMENTS AND AGENCIES THE ASSISTANT TO THE PRESIDENT AND CHIEF OF STAFF THE ASSISTANT TO THE PRESIDENT FOR NATIONAL SECURITY AFFAIRS THE ASS",
-   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/national-security-presidential-memorandum-nspm-19/"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/",
-   "d": "2026-12-12",
-   "src": "백악관 대통령 조치",
-   "title": "Providing for the Closing of Executive Departments and Agencies of the Federal Government on December 24, 2026",
-   "lead": "By the authority vested in me as President by the Constitution and the laws of the United States of America, it is hereby ordered: Section 1. All executive departments and agencies of the Federal Gove",
-   "url": "https://www.whitehouse.gov/presidential-actions/2026/12/providing-for-the-closing-of-executive-departments-and-agencies-of-the-federal-government-on-december-24-2026/"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-strengthens-american-cybersecurity-in-the-era-of-super-intelligence/",
-   "d": "2026-12-12",
-   "src": "백악관 팩트시트",
-   "title": "Fact Sheet: President Donald J. Trump Strengthens American Cybersecurity in the Era of Super Intelligence",
-   "lead": "STRENGTHENING CRITICAL INFRASTRUCTURE: Today, President Donald J. Trump signed a National Security Presidential Memorandum (NSPM) to make Americans safer by enhancing ongoing efforts to strengthen U.S",
-   "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-strengthens-american-cybersecurity-in-the-era-of-super-intelligence/"
-  },
-  {
-   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ustr-makes-determinations-section-301-investigation-mexico-relating-structural-excess-capacity-and",
-   "d": "2026-12-12",
-   "src": "USTR",
-   "title": "USTR Makes Determinations in Section 301 Investigation of Mexico Relating to Structural Excess Capacity and Production in Manufacturing Sectors",
-   "lead": "USTR Makes Determinations in Section 301 Investigation of Mexico Relating to Structural Excess Capacity and Production in Manufacturing Sectors myarbrough Fri, 12/11/2026 - 23:56 WASHINGTON – Today, U",
-   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ustr-makes-determinations-section-301-investigation-mexico-relating-structural-excess-capacity-and"
-  },
-  {
-   "id": "us:https://www.federalreserve.gov/newsevents/speech/cook20261211a.htm",
-   "d": "2026-12-12",
-   "src": "연준 연설",
-   "title": "Cook, Continuous Improvement in Financial Stability Analysis",
-   "lead": "Speech At the New York Association for Business Economics, New York, New York",
-   "url": "https://www.federalreserve.gov/newsevents/speech/cook20261211a.htm"
   }
  ],
  "fail": []
