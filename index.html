@@ -1093,6 +1093,11 @@
     .op8-sd3.dn h3 { color: #f87171; } .op8-sd3.up h3 { color: #4ade80; } .op8-sd3.do h3 { color: var(--op-gold); }
     .op8-sd3 ul { list-style: none; margin: 0; padding: 0; } .op8-sd3 ul li { display: flex; align-items: center; gap: 8px; padding: 7px 0; } .op8-sd3 li + li { border-top: 1px solid var(--line); } .op8-sd3 ul li > div { flex: 1; min-width: 0; }
     .op8-sd3 li b { display: block; font-size: 14.5px; line-height: 1.4; } .op8-sd3 li small { font-size: 12.5px; color: var(--tx3); } .op8-sd3 li i { font-style: normal; font-size: 12px; font-weight: 800; width: 20px; height: 20px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; display: grid; place-items: center; flex: 0 0 20px; }
+    .op8-drift { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #7a5a1a; background: rgba(242,201,76,.08); font-size: 14px; line-height: 1.5; } .op8-drift b { color: var(--op-gold); margin-right: 6px; } .op8-drift small { display: block; color: var(--tx3); font-size: 12px; margin-top: 2px; }
+    .op8-score { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin-top: 12px; } .op8-score .op8-sd3 h3 small { font-weight: 600; }
+    .op8-sc { list-style: none; margin: 0; padding: 0; } .op8-sc li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 13.5px; line-height: 1.5; } .op8-sc li + li { border-top: 1px solid var(--line); } .op8-sc li .op8-pill { flex: 0 0 auto; } .op8-sc li small { color: var(--tx3); }
+    .op8-sct { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 6px; } .op8-sct th, .op8-sct td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; } .op8-sct th:first-child, .op8-sct td:first-child { text-align: left; } .op8-sct th { color: var(--tx3); font-weight: 600; } .op8-sct .up { color: #4ade80; } .op8-sct .dn { color: #f87171; }
+    @media (max-width: 700px) { .op8-score { grid-template-columns: 1fr; } }
     .op8-lead { margin-top: 12px; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; } .op8-lead h3 { font-size: 13.5px; font-weight: 800; margin: 0 0 4px; color: var(--op-gold); } .op8-lead h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; }
     .op8-lead ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } .op8-lead li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
     .op8-lead li .op8-pill { flex: 0 0 auto; } .op8-lead li > div { flex: 1; min-width: 0; } .op8-lead li b { display: block; font-size: 14.5px; } .op8-lead li b small, .op8-lead li > div > small { font-size: 12.5px; color: var(--tx3); font-weight: 500; } .op8-lead li > span { flex: 0 1 45%; font-size: 13px; color: var(--tx2); text-align: right; }
@@ -1422,6 +1427,7 @@
   <script src="people-core.js?v=20261209"></script>
   <script src="cal-core.js?v=20261206j"></script>
   <script src="cal-view.js?v=20261206j"></script>
+  <script src="score-core.js?v=20261221"></script>
   <script src="op-core.js?v=20261221"></script>
   <script src="op-view.js?v=20261221"></script>
   <script src="watch-core.js?v=20261211"></script>
@@ -3475,6 +3481,8 @@
       // 코스피와 코스닥 나란히(12/21). 코스닥 일봉(kc.kq)이 아직 없으면 칸을 그리지 않는다
       try { const ks = ChartCore.indexState(raw.kc?.day), kq = ChartCore.indexState(raw.kc?.kq); VIEW.IX = ks && kq ? { kospi: ks, kosdaq: kq, lead: ChartCore.indexLead(ks, kq) } : null; }
       catch (e) { console.error('두 지수 계산 실패:', e); VIEW.IX = null; }
+      // 코드 채점(score-core.js)이 쓰는 지수 일봉 [[날짜, 종가]]
+      VIEW.IXS = raw.kc?.day && raw.kc?.kq ? { kospi: raw.kc.day.map(r => [r[0], r[4]]), kosdaq: raw.kc.kq.map(r => [r[0], r[4]]) } : null;
       // 3번 탭 그리기가 실패해도 계산 결과(VIEW.F, FD)는 남기고 투자의견과 메뉴는 그린다. 실패하면 3번 탭에 사유를 보인다
       try { renderFlowPage(true); } catch (e) {
         console.error('3번 탭 그리기 실패:', e);
@@ -3917,7 +3925,7 @@
           6: OpCore.figCal(S.items, t),
         },
         issues: OpCore.issues(b), sched: S,
-        weekly: OpCore.insight(W), prevWeekly: K.prevWeekly,
+        weekly: OpCore.insight(W), prevWeekly: K.prevWeekly, drift: scoreDrift(), score: scoreAll(),
         kline: W && kd ? OpCore.kospiSpan(kd, kv, DashCore.kst(W.written_at || W.for_date + 'T00:00:00Z').key) : null,
       };
       el.innerHTML = OpView.render(M);
@@ -3991,6 +3999,17 @@
     //   종목 재료(body.cats), 리포트, 채널 언급 급증(yt_videos 22일: 최근 5일 대 그 전 10일), 관심종목과 합친다.
     //   주봉 차트 data/fish_wk.json은 차트 창을 처음 열 때만 읽는다.
     const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], lens: null, fish: null, yt: [], FM: null, wk: null, err: null, warn: [], M: null, busy: false };
+    // 코드 채점(12/21): 판정과 시장의 어긋남은 지수만 있으면, 주목 종목과 관심종목 성적은 4번 탭 자료(국내 주봉, 미국 주봉)가 온 뒤에
+    function scoreDrift() { try { return VIEW.IXS ? ScoreCore.drift(VIEW.ops, VIEW.IXS, todayKey()) : null; } catch (e) { console.error('어긋남 계산 실패:', e); return null; } }
+    function scoreAll() {
+      if (!VIEW.IXS) return null;
+      try {
+        const us = Object.fromEntries(Object.entries(SK.extra || {}).filter(([k]) => k.startsWith('US:')).map(([k, v]) => [k.slice(3), v]));
+        const src = { kr: SK.D, us, ix: VIEW.IXS, spy: us.SPY };
+        return { verdicts: ScoreCore.verdicts(VIEW.ops, VIEW.IXS), picks: SK.D ? ScoreCore.picks(VIEW.ops, src) : null, story: SK.D && SK.F ? ScoreCore.story(SK.F, SK.weeks, src) : null };
+      } catch (e) { console.error('코드 채점 실패:', e); return null; }
+    }
+
     async function loadStock() {
       try {
         const since = DashCore.addDays(todayKey(), -24);
@@ -4023,6 +4042,7 @@
       el.innerHTML = StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
       renderFish();
       renderMenu();
+      safe('투자의견', renderOpTop); // 주간 칸의 코드 채점이 국내, 미국 주봉을 쓴다
     }
     function renderFish() {
       const box = document.getElementById('fishSea');
@@ -4135,6 +4155,8 @@
       const put = (k, f) => { try { const v = f(); if (v != null) out[k] = v; } catch (e) { out[k] = { error: String(e.message || e) }; } };
       put('kospi', snapKospi);
       put('flow', snapFlow);
+      put('score', () => { const d = scoreDrift(), a = scoreAll(); return d || a ? { drift: d, ...(a || {}), picks: a?.picks ? { ...a.picks, rows: a.picks.rows.slice(0, 30) } : null,
+        note: '코드 채점(Claude가 고칠 수 없는 가격 계산). drift.on = 지금 판정이 사흘 넘게 이어지는 동안 지수가 반대로 크게 감(경계, 비중 축소인데 코스피나 코스닥 +5% 이상, 사자인데 −5% 이하, 유지인데 ±8% 이상). verdicts = 판정 구간마다 코스피, 코스닥 등락과 맞음, 빗나감, 무난, 늦음. picks = 주목 종목을 처음 고른 날 직전 주 종가부터 지금까지, 같은 기간 지수(국내 코스피나 코스닥, 미국 S&P500) 대비 diff %p. noStock = 종목 없이 섹터만 적어 채점 못 한 주목. story = 관심종목 이야기가 이어짐인데 4주 지수보다 5%p 넘게 뒤처진 종목' } : null; });
       put('indices', () => (VIEW.IX ? { ...VIEW.IX, note: '3번 탭 1층 두 지수. 코스닥은 중소형 성장주와 테마(보안, 바이오, 로봇 등)가 많다. 코스피 판정만으로 중소형 테마로 간 돈을 놓치지 않게 함께 본다. vs20, vs60 = 20, 60일선 대비 %, fromHi60 = 60일 최고 종가 대비 %, newHigh20 = 직전 20거래일 종가를 모두 넘음' } : null));
       put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));
       put('rates', snapRates);
