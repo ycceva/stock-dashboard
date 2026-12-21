@@ -45,7 +45,7 @@ Deno.test("숫자가 의견보다 먼저, 모든 장이 나온다", () => {
 
 Deno.test("숫자 사본이 없어도 의견은 나온다", () => {
   const t = render(null, DAY, null);
-  if (!t.includes("숫자 기준 없음") || !t.includes("## 4. Claude 투자의견 (2026-12-22)") || t.includes("## 6.")) throw new Error(t.slice(0, 300));
+  if (!t.includes("숫자 기준 없음") || !t.includes("## 1. 시장 숫자\n아직 없음") || t.includes("### 금리") || !t.includes("## 4. Claude 투자의견 (2026-12-22)") || t.includes("## 6.")) throw new Error(t.slice(0, 300));
 });
 
 Deno.test("표 칸의 세로줄과 줄바꿈은 칸을 깨지 않는다", () => {

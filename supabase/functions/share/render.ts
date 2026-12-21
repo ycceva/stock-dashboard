@@ -62,6 +62,7 @@ function flow(F: Any) {
 }
 
 function macro(P: Any, R: Any) {
+  if (!P && !R) return '';
   const rows = arr(P?.scorecard).map(r => [r.name, r.now, r.line, r.position, r.why]);
   return join(['### 금리, 물가, 달러, 신용',
     P?.verdict ? `- 판정(코드 규칙): ${txt(P.verdict)}` : '',
@@ -159,6 +160,6 @@ function score(S: Any) {
 
 export function render(d: Any, day: Any, week: Any): string {
   return [head(d, day, week),
-    join(['## 1. 시장 숫자', indices(d?.indices), chart(d?.chart), flow(d?.flow), macro(d?.price, d?.rates), cycle(d?.cycle)]),
+    '## 1. 시장 숫자\n' + (join([indices(d?.indices), chart(d?.chart), flow(d?.flow), macro(d?.price, d?.rates), cycle(d?.cycle)]) || '아직 없음(대시보드가 한 번 열리면 채워진다)'),
     fish(d?.fish), mine(d), opinion(day), weekly(week), score(d?.score)].filter(has).join('\n\n') + '\n';
 }
