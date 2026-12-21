@@ -101,7 +101,8 @@ async function allowed(req: Request, admin: any) {
 }
 
 // 최근 60일 투자의견 주목 종목의 미국 티커: v17부터 items [{mk, c}], 그 전 글은 괄호 안 대문자 티커(score-core.js pickItems와 같은 규칙)
-const STOP = new Set(["AI", "HW", "SW", "ESS", "ETF", "PQC", "IT", "US", "KR", "MSCI", "GPU", "HBM", "DRAM", "ARR"]);
+// 한글에 붙은 영문(HD현대, SK하이닉스)과 국내 그룹 약칭(LS ELECTRIC)은 미국 티커가 아니다
+const STOP = new Set(["AI", "HW", "SW", "ESS", "ETF", "PQC", "IT", "US", "KR", "MSCI", "GPU", "HBM", "DRAM", "ARR", "HD", "SK", "LS", "LG", "KT", "CJ", "GS", "LX", "HL", "DB", "KB", "ELECTRIC"]);
 async function pickTickers(admin: any) {
   const since = new Date(Date.now() - 60 * 86400_000).toISOString().slice(0, 10);
   const { data } = await admin.from("market_opinions").select("body").eq("kind", "daily").gte("for_date", since);
@@ -109,7 +110,7 @@ async function pickTickers(admin: any) {
   for (const r of data ?? []) for (const p of r.body?.picks ?? []) {
     const items = Array.isArray(p?.items) ? p.items.filter((x: any) => x?.mk === "US" && x?.c) : [];
     if (items.length) items.forEach((x: any) => out.push({ mk: "US", c: String(x.c) }));
-    else for (const m of String(p?.name ?? "").matchAll(/\b[A-Z]{2,5}\b/g)) if (!STOP.has(m[0])) out.push({ mk: "US", c: m[0] });
+    else for (const m of String(p?.name ?? "").matchAll(/(?<![가-힣])\b[A-Z]{2,5}\b(?![가-힣])/g)) if (!STOP.has(m[0])) out.push({ mk: "US", c: m[0] });
   }
   return out;
 }

@@ -39,6 +39,8 @@ test('주목 종목에서 종목 꺼내기: items 우선, 글에서는 긴 이�
   assert.deepEqual(SC.pickItems({ name: '전력기기(LS ELECTRIC, LS)' }, kr).map(x => x.c), ['010120', '006260']);
   assert.deepEqual(SC.pickItems({ name: '사이버보안(CRWD, NET, 삼성에스디에스)' }, kr).map(x => `${x.mk}:${x.c}`), ['KR:018260', 'US:CRWD', 'US:NET']);
   assert.deepEqual(SC.pickItems({ name: '로봇 부품(피지컬 AI)' }, kr), []);
+  // 국내 이름표에 없는 국내 기업도 미국 티커로 잡지 않는다
+  assert.deepEqual(SC.pickItems({ name: '메모리(SK하이닉스, 마이크론 MU), HD현대일렉트릭, LG씨엔에스' }, { names: [], code: {} }).map(x => x.c), ['MU']);
   assert.deepEqual(SC.pickItems({ name: 'x', items: [{ mk: 'US', c: 'PANW', n: '팔로알토' }] }, kr), [{ mk: 'US', c: 'PANW', n: '팔로알토' }]);
 });
 

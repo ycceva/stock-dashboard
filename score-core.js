@@ -81,7 +81,8 @@
   }
 
   // 주목 종목에서 종목 꺼내기. v17부터는 items [{mk, c, n}]. 그 전 글("사이버보안(CRWD, NET, 삼성에스디에스)")은 티커와 국내 종목 이름을 찾는다
-  const STOP = new Set(['AI', 'HW', 'SW', 'ESS', 'ETF', 'PQC', 'IT', 'US', 'KR', 'MSCI', 'GPU', 'HBM', 'DRAM', 'ARR']);
+  // 한글에 붙은 영문(HD현대, SK하이닉스)과 국내 그룹 약칭(LS ELECTRIC)은 미국 티커가 아니다
+  const STOP = new Set(['AI', 'HW', 'SW', 'ESS', 'ETF', 'PQC', 'IT', 'US', 'KR', 'MSCI', 'GPU', 'HBM', 'DRAM', 'ARR', 'HD', 'SK', 'LS', 'LG', 'KT', 'CJ', 'GS', 'LX', 'HL', 'DB', 'KB', 'ELECTRIC']);
   function pickItems(p, kr) {
     const items = arr(p?.items).filter(x => x && (x.mk === 'KR' || x.mk === 'US') && x.c).map(x => ({ mk: x.mk, c: String(x.c), n: x.n || x.c }));
     if (items.length) return items;
@@ -91,7 +92,7 @@
       while (at >= 0 && used.some(([a, b]) => at < b && at + n.length > a)) at = name.indexOf(n, at + 1);
       if (at >= 0) { used.push([at, at + n.length]); out.push({ mk: 'KR', c: kr.code[n], n }); }
     }
-    let m; const re = /\b[A-Z]{2,5}\b/g, free = i => !used.some(([a, b]) => i >= a && i < b);
+    let m; const re = /(?<![가-힣])\b[A-Z]{2,5}\b(?![가-힣])/g, free = i => !used.some(([a, b]) => i >= a && i < b);
     while ((m = re.exec(name))) if (!STOP.has(m[0]) && free(m.index)) out.push({ mk: 'US', c: m[0], n: m[0] });
     return out;
   }
