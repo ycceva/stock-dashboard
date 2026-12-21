@@ -26,6 +26,7 @@ const BackupCore = (() => {
     { t: 'entries',          name: '월별 분석',             key: ['id'], title: r => r.month },
     { t: 'timeline',         name: '연간 타임라인(예전)',   key: ['month'], title: r => r.month + '월' },
     { t: 'health_runs',      name: '자동 점검 기록',        key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, r.status) },
+    { t: 'share_page',       name: '공유 쪽 숫자 사본',     key: ['id'], date: 'at', title: r => join(kst(r.at), r.id) },
   ];
   const NOTE_NAMES = { freenote: '자유노트 1', freenote2: '자유노트 2', follow: '팔로업 종목', gc_watch: '골든크로스 관심 종목', lens: '공부 리포트', people: '추적 인물' };
 
