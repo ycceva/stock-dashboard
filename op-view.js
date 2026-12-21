@@ -1,5 +1,5 @@
 // ★ 투자의견 탭 그리기 (시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html). 계산은 op-core.js, 스타일은 index.html의 '.op8' 묶음.
-// 맨 위 한 칸(판정, 한 줄 결론, 누르는 것, 받치는 것, 할 일, 조건. 12/18 시안) → 6개 탭 종합(카드 6장) → 특이점 | 일정(두 줄씩, 누르면 원문) → 주간 인사이트(한눈에, 글 전체는 접음).
+// 맨 위 한 칸(판정, 한 줄 결론, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 | 일정(두 줄씩, 누르면 원문) → 주간 인사이트(한눈에, 글 전체는 접음).
 // 그림은 HTML로 그려 글자가 줄지 않게 한다(코스피 선만 SVG, 칸 폭과 비슷한 viewBox). 의견 글(DB)은 모두 esc를 거친다.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -26,6 +26,8 @@
     const scale = M.scale?.some(x => x.on) ? `<div class="op8-scale">${M.scale.map(x => `<span class="${x.on ? 'on ' + T(r.tone) : ''}">${esc(x.t)}</span>`).join('')}</div>` : '';
     const side = (t, cls, xs) => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${xs.length ? `<ul>${xs.map(i => `<li><div><b>${esc(i.t)}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div>${i.no ? `<i title="${i.no}번 탭">${i.no}</i>` : ''}</li>`).join('')}</ul>` : '<p class="t3">뚜렷한 것이 없습니다</p>'}</div>`;
     const three = X ? `<div class="op8-three">${side('누르는 것', 'dn', X.press)}${side('받치는 것', 'up', X.hold)}<div class="op8-sd3 do"><h3>오늘 할 일</h3><ol>${X.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></div>` : '';
+    // 돈이 가는 곳(12/21): 지수 판정이 경계여도 주도 테마는 따로 판정한다
+    const lead = X?.lead?.length ? `<div class="op8-lead"><h3>돈이 가는 곳 <small>지수 판정과 따로 본 테마</small></h3><ul>${X.lead.map(i => `<li>${pill(i.v, i.tone)}<div><b>${esc(i.name)}${i.mk === 'US' ? ' <small>미국</small>' : ''}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div>${i.do ? `<span>${esc(i.do)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
     const gate = Gt ? `<div class="op8-gh"><b>${esc(Gt.label)} 조건</b><span>${Gt.items.length}개 중 <em>${Gt.done}개</em> 충족</span></div><div class="op8-gs">${Gt.items.map(i => `<div class="${i.ok ? 'ok' : ''}"><i></i><span>${esc(i.t)}</span>${i.now ? `<small>지금 ${esc(i.now)}</small>` : ''}</div>`).join('')}</div>` +
       (Gt.changed ? `<div class="op8-gchg">어제와 조건이 달라졌습니다${Gt.chg ? `: ${esc(Gt.chg)}` : '. 이유가 적혀 있지 않습니다'}</div>` : '') : '';
     // 조건 칸으로 이미 보인 줄은 빼고 나머지 조건만 글로
@@ -34,7 +36,7 @@
     const say = M.say.map(p => `<p>${esc(p)}</p>`).join('');
     return `<section class="op8-hero op8-one"><div>${old}` +
       `<div class="op8-top">${r.stance ? `<span class="op8-st ${T(r.tone)}">${esc(r.stance)}</span>` : ''}<div><div class="op8-line">${esc(X ? X.line : r.headline || '')}</div><span class="op8-when">${esc(when)}${X?.next ? `. 다음 고비 ${esc(X.next)}` : ''}</span>${back}</div></div>` +
-      scale + three + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
+      scale + three + lead + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
   }
 
   // ── 6개 탭 종합: 3열 2줄 작은 칸. 칸마다 같은 모양의 줄(항목, 색 판정, 옅은 보조 숫자)로 딱 보면 파악되게(12/6 사용자: 물가와 금리 칸처럼) ──
@@ -144,8 +146,8 @@
     if (!W) return `<section class="op8-sec">${sh('주간 인사이트', '매주 일요일')}<div class="op8-mo"><b>첫 주간 인사이트는 일요일에 나온다</b>한 주의 매일 의견과 숫자를 묶어 무엇이 먼저 움직였는지, 지난주 판단에서 맞은 것과 놓친 것, 이번 주 판단을 쓴다.</div></section>`;
     const r = W.row, X = W.top, box = (t, body, cls = '') => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${body}</div>`;
     const was = prev?.stance && r.stance && prev.stance !== r.stance ? `, 지난주 ${prev.stance}에서 바뀜` : '';
-    const hits = W.review.filter(x => x.label === '맞음').length;
-    const rv = W.review.length ? box(`지난 판단 채점 <small>맞음 ${hits}, 놓침 ${W.review.length - hits}</small>`, `<ul class="op8-wr">${W.review.map(x => `<li>${pill(x.label, x.tone)}<span>${esc(x.s || x.t)}</span></li>`).join('')}</ul>`) : '';
+    const cnt = l => W.review.filter(x => x.label === l).length, half = cnt('절반 맞음');
+    const rv = W.review.length ? box(`지난 판단 채점 <small>맞음 ${cnt('맞음')}${half ? `, 절반 맞음 ${half}` : ''}, 놓침 ${cnt('놓침')}</small>`, `<ul class="op8-wr">${W.review.map(x => `<li>${pill(x.label, x.tone)}<span>${esc(x.s || x.t)}</span></li>`).join('')}</ul>`) : '';
     const chart = kline(K), kbox = chart ? box('코스피 한 주', chart) : '';
     const hap = X?.happened.length ? box('지난주에 일어난 일', `<ul>${X.happened.map(i => `<li>${dot(i.tone)}<div><b>${esc(i.t)}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div></li>`).join('')}</ul>`) : '';
     const mov = X?.moved.length ? box('무엇이 옮겨 갔나', `<ul class="op8-mv">${X.moved.map(i => `<li><small>${esc(i.k)}</small><div><span>${esc(i.from)}에서</span> <b>${esc(i.to)}</b></div></li>`).join('')}</ul>`) : '';

@@ -1,6 +1,6 @@
 // 3 수급과 차트 탭 그리기 (시안 4판 확정, docs/구성안/2026-12-04_수급차트_시안.html)
 // 계산은 flow-core.js(FlowCore.build F, FlowCore.detail D)와 chart-core.js(ChartCore.build CH), 틀은 frame.js.
-// 1층: 판정 한 줄(이 탭 숫자로 쓴 자동 문장) → 수급 바둑판(최근 20거래일 하루치) → 차트 세 칸 → 그래서 네 줄
+// 1층: 판정 한 줄(이 탭 숫자로 쓴 자동 문장) → 수급 바둑판(최근 20거래일 하루치) → 차트 세 칸 → 두 지수(코스피, 코스닥) → 그래서 네 줄
 // 2층: 코스피 차트(kchart.js)와 차트 분석 표 → 수급 카드(몇 주째, 숏 세력, 해외 ETF, 원화) → 4층 보는 법
 (function (root) {
   const Fr = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -84,7 +84,18 @@
     `<div class="d-cs">${esc(sub)}</div></div>${c ? chip(c[0], c[1]) : ''}</div>${body}${ins ? `<div class="d-ins"><b>해석</b>${esc(ins)}</div>` : ''}</div>`;
 
   // ── 1층 ──
-  function top(F, D, CH) {
+  // 코스피와 코스닥 나란히(12/21): 지수 하나만 보면 중소형 테마로 간 돈을 놓친다
+  function indexPanel(IX) {
+    if (!IX || !IX.kospi || !IX.kosdaq) return '';
+    const pc = (v, d = 1) => `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${sg(v, d)}%</span>`;
+    const row = (n, x) => `<tr><td class="n">${n}</td><td>${x.close.toLocaleString('en-US', { minimumFractionDigits: 2 })}</td><td>${pc(x.chg1d, 2)}</td><td>${pc(x.chg5d)}</td><td>${pc(x.chg20d)}</td>` +
+      `<td>${pc(x.vs20)}</td><td>${pc(x.vs60)}</td><td>${esc(x.name)}</td><td>${pc(x.fromHi60)}${x.newHigh20 ? ' <b class="gold">20일 고점 돌파</b>' : ''}</td></tr>`;
+    return `<div class="fl-pnl"><div class="fl-qh"><span class="fl-qt gold">두 지수</span><span class="t3" style="font-size:12px">${md(IX.kospi.asOf)} 마감, 일봉</span></div>` +
+      `<div class="fl-scroll"><table class="fl-ix"><thead><tr><th></th><th>종가</th><th>하루</th><th>5일</th><th>20일</th><th>20일선 대비</th><th>60일선 대비</th><th>이평 배열</th><th>60일 고점 대비</th></tr></thead>` +
+      `<tbody>${row('코스피', IX.kospi)}${row('코스닥', IX.kosdaq)}</tbody></table></div>` +
+      (IX.lead ? `<p class="fl-ixs">${esc(IX.lead.text)}</p>` : '') + `</div>`;
+  }
+  function top(F, D, CH, IX) {
     const V = verdict(F, CH);
     const head = V.why;
     const legend = `<span class="fl-lg"><span><i style="background:#1f8a4c"></i>+ 주가를 받치는 쪽</span><span><i style="background:#b3363b"></i>− 주가를 누르는 쪽</span><span><i style="background:${MUTE}"></i>변화 없음, 휴장</span><span><i style="border:1px dashed #4a5a7a"></i>아직 안 나옴</span></span>`;
@@ -96,7 +107,7 @@
     const so = `<div class="fl-so"><div class="sh">그래서</div><p><b>돈</b><span>${esc(D.money)}</span></p><p><b>걸리는 점</b><span>${esc(D.risk)}</span></p>` +
       (CH ? `<p><b>가격</b><span>${esc(CH.price)} ${F.state === 'in' || F.state === 'turn' ? (CH.trend.order === 'up' && CH.trend.above20 ? '돈과 가격 추세가 같은 쪽이다.' : '돈은 먼저 왔고, 가격 추세는 아직 안 따라왔다.') : CH.trend.order === 'up' && CH.trend.above20 ? '가격은 위인데 돈은 빠지고 있다.' : '돈도 가격도 아직 약하다.'}</span></p>` +
         `<p><b>볼 것</b><span>${esc(CH.watch)}</span></p>` : '') + `</div>`;
-    return { V, html: Fr.hero({ head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정', body: flow + chart + so }) };
+    return { V, html: Fr.hero({ head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정', body: flow + chart + indexPanel(IX) + so }) };
   }
 
   // ── 2층 ──
@@ -166,12 +177,12 @@
     return Fr.sec('2층 근거: 수급') + `<div class="fl-two">${foreign}${shorts}</div>${etf}<div class="fl-two">${fx}${guide}</div>`;
   }
 
-  function render(F, D, CH) {
-    const t = top(F, D, CH);
+  function render(F, D, CH, IX) {
+    const t = top(F, D, CH, IX);
     return t.html + chartCard(CH) + flowCards(D);
   }
 
-  const api = { render, verdict };
+  const api = { render, verdict, indexPanel };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FlowView = api;
 })(this);

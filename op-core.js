@@ -57,11 +57,15 @@
 
   // ── 맨 위 한 칸(12/18 사용자: 바쁜 날 이것만 봐도 시장이 파악되게, 6개 탭을 통합) ──
   // body.top: line 한 줄 결론, next 다음 고비, press 누르는 것, hold 받치는 것 [{no 탭, t, n 숫자}], todo 오늘 할 일. 없으면(옛 의견) null
+  //  lead 돈이 가는 곳(12/21, 지시문 v16): 지수 판정과 따로 낸 테마 판정 [{name, mk KR|US, v 주도|주도 시작|꺾임|소외, n 숫자 근거, do 할 일}] 많아야 넷
+  const LEAD = { '주도': 'up', '주도 시작': 'up', '꺾임': 'dn', '소외': 'n' };
   function top(body) {
     const x = body?.top;
     if (!x || !x.line) return null;
     const side = a => arr(a).filter(i => i && i.t).slice(0, 3).map(i => ({ no: TABS[i.no] ? String(i.no) : '', t: i.t, n: i.n || '' }));
-    return { line: x.line, next: x.next || '', press: side(x.press), hold: side(x.hold), todo: strs(x.todo).slice(0, 3) };
+    const lead = arr(x.lead).filter(i => i && i.name && LEAD[i.v]).slice(0, 4)
+      .map(i => ({ name: i.name, mk: i.mk === 'US' ? 'US' : 'KR', v: i.v, tone: LEAD[i.v], n: i.n || '', do: i.do || '' }));
+    return { line: x.line, next: x.next || '', press: side(x.press), hold: side(x.hold), todo: strs(x.todo).slice(0, 3), lead };
   }
   // 판정을 되돌리는 조건: conds 중 items [{t 조건, now 지금, ok}]가 있는 첫 줄. 같은 판정 안에서 조건 글이 어제와 달라졌으면 changed(기준이 조용히 밀리지 않게)
   const gateOf = body => arr(body?.conds).find(c => c && c.label && arr(c.items).some(i => i && i.t)) || null;

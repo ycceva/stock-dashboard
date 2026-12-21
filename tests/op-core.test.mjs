@@ -120,7 +120,7 @@ test('인사이트: 새 형식과 옛 주간의견, 코스피 구간', () => {
 test('맨 위 한 칸: top, 되돌리는 조건과 기준 밀림, 같은 판정 며칠째', () => {
   assert.equal(OC.top({}), null);
   const X = OC.top({ top: { line: '사지 않는다', press: [{ no: 3, t: '외국인이 판다', n: '−11조' }, { no: 9, t: '탭 밖' }, { n: '이름 없음' }], todo: ['쫓지 않는다'] } });
-  assert.deepEqual(X, { line: '사지 않는다', next: '', press: [{ no: '3', t: '외국인이 판다', n: '−11조' }, { no: '', t: '탭 밖', n: '' }], hold: [], todo: ['쫓지 않는다'] });
+  assert.deepEqual(X, { line: '사지 않는다', next: '', press: [{ no: '3', t: '외국인이 판다', n: '−11조' }, { no: '', t: '탭 밖', n: '' }], hold: [], todo: ['쫓지 않는다'], lead: [] });
   const row = (d, stance, ts, chg) => ({ kind: 'daily', for_date: d, stance, body: { conds: [{ tone: 'dn', label: '비중 축소', if: 'x' }, { tone: 'up', label: '비중 유지로 복귀', if: 'y', chg, items: ts.map((t, i) => ({ t, now: '지금', ok: i === 0 })) }] } });
   const a = row('2026-12-14', '경계', ['외국인 순매수', '20일선 회복']), b = row('2026-12-15', '경계', ['외국인 순매수', '20일선 이틀 지킴']);
   const g = OC.gates(b, a);
@@ -139,4 +139,16 @@ test('주간 한눈에: top이 있으면 고르고, 없으면 null(옛 주간), 
   assert.deepEqual(W.top, { line: '사지 않는다', next: '', happened: [{ tone: 'mid', t: '급락', n: '−5%' }], moved: [{ k: '걱정', from: '금리', to: 'AI 자금' }], todo: ['기다린다'], up: '회복', dn: '' });
   assert.equal(W.review[0].s, '짧게');
   assert.equal(OC.pick([rows[0], { ...rows[0], id: 9, for_date: '2026-12-06' }], '2026-12-07').prevWeekly.id, 1);
+});
+
+test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 넷까지, 미국 표시', () => {
+  const X = OC.top({ top: { line: '지수는 경계, 보안은 주도', lead: [
+    { name: '사이버보안', v: '주도', n: '16개 중 15개 상승 추세', do: '눌림에서 산다' },
+    { name: 'AI HW', v: '소외' }, { name: '양자', v: '모름' }, { name: 'CRWD', mk: 'US', v: '주도 시작' }, { v: '주도' },
+    { name: '우주', v: '꺾임' }, { name: '바이오', v: '주도' }] } });
+  assert.equal(X.lead.length, 4);
+  assert.deepEqual(X.lead.map(i => i.tone), ['up', 'n', 'up', 'dn']);
+  assert.equal(X.lead[2].mk, 'US');
+  assert.equal(X.lead[0].do, '눌림에서 산다');
+  assert.deepEqual(OC.top({ top: { line: '옛 의견' } }).lead, []);
 });

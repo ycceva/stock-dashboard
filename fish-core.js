@@ -137,6 +137,13 @@
   }
 
   // 예약이 읽는 요약(DASH_SNAPSHOT.stock.fish): 화면의 어장에 보이는 판단 재료
+  // 섹터 폭(12/21): 돈이 그 섹터로 넓게 들어왔나. 주도는 몇 종목만 튄 것이 아니라 여럿이 같이 추세를 탄 것이다.
+  // upTrend = 주봉 상승 추세(5주선이 20주선 위, 종가도 위) 종목 수, vs20w = 20주선 대비 중간값 %, day = 그날 평균 등락 %
+  function breadth(g) {
+    const med = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); if (!b.length) return null; const k = b.length >> 1; return Math.round((b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2) * 10) / 10; };
+    const ch = g.map(f => f.chg).filter(v => v != null);
+    return { upTrend: g.filter(f => (f.cw || '').startsWith('상승')).length, vs20w: med(g.map(f => f.gW)), day: ch.length ? Math.round(ch.reduce((a, v) => a + v, 0) / ch.length * 10) / 10 : null };
+  }
   function snapshot(m) {
     const row = f => ({ name: f.n, code: f.c, sector: f.sec, chart: Math.round(f.x), flow: Math.round(f.y), hot: Math.round(f.z),
       fav: f.fav || undefined, newListingDays: f.new || undefined });
@@ -152,14 +159,14 @@
           .map(f => ({ name: f.n, code: f.c, sector: f.sec, today24h: f.news.n, usualPerDay: f.news.base, chg: f.chg, titles: f.news.t })),
         cats: F.filter(f => f.cats?.length).map(f => ({ name: f.n, code: f.c, bonus: f.zb.재료, cats: f.cats })),
         bySector: SECS.map(s => { const g = F.filter(f => f.sec === s); if (!g.length) return null; const av = k2 => Math.round(g.reduce((a, f) => a + f[k2], 0) / g.length);
-          return { sector: s, n: g.length, zone: g.filter(inZone).length, chart: av('x'), flow: av('y'), hot: av('z') }; }).filter(Boolean) };
+          return { sector: s, n: g.length, zone: g.filter(inZone).length, chart: av('x'), flow: av('y'), hot: av('z'), ...breadth(g) }; }).filter(Boolean) };
     };
     return { updated: m.updated, kr: mk('kr'), us: mk('us'),
       sectorScore: Object.fromEntries(Object.entries(m.sectors).map(([k, v]) => [k, { score: v.z, dir: v.dir, from: v.d, by: v.daily ? '매일 투자의견' : '주간 기록' }])),
-      note: '4번 탭 1층 어장. 세 축 0~100(50 중립): chart = 일봉 5/20일선과 주봉 5/20주선 간격, flow = 국내 외국인+기관 순매수 ÷ 시총(20, 5거래일), 미국은 오른 날 − 내린 날 거래대금 비율, hot = 섹터 점수(매일 투자의견 body.secs, 없으면 일요일 주간 기록) + 종목 재료(투자의견 body.cats) + 뉴스 급증(제목에 종목 이름이 든 네이버 기사, 최근 24시간 대 평소 하루) + 여섯 증권사 리포트 + 채널 언급 급증(최근 5일이 그 전 10일 평소의 1.5배를 넘은 만큼) + 이익 컨센서스 변화. news = 뉴스 급증 종목과 제목(호재인지 악재인지는 제목으로 가려 cats에 쓴다), cats = 재료 가점이 붙은 종목. zone = 세 축 모두 60 이상(명당), quietBox = 차트와 수급은 60 이상인데 핫이슈가 모자란 종목(이슈가 붙으면 명당 후보), hot = 팔딱(5일 새 차트+수급 급등, 핫이슈 급등, 거래량 폭발 중 둘 이상이 받침). 대상은 8개 섹터 시총 3000억 이상(2500억 아래 2주면 빠짐) + 내 관심종목, 신규 상장은 20거래일부터(차트와 수급 65 이상이면 5거래일부터)' };
+      note: '4번 탭 1층 어장. bySector의 upTrend = 주봉 상승 추세 종목 수(n 중), vs20w = 20주선 대비 중간값 %, day = 그날 평균 등락 %(주도 테마 판정 재료). 세 축 0~100(50 중립): chart = 일봉 5/20일선과 주봉 5/20주선 간격, flow = 국내 외국인+기관 순매수 ÷ 시총(20, 5거래일), 미국은 오른 날 − 내린 날 거래대금 비율, hot = 섹터 점수(매일 투자의견 body.secs, 없으면 일요일 주간 기록) + 종목 재료(투자의견 body.cats) + 뉴스 급증(제목에 종목 이름이 든 네이버 기사, 최근 24시간 대 평소 하루) + 여섯 증권사 리포트 + 채널 언급 급증(최근 5일이 그 전 10일 평소의 1.5배를 넘은 만큼) + 이익 컨센서스 변화. news = 뉴스 급증 종목과 제목(호재인지 악재인지는 제목으로 가려 cats에 쓴다), cats = 재료 가점이 붙은 종목. zone = 세 축 모두 60 이상(명당), quietBox = 차트와 수급은 60 이상인데 핫이슈가 모자란 종목(이슈가 붙으면 명당 후보), hot = 팔딱(5일 새 차트+수급 급등, 핫이슈 급등, 거래량 폭발 중 둘 이상이 받침). 대상은 8개 섹터 시총 3000억 이상(2500억 아래 2주면 빠짐) + 내 관심종목, 신규 상장은 20거래일부터(차트와 수급 65 이상이면 5거래일부터)' };
   }
 
-  const api = { SECS, ICON, DIRZ, ZONE, HOT, inZone, inBox, isHot, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, snapshot, addDays, kstDay };
+  const api = { SECS, ICON, DIRZ, ZONE, HOT, inZone, inBox, isHot, breadth, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, snapshot, addDays, kstDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FishCore = api;
 })(this);

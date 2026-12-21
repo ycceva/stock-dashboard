@@ -36,6 +36,32 @@
     for (const d of Object.keys(inv)) { const k = monday(d), [f, i] = inv[d]; sum[k] = sum[k] || [0, 0]; sum[k][0] += f ?? 0; sum[k][1] += i ?? 0; }
     return week.map(r => sum[monday(r[0])] || [null, null]);
   }
+  // 지수 한 개의 자리(코스피와 코스닥을 나란히 놓고 돈이 대형주와 중소형 테마 중 어디로 가는지 보려고, 12/21).
+  // rows: [[날짜, 시, 고, 저, 종, 거래량]]. 61일 미만이면 null.
+  // order: 5 > 20 > 60일선이면 up, 반대면 dn, 나머지 mix. newHigh20, newHigh60: 종가가 직전 20, 60거래일 종가보다 모두 높음.
+  function indexState(rows) {
+    if (!rows || rows.length < 61) return null;
+    const c = rows.map(r => r[4]), n = c.length, last = c[n - 1], r1 = x => Math.round(x * 10) / 10, r2 = x => Math.round(x * 100) / 100;
+    const ch = k => r2((last / c[n - 1 - k] - 1) * 100);
+    const ma = k => c.slice(n - k).reduce((s, x) => s + x, 0) / k;
+    const m5 = ma(5), m20 = ma(20), m60 = ma(60), prevHi = Math.max(...c.slice(n - 61, n - 1)), hi60 = Math.max(prevHi, last), prevHi20 = Math.max(...c.slice(n - 21, n - 1));
+    const order = m5 > m20 && m20 > m60 ? 'up' : m5 < m20 && m20 < m60 ? 'dn' : 'mix';
+    return { asOf: rows[n - 1][0], close: r2(last), chg1d: ch(1), chg5d: ch(5), chg20d: ch(20),
+      ma20: r1(m20), ma60: r1(m60), vs20: r2((last / m20 - 1) * 100), vs60: r2((last / m60 - 1) * 100),
+      newHigh20: last > prevHi20, hi60: r2(hi60), fromHi60: r2((last / hi60 - 1) * 100), newHigh60: last > prevHi, order,
+      name: { up: '정배열', dn: '역배열', mix: '혼조' }[order] };
+  }
+  // 코스피와 코스닥 중 어디가 앞서나: 20일 등락 차이 3%p를 넘으면 앞선 쪽, 아니면 같이. 60일선 위치가 갈리면 그것도 쓴다
+  function indexLead(ks, kq) {
+    if (!ks || !kq) return null;
+    const gap = Math.round((kq.chg20d - ks.chg20d) * 10) / 10, f = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+    const who = gap > 3 ? 'kq' : gap < -3 ? 'ks' : 'same';
+    const head = { kq: '코스닥이 앞선다. 돈이 대형주보다 중소형 테마로 간다', ks: '코스피가 앞선다. 돈이 대형주로 간다', same: '두 지수가 같이 움직인다' }[who];
+    const side = (x, n) => `${n} ${x.vs60 >= 0 ? '위' : '아래'}`;
+    const ma = (ks.vs60 >= 0) !== (kq.vs60 >= 0) ? ` 60일선은 ${side(kq, '코스닥')}, ${side(ks, '코스피')}.` : '';
+    const hi = kq.newHigh20 && !ks.newHigh20 ? ' 코스닥만 20일 고점을 넘었다.' : ks.newHigh20 && !kq.newHigh20 ? ' 코스피만 20일 고점을 넘었다.' : '';
+    return { who, gap, text: `최근 20거래일 코스닥 ${f(kq.chg20d)}%, 코스피 ${f(ks.chg20d)}%. ${head}.${ma}${hi}` };
+  }
   // 봉과 지표(그리기와 판정이 같이 쓴다)
   function calc(rows, invRows) {
     const c = rows.map(r => r[4]), bb = boll(c), md = macd(c);
@@ -180,7 +206,7 @@
     };
   }
 
-  const api = { build, calc, sma, ema, rsi, macd, boll, weekInv, runs, monday, MAS };
+  const api = { build, calc, sma, ema, rsi, macd, boll, weekInv, runs, monday, indexState, indexLead, MAS };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChartCore = api;
 })(this);

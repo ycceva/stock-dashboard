@@ -70,3 +70,31 @@ test('주봉 순매수는 그 주 월요일로 모은다', () => {
 test('자료가 모자라면 오류', () => {
   assert.throws(() => CC.build(src([1, 2, 3])), /모자람/);
 });
+
+test('지수 자리: 60일 신고가, 이평 배열, 20일 등락', () => {
+  assert.equal(CC.indexState(bars([1, 2, 3])), null);
+  const up = CC.indexState(bars(Array.from({ length: 80 }, (_, i) => 600 + i)));
+  assert.equal(up.order, 'up');
+  assert.equal(up.newHigh60, true);
+  assert.equal(up.fromHi60, 0);
+  assert.equal(up.chg20d, Math.round((679 / 659 - 1) * 10000) / 100);
+  const dip = CC.indexState(bars([...Array.from({ length: 70 }, (_, i) => 600 + i), 650]));
+  assert.equal(dip.newHigh60, false);
+  assert.equal(dip.newHigh20, false);
+  assert.equal(up.newHigh20, true);
+  assert.ok(dip.fromHi60 < 0);
+  const dn = CC.indexState(bars(Array.from({ length: 80 }, (_, i) => 900 - i)));
+  assert.equal(dn.order, 'dn');
+  assert.equal(dn.name, '역배열');
+});
+
+test('어느 지수가 앞서나: 20일 등락 차이 3%p, 60일선 갈림, 20일 고점', () => {
+  const ks = { chg20d: 12.4, vs60: -5.3, newHigh20: false }, kq = { chg20d: 19.5, vs60: 1.6, newHigh20: true };
+  const L = CC.indexLead(ks, kq);
+  assert.equal(L.who, 'kq');
+  assert.match(L.text, /코스닥이 앞선다/);
+  assert.match(L.text, /60일선은 코스닥 위, 코스피 아래/);
+  assert.match(L.text, /코스닥만 20일 고점/);
+  assert.equal(CC.indexLead({ chg20d: 5, vs60: 1 }, { chg20d: 6, vs60: 1 }).who, 'same');
+  assert.equal(CC.indexLead(null, kq), null);
+});

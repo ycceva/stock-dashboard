@@ -103,3 +103,9 @@ test('채널은 언급 수가 아니라 평소보다 는 만큼: 늘 언급되�
   const g = FC.build(data([fishRow()]), { weeks: [], reports: [], yt: yt2, follow: {}, today: '20261210' }).kr.fish[0];
   assert.equal(g.mcBase, 7.5); assert.equal(g.zb.채널, 0);
 });
+
+test('섹터 폭: 상승 추세 종목 수, 20주선 대비 중간값, 그날 평균 등락', () => {
+  const b = FC.breadth([{ cw: '상승 추세', gW: 30, chg: 2 }, { cw: '하락 추세', gW: -10, chg: -1 }, { cw: '상승 추세', gW: 40, chg: 5 }, { cw: '반등 중, 주봉은 아직 아래', gW: null, chg: null }]);
+  assert.deepEqual(b, { upTrend: 2, vs20w: 30, day: 2 });
+  assert.deepEqual(FC.breadth([{ cw: null, gW: null, chg: null }]), { upTrend: 0, vs20w: null, day: null });
+});
