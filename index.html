@@ -1408,8 +1408,8 @@
   <script src="frame.js?v=20261205b"></script>
   <script src="policy-core.js?v=20261216d"></script>
   <script src="price-view.js?v=20261216d"></script>
-  <script src="cycle-core.js?v=20261205b"></script>
-  <script src="cycle-view.js?v=20261206j"></script>
+  <script src="cycle-core.js?v=20261221"></script>
+  <script src="cycle-view.js?v=20261221"></script>
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261206"></script>
   <script src="flow-view.js?v=20261221"></script>
@@ -4168,7 +4168,7 @@
       },
       '2 경기와 밸류': {
         '1층 판정과 규칙': 'cycle.verdict, cycle.rules, cycle.meaning',
-        '2층 확장인가 침체인가(급락 조건 9줄)': 'cycle.phase, cycle.crashChecks',
+        '2층 확장인가 침체인가(급락 조건 8줄)': 'cycle.phase, cycle.crashChecks',
         '2층 빨라지나 느려지나(선행지수, 수출, 미국 선행, 뉴스심리)': 'cycle.speed, cycle.direction',
         '2층 적정 코스피는 어디인가(잣대 표, 2년 밴드)': 'cycle.price, cycle.fairKospi',
         '2층 AI 추적': 'cycle.aiTracker',
@@ -4352,7 +4352,7 @@
         aiTracker: V.ai && { updated: V.ai.updated, cards: V.ai.cards.map(c => c.labs ? { name: c.name, unit: c.unit, asOf: c.asOf, labs: c.labs.map(l => ({ name: l.name, now: l.big, chg4wPct: l.chg == null ? null : r2(l.chg), end2026: l.e26 == null ? undefined : r2(l.e26), end2027: l.e27 == null ? undefined : r2(l.e27), pctOfOnDemand: l.ofOd == null ? undefined : r2(l.ofOd) })) }
           : { name: c.name, now: c.big, unit: c.unit, sub: c.sub, chg4wPct: c.chg == null ? null : r2(c.chg), asOf: c.asOf }) },
         failed: V.fail.length ? V.fail : undefined,
-        note: 'aiTracker는 06.ai 차트 둘(AI 회사 매출은 Anthropic과 OpenAI 각각의 ARR로 06.ai 추정, end2026과 end2027은 06.ai의 연말 ARR 예측(10억 달러). GPU 스팟 가격은 Nebius 스팟의 지역 전체 7일 평균(달러/GPU 1시간), pctOfOnDemand는 on-demand 값 대비 %), chg4wPct는 4주 전 대비. 국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 9줄 그대로: 긴축과 밸류 쪽 다섯(긴축, 장기금리, 인플레이션, CAPE, 선행 PER)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). 선행 PER은 무료 자료가 없어 비어 있다. now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
+        note: 'aiTracker는 06.ai 차트 둘(AI 회사 매출은 Anthropic과 OpenAI 각각의 ARR로 06.ai 추정, end2026과 end2027은 06.ai의 연말 ARR 예측(10억 달러). GPU 스팟 가격은 Nebius 스팟의 지역 전체 7일 평균(달러/GPU 1시간), pctOfOnDemand는 on-demand 값 대비 %), chg4wPct는 4주 전 대비. 국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 8줄(영상 표 9줄 중 선행 PER은 무료 자료가 없어 뺌): 긴축과 밸류 쪽 넷(긴축, 장기금리, 인플레이션, CAPE)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
       };
     }
     function snapCal() {

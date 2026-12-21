@@ -11,12 +11,12 @@ const monthly = (start, cols) => {
 };
 const row = (rows, key) => rows.find(r => r.key === key);
 
-test('checks: 영상 표 9줄 순서와 이름, 경보 신호 글 그대로', () => {
+test('checks: 영상 표 9줄 중 8줄(선행 PER 뺌) 순서와 이름, 경보 신호 글 그대로', () => {
   const rows = CC.checks({});
-  assert.deepEqual(rows.map(r => r.name), ['긴축', '장기금리', '인플레이션', '장기 밸류에이션', '선행 밸류에이션', '신용 스프레드', '장단기 금리차', '노동시장', '성장']);
+  assert.deepEqual(rows.map(r => r.name), ['긴축', '장기금리', '인플레이션', '장기 밸류에이션', '신용 스프레드', '장단기 금리차', '노동시장', '성장']);
   assert.equal(rows[3].alarm, 'CAPE 30 이상');
   assert.ok(rows.every(r => r.state === null && r.label === '자료 없음'));
-  assert.deepEqual(rows.map(r => r.side), ['tight', 'tight', 'tight', 'tight', 'tight', 'rec', 'rec', 'rec', 'rec']);
+  assert.deepEqual(rows.map(r => r.side), ['tight', 'tight', 'tight', 'tight', 'rec', 'rec', 'rec', 'rec']);
 });
 
 test('checks: 긴축은 1년 안의 마지막 변경이 인상이면 경고, 2년물이 기준금리보다 0.25%p 넘게 높으면 주의', () => {

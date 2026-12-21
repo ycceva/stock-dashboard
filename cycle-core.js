@@ -1,6 +1,6 @@
 // 2 경기와 밸류 탭 계산 (index.html renderCycle과 DASH_SNAPSHOT.cycle이 같이 쓴다)
 // 질문 셋으로 나눈다.
-//  ① 확장인가 침체인가: 문남중(대신증권) 영상 표 '미국 증시 급락 조건 점검' 9줄 그대로(사용자 12/5). 경고가 침체 쪽에 몰렸는지 본다.
+//  ① 확장인가 침체인가: 문남중(대신증권) 영상 표 '미국 증시 급락 조건 점검' 9줄 중 8줄(사용자 12/5, 선행 PER은 무료 자료가 없어 12/21 사용자 결정으로 뺌). 경고가 침체 쪽에 몰렸는지 본다.
 //  ② 빨라지나 느려지나: 한국 선행지수 순환변동치, 일평균 수출, 미국 선행지수(OECD), 뉴스심리. 김영익: 선행지수가 오르면 늘리고 꺾이면 줄인다.
 //  ③ 코스피는 비싼가: 잣대 다섯 개의 기준대로면 코스피가 몇인가. 몸집(GDP, M2, PBR)과 버는 돈(수출, PER).
 // 숫자로 정해지는 "뜻" 문장은 여기서 규칙으로 쓴다. 판정 한 줄과 "그래서"는 주간의견(body.grades["2"])이 쓴다.
@@ -34,10 +34,10 @@
   // 영상 표의 조건을 두 쪽으로 나눠 읽는다(영상 6분 55초, 하락 유형 분류):
   //  tight = 긴축과 밸류 쪽(긴축 또는 밸류에이션 조정형 하락, 과거 −20~−36%, 1~2년)
   //  rec   = 침체 쪽(경기침체와 신용위기형 하락, 과거 −45~−86%, 4년 이상)
-  const SIDE = { TIGHT: 'tight', LONGRATE: 'tight', INFL: 'tight', CAPE: 'tight', FPE: 'tight', HY: 'rec', SPREAD: 'rec', SAHM: 'rec', USGDP: 'rec' };
-  const SHORT = { TIGHT: '긴축', LONGRATE: '장기금리', INFL: '인플레이션', CAPE: 'CAPE', FPE: '선행 PER', HY: '신용', SPREAD: '금리차', SAHM: '노동', USGDP: '성장' };
+  const SIDE = { TIGHT: 'tight', LONGRATE: 'tight', INFL: 'tight', CAPE: 'tight', HY: 'rec', SPREAD: 'rec', SAHM: 'rec', USGDP: 'rec' };
+  const SHORT = { TIGHT: '긴축', LONGRATE: '장기금리', INFL: '인플레이션', CAPE: 'CAPE', HY: '신용', SPREAD: '금리차', SAHM: '노동', USGDP: '성장' };
 
-  // ── ① 미국 증시 급락 조건 점검 9줄 (문남중, 대신증권 2026년 11월 영상 7분 30초 표 그대로) ──
+  // ── ① 미국 증시 급락 조건 점검 8줄 (문남중, 대신증권 2026년 11월 영상 7분 30초 표. 5번 선행 밸류에이션은 무료 자료가 없어 뺌, 12/21) ──
   // 조건 이름과 경보 신호 글은 영상 표 그대로 쓰고, 지금 값은 우리 자료로 채운다.
   // us = fred-rates cycle { SAHM, USGDP, T10Y3M, T10Y2Y, CCC }, hy = risk { HY }, macro = macro { FEDU, FEDL, DGS2, DGS10 },
   // price = price { CPI, PCE, AHE }(월별 지수, 전년비는 여기서), cape = data/cape.json { dates, cape, mean, meanFrom }
@@ -94,9 +94,6 @@
         sub: `${mon(d)}월` + (cape.mean ? `. ${cape.meanFrom}년 이후 평균 ${cape.mean}` : ''), state: v >= 30 ? 'alarm' : 'ok', label: v >= 30 ? '고평가' : undefined,
         series: last2y(p), line: 30, kind: 'line' });
     } else miss('CAPE', '장기 밸류에이션', 'CAPE 30 이상');
-
-    // 5. 선행 밸류에이션: 선행 P/E 22 이상. S&P500 12개월 선행 PER은 무료로 받을 곳이 없어 비워 둔다
-    miss('FPE', '선행 밸류에이션', '선행 P/E 22 이상', 'S&P500 12개월 선행 PER은 무료 자료가 없어 비워 둠');
 
     // 6. 신용 스프레드: 하이일드 5% 이상으로 급등이면 경고.
     //    CCC 이하 등급이 1년 저점보다 5%p(500bp) 넘게 벌어지면 '하위 등급에 균열'(주의, 영상 그대로)
