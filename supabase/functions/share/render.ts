@@ -1,0 +1,164 @@
+// 읽기 전용 공유 쪽의 글(12/22 사용자: 뮤즈, 피클 같은 다른 AI가 링크로 읽고 같이 주식 얘기).
+// 숫자 먼저, Claude 의견은 뒤에: 다른 AI가 먼저 혼자 판단하고 그다음 Claude 의견을 따지게 한다(같은 모델 편향 깨기).
+// d = 대시보드가 열릴 때 저장한 숫자(share_page.data, index.html shareData), day, week = 가장 최근 market_opinions 행.
+// 투자의견 탭에서 '원문과 기록'만 뺀다. 내 메모는 넣지 않는다.
+// deno-lint-ignore-file no-explicit-any
+type Any = any;
+const arr = (x: Any): Any[] => (Array.isArray(x) ? x : []);
+const has = (v: Any) => v !== null && v !== undefined && v !== '';
+const sg = (v: Any, d = 1) => (typeof v === 'number' ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) : '');
+const num = (v: Any, d = 0) => (typeof v === 'number' ? v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d }) : has(v) ? String(v) : '');
+const md = (s: Any) => { const m = String(s || '').match(/^(\d{4})-?(\d{2})-?(\d{2})/); return m ? `${+m[2]}/${+m[3]}` : String(s || ''); };
+const txt = (v: Any): string => (typeof v === 'string' ? v : v && typeof v === 'object' ? [v.v, v.why || v.text].filter(has).join(': ') : has(v) ? String(v) : '');
+const cell = (v: Any) => txt(v).replace(/\|/g, '/').replace(/\n/g, ' ');
+const table = (head: string[], rows: Any[][]) => rows.length
+  ? ['', `| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map(r => `| ${r.map(cell).join(' | ')} |`)].join('\n') : '';
+const join = (parts: Any[]) => parts.filter(has).join('\n');
+const TABS: Record<string, string> = { 1: '물가금리정책', 2: '경기와 밸류', 3: '수급과 차트', 4: '종목과 섹터', 5: '채널과 인물', 6: '경제 일정' };
+const TONE: Record<string, string> = { up: '우호', mid: '엇갈림', dn: '부담' };
+
+function head(d: Any, day: Any, week: Any) {
+  return join([
+    '# 시장 브리핑: 숫자, 관심종목, Claude 투자의견',
+    `숫자 기준 ${d?.builtAt || '없음'}(개인 대시보드가 마지막으로 열린 때), 매일 의견 ${day?.for_date || '없음'}, 주간 의견 ${week?.for_date || '없음'}`,
+    '\n읽는 AI에게',
+    '- 1~3장은 데이터다. 먼저 이것만 보고 (1) 한국 주식 비중을 늘릴지 줄일지, (2) 돈이 어느 테마로 가는지 스스로 판단해 달라.',
+    '- 4~6장은 Claude(다른 AI)가 쓴 의견과 그 성적이다. 판단한 뒤 비교해서 틀렸거나 놓친 것, 지나치게 조심하거나 낙관한 곳을 짚어 달라.',
+    '- 단위: 조 = 조 원, 억$ = 억 달러, %p = 퍼센트포인트. 날짜는 한국 날짜, 월/일.',
+  ]);
+}
+
+function indices(IX: Any) {
+  if (!IX?.kospi || !IX?.kosdaq) return '';
+  const a = IX.kospi, b = IX.kosdaq, r = (l: string, f: (x: Any) => Any) => [l, f(a), f(b)];
+  return join(['### 두 지수', table(['', '코스피', '코스닥'], [
+    r('종가', x => `${num(x.close, 2)} (${md(x.asOf)})`),
+    r('하루', x => `${sg(x.chg1d)}%`), r('5일', x => `${sg(x.chg5d)}%`), r('20일', x => `${sg(x.chg20d)}%`),
+    r('20일선 대비', x => `${sg(x.vs20)}%`), r('60일선 대비', x => `${sg(x.vs60)}%`), r('이평 배열', x => x.name || ''),
+    r('60일 고점 대비', x => `${sg(x.fromHi60)}%${x.newHigh20 ? ', 20일 고점 돌파' : ''}`),
+  ]), IX.lead?.text ? `- ${IX.lead.text}` : '']);
+}
+
+function chart(C: Any) {
+  if (!C) return '';
+  const t = C.trend || {}, p = C.position || {}, m = C.temperature || {}, iv = C.investors || {};
+  return join(['### 코스피 차트(일봉)',
+    `- 추세: ${t.name || ''} (20일선 ${num(t.ma20)}, 60일선 ${num(t.ma60)}, 120일선 ${num(t.ma120)}, 20일선과 ${sg(t.gap20Pct)}%)`,
+    `- 온도: ${m.label || ''} (RSI ${num(m.rsi, 1)}, %b ${num(m.pctB, 2)})`,
+    p.low60d && p.high1y ? `- 위치: 60일 저점 ${num(p.low60d.v)}(${md(p.low60d.date)}) 대비 ${sg(p.low60d.fromPct)}%, 1년 고점 ${num(p.high1y.v)}(${md(p.high1y.date)}) 대비 ${sg(p.high1y.fromPct)}%` : '',
+    has(C.volumeVs20d) ? `- 거래량: 20일 평균의 ${num(C.volumeVs20d, 2)}배` : '',
+    has(iv.foreign) ? `- 그날 투자자: 외국인 ${sg(iv.foreign, 2)}조, 기관 ${sg(iv.inst, 2)}조, 5일 외국인 ${sg(iv.foreign5d, 2)}조, 기관 ${sg(iv.inst5d, 2)}조` : '']);
+}
+
+function flow(F: Any) {
+  if (!F) return '';
+  const f = F.foreign || {}, run = F.run, e = F.etf, fx = F.usdkrw || {};
+  return join([`### 수급 (${md(F.asOf)})`,
+    F.verdict?.v ? `- 수급 판정(코드 규칙): ${F.verdict.v}. ${F.verdict.why || ''}` : '',
+    !f.missing ? `- 외국인 현물: 그날 ${sg(f.today, 2)}조, 이번 주 ${sg(f.week, 2)}조, 지난주 ${sg(f.prevWeek, 2)}조, 이번 달 ${sg(f.month, 2)}조` : '',
+    run ? `- 외국인 연속: ${run.buying ? '순매수' : '순매도'} ${run.days}일째(${md(run.from)}부터) 누적 ${sg(run.sum, 2)}조` : '',
+    e ? `- 해외 한국 ETF 자금: 5일 ${sg(e.sum5, 1)}억$, 20일 ${sg(e.sum20, 1)}억$, ${e.streakInflow ? '유입' : '유출'} ${e.streakWeeks}주 연속` : '',
+    has(fx.now) ? `- 원/달러: ${num(fx.now, 1)}원 (1주 ${sg(fx.week, 1)}, 1달 ${sg(fx.month, 1)})` : '']);
+}
+
+function macro(P: Any, R: Any) {
+  const rows = arr(P?.scorecard).map(r => [r.name, r.now, r.line, r.position, r.why]);
+  return join(['### 금리, 물가, 달러, 신용',
+    P?.verdict ? `- 판정(코드 규칙): ${txt(P.verdict)}` : '',
+    table(['항목', '지금', '기준선', '위치', '뜻'], rows),
+    R ? `- 금리: 미 10년 ${num(R.us10y, 2)}%(1달 ${sg(R.us10yChg1m, 2)}%p), 미 10년−3개월 ${sg(R.usSpread10y3m, 2)}%p, 10년−2년 ${sg(R.usSpread10y2y, 2)}%p, 한 10년 ${num(R.kr10y, 2)}%(1달 ${sg(R.kr10yChg1m, 2)}%p), 하이일드 스프레드 ${num(R.usHighYieldSpread, 2)}%p(위험선 5.2까지 ${num(R.roomTo52, 2)}%p)` : '']);
+}
+
+function cycle(C: Any) {
+  if (!C) return '';
+  return join(['### 경기와 밸류',
+    C.verdict ? `- 경기 판정(코드 규칙): ${txt(C.verdict)}` : '',
+    C.phase ? `- 국면: ${C.phase.chip || ''}. ${C.phase.text || ''}` : '',
+    C.price ? `- 코스피 값: ${C.price.chip || ''}. ${C.price.text || ''}` : '',
+    arr(C.checks).length ? '- 미국 증시 급락 조건 8줄(문남중 점검표):' : '',
+    table(['조건', '쪽', '상태', '지금'], arr(C.checks).map(r => [r.name, r.side, r.state, [r.now, r.sub].filter(has).join(', ')]))]);
+}
+
+function fish(X: Any) {
+  if (!X) return '';
+  const one = (k: string, name: string) => {
+    const m = X[k];
+    if (!arr(m?.bySector).length) return '';
+    return join([`### ${name} (${md(m.asof)})`, table(['섹터', '종목 수', '주봉 상승 추세', '20주선 대비 중간값', '그날 평균', '명당(세 축 60 이상)'],
+      arr(m.bySector).map(s => [s.sector, s.n, has(s.upTrend) ? `${s.upTrend}개` : '', has(s.vs20w) ? `${sg(s.vs20w)}%` : '', has(s.day) ? `${sg(s.day)}%` : '', s.zone]))]);
+  };
+  return join(['## 2. 섹터 흐름(시총 3000억 이상과 관심종목, 8개 섹터)', one('kr', '국내'), '', one('us', '미국')]);
+}
+
+function mine(d: Any) {
+  const secs = arr(d?.sectors), st = arr(d?.stocks);
+  if (!secs.length && !st.length) return '';
+  const sec = (s: Any) => join([`- **${s.name}**: ${[s.word, s.dir].filter(has).join(', ')}${s.one ? `. ${s.one}` : ''}`,
+    s.view ? `  - 보는 점: ${s.view}` : '', s.ifUp ? `  - 오르면: ${s.ifUp}` : '', s.ifDown ? `  - 내리면: ${s.ifDown}` : '',
+    arr(s.next).length ? `  - 다음 확인: ${arr(s.next).join(', ')}` : '',
+    arr(s.reps).length ? `  - 대표 종목: ${arr(s.reps).map(r => `${r.name}${has(r.chgWeekPct) ? ` ${sg(r.chgWeekPct)}%` : ''}`).join(', ')}` : '']);
+  const tg = (t: Any) => (t && typeof t === 'object' ? `${num(t.goal)}원(${t.broker || ''} ${t.d || ''})` : t || '');
+  const story = st.filter(s => s.story).map(s => `- ${s.name}: 담은 이유 ${s.story.why || ''}${s.story.since ? `(${s.story.since}부터)` : ''}${s.story.lastWeek ? `. 지난주 ${s.story.lastWeek}` : ''}`);
+  return join(['## 3. 내 관심섹터와 관심종목',
+    secs.length ? '### 관심섹터' : '', ...secs.map(sec), '',
+    st.length ? `### 관심종목 ${st.length}개` : '',
+    table(['종목', '시장', '섹터', '20주선 위, 아래', '주간', '20주선 대비', '거래량', '목표가(최근 리포트)'],
+      st.map(s => [s.name, s.mk === 'US' ? '미국' : '국내', s.sector, s.state, has(s.chgWeekPct) ? `${sg(s.chgWeekPct)}%` : '', has(s.gap20Pct) ? `${sg(s.gap20Pct)}%` : '', has(s.volX) ? `${num(s.volX, 1)}배` : '', tg(s.target)])),
+    story.length ? '\n담은 이유와 이야기' : '', ...story]);
+}
+
+function opinion(day: Any) {
+  const b = day?.body;
+  if (!b) return '## 4. Claude 투자의견\n아직 없음';
+  const t = b.top || {}, side = (x: Any) => arr(x).map(i => `${i.t}(${i.n}${i.no ? `, ${i.no}번 탭` : ''})`).join('; ');
+  const G = b.grades || {};
+  return join([`## 4. Claude 투자의견 (${day.for_date})`,
+    `- 판정: **${day.stance || ''}**${t.line ? `. ${t.line}` : ''}`,
+    b.say ? `\n${b.say}\n` : '',
+    arr(t.lead).length ? `- 돈이 가는 곳: ${arr(t.lead).map(l => `${l.name}(${l.mk === 'US' ? '미국' : '국내'}) ${l.v}${l.n ? `, ${l.n}` : ''}${l.do ? `. ${l.do}` : ''}`).join(' / ')}` : '',
+    arr(t.press).length ? `- 누르는 것: ${side(t.press)}` : '', arr(t.hold).length ? `- 받치는 것: ${side(t.hold)}` : '',
+    arr(t.todo).length ? `- 할 일: ${arr(t.todo).map(txt).join(', ')}` : '', t.next ? `- 다음 볼 것: ${t.next}` : '',
+    arr(b.conds).length ? '\n### 판정을 바꿀 조건' : '',
+    ...arr(b.conds).map(c => join([`- ${c.label || ''}(${TONE[c.tone] || c.tone || ''}): ${c.if || ''}`,
+      ...arr(c.items).map(i => `  - ${i.ok === true ? '충족' : i.ok === false ? '아직' : '?'} ${i.t}: ${i.now || ''}`)])),
+    Object.keys(G).length ? '\n### 6개 탭 판정' : '',
+    ...Object.keys(TABS).filter(k => G[k]?.v).map(k => `- ${k}번 ${TABS[k]}: **${G[k].v}**(${TONE[G[k].tone] || ''}). ${G[k].why || ''}`),
+    arr(b.issues).length ? '\n### 특이점' : '',
+    ...arr(b.issues).map(i => `- [${i.tag || ''}] ${i.head || ''}: ${i.body || ''}${i.so ? ` / 그래서: ${i.so}` : ''}${i.src ? ` (출처 ${i.src})` : ''}`),
+    arr(b.sched).length ? '\n### 일정' : '',
+    ...arr(b.sched).map(s => join([`- ${md(s.d)} ${s.when || ''} ${s.t || ''}: ${s.w || ''}`, s.exp ? `  - 예상: ${s.exp}` : '', s.good ? `  - 좋으면: ${s.good}` : '', s.bad ? `  - 나쁘면: ${s.bad}` : ''])),
+    arr(b.picks).length ? '\n### 주목' : '',
+    ...arr(b.picks).map(p => `- ${p.kind || ''} ${p.name || ''}(${TONE[p.tone] || ''}): ${p.reason || ''}${p.cond ? ` / 조건: ${p.cond}` : ''}`),
+    arr(b.secs).length ? '\n### 섹터 방향' : '', ...arr(b.secs).map(s => `- ${s.name} ${s.dir || ''}: ${s.one || ''}`),
+    arr(b.cats).length ? '\n### 종목 재료' : '', ...arr(b.cats).map(c => `- ${c.name}(${c.code || ''}) ${c.dir || ''}: ${c.what || ''}${c.src ? ` (${c.src})` : ''}`)]);
+}
+
+function weekly(week: Any) {
+  const b = week?.body;
+  if (!b) return '';
+  const t = b.top || {};
+  return join([`## 5. Claude 주간 인사이트 (${week.for_date})`, b.title ? `**${b.title}**` : '', t.line ? `- 한 줄: ${t.line}` : '',
+    ...arr(t.happened).map(h => `- 있었던 일: ${h.t}(${h.n})`), ...arr(t.moved).map(m => `- 옮겨 간 것, ${m.k}: ${m.from} → ${m.to}`),
+    t.up ? `- 오르는 쪽 조건: ${t.up}` : '', t.dn ? `- 내리는 쪽 조건: ${t.dn}` : '', arr(t.todo).length ? `- 할 일: ${arr(t.todo).map(txt).join(', ')}` : '',
+    b.flow ? `\n${b.flow}\n` : '', arr(b.review).length ? '### 지난주 채점(Claude)' : '',
+    ...arr(b.review).map(r => `- ${r.label || ''}: ${r.s || ''}. ${r.t || ''}`)]);
+}
+
+function score(S: Any) {
+  if (!S) return '';
+  const p = S.picks;
+  return join(['## 6. 코드 채점(Claude가 고칠 수 없는 가격 계산)',
+    S.drift ? `- ${S.drift.on ? '경고, 판정과 시장이 어긋남' : '어긋남 없음'}: ${S.drift.text}` : '',
+    arr(S.verdicts).length ? '- 판정 구간 성적(코스피와 코스닥 평균 등락으로 매김):' : '',
+    ...arr(S.verdicts).map(v => `  - ${v.stance} ${md(v.from)}~${v.to ? md(v.to) : '지금'}: 코스피 ${sg(v.ks)}%, 코스닥 ${sg(v.kq)}% → ${v.label}`),
+    p?.n ? `- 주목 종목 ${p.n}개 중 ${p.beat}개가 같은 기간 지수보다 나음(평균 ${sg(p.mean)}%p, 중간값 ${sg(p.median)}%p, ${md(p.since)}부터)` : '',
+    ...arr(p?.rows).slice(0, 20).map(x => `  - ${x.n}(${md(x.d)} 고름): ${sg(x.ret)}%, ${x.bench} ${sg(x.idx)}% → ${sg(x.diff)}%p`),
+    arr(p?.noStock).length ? `- 종목 없이 섹터만 적어 못 셈: ${arr(p.noStock).join(', ')}` : '',
+    arr(S.story).length ? `- 이야기는 '이어짐'인데 4주 지수보다 뒤처진 관심종목: ${arr(S.story).map(x => `${x.name} ${sg(x.diff)}%p`).join(', ')}` : '']);
+}
+
+export function render(d: Any, day: Any, week: Any): string {
+  return [head(d, day, week),
+    join(['## 1. 시장 숫자', indices(d?.indices), chart(d?.chart), flow(d?.flow), macro(d?.price, d?.rates), cycle(d?.cycle)]),
+    fish(d?.fish), mine(d), opinion(day), weekly(week), score(d?.score)].filter(has).join('\n\n') + '\n';
+}

@@ -4171,6 +4171,43 @@
       return out;
     }
     Object.defineProperty(window, 'DASH_SNAPSHOT', { get: buildSnapshot, configurable: true });
+
+    // 읽기 전용 공유 쪽(12/22 사용자: 뮤즈, 피클이 링크로 읽고 같이 주식 얘기. 글은 supabase/functions/share/render.ts).
+    // 판단 재료가 다 오면 숫자, 섹터, 관심섹터와 관심종목 사본을 share_page 'main'에 저장한다(08:30 예약이 열 때와 사용자가 열 때).
+    // 투자의견은 share 함수가 여는 순간 DB에서 읽으므로 넣지 않는다. 내 메모, 채널 글, 리포트 원문은 넣지 않는다.
+    function shareData(S) {
+      const F = S.flow || {}, C = S.cycle || {}, K = S.stock || {}, P = S.price || {}, R = S.rates, SC = S.score;
+      const pick = (o, keys) => o && Object.fromEntries(keys.filter(k => o[k] != null).map(k => [k, o[k]]));
+      const st = s => pick(s, ['name', 'mk', 'code', 'sector', 'state', 'price', 'chgWeekPct', 'gap20Pct', 'volX', 'target', 'story']);
+      return {
+        v: 1, builtAt: S.builtAt, indices: VIEW.IX || null,
+        chart: F.chart && !F.chart.missing ? pick(F.chart, ['asOf', 'close', 'chg1dPct', 'trend', 'position', 'temperature', 'volumeVs20d', 'investors']) : null,
+        flow: F.asOf ? { asOf: F.asOf, verdict: F.verdictAuto || null, foreign: F.foreign || null, run: F.foreignRun || null, usdkrw: F.usdkrw || null,
+          etf: F.etfDetail ? pick(F.etfDetail, ['sum5', 'sum20', 'streakWeeks', 'streakInflow']) : null } : null,
+        rates: R && !R.error ? pick(R, ['us10y', 'us10yChg1m', 'usSpread10y3m', 'usSpread10y2y', 'kr10y', 'kr10yChg1m', 'usHighYieldSpread', 'roomTo52']) : null,
+        price: P.scorecard ? { verdict: P.verdict || null, scorecard: P.scorecard.map(r => pick(r, ['name', 'now', 'line', 'position', 'why'])) } : null,
+        cycle: C.crashChecks ? { verdict: C.verdict || null, phase: C.phase ? pick(C.phase, ['chip', 'text']) : null, price: C.price || null,
+          checks: C.crashChecks.map(r => pick(r, ['name', 'side', 'state', 'now', 'sub'])) } : null,
+        fish: K.fish ? { kr: pick(K.fish.kr, ['asof', 'bySector']), us: pick(K.fish.us, ['asof', 'bySector']) } : null,
+        sectors: (K.sectors || []).map(s => ({ ...pick(s, ['name', 'word', 'dir', 'one', 'view', 'ifUp', 'ifDown', 'next']), reps: (s.reps || []).map(r => pick(r, ['name', 'mk', 'chgWeekPct'])) })),
+        stocks: (K.stocks || []).map(st),
+        score: SC ? { drift: SC.drift || null, verdicts: SC.verdicts || [], story: SC.story || [],
+          picks: SC.picks ? { ...pick(SC.picks, ['n', 'beat', 'mean', 'median', 'since', 'noStock']), rows: (SC.picks.rows || []).map(x => pick(x, ['n', 'mk', 'd', 'bench', 'ret', 'idx', 'diff'])) } : null } : null,
+      };
+    }
+    function saveShareLater() {
+      let n = 0;
+      const tick = async () => {
+        const S = buildSnapshot();
+        if (S.auth === false) return;
+        if (!S.ready) { if (++n < 40) setTimeout(tick, 5000); return; }
+        try {
+          const { error } = await db.from('share_page').upsert({ id: 'main', data: shareData(S), at: new Date().toISOString() });
+          if (error) console.warn('공유 쪽 저장 실패:', error.message);
+        } catch (e) { console.warn('공유 쪽 저장 실패:', e); }
+      };
+      setTimeout(tick, 5000);
+    }
     // 탭 화면 칸 목록(12/6 대조): 탭에 글자나 숫자로 나온 칸(접힌 칸 포함)을 어디서 읽나. 투자의견은 칸마다 읽었는지 check에 적고, 비었으면 miss.
     // 탭에 칸을 새로 만들면 여기에도 넣는다. 값은 스냅숏 경로, 'db:표 이름'(지시문이 직접 읽음), 'skip:까닭'(판단에 안 씀)
     const SNAP_SCREEN = {
@@ -4456,6 +4493,7 @@
       loadKospi();
       loadGc();
       loadStock();
+      saveShareLater();
       // 자유노트 두 개 초기화
       initNote('free-note',  'note-status',  'freenote');
       initNote('free-note2', 'note-status2', 'freenote2');

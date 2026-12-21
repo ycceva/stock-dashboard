@@ -1,0 +1,54 @@
+// deno test supabase/functions/share/render.test.ts (예시 자료. 실제 관심종목은 공개 저장소에 적지 않는다)
+import { render } from "./render.ts";
+
+const ix = (close: number, c20: number, v60: number, name: string, hi = false) => ({ asOf: "2026-12-21", close, chg1d: 0.4, chg5d: 2.1, chg20d: c20, vs20: 3.2, vs60: v60, newHigh20: hi, fromHi60: -20.1, name });
+export const D = {
+  v: 1, builtAt: "2026-12-22 08:31 KST",
+  indices: { kospi: ix(5290.34, 12.4, -5.3, "역배열"), kosdaq: ix(759.19, 19.5, 1.6, "혼조", true), lead: { who: "kq", gap: 7.1, text: "코스닥이 20일 7.1%p 앞섬" } },
+  chart: { asOf: "2026-12-21", trend: { name: "역배열", ma20: 5118, ma60: 5590, ma120: 6010, gap20Pct: 3.4 }, temperature: { label: "보통", rsi: 55.2, pctB: 0.71 },
+    position: { low60d: { date: "2026-11-24", v: 4590, fromPct: 15.3 }, high1y: { date: "2026-10-02", v: 7080, fromPct: -25.3 } }, volumeVs20d: 1.12, investors: { foreign: -0.29, inst: 0.1, foreign5d: -1.2, inst5d: 0.4 } },
+  flow: { asOf: "2026-12-19", verdict: { v: "매도 우위", why: "외국인 11일째 순매도" }, foreign: { today: -0.29, week: -1.1, prevWeek: -5.4, month: -12.2 },
+    run: { buying: false, days: 11, from: "2026-12-05", sum: -12.16 }, etf: { sum5: -3.2, sum20: -8.1, streakWeeks: 3, streakInflow: false }, usdkrw: { now: 1349.9, week: 4.1, month: 12.3 } },
+  rates: { us10y: 4.99, us10yChg1m: 0.21, usSpread10y3m: 0.6, usSpread10y2y: 0.18, kr10y: 3.4, kr10yChg1m: 0.1, usHighYieldSpread: 3.71, roomTo52: 1.49 },
+  price: { verdict: { v: "금리 부담", why: "인상 경로" }, scorecard: [{ name: "근원 PCE", now: "3.26%", line: "2%", position: "목표 위", why: "재가속" }] },
+  cycle: { verdict: { v: "확장 후반", why: "선행지수 꺾임" }, phase: { chip: "조정형 경고", text: "긴축 쪽 둘" }, price: { chip: "싸다", text: "버는 돈으로 보면 싸다" },
+    checks: [{ name: "장기금리", side: "긴축, 밸류 쪽", state: "경고", now: "4.99%", sub: "5% 바로 아래" }] },
+  fish: { kr: { asof: "2026-12-21", bySector: [{ sector: "사이버보안", n: 16, upTrend: 15, vs20w: 29.5, day: 1.2, zone: 11 }] }, us: { asof: "2026-12-19", bySector: [{ sector: "사이버보안", n: 12, upTrend: 9, vs20w: 12.8, day: 0.5, zone: 10 }] } },
+  sectors: [{ name: "AI 반도체", word: "흔들림", dir: "약화", one: "메모리 가격 고점 논쟁", next: ["1/8 삼성전자 잠정실적"], reps: [{ name: "예시전자", mk: "KR", chgWeekPct: -2.1 }] }],
+  stocks: [{ name: "예시전자", mk: "KR", sector: "AI HW", state: "위 3주째", chgWeekPct: -2.1, gap20Pct: 4.2, volX: 1.3, target: { goal: 120000, broker: "KB", d: "12/10" }, story: { since: "11/2", why: "HBM 점유율", lastWeek: "그대로" } },
+    { name: "EXMPL", mk: "US", sector: "보안", state: "아래 2주째", chgWeekPct: 3.3, gap20Pct: -1.1 }],
+  score: { drift: { on: true, text: "경계 10일째(12/12부터), 그사이 코스피 +4.5%, 코스닥 +7.2%. 판정은 경계인데 시장은 올랐다." },
+    verdicts: [{ stance: "비중 유지", from: "2026-12-03", to: "2026-12-11", ks: -5.3, kq: -3.3, label: "늦음" }, { stance: "경계", from: "2026-12-12", to: null, ks: 4.5, kq: 7.2, label: "빗나감" }],
+    picks: { n: 17, beat: 12, mean: 10.4, median: 4.6, since: "2026-11-20", noStock: ["로봇 부품"], rows: [{ n: "EXMPL", mk: "US", d: "2026-12-01", bench: "S&P500", ret: 20.1, idx: 2.0, diff: 18.1 }] }, story: [] },
+};
+export const DAY = { for_date: "2026-12-22", stance: "경계", tone: "dn", body: {
+  say: "경계를 유지한다.\n오늘은 새로 사지 않는다.",
+  top: { line: "선물은 샀지만 현물은 판다", next: "23일 밤 PCE", todo: ["외국인 현물 확인"], press: [{ n: "−12.16조", t: "외국인 현물 매도", no: 3 }], hold: [{ n: "PER 7.1배", t: "싸다", no: 2 }],
+    lead: [{ name: "사이버보안", mk: "KR", v: "주도", n: "16개 중 15개 상승 추세", do: "눌림에서 리포트 붙은 종목" }] },
+  conds: [{ label: "비중 유지로 복귀", tone: "up", if: "외국인 순매수 전환", items: [{ t: "외국인 순매수", ok: false, now: "11일째 순매도" }] }],
+  grades: { 1: { v: "금리 부담", tone: "dn", why: "인상 경로" }, 3: { v: "매도 우위", tone: "dn", why: "외국인" } },
+  issues: [{ tag: "첫 신호", head: "외국인 선물 매수 롤오버", body: "31,000계약", so: "현물이 따라오나", src: "채널 12/19" }],
+  sched: [{ d: "2026-12-23", when: "밤", t: "美 PCE", w: "연말 방향", exp: "근원 0.2%", good: "0.2% 이하", bad: "0.3% 이상" }],
+  picks: [{ kind: "섹터", name: "사이버보안(EXMPL)", tone: "up", reason: "명당 11개", cond: "리포트 붙은 종목" }],
+  secs: [{ name: "AI SW", dir: "강화", one: "모델 회사 상장 기대" }], cats: [{ name: "EXMPL", code: "EXMPL", dir: "호재", what: "계약", src: "뉴스" }] } };
+export const WEEK = { for_date: "2026-12-20", body: { title: "미국은 반등, 외국인은 판다", flow: "지난주 코스피는 +1.7%였다.",
+  top: { line: "PCE 전엔 사지 않는다", up: "외국인 전환이면 유지", dn: "4,587 이탈이면 축소", todo: ["PCE 전 매수 미루기"], moved: [{ k: "AI 안의 돈", from: "메모리", to: "보안" }], happened: [{ t: "코스피 −2.36%", n: "12/15" }] },
+  review: [{ label: "맞음", s: "엔 캐리 걱정 비켜 감", t: "161.50엔" }] } };
+
+Deno.test("숫자가 의견보다 먼저, 모든 장이 나온다", () => {
+  const t = render(D, DAY, WEEK);
+  const at = (s: string) => { const i = t.indexOf(s); if (i < 0) throw new Error("없음: " + s); return i; };
+  const order = ["읽는 AI에게", "## 1. 시장 숫자", "### 두 지수", "### 수급", "### 금리, 물가", "### 경기와 밸류", "## 2. 섹터 흐름", "## 3. 내 관심섹터와 관심종목", "## 4. Claude 투자의견", "## 5. Claude 주간 인사이트", "## 6. 코드 채점"];
+  order.reduce((p, s) => { const i = at(s); if (i < p) throw new Error("순서: " + s); return i; }, -1);
+  for (const s of ["5,290.34", "+19.5%", "20일 고점 돌파", "순매도 11일째", "16 | 15개 | +29.5%", "120,000원(KB 12/10)", "돈이 가는 곳: 사이버보안(국내) 주도", "아직 외국인 순매수", "경고, 판정과 시장이 어긋남", "17개 중 12개", "EXMPL(12/1 고름): +20.1%"]) at(s);
+});
+
+Deno.test("숫자 사본이 없어도 의견은 나온다", () => {
+  const t = render(null, DAY, null);
+  if (!t.includes("숫자 기준 없음") || !t.includes("## 4. Claude 투자의견 (2026-12-22)") || t.includes("## 6.")) throw new Error(t.slice(0, 300));
+});
+
+Deno.test("표 칸의 세로줄과 줄바꿈은 칸을 깨지 않는다", () => {
+  const d = { ...D, stocks: [{ name: "가|나", mk: "KR", state: "위\n1주째" }] };
+  if (!render(d, null, null).includes("| 가/나 | 국내 |  | 위 1주째 |")) throw new Error("표 깨짐");
+});
