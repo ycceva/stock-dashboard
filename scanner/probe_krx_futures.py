@@ -1,38 +1,36 @@
-"""시험용(한 번 돌리고 지움): KRX '파생상품 투자자별 거래실적'(메뉴 MDC0201050302, 화면 15007, bld MDCSTAT13101)의 입력 칸 찾기.
+"""시험용(한 번 돌리고 지움): KRX 파생상품 투자자별 거래실적 bld MDCSTAT13101을 맞는 상품 코드(KR___FUK2I)로 불러 보기.
 
-bld는 맞았는데(투자자별 줄이 옴) 상품 인자를 몰라 값이 모두 0이었다. 로그인한 채로 화면 조각을 열어 입력 칸 이름을 읽는다.
-로그인은 scan_short.py와 같다. 아이디, 비밀번호, 쿠키는 출력하지 않는다. 화면 글과 시장 숫자만 출력한다.
+상품 코드는 KRX 첫 화면 '투자자별 매매동향' 위젯에서 찾았다(KRDRVFUK2I가 아니라 KR___FUK2I).
+로그인은 scan_short.py와 같다. 아이디, 비밀번호, 쿠키는 출력하지 않는다. 시장 숫자만 출력한다.
 """
-import re
+import json
+from datetime import date, timedelta
 
-from scan_short import BASE, login, req
+from scan_short import BASE, JSON_URL, login, req
 
-MENU = BASE + "/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201050302"
-OUTER = BASE + "/contents/MDC/MDI/outerLoader/index.cmd?screenId={}&locale=ko_KR"
+REF = BASE + "/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201050302"
+BLD = "dbms/MDC/STAT/standard/MDCSTAT13101"
+K200 = "KR___FUK2I"
 
 
-def show(name, html):
-    flat = re.sub(r"\s+", " ", html)
-    print(f"[{name}] {len(html)}자")
-    print("  bld:", sorted(set(re.findall(r"dbms/[A-Za-z_]+/STAT/\w+/MDCSTAT\w+", flat)))[:10])
-    print("  칸:", sorted(set(re.findall(r'name="([A-Za-z0-9_]+)"', flat)))[:40])
-    print("  선택지:", re.findall(r'<option value="([^"]*)"[^>]*>([^<]{0,24})<', flat)[:30])
-    for m in list(re.finditer(r"MDCSTAT131|screenId|15007", flat))[:6]:
-        print("  주변:", flat[max(0, m.start() - 160):m.end() + 200])
-    # 조회 함수가 넘기는 인자 묶음(자바스크립트)
-    for m in list(re.finditer(r"bld\s*:\s*'[^']*131\d\d[^']*'", flat))[:4]:
-        print("  조회:", flat[max(0, m.start() - 300):m.end() + 400])
+def call(extra, days=10):
+    e = date.today()
+    s = e - timedelta(days=days)
+    data = dict(extra, bld=BLD, prodId=K200, strtDd=s.strftime("%Y%m%d"), endDd=e.strftime("%Y%m%d"),
+                locale="ko_KR", share="1", money="1", csvxls_isNo="false")
+    body = json.loads(req(JSON_URL, data, referer=REF, ajax=True))
+    rows = body.get("output") or []
+    print(f"{extra} {days}일: {len(rows)}줄, 칸 {list(rows[0]) if rows else ''}")
+    for r in rows[:14]:
+        print("   ", r)
 
 
 def main():
     login()
     print("로그인 됨")
-    for sid in ("MDCSTAT131", "MDCSTAT130"):
-        try:
-            show(sid, req(OUTER.format(sid), referer=MENU))
-        except Exception as ex:
-            print(f"[{sid}] 실패 {type(ex).__name__}")
-    show("메뉴", req(MENU, referer=BASE))
+    call({})
+    call({"inqTpCd": "2", "trdVolVal": "2", "askBid": "3"})
+    call({"inqTpCd": "2", "trdVolVal": "2", "askBid": "3"}, days=800)
 
 
 if __name__ == "__main__":
