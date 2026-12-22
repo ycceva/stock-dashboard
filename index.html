@@ -1086,9 +1086,9 @@
     .op8-top { display: flex; align-items: center; gap: 18px; } .op8-top > div { min-width: 0; } .op8-top .op8-tag { margin-left: 8px; }
     .op8-st { flex: 0 0 auto; font-size: 26px; font-weight: 800; padding: 10px 20px; border-radius: 12px; } .op8-st.up { background: #0f2e1d; color: #4ade80; } .op8-st.mid { background: #33270a; color: #fbbf24; } .op8-st.dn { background: #3a1416; color: #f87171; }
     /* 판정 줄 | 내 메모(12/22): 메모가 약 3분의 1, 판정 글자는 한 단계 작게. 본문(누르는 것 아래) 항목 글은 굵게 하지 않는다(사용자: 오히려 안 읽힘) */
-    .op8-toprow { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .op8-hero:has(.op8-toprow) { padding-top: 12px; } .op8-toprow { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
     .op8-toprow .op8-top { gap: 14px; } .op8-toprow .op8-st { font-size: 19px; padding: 8px 14px; } .op8-toprow .op8-line { font-size: 16px; font-weight: 700; }
-    .op8-memo { display: flex; min-width: 0; } .op8-memo-in { flex: 1; display: flex; flex-direction: column; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+    .op8-memo { display: flex; min-width: 0; } .op8-memo-in { flex: 1; display: flex; flex-direction: column; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px 8px; }
     .op8-mh { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--tx3); } .op8-mh span { font-weight: 700; color: #8fb6ff; } .op8-mh small { margin-left: auto; font-size: 11.5px; } .op8-mh small.err { color: #f87171; }
     .op8-memo textarea { flex: 1; min-height: 64px; margin-top: 4px; resize: vertical; background: none; border: 0; outline: none; color: var(--tx); font: inherit; font-size: 13.5px; line-height: 1.5; padding: 0; }
     .op8-memo textarea::placeholder { color: var(--tx3); opacity: .7; }
