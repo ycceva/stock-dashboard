@@ -1085,6 +1085,14 @@
     /* 맨 위 한 칸: 판정, 누르는 것과 받치는 것, 할 일, 되돌리는 조건 (12/18) */
     .op8-top { display: flex; align-items: center; gap: 18px; } .op8-top > div { min-width: 0; } .op8-top .op8-tag { margin-left: 8px; }
     .op8-st { flex: 0 0 auto; font-size: 26px; font-weight: 800; padding: 10px 20px; border-radius: 12px; } .op8-st.up { background: #0f2e1d; color: #4ade80; } .op8-st.mid { background: #33270a; color: #fbbf24; } .op8-st.dn { background: #3a1416; color: #f87171; }
+    /* 판정 줄 | 내 메모(12/22): 메모가 약 3분의 1, 판정 글자는 한 단계 작게. 본문(누르는 것 아래) 항목 글은 굵게 하지 않는다(사용자: 오히려 안 읽힘) */
+    .op8-toprow { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+    .op8-toprow .op8-top { gap: 14px; } .op8-toprow .op8-st { font-size: 19px; padding: 8px 14px; } .op8-toprow .op8-line { font-size: 16px; font-weight: 700; }
+    .op8-memo { display: flex; min-width: 0; } .op8-memo-in { flex: 1; display: flex; flex-direction: column; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; }
+    .op8-mh { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--tx3); } .op8-mh span { font-weight: 700; color: #8fb6ff; } .op8-mh small { margin-left: auto; font-size: 11.5px; } .op8-mh small.err { color: #f87171; }
+    .op8-memo textarea { flex: 1; min-height: 64px; margin-top: 4px; resize: vertical; background: none; border: 0; outline: none; color: var(--tx); font: inherit; font-size: 13.5px; line-height: 1.5; padding: 0; }
+    .op8-memo textarea::placeholder { color: var(--tx3); opacity: .7; }
+    @media (max-width: 700px) { .op8-toprow { grid-template-columns: 1fr; } }
     .op8-line { font-size: 20px; font-weight: 800; line-height: 1.4; letter-spacing: -.3px; word-break: keep-all; margin-bottom: 4px; }
     .op8-scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin: 16px 0 0; } .op8-scale span { font-size: 12px; text-align: center; color: var(--tx3); border-top: 4px solid #26334f; padding-top: 5px; }
     .op8-scale .on { font-weight: 800; } .op8-scale .on.up { border-color: #22c55e; color: #4ade80; } .op8-scale .on.mid { border-color: #fbb315; color: #fbbf24; } .op8-scale .on.dn { border-color: #ef5350; color: #f87171; }
@@ -1092,20 +1100,20 @@
     .op8-sd3 { background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; word-break: keep-all; } .op8-sd3 h3 { font-size: 13.5px; font-weight: 800; margin: 0 0 4px; }
     .op8-sd3.dn h3 { color: #f87171; } .op8-sd3.up h3 { color: #4ade80; } .op8-sd3.do h3 { color: var(--op-gold); }
     .op8-sd3 ul { list-style: none; margin: 0; padding: 0; } .op8-sd3 ul li { display: flex; align-items: center; gap: 8px; padding: 7px 0; } .op8-sd3 li + li { border-top: 1px solid var(--line); } .op8-sd3 ul li > div { flex: 1; min-width: 0; }
-    .op8-sd3 li b { display: block; font-size: 14.5px; line-height: 1.4; } .op8-sd3 li small { font-size: 12.5px; color: var(--tx3); } .op8-sd3 li i { font-style: normal; font-size: 12px; font-weight: 800; width: 20px; height: 20px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; display: grid; place-items: center; flex: 0 0 20px; }
-    .op8-drift { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #7a5a1a; background: rgba(242,201,76,.08); font-size: 14px; line-height: 1.5; } .op8-drift b { color: var(--op-gold); margin-right: 6px; } .op8-drift small { display: block; color: var(--tx3); font-size: 12px; margin-top: 2px; }
+    .op8-sd3 li b { display: block; font-size: 14.5px; font-weight: 400; line-height: 1.4; } .op8-sd3 li small { font-size: 12.5px; color: var(--tx3); } .op8-sd3 li i { font-style: normal; font-size: 12px; font-weight: 800; width: 20px; height: 20px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; display: grid; place-items: center; flex: 0 0 20px; }
+    .op8-drift { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #7a5a1a; background: rgba(242,201,76,.08); font-size: 14px; line-height: 1.5; } .op8-drift b { color: var(--op-gold); font-weight: 400; margin-right: 6px; } .op8-drift small { display: block; color: var(--tx3); font-size: 12px; margin-top: 2px; }
     .op8-score { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin-top: 12px; } .op8-score .op8-sd3 h3 small { font-weight: 600; }
     .op8-sc { list-style: none; margin: 0; padding: 0; } .op8-sc li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 13.5px; line-height: 1.5; } .op8-sc li + li { border-top: 1px solid var(--line); } .op8-sc li .op8-pill { flex: 0 0 auto; } .op8-sc li small { color: var(--tx3); }
     .op8-sct { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 6px; } .op8-sct th, .op8-sct td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; } .op8-sct th:first-child, .op8-sct td:first-child { text-align: left; } .op8-sct th { color: var(--tx3); font-weight: 600; } .op8-sct .up { color: #4ade80; } .op8-sct .dn { color: #f87171; }
     @media (max-width: 700px) { .op8-score { grid-template-columns: 1fr; } }
     .op8-lead { margin-top: 12px; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; } .op8-lead h3 { font-size: 13.5px; font-weight: 800; margin: 0 0 4px; color: var(--op-gold); } .op8-lead h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; }
     .op8-lead ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; } .op8-lead li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
-    .op8-lead li .op8-pill { flex: 0 0 auto; } .op8-lead li > div { flex: 1; min-width: 0; } .op8-lead li b { display: block; font-size: 14.5px; } .op8-lead li b small, .op8-lead li > div > small { font-size: 12.5px; color: var(--tx3); font-weight: 500; } .op8-lead li > span { flex: 0 1 45%; font-size: 13px; color: var(--tx2); text-align: right; }
+    .op8-lead li .op8-pill { flex: 0 0 auto; } .op8-lead li > div { flex: 1; min-width: 0; } .op8-lead li b { display: block; font-size: 14.5px; font-weight: 400; } .op8-lead li b small, .op8-lead li > div > small { font-size: 12.5px; color: var(--tx3); font-weight: 500; } .op8-lead li > span { flex: 0 1 45%; font-size: 13px; color: var(--tx2); text-align: right; }
     @media (max-width: 700px) { .op8-lead ul { grid-template-columns: 1fr; } }
-    .op8-sd3 ol { margin: 0; padding-left: 18px; } .op8-sd3 ol li { font-size: 14.5px; font-weight: 600; line-height: 1.45; padding: 8px 0; }
+    .op8-sd3 ol { margin: 0; padding-left: 18px; } .op8-sd3 ol li { font-size: 14.5px; font-weight: 400; line-height: 1.45; padding: 8px 0; }
     .op8-gh { display: flex; align-items: baseline; gap: 10px; font-size: 14px; } .op8-gh span { color: var(--tx3); font-size: 13px; } .op8-gh em { font-style: normal; font-weight: 800; color: var(--tx); }
     .op8-gs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 10px 0; } .op8-gs div { display: grid; grid-template-columns: 16px 1fr; gap: 2px 8px; } .op8-gs i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #5a6885; margin-top: 2px; box-sizing: border-box; }
-    .op8-gs .ok i { background: #22c55e; border-color: #22c55e; } .op8-gs span { font-size: 13.5px; font-weight: 700; } .op8-gs small { grid-column: 2; font-size: 12.5px; color: #f5a3a1; } .op8-gs .ok small { color: #4ade80; }
+    .op8-gs .ok i { background: #22c55e; border-color: #22c55e; } .op8-gs span { font-size: 13.5px; font-weight: 400; } .op8-gs small { grid-column: 2; font-size: 12.5px; color: #f5a3a1; } .op8-gs .ok small { color: #4ade80; }
     .op8-gchg { font-size: 12.5px; color: #fcd34d; margin-bottom: 6px; } .op8-gs ~ .op8-cond { border-top: 1px solid var(--line); } .op8-cond:empty { display: none; }
     .op8 summary { cursor: pointer; list-style: none; } .op8 summary::-webkit-details-marker { display: none; }
     .op8-more { margin-top: 12px; } .op8-more summary, .op8-rest > summary { font-size: 13px; font-weight: 700; color: #8fb6ff; } .op8-more p { font-size: 14px; line-height: 1.7; color: var(--tx2); margin: 8px 0 0; }
@@ -1429,7 +1437,7 @@
   <script src="cal-view.js?v=20261206j"></script>
   <script src="score-core.js?v=20261221b"></script>
   <script src="op-core.js?v=20261221"></script>
-  <script src="op-view.js?v=20261221"></script>
+  <script src="op-view.js?v=20261222"></script>
   <script src="watch-core.js?v=20261211"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3928,7 +3936,43 @@
         weekly: OpCore.insight(W), prevWeekly: K.prevWeekly, drift: scoreDrift(), score: scoreAll(),
         kline: W && kd ? OpCore.kospiSpan(kd, kv, DashCore.kst(W.written_at || W.for_date + 'T00:00:00Z').key) : null,
       };
+      const tx = opMemoBox?.querySelector('textarea'), keep = tx && document.activeElement === tx ? [tx.selectionStart, tx.selectionEnd] : null;
       el.innerHTML = OpView.render(M);
+      const slot = el.querySelector('[data-op-memo]');
+      if (slot) mountOpMemo(slot, keep);
+    }
+
+    // 내 투자 메모(12/22): 판정 줄 오른쪽 칸. study_notes 'op_memo'에 글 하나, 고치면 자동 저장.
+    //  투자의견은 자주 다시 그려지므로 칸은 한 번만 만들어 옮겨 끼운다(쓰던 글과 커서 유지). 공유 쪽과 투자의견 예약에는 넣지 않는다.
+    let opMemoBox = null;
+    function mountOpMemo(slot, keep) {
+      if (!opMemoBox) {
+        opMemoBox = document.createElement('div');
+        opMemoBox.className = 'op8-memo-in';
+        opMemoBox.innerHTML = '<div class="op8-mh"><span>내 의견</span><small></small></div><textarea spellcheck="false" placeholder="내 판단을 적어 두세요. 자동 저장"></textarea>';
+        const tx = opMemoBox.querySelector('textarea'), st = opMemoBox.querySelector('small');
+        const stamp = iso => `${hm(iso)} 저장`;
+        let timer = null, last = null;
+        const save = async () => {
+          clearTimeout(timer); timer = null;
+          if (tx.value === last) return;
+          const v = tx.value, at = new Date().toISOString();
+          st.className = ''; st.textContent = '저장 중...';
+          const { error } = await db.from('study_notes').upsert({ id: 'op_memo', content: v, updated_at: at });
+          if (error) { st.className = 'err'; st.textContent = '저장 실패'; console.error('메모 저장 실패:', error); return; }
+          last = v; st.textContent = stamp(at);
+        };
+        tx.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(save, 800); });
+        tx.addEventListener('blur', save);
+        db.from('study_notes').select('content, updated_at').eq('id', 'op_memo').maybeSingle().then(({ data, error }) => {
+          if (error) { st.className = 'err'; st.textContent = '불러오기 실패'; return; }
+          if (tx.value === '' && data?.content) tx.value = data.content;   // 불러오는 사이 이미 쓰기 시작했으면 덮지 않는다
+          last = data?.content ?? '';
+          if (data?.updated_at) st.textContent = stamp(data.updated_at);
+        });
+      }
+      slot.appendChild(opMemoBox);
+      if (keep) { const tx = opMemoBox.querySelector('textarea'); tx.focus(); tx.setSelectionRange(keep[0], keep[1]); }
     }
 
     const KIND_LABEL = { daily: '오늘 의견', weekly: '주간', monthly: '월간' };
