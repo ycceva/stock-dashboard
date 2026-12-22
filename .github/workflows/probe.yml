@@ -1,0 +1,22 @@
+# 시험용(한 번 돌리고 지움): KRX 파생상품 투자자별 거래실적 자료 코드 찾기. 저장, 커밋 안 함. 로그에 시세 숫자만 남김.
+name: 시험 KRX 선물
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: collect
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scanner/probe_krx_futures.py
+        env:
+          KRX_ID: ${{ secrets.KRX_ID }}
+          KRX_PW: ${{ secrets.KRX_PW }}

@@ -9,7 +9,7 @@ const C = {
   ChartCore: { indexState: d => (d ? { close: d.at(-1)[4], asOf: d.at(-1)[0] } : null), indexLead: () => ({ text: '코스닥이 앞선다' }), build: () => { throw new Error('차트 깨짐'); } },
   FlowCore: { build: () => ({ asOf: '2026-12-21', rows: [{ key: 'FOREIGN', dates: ['2026-12-21'], values: [-0.42], today: -0.42 }] }), detail: () => null },
   FlowView: { verdict: () => ({ v: '약함', tone: 'dn', why: '빠짐' }) },
-  StockCore: { build: () => ({}), snapshot: () => ({ sectors: [{ name: '보안', word: '주도', reps: [{ name: '지니언스', mk: 'KR', chgWeekPct: -4.6, extra: 1 }] }], stocks: [{ name: '루닛', mk: 'KR', price: 19730, news: '빼는 칸' }] }) },
+  StockCore: { build: () => ({}), snapshot: () => ({ sectors: [{ name: '보안', word: '주도', reps: [{ name: '지니언스', mk: 'KR', chgWeekPct: -4.6, extra: 1 }] }], stocks: [{ name: '루닛', mk: 'KR', price: 19730, reports: ['빼는 칸'] }] }) },
   FishCore: { build: () => { throw new Error('어장 깨짐'); }, snapshot: () => null },
   ScoreCore: { drift: () => null, verdicts: () => [], picks: () => null, story: () => [] },
   GC: {},

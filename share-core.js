@@ -63,7 +63,7 @@
     }
 
     // 4번 탭: 관심섹터와 관심종목(주봉), 어장
-    const st = s => pick(s, ['name', 'mk', 'code', 'sector', 'state', 'price', 'chgWeekPct', 'gap20Pct', 'volX', 'target', 'story']);
+    const st = s => pick(s, ['name', 'mk', 'code', 'sector', 'state', 'price', 'chgWeekPct', 'gap20Pct', 'volX', 'partial', 'signals', 'news', 'target', 'story']);
     if (raw.follow) {
       const K = tryOr(() => C.StockCore.snapshot(C.StockCore.build(C.GC, { weekly: raw.weekly, follow: raw.follow, weeks: raw.weeks, extra: raw.extra, reports: raw.reports, lens: raw.lens, today, daily })), errs, '종목과 섹터');
       if (K) {

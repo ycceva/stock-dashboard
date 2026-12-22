@@ -15,8 +15,9 @@ export const D = {
     checks: [{ name: "장기금리", side: "긴축, 밸류 쪽", state: "경고", now: "4.99%", sub: "5% 바로 아래" }] },
   fish: { kr: { asof: "2026-12-21", bySector: [{ sector: "사이버보안", n: 16, upTrend: 15, vs20w: 29.5, day: 1.2, zone: 11 }] }, us: { asof: "2026-12-19", bySector: [{ sector: "사이버보안", n: 12, upTrend: 9, vs20w: 12.8, day: 0.5, zone: 10 }] } },
   sectors: [{ name: "AI 반도체", word: "흔들림", dir: "약화", one: "메모리 가격 고점 논쟁", next: ["1/8 삼성전자 잠정실적"], reps: [{ name: "예시전자", mk: "KR", chgWeekPct: -2.1 }] }],
-  stocks: [{ name: "예시전자", mk: "KR", sector: "AI HW", state: "위 3주째", chgWeekPct: -2.1, gap20Pct: 4.2, volX: 1.3, target: { goal: 120000, broker: "KB", d: "12/10" }, story: { since: "11/2", why: "HBM 점유율", lastWeek: "그대로" } },
-    { name: "EXMPL", mk: "US", sector: "보안", state: "아래 2주째", chgWeekPct: 3.3, gap20Pct: -1.1 }],
+  stocks: [{ name: "예시전자", mk: "KR", sector: "AI HW", state: "위 3주째", chgWeekPct: -2.1, gap20Pct: 4.2, volX: 1.3, target: { goal: 120000, broker: "KB", d: "12/10" }, signals: [], story: { since: "11/2", why: "HBM 점유율", lastWeek: "그대로", off: ["점유율 하락"] } },
+    { name: "EXMPL", mk: "US", sector: "보안", state: "아래 2주째", chgWeekPct: 3.3, gap20Pct: -1.1, signals: ["20주선 바로 아래", "소식"], news: "12/20 대형 계약" },
+    { name: "EXMP2", mk: "US", sector: "보안", state: "위 1주째", chgWeekPct: -16.0, gap20Pct: 2.0, partial: true, signals: ["큰 등락"] }],
   score: { drift: { on: true, text: "경계 10일째(12/12부터), 그사이 코스피 +4.5%, 코스닥 +7.2%. 판정은 경계인데 시장은 올랐다." },
     verdicts: [{ stance: "비중 유지", from: "2026-12-03", to: "2026-12-11", ks: -5.3, kq: -3.3, label: "늦음" }, { stance: "경계", from: "2026-12-12", to: null, ks: 4.5, kq: 7.2, label: "빗나감" }],
     picks: { n: 17, beat: 12, mean: 10.4, median: 4.6, since: "2026-11-20", noStock: ["로봇 부품"], rows: [{ n: "EXMPL", mk: "US", d: "2026-12-01", bench: "S&P500", ret: 20.1, idx: 2.0, diff: 18.1 }] }, story: [] },
@@ -41,6 +42,13 @@ Deno.test("숫자가 의견보다 먼저, 모든 장이 나온다", () => {
   const order = ["읽는 AI에게", "## 1. 시장 숫자", "### 두 지수", "### 수급", "### 금리, 물가", "### 경기와 밸류", "## 2. 섹터 흐름", "## 3. 내 관심섹터와 관심종목", "## 4. Claude 투자의견", "## 5. Claude 주간 인사이트", "## 6. 코드 채점"];
   order.reduce((p, s) => { const i = at(s); if (i < p) throw new Error("순서: " + s); return i; }, -1);
   for (const s of ["5,290.34", "+19.5%", "20일 고점 돌파", "순매도 11일째", "16 | 15개 | +29.5%", "120,000원(KB 12/10)", "돈이 가는 곳: 사이버보안(국내) 주도", "아직 외국인 순매수", "경고, 판정과 시장이 어긋남", "17개 중 12개", "EXMPL(12/1 고름): +20.1%"]) at(s);
+});
+
+Deno.test("신호 있는 관심종목이 등락 큰 순으로 위에, 정의와 채점 방식이 붙는다", () => {
+  const t = render(D, DAY, WEEK);
+  const at = (s: string) => { const i = t.indexOf(s); if (i < 0) throw new Error("없음: " + s); return i; };
+  if (!(at("### 이번 주 신호 있는 관심종목 2개(전체 3개 중") < at("| 큰 등락 | EXMP2") && at("| 큰 등락 | EXMP2") < at("| 20주선 바로 아래, 소식 | EXMPL") && at("| 20주선 바로 아래, 소식 | EXMPL") < at("### 조용한 관심종목 1개"))) throw new Error("순서");
+  for (const s of ["−16.0%(잠정)", "EXMPL 소식: 12/20 대형 계약", "깨지는 신호: 점유율 하락", "숫자 정의", "외국인 현물(코스피만, 선물 빠짐)", "명당 = 차트, 수급, 핫이슈", "채점 방식", "사후에 정한 문턱", "지금 판정은 4장이 최신"]) at(s);
 });
 
 Deno.test("숫자 사본이 없어도 의견은 나온다", () => {
