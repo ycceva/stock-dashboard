@@ -10,16 +10,20 @@ from datetime import date, timedelta
 from scan_short import BASE, JSON_URL, login, req
 
 REF = BASE + "/contents/MDC/MDI/mdiLoader/index.cmd?menuId=MDC0201050302"
-BLDS = [f"dbms/MDC/STAT/standard/MDCSTAT131{n:02d}" for n in (1, 2, 3)]
+BLDS = ["dbms/MDC/STAT/standard/MDCSTAT13101"]
 K200 = "KRDRVFUK2I"  # 코스피200 선물
-COMBOS = [
-    {},
-    {"prodId": K200},
-    {"inqTpCd": "1", "prodId": K200, "trdVolVal": "2", "askBid": "3"},
-    {"inqTpCd": "2", "prodId": K200, "trdVolVal": "2", "askBid": "3"},
-    {"inqTpCd": "1", "prodId": K200, "subProdId": K200, "trdVolVal": "2", "askBid": "3"},
-    {"inqTpCd": "1", "secugrpId": "FU", "trdVolVal": "2", "askBid": "3"},
-]
+COMBOS = [dict(c, prodId=K200) for c in (
+    {"mktTpCd": "T", "rghtTpCd": "T"},
+    {"mktTpCd": "T"},
+    {"mktTpCd": "1"},
+    {"mktTpCd": "2"},
+    {"mktTpCd": "T", "rghtTpCd": "T", "inqTpCd": "1"},
+    {"mktTpCd": "T", "rghtTpCd": "T", "inqTpCd": "2"},
+    {"mktTpCd": "T", "rghtTpCd": "T", "subProdId": K200},
+    {"mktTpCd": "T", "rghtTpCd": "T", "secugrpId": "FU"},
+    {"isuCd": K200, "mktTpCd": "T"},
+    {"prodTpCd": "F", "mktTpCd": "T"},
+)] + [{"mktTpCd": "T", "rghtTpCd": "T", "secugrpId": "FU"}, {"mktTpCd": "T", "rghtTpCd": "T"}]
 
 
 def call(bld, extra):
@@ -39,8 +43,11 @@ def call(bld, extra):
         return
     rows = next((v for v in body.values() if isinstance(v, list)), [])
     print(f"  {bld[-12:]} {extra}: 묶음 {list(body)[:4]}, {len(rows)}줄, 칸 {list(rows[0]) if rows else ''}")
-    for r in rows[:12]:
-        print("     ", r)
+    nz = any(str(v).replace(",", "").strip("-0. ") for r in rows for k, v in r.items() if k.startswith(("ACC_", "NETBID")))
+    print("      값 있음" if nz else "      모두 0")
+    for r in rows:
+        if r.get("INVST_TP_NM") in ("외국인", "개인", "기관합계") or not r.get("INVST_TP_NM"):
+            print("     ", r)
 
 
 def main():
