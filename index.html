@@ -4605,7 +4605,7 @@
 
     // ── 전부 다시 돌리기: Supabase 함수 run-all이 깃허브 "매일 자료 수집"(collect.yml)을 부른다.
     //    평소엔 Supabase 예약이 한국 08:00(월~토), 15:45, 18:50(월~금)에 같은 함수를 부른다. 결과는 data/collect.json.
-    const COLLECT_NAMES = { foreign_today: '외국인 당일', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트', policy: '정부정책 목록', fish: '어장' };
+    const COLLECT_NAMES = { foreign_today: '외국인 당일', futures: '외국인 선물', short: '공매도', kospi_val: '코스피 PER', research: '증권사 리포트', weekly: '골든크로스', cape: '미국 CAPE', ai06: 'AI 트래커', kchart: '코스피 차트', policy: '정부정책 목록', fish: '어장' };
     const kstShort = iso => new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
 
     async function showCollect() {
