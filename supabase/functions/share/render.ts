@@ -92,7 +92,10 @@ function fish(X: Any) {
   const one = (k: string, name: string) => {
     const m = X[k];
     if (!arr(m?.bySector).length) return '';
-    return join([`### ${name} (${md(m.asof)})`, table(['섹터', '종목 수', '주봉 상승 추세', '20주선 대비 중간값', '그날 평균', '명당(세 축 60 이상)'],
+    // asof는 {chart, flow, d5} 날짜 묶음이다(차트와 수급 날짜가 다를 수 있음)
+    const a = m.asof && typeof m.asof === 'object' ? m.asof : { chart: m.asof };
+    const when = a.flow && a.flow !== a.chart ? `차트 ${md(a.chart)}, 수급 ${md(a.flow)}` : md(a.chart || a.flow);
+    return join([`### ${name} (${when})`, table(['섹터', '종목 수', '주봉 상승 추세', '20주선 대비 중간값', '그날 평균', '명당(세 축 60 이상)'],
       arr(m.bySector).map(s => [s.sector, s.n, has(s.upTrend) ? `${s.upTrend}개` : '', has(s.vs20w) ? `${sg(s.vs20w)}%` : '', has(s.day) ? `${sg(s.day)}%` : '', s.zone]))]);
   };
   return join(['## 2. 섹터 흐름(시총 3000억 이상과 관심종목, 8개 섹터)', one('kr', '국내'), '', one('us', '미국')]);
@@ -105,7 +108,7 @@ function mine(d: Any) {
     s.view ? `  - 보는 점: ${s.view}` : '', s.ifUp ? `  - 오르면: ${s.ifUp}` : '', s.ifDown ? `  - 내리면: ${s.ifDown}` : '',
     arr(s.next).length ? `  - 다음 확인: ${arr(s.next).join(', ')}` : '',
     arr(s.reps).length ? `  - 대표 종목: ${arr(s.reps).map(r => `${r.name}${has(r.chgWeekPct) ? ` ${sg(r.chgWeekPct)}%` : ''}`).join(', ')}` : '']);
-  const tg = (t: Any) => (t && typeof t === 'object' ? `${num(t.goal)}원(${t.broker || ''} ${t.d || ''})` : t || '');
+  const tg = (t: Any) => (t && typeof t === 'object' ? `${has(t.goal) ? `${num(t.goal)}원` : '목표가 없음'}(${t.broker || ''} ${t.d || ''})` : t || '');
   const story = st.filter(s => s.story).map(s => `- ${s.name}: 담은 이유 ${s.story.why || ''}${s.story.since ? `(${s.story.since}부터)` : ''}${s.story.lastWeek ? `. 지난주 ${s.story.lastWeek}` : ''}`);
   return join(['## 3. 내 관심섹터와 관심종목',
     secs.length ? '### 관심섹터' : '', ...secs.map(sec), '',
