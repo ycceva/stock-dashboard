@@ -7,6 +7,7 @@ KRX 정보데이터시스템 첫 화면 '투자자별 매매동향' 칸이 로�
 지난 날짜는 받지 않아(trdDd 무시, 12/22 확인) 평일마다 하루씩 data/futures.json에 쌓는다. 같은 날은 덮어쓴다.
 통계 화면(15007, bld MDCSTAT13101)은 로그인하면 줄은 오지만 상품 인자를 못 맞춰 값이 0이라 쓰지 않는다.
 .github/workflows/collect.yml에서 돈다. 선물 정규장은 15:45에 끝나므로 그 전에 돌면 그날 값은 잠정이라 저장하지 않는다.
+자정부터 장 시작 전까지는 빈 응답이 온다. 그때는 저장하지 않고 성공으로 끝낸다(15:45, 18:50 수집이 받음).
 단위는 현물(foreign_today.json)과 맞춰 억 원으로 바꿔 저장한다. 파이썬 기본 기능만 쓴다.
 
 실행: python3 scanner/scan_futures.py
@@ -51,7 +52,9 @@ def fetch():
 def main():
     rows = [r for r in fetch() if r.get("DD_TP", "T_DD") == "T_DD"]
     if not rows:
-        raise SystemExit("KRX 선물 투자자 동향이 비어 있음")
+        # 자정이 지나면 장 시작 전까지 비어 있다(12/23 00:32 수집에서 확인). 저녁 수집이 그날 값을 받으므로 실패로 치지 않는다
+        print("KRX 선물 투자자 동향이 아직 비어 있음(장 시작 전). 저장하지 않음")
+        return
     biz = rows[0].get("TRD_DD", "")
     if len(biz) != 8 or not biz.isdigit():
         raise SystemExit(f"날짜가 없음: {rows[0]}")
