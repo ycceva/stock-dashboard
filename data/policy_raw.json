@@ -1,8 +1,24 @@
 {
- "at": "2026-12-23T00:25:32+09:00",
+ "at": "2026-12-23T08:04:23+09:00",
  "since": "2026-12-16",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
+  {
+   "id": "kr:156795066",
+   "d": "2026-12-23",
+   "src": "국토교통부",
+   "title": "노후 산업단지 재생사업 신규 대상지 3곳 선정",
+   "lead": "노후 산업단지 재생사업 신규 대상지 3곳 선정 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795066"
+  },
+  {
+   "id": "kr:156795067",
+   "d": "2026-12-23",
+   "src": "기후에너지환경부",
+   "title": "물 채움 없는 백제문화제, 금빛 모래톱 되찾아",
+   "lead": "▷ 펄 쌓임·악취 고민 덜고, 명승 '고마나루' 옛 백사장 경관 회복 ▷ 모래 면적 축구장 약 1.3배(0.9ha) 증가… 어류 생태계 건강성 개선 기후에너지환경부 소속 국립환경과학원(원장 김영우)은 2020년부터 올해(2026년)까지 금강 공주보 상류 고마나루(국가지정자연유산 명승) 일...",
+   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156795067"
+  },
   {
    "id": "kr:156794815",
    "d": "2026-12-22",
@@ -1654,6 +1670,14 @@
    "title": "ADJUSTING IMPORTS OF ANTHRACITE COAL INTO THE UNITED STATES",
    "lead": "BY THE PRESIDENT OF THE UNITED STATES OF AMERICA A PROCLAMATION 1. Anthracite coal is an integral component used in electric arc furnace steelmaking, which is the most common form of steel production ",
    "url": "https://www.whitehouse.gov/presidential-actions/2026/12/adjusting-imports-of-anthracite-coal-into-the-united-states/"
+  },
+  {
+   "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-adjusts-imports-of-anthracite-coal-into-the-united-states/",
+   "d": "2026-12-22",
+   "src": "백악관 팩트시트",
+   "title": "Fact Sheet: President Donald J. Trump Adjusts Imports of Anthracite Coal into the United States",
+   "lead": "STRENGTHENING AMERICAN INDUSTRY: Today, President Donald J. Trump signed a Proclamation pursuant to Section 232 of the Trade Expansion Act of 1962 to address the impact of imports on the health of the",
+   "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-adjusts-imports-of-anthracite-coal-into-the-united-states/"
   },
   {
    "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/us-colombia-trade-deal-draws-praise-american-farmers-producers-and-manufacturers",
