@@ -1,6 +1,7 @@
-# 매일 자료 수집: 대시보드와 예약이 읽는 data/ 파일 열한 개를 한 번에 새로 받는다.
+# 매일 자료 수집: 대시보드와 예약이 읽는 data/ 파일 열두 개를 한 번에 새로 받는다.
 #   외국인 순매수 당일(네이버) → data/foreign_today.json
 #   코스피200 선물 투자자별 순매수 당일(KRX 첫 화면, 로그인 없음) → data/futures.json
+#   신용잔고(코스피, 코스닥), 예탁금, 미수금, 반대매매(금투협 종합통계, 공공데이터포털) → data/credit.json
 #   공매도 거래와 잔고(KRX, 공공데이터포털) → data/short.json
 #   코스피 PER, PBR, 배당(KRX) → data/kospi_val.json
 #   증권사 종목 리포트(네이버 리서치) → data/research.json
@@ -47,6 +48,12 @@ jobs:
         id: futures
         run: python scanner/scan_futures.py
         continue-on-error: true
+      - name: 신용잔고와 반대매매 (금투협, 공공데이터포털)
+        id: credit
+        run: python scanner/scan_credit.py
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 공매도 (KRX, 공공데이터포털)
         id: short
         run: python scanner/scan_short.py
@@ -96,6 +103,7 @@ jobs:
           BY: ${{ inputs.by }}
           S_FOREIGN: ${{ steps.foreign.outcome }}
           S_FUTURES: ${{ steps.futures.outcome }}
+          S_CREDIT: ${{ steps.credit.outcome }}
           S_SHORT: ${{ steps.short.outcome }}
           S_KOSPI_VAL: ${{ steps.kospi_val.outcome }}
           S_RESEARCH: ${{ steps.research.outcome }}
@@ -108,11 +116,11 @@ jobs:
         run: |
           NOW=$(TZ=Asia/Seoul date +%Y-%m-%dT%H:%M:%S+09:00)
           cat > data/collect.json <<EOF
-          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","futures":"$S_FUTURES","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY","cape":"$S_CAPE","ai06":"$S_AI06","kchart":"$S_KCHART","policy":"$S_POLICY","fish":"$S_FISH"}}
+          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","futures":"$S_FUTURES","credit":"$S_CREDIT","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY","cape":"$S_CAPE","ai06":"$S_AI06","kchart":"$S_KCHART","policy":"$S_POLICY","fish":"$S_FISH"}}
           EOF
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/collect.json $(ls data/foreign_today.json data/futures.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json data/policy_raw.json data/fish.json data/fish_wk.json 2>/dev/null)
+          git add data/collect.json $(ls data/foreign_today.json data/futures.json data/credit.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json data/policy_raw.json data/fish.json data/fish_wk.json 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "매일 자료 수집 $(TZ=Asia/Seoul date +%Y-%m-%d\ %H:%M) ($BY)"
           git pull --rebase
