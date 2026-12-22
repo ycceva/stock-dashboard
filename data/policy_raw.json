@@ -1,6 +1,6 @@
 {
- "at": "2026-12-22T18:55:28+09:00",
- "since": "2026-12-15",
+ "at": "2026-12-23T00:25:32+09:00",
+ "since": "2026-12-16",
  "note": "정부정책 원문 목록(최근 7일). 고르기는 채널 정리 예약이 한다. kr = 정책브리핑 부처 보도자료, bok = 한국은행 기준금리 변경, us = 백악관, USTR 보도, 연방관보(상무부 BIS, USTR), 연준(통화정책 발표와 연설)",
  "kr": [
   {
@@ -1618,254 +1618,6 @@
    "title": "「2026년 제9차 보조금관리위원회」개최",
    "lead": "기획예산처는 12월 21일(월) 한국재정정보원(서울 중구)에서 '보조금관리위원회'를 개최하였습니다. 자세한 내용은 첨부자료를 참고해주시기 바랍니다.",
    "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794728"
-  },
-  {
-   "id": "kr:156793737",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "화학물질안전원-한국생명공학연구원, 연구실 화학안전 강화위해 손잡는다",
-   "lead": "▷ 반도체 연구실 화학사고 예방을 위한 전문기관 간 협력체계 구축 ▷ 화학안전관리 강화로 안전한 연구환경 조성 기후에너지환경부 소속 화학물질안전원(원장 박봉균)은 한국생명공학연구원(원장 권석윤)과 12월 15일 한국생명공학연구원(대전 유성구 소재)에서 반도체 연구실의 화학안전 관리 강화를 위한 업무협...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793737"
-  },
-  {
-   "id": "kr:156793874",
-   "d": "2026-12-15",
-   "src": "금융위원회",
-   "title": "'27년에는 \"자금세탁방지 위험기반감독(RBS) 체계\"를 더욱 강화합니다.",
-   "lead": "' 26년 제2차 검사수탁기관 협의회 개요 금융정보분석원 (이하 ' FIU ' ) 은 12월 15일 (화) 특정금융정보법 에 따른 11개 검사수탁기관 과 함께 「 ' 26년 제2차 자금세탁방지 검사수탁기관 협의회 」를 개 최하였다. 오늘 회의는 ' 26년 자금세탁방...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793874"
-  },
-  {
-   "id": "kr:156793791",
-   "d": "2026-12-15",
-   "src": "금융위원회",
-   "title": "PG업 정산자금 보호 및 경영건전성 확보를 위한 ｢전자금융거래법 시행령｣ 개정안 국무회의 의결",
-   "lead": "'25.12.16일 ｢전자금융거래법 (이하 '전금법') ｣이 개정 되어 PG업자 의 정산대상 금액 외부관리가 의무화 되고, 전자금융업자 의 경영건전성을 확보하기 위해 자본금 요건 상향, 대주주 변경허가·등록 및 공시의무 등이 신설 되었다. 이...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793791"
-  },
-  {
-   "id": "kr:156793843",
-   "d": "2026-12-15",
-   "src": "금융위원회",
-   "title": "대전환위 보도참고 > > 자본시장 대전환위원회, 재정경제부와 자본시장 발전을 위한 정책 협의 개최",
-   "lead": "□ 자본시장 대전환위원회(위원장 김용범)는 12월 15일(화) 재정경제부와 자본시장 발전을 위한 정책 협의를 개최 하였다. ㅇ 자본시장의 경쟁력 강화 를 위한 주요 정책과제 및 관계부처 간 협력방안에 대해 심도 있는 논의를 진행 하였다. ￭ 일시: 2026...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793843"
-  },
-  {
-   "id": "kr:156793862",
-   "d": "2026-12-15",
-   "src": "재정경제부",
-   "title": "수출 1조불 달성 성과 확산을 위한 수출 플러스 간담회 개최",
-   "lead": "12 월 15 일 ( 화 ) 권대영 수출 플러스 지원단장 ( 재정경제부 제 1 차관 ) 은 경기 안산시에 소재한 반월 · 시화 국가산업단지 * 를 방문 하여 수출기업 들과 간담회 를 개최하였습니다 . 자세한 내용은 붙임 자료를 확인하시기 바랍니...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793862"
-  },
-  {
-   "id": "kr:156793880",
-   "d": "2026-12-15",
-   "src": "산업통상부",
-   "title": "(참고자료)EU 산업가속화법 이사회·의회 논의 막바지, 3자협의 대비 민관 원팀 대응 강화",
-   "lead": "EU 산업가속화법 이사회 · 의회 논의 막바지 , 3 자협의 대비 민관 원팀 대응 강화 - 민관합동 TF 제 3 차 회의 개최 , EU 입법 동향 및 향후 공동 대응전략 점검 유럽의회 상임위 통과 (12.14), 의회 및 이사회 협상안 금주중 확정 가능성 - ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793880"
-  },
-  {
-   "id": "kr:156793859",
-   "d": "2026-12-15",
-   "src": "산업통상부",
-   "title": "(참고자료)연말·동절기 맞아 민생안정을 위한 불법석유 유통 특별점검 실시",
-   "lead": "연말 · 동절기 맞아 민생안정을 위한 불법석유 유통 특별점검 실시 - 12 월 12 일 ( 토 ) 최고가격 인하에 맞추어 ｢ 범부처 합동점검단 ｣ 가동 - - 불법석유 유통 선제적 대응 및 가격 인하 독려 - 산업통상부 ( ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793859"
-  },
-  {
-   "id": "kr:156793836",
-   "d": "2026-12-15",
-   "src": "산업통상부",
-   "title": "FTA 활용공로를 기리고, EU 신규 통상규제에 대비한다!",
-   "lead": "FTA 활용공로를 기리고 , EU 신규 통상규제에 대비한다 ! - FTA 활용 유공자 시상 및 EU 신 ( 新 ) 통상규제 이슈 대응 세미나 개최 - 산업통상부 ( 장관 김정관 , 이하 산업부 ) 와 한국무역협회 FTA· 통상종합지원 센터는 12 ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793836"
-  },
-  {
-   "id": "kr:156793758",
-   "d": "2026-12-15",
-   "src": "산업통상부",
-   "title": "혁신과 상생, 신뢰로 유통산업 이끈 주역들 한자리에",
-   "lead": "혁신과 상생 , 신뢰로 유통산업 이끈 주역들 한자리에 - 제 31 회 ｢ 한국유통대상 ｣ 및 유통분야 통합 시상식 개최 - - 유통대상 · 가격표시제 · 대규모점포 안전 등 3 개 유공 35 점 포상 - 산...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793758"
-  },
-  {
-   "id": "kr:156793894",
-   "d": "2026-12-15",
-   "src": "과학기술정보통신부",
-   "title": "과기정통부, 유럽연합과 과학기술 협력 강화",
-   "lead": "- 제 1 차 호라이즌 유럽 공동위 및 제 9 차 한 - 유럽연합 과기공동위 개최 - - ERC 연구자 인력교류 재개 기반 마련 및 벨기에와 협력 확대 -",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793894"
-  },
-  {
-   "id": "kr:156793827",
-   "d": "2026-12-15",
-   "src": "과학기술정보통신부",
-   "title": "'열린 연구, 안전한 협력: 연구 안보를 연구의 일상으로', 과기정통부, 「2026년 연구 안보 포럼」 개최",
-   "lead": "'열린 연구, 안전한 협력: 연구 안보를 연구의 일상으로', 과기정통부, 「2026년 연구 안보 포럼」 개최 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다. ※ 대용량 첨부파일은 바로보기가 지원되지 않으니, 첨부파일명을 클릭하여 확인하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793827"
-  },
-  {
-   "id": "kr:156793881",
-   "d": "2026-12-15",
-   "src": "과학기술정보통신부",
-   "title": "대한민국 과학기술 유공자 6인 신규 지정 - 기초과학, 의학, 원자력, 정보통신, 과학기술사 등 각 분야 발전에 기여 - - 2017년 제도 시행 이후 총 101인 지정, 과학기술인 예우 및 존중 문화 확산 -",
-   "lead": "▷ 한국 강유전체 연구의 선도자 , 권숙일 박사 ▷ 한국 천연물 전합성 연구의 초석을 놓은 화학자 , 고 ( 故 ) 이은 박사 ▷ 국내 첫 간이식을 이끈 이식외과의 선구자 , 고 ( 故 ) 김수태 박사 ▷ 원자력 기술 자립과 기초 · 응용연구 활용 확...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793881"
-  },
-  {
-   "id": "kr:156793898",
-   "d": "2026-12-15",
-   "src": "국무조정실",
-   "title": "[보도자료] 사회조정실 '사랑의 마을' 요양시설 방문",
-   "lead": "국무조정실 사회조정실, 요양시설 어르신들에 '사랑의 온기' 나눠 - 이진원 사회조정실장 등 직원 40여명, 세종 요양시설 '사랑의 마을' 방문 - 사회조정실 전체가 함께하는 첫 봉사활동으로 나눔과 소통의 의미 더해 □ 국무조정실 사회조정실(실장 이진원)은 12월 15일(화) 오후 세종시 소재 치매...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793898"
-  },
-  {
-   "id": "kr:156793879",
-   "d": "2026-12-15",
-   "src": "국무조정실",
-   "title": "[보도자료] 한성숙 국무총리 주재 국제개발협력위원회 위촉식 및 회의",
-   "lead": "호혜적 상생 위한 민관협력 ODA 활성화 및 위원회 주도 중간평가 최초 실시 국무총리 주재 제59차 국제개발협력위원회 개최 - 민관협력 ODA 활성화 방안을 마련하여 우리나라와 협력국과의 호혜적 상생 확대 - 위원회 주도 중간평가 최초 실시 및 다자성 양자 사업 평가를 통한 사업 내실화 □ 정부는...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793879"
-  },
-  {
-   "id": "kr:156793873",
-   "d": "2026-12-15",
-   "src": "국무조정실",
-   "title": "[보도자료] 2026 국가 대테러 발전 세미나",
-   "lead": "\"테러로부터 안전한 대한민국을 위한 혁신적 대응책 모색!\" - 국무조정실 대테러센터-국가정보원 공동, 2026 국가 대테러발전 세미나 개최 □ 국무조정실 대테러센터(센터장 박원호)는 12월 15일(화) 보코 서울 강남 호텔에서 국가정보원과 공동으로 '2026 국가 대테러발전 세미나'를 개최하였다. ...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793873"
-  },
-  {
-   "id": "kr:156793867",
-   "d": "2026-12-15",
-   "src": "국무조정실",
-   "title": "[보도자료] 한성숙 국무총리 주재 민생침해범죄 대응 유공자 포상 수여식",
-   "lead": "국민의 '일상 지킴이', 민생침해범죄 대응 유공자 포상 - 보이스피싱, 초국가범죄, 마약, 불법사금융, 지역유착비리, 암표 등 민생침해범죄 대응 유공자에 대한 정부포상 수여식 개최 - 한성숙 국무총리, 수상자 20명에 직접 포상 수여 및 격려. \"정부 부처간 경계를 허물고, 민간 부문까지 힘을 모아...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793867"
-  },
-  {
-   "id": "kr:156793858",
-   "d": "2026-12-15",
-   "src": "국무조정실",
-   "title": "[보도자료] 2026 청년친화도시 성과공유회 개최",
-   "lead": "청년친화도시의 경험과 성과를 전국으로 확산한다 - 12.15일, 2026년 청년친화도시 성과공유회 개최 - 청년·지자체 청년정책 담당자 등 160여명 참석, 청년친화도시의 경험과 성과를 중심으로 지역청년을 위한 다양한 정책 확산 □ 국무조정실은 12월 15일(화) 서울 정동1928 아트...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793858"
-  },
-  {
-   "id": "kr:156793896",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "[장관동정] 홍지선 장관, \"현장 어려움, 개선할 수 있는 과제부터 신속히 해결할 것\"",
-   "lead": "[장관동정] 홍지선 장관, \"현장 어려움, 개선할 수 있는 과제부터 신속히 해결할 것\" 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793896"
-  },
-  {
-   "id": "kr:156793819",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "[참고] 호남권 반도체 국가산단 신속 추진 기반 마련",
-   "lead": "[참고] 호남권 반도체 국가산단 신속 추진 기반 마련 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793819"
-  },
-  {
-   "id": "kr:156793788",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "고속철도 통합 100일, 좌석은 더 넉넉하게 예매는 더 간편하게, 혜택은 더 크게",
-   "lead": "고속철도 통합 100일, 좌석은 더 넉넉하게 예매는 더 간편하게, 혜택은 더 크게 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793788"
-  },
-  {
-   "id": "kr:156793784",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "2026년 자동차안전도평가… BMW iX3· 기아 셀토스·아우디 A6 1등급",
-   "lead": "2026년 자동차안전도평가… BMW iX3· 기아 셀토스·아우디 A6 1등급 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793784"
-  },
-  {
-   "id": "kr:156793786",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "\"내게 맞는 주거복지 정책, 한자리에서 만나세요\" ··· 16일 「2026 대한민국 주거복지 페스타」 개최",
-   "lead": "\"내게 맞는 주거복지 정책, 한자리에서 만나세요\" ··· 16일 「2026 대한민국 주거복지 페스타」 개최 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793786"
-  },
-  {
-   "id": "kr:156793787",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "「도시정비법 시행령」 개정안 입법예고",
-   "lead": "「도시정비법 시행령」 개정안 입법예고 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793787"
-  },
-  {
-   "id": "kr:156793785",
-   "d": "2026-12-15",
-   "src": "국토교통부",
-   "title": "'27년 표준지·표준주택 공시가격(안), 16일부터 열람",
-   "lead": "'27년 표준지·표준주택 공시가격(안), 16일부터 열람 관련 보도자료 내용입니다. 자세한 내용은 첨부파일을 참고하시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793785"
-  },
-  {
-   "id": "kr:156793841",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "기후부, 산업계 녹색전환 가속화 위해 현장 목소리 듣는다",
-   "lead": "▷ 기후부-대한상공회의소, 2026년 하반기 기업 기후·에너지·환경정책협의회 개최 기후에너지환경부(장관 김성환)와 대한상공회의소(회장 최태원)는 12월 15일 오후 대한상공회의소(서울 중구 소재)에서 '2026년 하반기 기업 기후·에너지·환경정책협의회'...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793841"
-  },
-  {
-   "id": "kr:156793818",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "탈탄소·에너지 대전환으로 지속가능한 녹색국가 실현한다",
-   "lead": "▷ '제5차 국가환경종합계획 수정계획(2026∼2040)' 국무회의 심의 ▷ 기후회복·녹색경제·포용사회 등 3대 목표 아래 7대 핵심전략과 2대 정책기반 마련 ▷ 기후위기 대응, 탄소중립, 한국형 녹색대전환(K-GX) 등 정책여건 변화를 반영하여 국가 환경정책의 중장기 방향과...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793818"
-  },
-  {
-   "id": "kr:156793802",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "가뭄에도 안전한 물 공급 기반 구축, 바닷물·땅속 물 활용하고 물길은 잇는다",
-   "lead": "▷ '이동식 해수담수화 시설' 신규 도입 및 '지하수저류댐' 예산 확대 ▷ 밀양댐 대체 공급관로 설치 및 남강댐-합천댐 연계 기본구상 착수 등 '물 연결망' 확대 기후에너지환경부(장관 김성환)는 가뭄에도 물을 안정적으로 공급하기 위해 내년(2027년) 예산에 '이동식 해수담수화 시설 지원' 사업비 3...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793802"
-  },
-  {
-   "id": "kr:156793801",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "배움에서 실천으로… 기후·환경교육 성과를 나누다",
-   "lead": "▷ 기후환경교육을 통한 학교 내 탄소중립 실천과 지역사회 참여 확산 기후에너지환경부(장관 김성환)는 12월 16일 오후 엘7광명바이롯데호텔(경기 광명시 소재)에서 교육부, 기상청과 함께 '2026년 기후·환경교육 성과공유회(이하 성과공유회)'를 개최한다. 이번 성과공유회는 한 해 동안 학...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793801"
-  },
-  {
-   "id": "kr:156793772",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "국가미세먼지정보센터 '사업장 대기 정보 통합플랫폼' 구축 위한 간담회 개최",
-   "lead": "▷ 12월 15일 정부·국회·학계·산업계와 국회에 모여 논의 ▷ 사업자 자료중복 제출 부담 완화 및 배출 정보 표준화 방안 등 개선 모색 기후에너지환경부 소속 국가미세먼지정보센터(센터장 오흔진)는 12월 15일 오전 국회의원회관(서울 영등포구 소재) 제6간담회의실...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793772"
-  },
-  {
-   "id": "kr:156793747",
-   "d": "2026-12-15",
-   "src": "기후에너지환경부",
-   "title": "(참고) 12월 강우로 댐 9곳 가뭄 상황 해제",
-   "lead": "▷ 12월에 집중적으로 내린 비와 선제적 용수 비축으로 댐 저수율 상승 ▷ 가뭄 대응 중이던 댐 10곳 중 9곳 가뭄 해제, 섬진강댐은 가뭄 대응 지속 기후에너지환경부(장관 김성환)는 가뭄 대응 중이던 댐 10곳 중 9곳*의 가뭄 단계를 12월 14일 자로 해제하고, 용수공급 체계를 정상화한다고 밝혔...",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793747"
-  },
-  {
-   "id": "kr:156794504",
-   "d": "2026-12-15",
-   "src": "기획예산처",
-   "title": "지역거점 사업 활성화 방안 간담회 개최",
-   "lead": "기획예산처는 2026.12.15.(화) 오후 3시 서울역 인근 회의실에서 이병연 통합성장정책관 주재로 지역거점 사업 활성화 방안 간담회를 개최하였습니다. 자세한 내용은 첨부파일을 참고해주시기 바랍니다.",
-   "url": "https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794504"
   }
  ],
  "bok": [
@@ -1910,6 +1662,22 @@
    "title": "U.S.-Colombia Trade Deal Draws Praise from American Farmers, Producers, and Manufacturers",
    "lead": "U.S.-Colombia Trade Deal Draws Praise from American Farmers, Producers, and Manufacturers pbrouillette Mon, 12/21/2026 - 15:26 WASHINGTON — Last week, President Trump announced an Agreement on Recipro",
    "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/us-colombia-trade-deal-draws-praise-american-farmers-producers-and-manufacturers"
+  },
+  {
+   "id": "fr:2026-26073",
+   "d": "2026-12-22",
+   "src": "연방관보 상무부 BIS (Rule)",
+   "title": "DPAS Directive Allocation Order and Additional Requirements for Recoverable Critical Minerals and Materials; Correction",
+   "lead": "The Bureau of Industry and Security (BIS) is publishing this correction to the temporary final rule \"DPAS Directive Allocation Order and Additional Requirements for Recoverable Critical Minerals and M",
+   "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26073/dpas-directive-allocation-order-and-additional-requirements-for-recoverable-critical-minerals-and"
+  },
+  {
+   "id": "fr:2026-26009",
+   "d": "2026-12-22",
+   "src": "연방관보 상무부 BIS (Rule)",
+   "title": "Additions and Revisions to the Entity List",
+   "lead": "In this rule, the Bureau of Industry and Security (BIS) amends the Export Administration Regulations (EAR) by adding 47 entities to the Entity List, under the destinations of Brazil, People's Republic",
+   "url": "https://www.federalregister.gov/documents/2026/12/22/2026-26009/additions-and-revisions-to-the-entity-list"
   },
   {
    "id": "fr:2026-25903",
@@ -2022,62 +1790,6 @@
    "title": "Bowman, Cross Currents in the U.S. Economy and Outlook for Monetary Policy",
    "lead": "Speech At \"Balancing Innovation with Ideals and Integrity: Evolution and Revolution with Lessons from Legacies\" Yale CEO Summit hosted by the Chief Executive Leadership Institute, Yale School of Manag",
    "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm"
-  },
-  {
-   "id": "us:https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/",
-   "d": "2026-12-15",
-   "src": "백악관 팩트시트",
-   "title": "Fact Sheet: President Donald J. Trump Bolsters United States’ Economic Relationship with Vietnam in Historic Trade Deal, Strengthening American Workers",
-   "lead": "FINALIZING THE U.S.-VIETNAM TRADE DEAL: Today during the G20, President Donald J. Trump and General Secretary To Lam signed a joint statement announcing a substantial conclusion to an Agreement on Rec",
-   "url": "https://www.whitehouse.gov/fact-sheets/2026/12/fact-sheet-president-donald-j-trump-bolsters-united-states-economic-relationship-with-vietnam-in-historic-trade-deal-strengthening-american-workers/"
-  },
-  {
-   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ambassador-greer-issues-statement-us-india-bilateral-trade-agreement",
-   "d": "2026-12-15",
-   "src": "USTR",
-   "title": "Ambassador Greer Issues Statement on the U.S.-India Bilateral Trade Agreement",
-   "lead": "Ambassador Greer Issues Statement on the U.S.-India Bilateral Trade Agreement pbrouillette Mon, 12/14/2026 - 17:53 MIAMI — Today, Ambassador Jamieson Greer issued a statement following President Donal",
-   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/ambassador-greer-issues-statement-us-india-bilateral-trade-agreement"
-  },
-  {
-   "id": "us:https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/united-states-leads-group-trading-partners-calling-greater-transparency-world-trade-organization",
-   "d": "2026-12-15",
-   "src": "USTR",
-   "title": "The United States Leads Group of Trading Partners in Calling for Greater Transparency at the World Trade Organization",
-   "lead": "The United States Leads Group of Trading Partners in Calling for Greater Transparency at the World Trade Organization myarbrough Mon, 12/14/2026 - 11:47 GENEVA – Today, the United States led a group o",
-   "url": "https://ustr.gov/about/policy-offices/press-office/press-releases/2026/december/united-states-leads-group-trading-partners-calling-greater-transparency-world-trade-organization"
-  },
-  {
-   "id": "fr:2026-25497",
-   "d": "2026-12-15",
-   "src": "연방관보 USTR (Notice)",
-   "title": "Determination of Trade Surplus in Certain Sugar and Syrup Goods and Sugar-Containing Products of Chile, Morocco, Costa Rica, the Dominican Republic, El Salvador, Guatemala, Honduras, Nicaragua, Peru, Colombia, and Panama",
-   "lead": "In accordance with the Harmonized Tariff Schedule of the United States (HTSUS), the Office of the United States Trade Representative (USTR) is providing notice of its determination of the trade surplu",
-   "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25497/determination-of-trade-surplus-in-certain-sugar-and-syrup-goods-and-sugar-containing-products-of"
-  },
-  {
-   "id": "fr:2026-25491",
-   "d": "2026-12-15",
-   "src": "연방관보 상무부 BIS (Notice)",
-   "title": "Procedures To Apply for Company-Specific Onshoring Agreements To Obtain Tariff Adjustments for UAS Under Proclamation 11055",
-   "lead": "This notice announces the procedures for companies that manufacture Unmanned Aircraft Systems (UAS) and UAS components to apply for company-specific agreements with the Department of Commerce (Commerc",
-   "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25491/procedures-to-apply-for-company-specific-onshoring-agreements-to-obtain-tariff-adjustments-for-uas"
-  },
-  {
-   "id": "fr:2026-25447",
-   "d": "2026-12-15",
-   "src": "연방관보 상무부 BIS (Rule)",
-   "title": "Implementation of Certain Controls on Critical Quantum and Semiconductor Technologies",
-   "lead": "The Bureau of Industry and Security (BIS) is implementing a worldwide licensing requirement on certain critical quantum and semiconductor commodities, software, and technologies that are essential to ",
-   "url": "https://www.federalregister.gov/documents/2026/12/15/2026-25447/implementation-of-certain-controls-on-critical-quantum-and-semiconductor-technologies"
-  },
-  {
-   "id": "us:https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm",
-   "d": "2026-12-15",
-   "src": "연준 연설",
-   "title": "Bowman, Introductory Remarks",
-   "lead": "Speech At the Financial Stability Board Virtual Outreach Event on the Consultation Report for Regulatory and Supervisory Modernisation (via pre-recorded video)",
-   "url": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm"
   }
  ],
  "fail": []
