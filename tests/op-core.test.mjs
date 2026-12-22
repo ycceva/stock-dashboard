@@ -31,7 +31,10 @@ test('오늘 의견: 줄바꿈으로 나눈 글, 조건(없으면 주간 시나�
   assert.deepEqual(OC.sayParts(rows[1]), ['옛 형식']);
   // 옛 의견의 action은 따로 칸 없이 의견 끝 문장으로
   assert.deepEqual(OC.sayParts({ headline: '판단', body: { action: '비중 유지, 추격 매수는 쉰다.' } }), ['판단', '비중 유지, 추격 매수는 쉰다.']);
-  assert.deepEqual(OC.conds(rows[2].body, null), { src: 'day', items: [{ tone: 'dn', label: '매수 중단', t: '5,000 이탈' }] });
+  assert.deepEqual(OC.conds(rows[2].body, null), { src: 'day', items: [{ tone: 'dn', label: '매수 중단', t: '5,000 이탈', items: [] }] });
+  // 조건마다 체크 항목(✓/○, 지금 값)을 같이 넘긴다
+  const ci = OC.conds({ conds: [{ tone: 'up', label: '분할 매수 재개', if: 'x', items: [{ t: '외국인 순매수', now: '12일째 매도', ok: false }, { t: '60일선 위', ok: true }, { now: '빈 조건' }] }] });
+  assert.deepEqual(ci.items[0].items, [{ t: '외국인 순매수', now: '12일째 매도', ok: false }, { t: '60일선 위', now: '', ok: true }]);
   const f = OC.conds(rows[1].body, rows[0].body.view.scenarios);
   assert.equal(f.src, 'weekly'); assert.deepEqual(f.items.map(x => [x.tone, x.label]), [['up', '늘린다'], ['dn', '멈춘다']]);
   assert.equal(OC.conds({}, null), null);
@@ -141,13 +144,13 @@ test('주간 한눈에: top이 있으면 고르고, 없으면 null(옛 주간), 
   assert.equal(OC.pick([rows[0], { ...rows[0], id: 9, for_date: '2026-12-06' }], '2026-12-07').prevWeekly.id, 1);
 });
 
-test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 넷까지, 미국 표시', () => {
+test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 여섯까지, 미국 표시', () => {
   const X = OC.top({ top: { line: '지수는 경계, 보안은 주도', lead: [
     { name: '사이버보안', v: '주도', n: '16개 중 15개 상승 추세', do: '눌림에서 산다' },
     { name: 'AI HW', v: '소외' }, { name: '양자', v: '모름' }, { name: 'CRWD', mk: 'US', v: '주도 시작' }, { v: '주도' },
     { name: '우주', v: '꺾임' }, { name: '바이오', v: '주도' }] } });
-  assert.equal(X.lead.length, 4);
-  assert.deepEqual(X.lead.map(i => i.tone), ['up', 'n', 'up', 'dn']);
+  assert.equal(X.lead.length, 5);
+  assert.deepEqual(X.lead.map(i => i.tone), ['up', 'n', 'up', 'dn', 'up']);
   assert.equal(X.lead[2].mk, 'US');
   assert.equal(X.lead[0].do, '눌림에서 산다');
   assert.deepEqual(OC.top({ top: { line: '옛 의견' } }).lead, []);

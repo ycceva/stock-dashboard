@@ -29,13 +29,21 @@
     const scale = M.scale?.some(x => x.on) ? `<div class="op8-scale">${M.scale.map(x => `<span class="${x.on ? 'on ' + T(r.tone) : ''}">${esc(x.t)}</span>`).join('')}</div>` : '';
     const side = (t, cls, xs) => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${xs.length ? `<ul>${xs.map(i => `<li><div><b>${esc(i.t)}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div>${i.no ? `<i title="${i.no}번 탭">${i.no}</i>` : ''}</li>`).join('')}</ul>` : '<p class="t3">뚜렷한 것이 없습니다</p>'}</div>`;
     const three = X ? `<div class="op8-three">${side('누르는 것', 'dn', X.press)}${side('받치는 것', 'up', X.hold)}<div class="op8-sd3 do"><h3>오늘 할 일</h3><ol>${X.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></div>` : '';
-    // 돈이 가는 곳(12/21): 지수 판정이 경계여도 주도 테마는 따로 판정한다
-    const lead = X?.lead?.length ? `<div class="op8-lead"><h3>돈이 가는 곳 <small>지수 판정과 따로 본 테마</small></h3><ul>${X.lead.map(i => `<li>${pill(i.v, i.tone)}<div><b>${esc(i.name)}${i.mk === 'US' ? ' <small>미국</small>' : ''}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div>${i.do ? `<span>${esc(i.do)}</span>` : ''}</li>`).join('')}</ul></div>` : '';
-    const gate = Gt ? `<div class="op8-gh"><b>${esc(Gt.label)} 조건</b><span>${Gt.items.length}개 중 <em>${Gt.done}개</em> 충족</span></div><div class="op8-gs">${Gt.items.map(i => `<div class="${i.ok ? 'ok' : ''}"><i></i><span>${esc(i.t)}</span>${i.now ? `<small>지금 ${esc(i.now)}</small>` : ''}</div>`).join('')}</div>` +
-      (Gt.changed ? `<div class="op8-gchg">어제와 조건이 달라졌습니다${Gt.chg ? `: ${esc(Gt.chg)}` : '. 이유가 적혀 있지 않습니다'}</div>` : '') : '';
-    // 조건 칸으로 이미 보인 줄은 빼고 나머지 조건만 글로
-    const rest = C ? C.items.filter(x => !(Gt && x.label === Gt.label)) : [];
-    const conds = gate || rest.length ? `<div class="op8-box">${gate || `<h3>판단이 바뀌는 조건${C.src === 'weekly' ? ' <small>주간의견 기준</small>' : ''}</h3>`}<ul class="op8-cond">${rest.map(x => `<li>${pill(x.label, x.tone === 'up' ? 'up' : 'dn')}<span>${esc(x.t)}</span></li>`).join('')}</ul></div>` : '';
+    // 돈이 가는 곳(12/21): 지수 판정이 경계여도 주도 테마는 따로 판정한다. 12/22 사용자: 테마마다 가로 카드 한 장(판정 칩, 이름, 근거 숫자, 할 일)
+    const lead = X?.lead?.length ? `<div class="op8-lead"><h3>돈이 가는 곳 <small>지수 판정과 따로 본 테마</small></h3><div class="op8-lc">${X.lead.map(i => `<div class="op8-lcd ${T(i.tone)}"><div class="op8-lch">${pill(i.v, i.tone)}${i.mk === 'US' ? '<em>미국</em>' : ''}</div><div class="op8-lcn">${esc(i.name)}</div>${i.n ? `<small>${esc(i.n)}</small>` : ''}${i.do ? `<p>${esc(i.do)}</p>` : ''}</div>`).join('')}</div></div>` : '';
+    // 판단이 바뀌는 조건(12/22 사용자: 한눈에 알게): 옮겨 갈 판정마다 카드 한 장. 머리는 화살표와 그 판정, 몇 개 충족인지 막대,
+    //  아래는 조건마다 ✓/○, 조건, 지금 값. 체크 항목이 없는 조건(옛 의견, 주간 시나리오)은 조건 글 그대로
+    const condCard = x => {
+      const its = x.items || [], done = its.filter(i => i.ok).length, up = x.tone === 'up';
+      const head = `<div class="op8-cch"><span class="op8-cca">${up ? '▲' : '▼'}</span><span class="op8-cct">${esc(x.label)}</span>${its.length ? `<span class="op8-ccn"><em>${done}</em>/${its.length}</span>` : ''}</div>` +
+        (its.length ? `<div class="op8-ccb">${its.map(i => `<i class="${i.ok ? 'on' : ''}"></i>`).join('')}</div>` : '');
+      const body = its.length ? `<ul>${its.map(i => `<li class="${i.ok ? 'ok' : ''}"><i>${i.ok ? '✓' : ''}</i><div><span>${esc(i.t)}</span>${i.now ? `<small>지금 ${esc(i.now)}</small>` : ''}</div></li>`).join('')}</ul>` : `<p>${esc(x.t)}</p>`;
+      return `<div class="op8-cc ${up ? 'up' : 'dn'}">${head}${body}</div>`;
+    };
+    const cs = C ? [...C.items.filter(x => x.tone === 'up'), ...C.items.filter(x => x.tone !== 'up')] : [];
+    const conds = cs.length ? `<div class="op8-box op8-conds"><h3>판단이 바뀌는 조건 <small>${r.stance ? `지금은 ${esc(r.stance)}. ` : ''}카드의 조건이 다 맞으면 그 판정으로 옮긴다${C.src === 'weekly' ? ' (주간의견 기준)' : ''}</small></h3>` +
+      (Gt?.changed ? `<div class="op8-gchg">어제와 조건이 달라졌습니다${Gt.chg ? `: ${esc(Gt.chg)}` : '. 이유가 적혀 있지 않습니다'}</div>` : '') +
+      `<div class="op8-ccs n${cs.length}">${cs.map(condCard).join('')}</div></div>` : '';
     const say = M.say.map(p => `<p>${esc(p)}</p>`).join('');
     return `<section class="op8-hero op8-one"><div>${old}` +
       // 판정 줄 오른쪽은 내 메모 칸(12/22 사용자). 칸 안은 index.html이 한 번 만든 textarea를 끼운다(다시 그려도 쓰던 글 유지)
