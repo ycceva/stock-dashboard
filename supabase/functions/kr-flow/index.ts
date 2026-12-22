@@ -98,8 +98,11 @@ Deno.serve(async (req) => {
     const auth = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
       global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
     });
-    const { data: { user } } = await auth.auth.getUser();
-    if (!user) {
+    // 링크 서버(share 함수)는 서버 안 열쇠(service_role)로 부른다(12/22: 공개 링크가 로그인 없이 지금 수급을 계산). 그 밖에는 로그인한 사용자만
+    const bearer = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+    const internal = bearer !== "" && bearer === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const user = internal ? null : (await auth.auth.getUser()).data.user;
+    if (!internal && !user) {
       return new Response(JSON.stringify({ error: "로그인이 필요합니다" }), {
         status: 401,
         headers: { ...CORS, "Content-Type": "application/json" },

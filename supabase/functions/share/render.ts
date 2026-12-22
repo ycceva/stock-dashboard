@@ -1,6 +1,6 @@
 // 읽기 전용 공유 쪽의 글(12/22 사용자: 뮤즈, 피클 같은 다른 AI가 링크로 읽고 같이 주식 얘기).
 // 숫자 먼저, Claude 의견은 뒤에: 다른 AI가 먼저 혼자 판단하고 그다음 Claude 의견을 따지게 한다(같은 모델 편향 깨기).
-// d = 대시보드가 열릴 때 저장한 숫자(share_page.data, index.html shareData), day, week = 가장 최근 market_opinions 행.
+// d = 대시보드 사본(share_page 'main') 위에 여는 순간 계산한 한국 시장 칸(share-core.js, liveAt, srcAt)을 덮은 것. day, week = 가장 최근 market_opinions 행.
 // 투자의견 탭에서 '원문과 기록'만 뺀다. 내 메모는 넣지 않는다.
 // deno-lint-ignore-file no-explicit-any
 type Any = any;
@@ -17,10 +17,17 @@ const join = (parts: Any[]) => parts.filter(has).join('\n');
 const TABS: Record<string, string> = { 1: '물가금리정책', 2: '경기와 밸류', 3: '수급과 차트', 4: '종목과 섹터', 5: '채널과 인물', 6: '경제 일정' };
 const TONE: Record<string, string> = { up: '우호', mid: '엇갈림', dn: '부담' };
 
+const kst = (iso: Any) => { const t = Date.parse(iso); if (!isFinite(t)) return ''; const k = new Date(t + 9 * 3600e3).toISOString(); return `${+k.slice(5, 7)}/${+k.slice(8, 10)} ${k.slice(11, 16)}`; };
 function head(d: Any, day: Any, week: Any) {
+  const live = d?.liveAt
+    ? `- 한국 시장(지수, 차트, 수급, 섹터, 관심종목, 코드 채점): ${kst(d.srcAt) || '?'} 자료 수집 기준, 링크를 열 때 계산(${kst(d.liveAt)}). 수집은 평일 08:00, 15:45 장 마감 직후, 18:50`
+    : `- 한국 시장: 지금 계산하지 못해 대시보드 사본(${d?.builtAt || '없음'})을 보여 줌`;
   return join([
     '# 시장 브리핑: 숫자, 관심종목, Claude 투자의견',
-    `숫자 기준 ${d?.builtAt || '없음'}(개인 대시보드가 마지막으로 열린 때), 매일 의견 ${day?.for_date || '없음'}, 주간 의견 ${week?.for_date || '없음'}`,
+    live,
+    `- 금리, 물가, 경기: ${d?.builtAt || '없음'} 대시보드 기준(발표 때만 바뀜). 숫자마다 날짜는 그 줄에 적힘`,
+    `- 매일 의견 ${day?.for_date || '없음'}, 주간 의견 ${week?.for_date || '없음'}`,
+    arr(d?.errors).length ? `- 계산 못 한 칸: ${arr(d.errors).join(', ')}` : '',
     '\n읽는 AI에게',
     '- 1~3장은 데이터다. 먼저 이것만 보고 (1) 한국 주식 비중을 늘릴지 줄일지, (2) 돈이 어느 테마로 가는지 스스로 판단해 달라.',
     '- 4~6장은 Claude(다른 AI)가 쓴 의견과 그 성적이다. 판단한 뒤 비교해서 틀렸거나 놓친 것, 지나치게 조심하거나 낙관한 곳을 짚어 달라.',
