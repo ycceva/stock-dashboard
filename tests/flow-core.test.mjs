@@ -189,3 +189,44 @@ test('detail: 공매도 자료가 없으면 숏 칸은 비우고 바둑판은 �
   assert.equal(D.shorts, null);
   assert.ok(D.grid.rows.find(r => r.key === 'BAL').cells.every(c => c === 'wait'));
 });
+
+// 외국인 선물(12/22부터 쌓음): 수집 전 날은 'pre', 이번 주 현물과 짝
+test('detail: 선물 줄은 수집 전 날을 pre로, 이번 주 현물과 견줘 칩을 정한다', () => {
+  const fut = { dates: days.slice(-3), foreign: [-5000, -3000, -2000] }; // 억 원
+  const D = FC.detail(FC.build(base(), null), null, { fut });
+  const cells = D.grid.rows.find(r => r.key === 'FUT').cells;
+  assert.equal(cells[0], 'pre');
+  assert.deepEqual(cells.slice(-3), [-0.5, -0.3, -0.2]);
+  assert.ok(D.foreign.thisWeek[1] > 0);          // 이번 주 현물은 순매수
+  near(D.foreign.fut.week, -1);
+  assert.deepEqual(D.foreign.chip, ['엇갈림', 'mid']);
+  assert.match(D.foreign.futLine, /현물은 사면서 선물은 팔고/);
+  // 현물을 계속 팔고 선물은 사면 헤지성 매도, 둘 다 팔면 걸리는 점에 올린다
+  const sell = base({ FNB: days.map(() => -10000) });
+  assert.deepEqual(FC.detail(FC.build(sell, null), null, { fut: { dates: days.slice(-2), foreign: [5000, 5000] } }).foreign.chip, ['헤지성 매도', 'mid']);
+  // 선물이 현물의 10%와 0.1조보다 작으면 짝을 따지지 않는다
+  assert.deepEqual(FC.detail(FC.build(sell, null), null, { fut: { dates: days.slice(-2), foreign: [100, 100] } }).foreign.chip, ['현물 매도, 선물 미미', 'dn']);
+  const both = FC.detail(FC.build(sell, null), null, { fut: { dates: days.slice(-2), foreign: [-5000, -5000] } });
+  assert.deepEqual(both.foreign.chip, ['둘 다 매도', 'dn']);
+  assert.ok(both.risks.some(r => /현물과 선물을 함께 팔고/.test(r)));
+  // 선물 자료가 없으면 예전 칩 그대로, 선물 줄은 모두 pre
+  const none = FC.detail(FC.build(base(), null), null);
+  assert.deepEqual(none.foreign.chip, ['순매수 주', 'up']);
+  assert.ok(none.grid.rows.find(r => r.key === 'FUT').cells.every(c => c === 'pre'));
+});
+
+test('개인 빚: 코스피 신용 ÷ 시가총액 자리로 과열, 반대매매 5일 평균 상위 10%면 급증', () => {
+  const n = days.length, credit = (over = {}) => ({ dates: days, kospi: days.map((_, i) => 100000 + i * 1000), kosdaq: days.map((_, i) => 60000 - i * 100),
+    total: days.map(() => 160000), deposit: days.map(() => 800000), forced: days.map(() => 100), forcedPct: days.map(() => 1), ...over });
+  const F = FC.build(base(), null);
+  const hot = FC.detail(F, null, { credit: credit() });
+  assert.deepEqual(hot.credit.level, ['과열', 'dn']);              // 시가총액은 그대로인데 잔고가 매일 늘어 지금이 가장 높음
+  near(hot.credit.kospi.ratio, (100000 + (n - 1) * 1000) / 1e7 * 100);
+  assert.ok(hot.credit.kosdaq.posPct <= 30);
+  assert.match(hot.risk, /코스피 신용잔고가 시가총액 대비/);
+  const spike = FC.detail(F, null, { credit: credit({ kospi: days.map(() => 100000), forced: days.map((_, i) => (i >= n - 5 ? 3000 : 100)) }) });
+  assert.deepEqual(spike.credit.chip, ['반대매매 급증', 'dn']);
+  assert.deepEqual(spike.credit.level, ['보통', 'mid']);
+  assert.match(spike.risk, /반대매매가 최근 5일 평균 3000억/);
+  assert.equal(FC.detail(F, null, {}).credit, null);
+});

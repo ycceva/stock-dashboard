@@ -2,6 +2,7 @@
 // 자료: kr-flow 함수(ECOS 외국인 순매수·시총·환율, iShares EWY·EEM·IEMG 일별 주식 수와 NAV),
 //       data/short.json(KRX 코스피 공매도 거래·순보유잔고 합계, 예탁결제원 대차거래추이. 매일 저녁 자동 수집).
 //       data/foreign_today.json(네이버 증권 코스피 외국인 순매수 당일 집계. ECOS가 하루 늦어서 그 사이 날만 채운다).
+//       detail에만: data/futures.json(KRX 코스피200 선물 외국인 순매수, 12/22부터 하루씩), data/credit.json(금투협 신용잔고, 예탁금, 반대매매).
 //
 // [방아쇠] 돈이 지금 늘고 있나: 오늘, 이번 주(최근 5거래일), 이번 달(최근 20거래일) 합계를 지난주, 지난달과 비교한다.
 //  모든 흐름은 '하루에 얼마나 늘고 줄었나(조 원)'로 맞춘다.
@@ -531,7 +532,8 @@
     ].filter(Boolean).map((t, k) => ({ ...t, no: k + 1, chart: charts[t.key] }));
 
     // todayDates: ECOS 반영 전이라 네이버 증권 당일 집계로 채운 외국인 순매수 날짜(화면에 표시)
-    return { asOf, todayDates: fnb.extra, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy) };
+    // mcap: 유가증권시장 시가총액(억 원). detail의 신용잔고 ÷ 시가총액에 쓴다
+    return { asOf, todayDates: fnb.extra, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy), mcap };
   }
 
   // ── 3 수급과 차트 탭 시안 4판의 수급 숫자 (build 결과 F와 short.json으로) ──
@@ -561,10 +563,61 @@
     run.prev = k >= 0 ? { n: k - j, sum: t, from: r.dates[j + 1], to: r.dates[k] } : null;
     return run;
   }
-  function detail(F, short) {
+  // 외국인 선물(data/futures.json, 억 원) → { dates, values } 조 원
+  function futSeries(fut) {
+    const r = { dates: [], values: [] };
+    (fut?.dates || []).forEach((d, i) => { const v = fut.foreign?.[i]; if (v != null) { r.dates.push(d); r.values.push(v / 1e4); } });
+    return r;
+  }
+  // 값 v가 배열 a에서 몇 % 자리인가(0 = 가장 낮음, 100 = 가장 높음)
+  const pctRank = (a, v) => (a.length ? (a.filter(x => x < v).length + a.filter(x => x === v).length / 2) / a.length * 100 : null); // 같은 값은 가운데 자리
+  const qAt = (a, q) => { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * q))] : null; };
+
+  // 개인 빚(data/credit.json, 억 원): 신용잔고 코스피 ÷ 유가증권시장 시가총액, 코스닥 잔고 위치, 반대매매, 예탁금
+  //  기준(12/23, 2021-10~ 금투협 자료 5년): 코스피 비율이 자료 기간 상위 10% 안이면 과열, 하위 30%면 낮음.
+  //  반대매매 5일 평균이 자료 기간 상위 10% 안이면 급증. 코스닥은 시가총액 자료가 없어 잔고 금액 위치(주가 영향 포함)로 본다.
+  function creditDetail(C, mcap) {
+    if (!C?.dates?.length) return null;
+    const pts = k => { const p = []; C.dates.forEach((d, i) => { const v = C[k]?.[i]; if (v != null) p.push([d, v]); }); return p; };
+    const ks = pts('kospi'), kq = pts('kosdaq'), fo = pts('forced'), fp = pts('forcedPct'), dep = pts('deposit');
+    if (!ks.length) return null;
+    const at = mcap?.dates?.length ? stepper(mcap) : null;
+    const ratio = at ? ks.map(([d, v]) => [d, at(d) ? v / at(d) * 100 : null]).filter(x => x[1] != null) : [];
+    const rv = ratio.map(x => x[1]), rNow = ratio.at(-1) || null;
+    const rPct = rNow ? pctRank(rv, rNow[1]) : pctRank(ks.map(x => x[1]), ks.at(-1)[1]);
+    const level = rPct >= 90 ? ['과열', 'dn'] : rPct <= 30 ? ['낮음', 'up'] : ['보통', 'mid'];
+    const fv = fo.map(x => x[1]), m5 = fv.map((_, i) => (i >= 4 ? sum(fv.slice(i - 4, i + 1)) / 5 : null)).filter(v => v != null);
+    const f5 = m5.at(-1), f5p90 = qAt(m5, 0.9), f5p50 = qAt(m5, 0.5), spike = f5 != null && f5 >= f5p90 && f5 > f5p50;
+    const kqv = kq.map(x => x[1]), kqNow = kq.at(-1), kq20 = kq.length > 20 ? kqNow[1] - kq.at(-21)[1] : null;
+    const ksNow = ks.at(-1), ks20 = ks.length > 20 ? ksNow[1] - ks.at(-21)[1] : null;
+    const depNow = dep.at(-1);
+    const out = {
+      asOf: C.dates.at(-1), since: C.dates[0],
+      kospi: { now: ksNow[1] / 1e4, chg20: ks20 == null ? null : ks20 / 1e4, ratio: rNow?.[1] ?? null, ratioPct: rPct, ratioP30: qAt(rv, 0.3), ratioP90: qAt(rv, 0.9),
+        ratioHi: rv.length ? ratio.reduce((a, b) => (b[1] > a[1] ? b : a)) : null, hist: ratio.length ? ratio : null },
+      kosdaq: kqNow ? { now: kqNow[1] / 1e4, chg20: kq20 == null ? null : kq20 / 1e4, lo: Math.min(...kqv) / 1e4, hi: Math.max(...kqv) / 1e4, posPct: pctRank(kqv, kqNow[1]) } : null,
+      forced: fo.length ? { last: fo.at(-1)[1], lastPct: fp.at(-1)?.[1] ?? null, avg5: f5, p50: f5p50, p90: f5p90, spike, top: fo.reduce((a, b) => (b[1] > a[1] ? b : a)),
+        days: fo.slice(-60) } : null,
+      deposit: depNow ? { now: depNow[1] / 1e4, creditToDeposit: (C.total?.at(-1) ?? null) != null ? C.total.at(-1) / depNow[1] * 100 : null } : null,
+      level, chip: spike ? ['반대매매 급증', 'dn'] : level,
+    };
+    const yrs = Math.round((Date.parse(out.asOf) - Date.parse(out.since)) / 3.156e10);
+    const K = out.kospi, Q = out.kosdaq, Fd = out.forced;
+    out.insight = (K.ratio != null
+      ? `코스피 신용잔고는 ${K.now.toFixed(1)}조로 시가총액의 ${K.ratio.toFixed(2)}%, 자료가 있는 ${yrs}년 중 ${K.ratioPct >= 50 ? `상위 ${Math.max(1, Math.round(100 - K.ratioPct))}%` : `하위 ${Math.max(1, Math.round(K.ratioPct))}%`}(${level[0]})다. `
+      : `코스피 신용잔고는 ${K.now.toFixed(1)}조로 ${yrs}년 중 ${K.ratioPct >= 50 ? `상위 ${Math.max(1, Math.round(100 - K.ratioPct))}%` : `하위 ${Math.max(1, Math.round(K.ratioPct))}%`}다(시가총액을 못 받아 금액 기준). `) +
+      (Q ? `코스닥은 ${Q.now.toFixed(1)}조로 ${yrs}년 범위의 ${Q.posPct <= 30 ? '바닥권' : Q.posPct >= 90 ? '꼭대기' : '중간'}이다. ` : '') +
+      (Fd ? `반대매매는 최근 5일 평균 ${Math.round(Fd.avg5)}억으로 ${yrs}년 중앙값(${Math.round(Fd.p50)}억)${Fd.avg5 >= Fd.p50 ? '보다 많다' : '보다 적다'}` +
+        (Fd.spike ? `. 상위 10% 선(${Math.round(Fd.p90)}억)을 넘어 빚진 매물이 강제로 나오고 있다` : '') + '. ' : '') +
+      (spike || level[0] === '과열' ? '하락이 오면 빚이 매도를 키울 수 있는 상태다.' : '지금은 빚이 하락을 크게 키울 상태는 아니다.');
+    return out;
+  }
+
+  function detail(F, short, ext = {}) {
     const by = Object.fromEntries(F.rows.map(r => [r.key, r])), fu = Object.fromEntries((F.fuel || []).map(r => [r.key, r]));
     const ok = k => by[k] && !by[k].missing;
     const fr = by.FOREIGN, days = fr.dates.slice(-20);
+    const fut = futSeries(ext.fut);
     const cell = (r, neg) => {
       if (!r || r.missing) return days.map(() => 'wait');
       const m = new Map(r.dates.map((d, i) => [d, r.values[i]])), last = r.dates[r.dates.length - 1];
@@ -574,6 +627,9 @@
       days,
       rows: [
         { key: 'FOREIGN', name: '외국인 순매수', unit: '조', cells: cell(fr) },
+        // 선물은 12/22부터 쌓는다. 그 전 날은 'pre'(수집 전)
+        { key: 'FUT', name: '외국인 선물', unit: '조', cells: (() => { const m = new Map(fut.dates.map((d, i) => [d, fut.values[i]])), first = fut.dates[0], last = fut.dates.at(-1);
+          return days.map(d => (m.has(d) ? m.get(d) : !first || d < first ? 'pre' : d < last ? 'hol' : 'wait')); })() },
         { key: 'FUND', name: '해외 ETF 유입', unit: '억$', cells: cell(by.FUND) },
         { key: 'BAL', name: '공매도 상환', unit: '조', cells: cell(by.BAL, true) },
         { key: 'LEND', name: '대차 상환', unit: '조', cells: cell(by.LEND, true) },
@@ -590,6 +646,23 @@
       neg10: w10.filter(([, v]) => v < 0).length, pos10: w10.filter(([, v]) => v > 0).map(([d]) => d),
     };
     foreign.chip = foreign.thisWeek[1] > 0 ? ['순매수 주', 'up'] : ['순매도 주', 'dn'];
+    // 선물: 이번 주(현물과 같은 주) 합계, 며칠째, 현물과 같은 쪽인가. 선물은 계약 금액 기준 순매수
+    if (fut.dates.length) {
+      const wkf = weekSums(fut), tw = wkf.find(x => x[0] === foreign.thisWeek[0]) || null, frun = streak(fut);
+      const sp = foreign.thisWeek[1], fv = tw ? tw[1] : null;
+      // 선물이 현물의 10%와 0.1조보다 작으면 짝을 따지지 않는다(12/23: +0.02조를 현물 −1.6조와 견줘 '헤지성'이라 부르는 건 과함)
+      const small = fv != null && Math.abs(fv) < Math.max(0.1, Math.abs(sp) * 0.1);
+      const pair = fv == null ? null : small ? (sp > 0 ? ['현물 매수, 선물 미미', 'up'] : ['현물 매도, 선물 미미', 'dn'])
+        : sp > 0 && fv > 0 ? ['둘 다 매수', 'up'] : sp < 0 && fv < 0 ? ['둘 다 매도', 'dn'] : sp < 0 && fv > 0 ? ['헤지성 매도', 'mid'] : ['엇갈림', 'mid'];
+      foreign.fut = { asOf: fut.dates.at(-1), since: fut.dates[0], n: fut.dates.length, today: fut.values.at(-1), week: fv, weekDays: tw ? fut.dates.filter(d => mon(d) === tw[0]).length : 0, run: frun, pair };
+      if (pair) foreign.chip = pair;
+      const what = { '둘 다 매수': '현물과 선물을 함께 사는 진짜 유입에 가깝다', '둘 다 매도': '현물과 선물을 함께 파는 진짜 이탈에 가깝다',
+        '헤지성 매도': '현물을 팔면서 선물은 사고 있어 빠져나간다기보다 위험을 줄이거나 차익을 맞추는 쪽에 가깝다',
+        '엇갈림': '현물은 사면서 선물은 팔고 있어 오른 만큼 위험을 덜어 두는 쪽이다',
+        '현물 매수, 선물 미미': '선물 쪽 움직임이 작아 현물 흐름을 그대로 본다', '현물 매도, 선물 미미': '선물 쪽 움직임이 작아 현물 흐름을 그대로 본다' };
+      foreign.futLine = `선물(코스피200, ${md(foreign.fut.since)}부터 쌓는 중)은 ${md(foreign.fut.asOf)} ${jo(foreign.fut.today, 2)}` +
+        (fv != null ? `, 이번 주 ${foreign.fut.weekDays}일 ${jo(fv, 2)}다. 이번 주 현물 ${jo(sp)}와 견주면 ${what[pair[0]]}` : '') + '.';
+    }
     const pos = foreign.pos10, big = pos.length ? pos.reduce((a, d) => (wk.find(x => x[0] === d)[1] > wk.find(x => x[0] === a)[1] ? d : a)) : null;
     foreign.insight = `26주 동안 ${amt(cum26.at(-1), 0)}를 ${cum26.at(-1) >= 0 ? '샀다' : '팔았다'}. 최근 10주 가운데 순매수 주는 ` +
       (pos.length ? `${pos.map(d => md(d) + ' 주').join(', ')} ${pos.length}주` : '없다') +
@@ -662,10 +735,15 @@
     if (etf && !etf.streakUp) risks.push(`해외 ETF에서 ${etf.streakWeeks}주 연속 돈이 빠지고 있다.`);
     if (fx && fx.week > 0) risks.push(`원/달러가 최근 5거래일 ${fx.week.toFixed(1)}원 올라 외국인에게 환차손 부담이다.`);
     if (fr.month != null && fr.month < 0 && run.pos) risks.push(`외국인 20거래일 합계는 아직 ${F1(fr.month)}다.`);
-    return { grid, foreign, etf, shorts, fx, money, risk: risks[0] || '수급 쪽에서 크게 걸리는 점은 없다.', risks };
+    // 개인 빚: 과열이거나 반대매매가 급증하면 걸리는 점 맨 앞
+    const credit = creditDetail(ext.credit, F.mcap);
+    if (credit?.forced?.spike) risks.unshift(`반대매매가 최근 5일 평균 ${Math.round(credit.forced.avg5)}억으로 5년 상위 10% 안이다. 빚진 매물이 강제로 나오고 있다.`);
+    else if (credit?.level[0] === '과열') risks.unshift(`코스피 신용잔고가 시가총액 대비 5년 상위 ${Math.max(1, Math.round(100 - credit.kospi.ratioPct))}%다. 하락이 오면 반대매매가 매도를 키울 수 있다.`);
+    if (foreign.fut?.pair?.[0] === '둘 다 매도') risks.push(`외국인이 이번 주 현물과 선물을 함께 팔고 있다(선물 ${jo(foreign.fut.week, 2)}).`);
+    return { grid, foreign, etf, shorts, credit, fx, money, risk: risks[0] || '수급 쪽에서 크게 걸리는 점은 없다.', risks };
   }
 
-  const api = { build, detail, streak, weekSums, STATES, withToday, fundFlows, toWon, shortFlows, lendFlows, interpretRow, fmt };
+  const api = { build, detail, creditDetail, futSeries, streak, weekSums, STATES, withToday, fundFlows, toWon, shortFlows, lendFlows, interpretRow, fmt };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FlowCore = api;
 })(this);

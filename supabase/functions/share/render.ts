@@ -35,6 +35,8 @@ function head(d: Any, day: Any, week: Any) {
     '- 단위: 조 = 조 원, 억$ = 억 달러, %p = 퍼센트포인트. 날짜는 한국 날짜, 월/일.',
     '\n숫자 정의',
     '- 외국인 현물: 코스피(유가증권시장) 주식만. 코스닥, 선물, 옵션은 안 들어감. 한국은행 ECOS(하루 늦음), 그 사이 날은 네이버 증권 당일 집계',
+    '- 외국인 선물: KRX 코스피200 선물 외국인 순매수(계약 금액, 정규장). 지난 날짜를 받을 수 없어 12/22부터 매일 쌓는다. 현물 매도와 선물 매수가 같이 나오면 헤지나 차익일 수 있다',
+    '- 개인 빚: 금융투자협회 종합통계(영업일 하루 뒤). 신용잔고 = 증권사 돈을 빌려 산 주식, 반대매매 = 못 갚아 강제로 판 금액. 자리 = 2021년 10월부터 자료에서 낮은 쪽부터 몇 %. 과열은 코스피 신용 ÷ 시가총액이 상위 10%',
     '- 해외 한국 ETF 자금: iShares EWY + EEM, IEMG의 한국 몫(한국 비중 약 18%)의 주식 수 변화 × NAV',
     '- 주봉 상승 추세: 5주선이 20주선 위이고 종가도 그 위. 주 중간에는 이번 주 봉이 잠정이다(관심종목 주간 칸에 (잠정) 표시)',
     '- (코드 규칙)이라 적힌 판정은 대시보드 코드가 숫자로 정한 것이고 Claude 의견이 아니다',
@@ -70,6 +72,13 @@ function flow(F: Any) {
     F.verdict?.v ? `- 수급 판정(코드 규칙): ${F.verdict.v}. ${F.verdict.why || ''}` : '',
     !f.missing ? `- 외국인 현물(코스피만, 선물 빠짐): 그날 ${sg(f.today, 2)}조, 이번 주 ${sg(f.week, 2)}조, 지난주 ${sg(f.prevWeek, 2)}조, 이번 달 ${sg(f.month, 2)}조` : '',
     run ? `- 외국인 연속: ${run.buying ? '순매수' : '순매도'} ${run.days}일째(${md(run.from)}부터) 누적 ${sg(run.sum, 2)}조` : '',
+    F.futures ? `- 외국인 코스피200 선물(${md(F.futures.since)}부터 쌓는 중): ${md(F.futures.asOf)} ${sg(F.futures.last, 2)}조` +
+      (has(F.futures.week) ? `, 이번 주 ${F.futures.weekDays}일 ${sg(F.futures.week, 2)}조. 이번 주 현물과 짝: ${F.futures.withSpot}` : '') + `, ${F.futures.runDays}일째 ${F.futures.runBuying ? '매수' : '매도'}` : '',
+    F.credit ? `- 개인 빚(금투협, ${md(F.credit.asOf)}): ${F.credit.chip}. 코스피 신용잔고 ${num(F.credit.kospi, 1)}조` +
+      (has(F.credit.kospiPctOfMcap) ? `(시가총액의 ${num(F.credit.kospiPctOfMcap, 2)}%, ${md(F.credit.since)}부터 낮은 쪽에서 ${F.credit.kospiRankPct}% 자리)` : `(${md(F.credit.since)}부터 낮은 쪽에서 ${F.credit.kospiRankPct}% 자리, 금액 기준)`) +
+      (has(F.credit.kosdaq) ? `, 코스닥 ${num(F.credit.kosdaq, 1)}조(${F.credit.kosdaqRankPct}% 자리)` : '') +
+      (has(F.credit.forcedAvg5) ? `, 반대매매 5일 평균 ${F.credit.forcedAvg5}억(중앙값 ${F.credit.forcedMedian}억, 상위 10% 선 ${F.credit.forcedTop10}억)` : '') +
+      (has(F.credit.deposit) ? `, 예탁금 ${num(F.credit.deposit, 1)}조` : '') : '',
     e ? `- 해외 한국 ETF 자금: 5일 ${sg(e.sum5, 1)}억$, 20일 ${sg(e.sum20, 1)}억$, ${e.streakInflow ? '유입' : '유출'} ${e.streakWeeks}주 연속` : '',
     has(fx.now) ? `- 원/달러: ${num(fx.now, 1)}원 (1주 ${sg(fx.week, 1)}, 1달 ${sg(fx.month, 1)})` : '']);
 }

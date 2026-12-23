@@ -42,8 +42,9 @@ export async function compute(admin: Any, base = BASE): Promise<Any> {
   const soft = (p: Promise<Any>) => p.catch(() => null);
   const rows = async (q: Any) => { const { data, error } = await q; if (error) throw error; return data || []; };
   const C = await loadCores(base);
-  const [kc, short, ft, fish, weekly, flow, follow, weeks, extra, reports, yt, lens, ops] = await Promise.all([
+  const [kc, short, ft, fish, fut, credit, weekly, flow, follow, weeks, extra, reports, yt, lens, ops] = await Promise.all([
     soft(get(base, "data/kospi_chart.json")), soft(get(base, "data/short.json")), soft(get(base, "data/foreign_today.json")), soft(get(base, "data/fish.json")),
+    soft(get(base, "data/futures.json")), soft(get(base, "data/credit.json")),
     soft(C.GC.loadData()),
     // 화면처럼 한 번 실패하면 3초 뒤 한 번 더
     krFlow().catch(() => new Promise((ok) => setTimeout(ok, 3000)).then(krFlow)).catch(() => null),
@@ -55,7 +56,7 @@ export async function compute(admin: Any, base = BASE): Promise<Any> {
     admin.from("study_notes").select("content").eq("id", "lens").maybeSingle().then(({ data }: Any) => { try { return data?.content ? JSON.parse(data.content) : null; } catch { return null; } }),
     rows(admin.from("market_opinions").select("id,kind,for_date,written_at,slot,headline,stance,tone,body,coverage").order("for_date", { ascending: false }).order("written_at", { ascending: false }).limit(150)),
   ]);
-  const live = C.ShareCore.market({ kc, flow, short, ft, weekly, follow, weeks, extra, reports, fish, yt, lens, ops }, C, today);
+  const live = C.ShareCore.market({ kc, flow, short, ft, fut, credit, weekly, follow, weeks, extra, reports, fish, yt, lens, ops }, C, today);
   const miss = [!kc && "코스피 차트 파일", !flow && "수급(kr-flow)", !weekly && "주봉 파일", !fish && "어장 파일"].filter(Boolean);
   if (miss.length) live.errors = [...(live.errors || []), `못 받은 자료: ${miss.join(", ")}`];
   return live;

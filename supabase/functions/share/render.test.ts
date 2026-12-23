@@ -8,7 +8,9 @@ export const D = {
   chart: { asOf: "2026-12-21", trend: { name: "역배열", ma20: 5118, ma60: 5590, ma120: 6010, gap20Pct: 3.4 }, temperature: { label: "보통", rsi: 55.2, pctB: 0.71 },
     position: { low60d: { date: "2026-11-24", v: 4590, fromPct: 15.3 }, high1y: { date: "2026-10-02", v: 7080, fromPct: -25.3 } }, volumeVs20d: 1.12, investors: { foreign: -0.29, inst: 0.1, foreign5d: -1.2, inst5d: 0.4 } },
   flow: { asOf: "2026-12-19", verdict: { v: "매도 우위", why: "외국인 11일째 순매도" }, foreign: { today: -0.29, week: -1.1, prevWeek: -5.4, month: -12.2 },
-    run: { buying: false, days: 11, from: "2026-12-05", sum: -12.16 }, etf: { sum5: -3.2, sum20: -8.1, streakWeeks: 3, streakInflow: false }, usdkrw: { now: 1349.9, week: 4.1, month: 12.3 } },
+    run: { buying: false, days: 11, from: "2026-12-05", sum: -12.16 }, etf: { sum5: -3.2, sum20: -8.1, streakWeeks: 3, streakInflow: false }, usdkrw: { now: 1349.9, week: 4.1, month: 12.3 },
+    futures: { since: "2026-12-22", asOf: "2026-12-22", last: 0.02, week: 0.02, weekDays: 1, runDays: 1, runBuying: true, withSpot: "현물 매도, 선물 미미" },
+    credit: { asOf: "2026-12-18", since: "2021-10-26", chip: "낮음", kospi: 19.6, kospiPctOfMcap: 0.464, kospiRankPct: 28, kosdaq: 6.23, kosdaqRankPct: 3, forcedAvg5: 52, forcedMedian: 119, forcedTop10: 481, deposit: 85.3 } },
   rates: { us10y: 4.99, us10yChg1m: 0.21, usSpread10y3m: 0.6, usSpread10y2y: 0.18, kr10y: 3.4, kr10yChg1m: 0.1, usHighYieldSpread: 3.71, roomTo52: 1.49 },
   price: { verdict: { v: "금리 부담", why: "인상 경로" }, scorecard: [{ name: "근원 PCE", now: "3.26%", line: "2%", position: "목표 위", why: "재가속" }] },
   cycle: { verdict: { v: "확장 후반", why: "선행지수 꺾임" }, phase: { chip: "조정형 경고", text: "긴축 쪽 둘" }, price: { chip: "싸다", text: "버는 돈으로 보면 싸다" },
@@ -41,7 +43,7 @@ Deno.test("숫자가 의견보다 먼저, 모든 장이 나온다", () => {
   const at = (s: string) => { const i = t.indexOf(s); if (i < 0) throw new Error("없음: " + s); return i; };
   const order = ["읽는 AI에게", "## 1. 시장 숫자", "### 두 지수", "### 수급", "### 금리, 물가", "### 경기와 밸류", "## 2. 섹터 흐름", "## 3. 내 관심섹터와 관심종목", "## 4. Claude 투자의견", "## 5. Claude 주간 인사이트", "## 6. 코드 채점"];
   order.reduce((p, s) => { const i = at(s); if (i < p) throw new Error("순서: " + s); return i; }, -1);
-  for (const s of ["5,290.34", "+19.5%", "20일 고점 돌파", "순매도 11일째", "16 | 15개 | +29.5%", "120,000원(KB 12/10)", "돈이 가는 곳: 사이버보안(국내) 주도", "아직 외국인 순매수", "경고, 판정과 시장이 어긋남", "17개 중 12개", "EXMPL(12/1 고름): +20.1%"]) at(s);
+  for (const s of ["5,290.34", "+19.5%", "20일 고점 돌파", "순매도 11일째", "16 | 15개 | +29.5%", "120,000원(KB 12/10)", "돈이 가는 곳: 사이버보안(국내) 주도", "아직 외국인 순매수", "이번 주 현물과 짝: 현물 매도, 선물 미미", "개인 빚(금투협, 12/18): 낮음. 코스피 신용잔고 19.6조(시가총액의 0.46%", "반대매매 5일 평균 52억", "경고, 판정과 시장이 어긋남", "17개 중 12개", "EXMPL(12/1 고름): +20.1%"]) at(s);
 });
 
 Deno.test("신호 있는 관심종목이 등락 큰 순으로 위에, 정의와 채점 방식이 붙는다", () => {

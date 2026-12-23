@@ -28,6 +28,14 @@
       run: FD ? run(FD.foreign.run) : null,
       usdkrw: row('FX', ['now', 'week', 'month'], { unit: '원, week와 month는 변화' }),
       etf: FD?.etf ? { sum5: r2(FD.etf.sum5), sum20: r2(FD.etf.sum20), streakWeeks: FD.etf.streakWeeks, streakInflow: FD.etf.streakUp } : null,
+      // 외국인 선물(12/22부터 쌓음, 조 원)과 이번 주 현물과의 짝
+      futures: FD?.foreign?.fut ? { since: FD.foreign.fut.since, asOf: FD.foreign.fut.asOf, last: r2(FD.foreign.fut.today), week: r2(FD.foreign.fut.week), weekDays: FD.foreign.fut.weekDays,
+        runDays: FD.foreign.fut.run.n, runBuying: FD.foreign.fut.run.pos, withSpot: FD.foreign.fut.pair?.[0] || null } : null,
+      // 개인 빚(금투협, 영업일 하루 뒤)
+      credit: FD?.credit ? { asOf: FD.credit.asOf, since: FD.credit.since, chip: FD.credit.chip[0], kospi: r2(FD.credit.kospi.now), kospiPctOfMcap: FD.credit.kospi.ratio == null ? null : Math.round(FD.credit.kospi.ratio * 1000) / 1000,
+        kospiRankPct: Math.round(FD.credit.kospi.ratioPct), kosdaq: r2(FD.credit.kosdaq?.now), kosdaqRankPct: FD.credit.kosdaq ? Math.round(FD.credit.kosdaq.posPct) : null,
+        forcedAvg5: FD.credit.forced ? Math.round(FD.credit.forced.avg5) : null, forcedMedian: FD.credit.forced ? Math.round(FD.credit.forced.p50) : null, forcedTop10: FD.credit.forced ? Math.round(FD.credit.forced.p90) : null,
+        deposit: r2(FD.credit.deposit?.now) } : null,
     };
   }
 
@@ -53,7 +61,7 @@
     }, errs, '두 지수');
     const F = raw.flow ? tryOr(() => C.FlowCore.build(raw.flow, raw.short, raw.ft), errs, '수급') : null;
     if (F) {
-      const FD = tryOr(() => C.FlowCore.detail(F, raw.short), errs, '수급 세부');
+      const FD = tryOr(() => C.FlowCore.detail(F, raw.short, { fut: raw.fut, credit: raw.credit }), errs, '수급 세부');
       const CH = kc ? tryOr(() => {
         const fr = F.rows.find(r => r.key === 'FOREIGN');
         return C.ChartCore.build(kc, Object.fromEntries(fr.dates.map((d, i) => [d, fr.values[i]])));

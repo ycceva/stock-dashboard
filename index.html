@@ -524,6 +524,9 @@
     .d-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 10px; }
     .d-tiles.c4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .d-tile { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; }
+    .d-tile.hl { border-color: rgba(242, 201, 76, .55); }
+    .cr-tiles { grid-template-columns: repeat(4, 1fr); }
+    @media (max-width: 640px) { .cr-tiles { grid-template-columns: repeat(2, 1fr); } }
     .d-tile .lb { font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .d-tile .vl { font-size: 21px; font-weight: 800; margin-top: 1px; white-space: nowrap; }
     .d-tile .sb { font-size: 11.5px; color: var(--tx3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -1427,7 +1430,7 @@
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
-  <script src="flow-core.js?v=20261207"></script>
+  <script src="flow-core.js?v=20261223"></script>
   <script src="chart-core.js?v=20261221"></script>
   <script src="price-core.js?v=20261216d"></script>
   <script src="dash-core.js?v=20261210b"></script>
@@ -1438,7 +1441,7 @@
   <script src="cycle-view.js?v=20261221"></script>
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261206"></script>
-  <script src="flow-view.js?v=20261221"></script>
+  <script src="flow-view.js?v=20261223"></script>
   <script src="stock-core.js?v=20261218b"></script>
   <script src="stock-view.js?v=20261218b"></script>
   <script src="fish-core.js?v=20261221"></script>
@@ -1449,7 +1452,7 @@
   <script src="cal-core.js?v=20261206j"></script>
   <script src="cal-view.js?v=20261206j"></script>
   <script src="score-core.js?v=20261221b"></script>
-  <script src="share-core.js?v=20261222b"></script>
+  <script src="share-core.js?v=20261223"></script>
   <script src="op-core.js?v=20261222"></script>
   <script src="op-view.js?v=20261222c"></script>
   <script src="watch-core.js?v=20261211"></script>
@@ -3155,7 +3158,10 @@
           fetch('data/foreign_today.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
           // 코스피 일봉, 주봉, 투자자별 순매수(네이버, 매일 수집). 없어도 수급은 그린다
           fetch('data/kospi_chart.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-        ]).then(([flow, short, today, kc]) => renderFlow(FlowCore.build(flow, short, today), { flow, short, today, kc }))
+          // 코스피200 선물 외국인 순매수(KRX, 12/22부터 매일), 개인 빚(금투협 신용잔고, 반대매매). 없어도 수급은 그린다
+          fetch('data/futures.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+          fetch('data/credit.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        ]).then(([flow, short, today, kc, fut, credit]) => renderFlow(FlowCore.build(flow, short, today), { flow, short, today, kc, fut, credit }))
           .catch(e => {
             flowOnce = null;
             VIEW.flowErr = e.message || String(e);
@@ -3495,7 +3501,7 @@
     function renderFlow(F, raw) {
       VIEW.F = F; VIEW.raw = raw; VIEW.flowErr = null;
       try { VIEW.prev = DashCore.prevWeek(FlowCore, raw.flow, raw.short, raw.today, F); } catch (e) { console.error('지난주 판정 계산 실패:', e); VIEW.prev = null; }
-      try { VIEW.FD = FlowCore.detail(F, raw.short); } catch (e) { console.error('수급 세부 계산 실패:', e); VIEW.FD = null; }
+      try { VIEW.FD = FlowCore.detail(F, raw.short, { fut: raw.fut, credit: raw.credit }); } catch (e) { console.error('수급 세부 계산 실패:', e); VIEW.FD = null; }
       // 차트의 외국인은 수급 계산과 같은 값(ECOS + 당일 네이버, 조 원)
       const fr = F.rows.find(r => r.key === 'FOREIGN'), fmap = Object.fromEntries(fr.dates.map((d, i) => [d, fr.values[i]]));
       try { VIEW.CH = raw.kc ? ChartCore.build(raw.kc, fmap) : null; VIEW.chErrC = raw.kc ? null : '코스피 차트 자료 없음'; }
@@ -3528,6 +3534,7 @@
       document.getElementById('flowFoot').innerHTML =
         `<span>자료 시각: 외국인 ${md(R.FOREIGN.asOf)}${F.todayDates?.length ? ' (당일 집계)' : ''}, 해외 ETF ${md(R.FUND.asOf)} (미국 장)` +
         (miss(R.BAL) ? '' : `, 공매도 잔고 ${md(R.BAL.asOf)} (이틀 늦음)`) + (miss(R.LEND) ? '' : `, 대차 ${md(R.LEND.asOf)}`) + `, 원/달러 ${md(R.FX.asOf)}` +
+        (VIEW.FD.foreign.fut ? `, 선물 ${md(VIEW.FD.foreign.fut.asOf)}` : '') + (VIEW.FD.credit ? `, 신용잔고 ${md(VIEW.FD.credit.asOf)} (하루 늦음)` : '') +
         (VIEW.CH ? `, 코스피 차트 ${md(VIEW.CH.asOf)}` : `, 코스피 차트 없음(${esc(VIEW.chErrC || '')})`) + `</span>` +
         `<span>출처: 한국은행 ECOS, 네이버 증권, iShares, KRX, 금융위원회 공공데이터. 자료 수집은 월~토 08:00, 평일 18:50</span>`;
     }
@@ -4298,8 +4305,9 @@
         '1층 두 지수(코스피, 코스닥)': 'indices',
         '1층 그래서 네 줄': 'flow.sowhat',
         '2층 코스피 차트와 차트 분석 표': 'flow.chart',
-        '2층 외국인은 몇 주째': 'flow.foreignRun, flow.foreignWeeks, flow.foreign',
+        '2층 외국인: 현물과 선물이 같은 쪽인가': 'flow.foreignRun, flow.foreignWeeks, flow.foreign, flow.futures',
         '2층 숏 세력은 물러나나': 'flow.shortDetail, flow.shortBalance, flow.lending, flow.foreignShortSelling',
+        '2층 개인 빚은 과열인가': 'flow.credit',
         '2층 해외 ETF로 들어오는 돈': 'flow.etfDetail, flow.etf',
         '2층 원화는 우호적인가': 'flow.fx3m, flow.usdkrw',
         '수급 신호와 연료(옛 판정 재료)': 'flow.signals, flow.fuel, triggers',
@@ -4386,6 +4394,19 @@
         foreignWeeks: { thisWeek: D.foreign.thisWeek && [D.foreign.thisWeek[0], r2(D.foreign.thisWeek[1])], last10: D.foreign.weeks.slice(-10).map(([d, v]) => [d, r2(v)]), negWeeksOf10: D.foreign.neg10, cum26: r2(D.foreign.cum26.at(-1)), chip: D.foreign.chip?.[0] || null, insight: D.foreign.insight || null, note: '주는 월요일 날짜, 조 원' },
         etfDetail: D.etf && { sum5: r2(D.etf.sum5), sum20: r2(D.etf.sum20), sum60: r2(D.etf.sum60), sum250: r2(D.etf.sum250), streakWeeks: D.etf.streakWeeks, streakInflow: D.etf.streakUp, y1Won: r2(D.etf.y1Won), last5: r2(D.etf.week), asOf: D.etf.asOf,
           weeks26: (D.etf.weeks || []).map(([d, v]) => [d, r2(v)]), last10days: (D.etf.days || []).map(([d, v]) => [d, r2(v)]), chip: D.etf.chip?.[0] || null, insight: D.etf.insight || null, unit: '억$(y1Won은 조 원)' },
+        // 외국인 선물(12/22부터 쌓는 중, 조 원)과 현물 이번 주 비교
+        futures: D.foreign.fut ? { since: D.foreign.fut.since, days: D.foreign.fut.n, asOf: D.foreign.fut.asOf, last: r2(D.foreign.fut.today), thisWeek: D.foreign.fut.week == null ? null : r2(D.foreign.fut.week),
+          thisWeekDays: D.foreign.fut.weekDays, runDays: D.foreign.fut.run.n, runBuying: D.foreign.fut.run.pos, withSpot: D.foreign.fut.pair?.[0] || null, line: D.foreign.futLine || null,
+          note: 'KRX 코스피200 선물 외국인 순매수(계약 금액, 조 원). 지난 날짜를 받을 수 없어 12/22부터 매일 쌓는다. 현물 매도 + 선물 매수는 헤지나 차익일 수 있다' } : { missing: true },
+        // 개인 빚(금투협, 영업일 하루 뒤)
+        credit: D.credit ? { asOf: D.credit.asOf, since: D.credit.since, chip: D.credit.chip[0], level: D.credit.level[0],
+          kospi: { balance: r2(D.credit.kospi.now), chg20: r2(D.credit.kospi.chg20), pctOfMcap: D.credit.kospi.ratio == null ? null : Math.round(D.credit.kospi.ratio * 1000) / 1000, rankPct: Math.round(D.credit.kospi.ratioPct),
+            p30: D.credit.kospi.ratioP30 == null ? null : Math.round(D.credit.kospi.ratioP30 * 1000) / 1000, p90: D.credit.kospi.ratioP90 == null ? null : Math.round(D.credit.kospi.ratioP90 * 1000) / 1000 },
+          kosdaq: D.credit.kosdaq && { balance: r2(D.credit.kosdaq.now), chg20: r2(D.credit.kosdaq.chg20), rankPct: Math.round(D.credit.kosdaq.posPct), low5y: r2(D.credit.kosdaq.lo), high5y: r2(D.credit.kosdaq.hi) },
+          forced: D.credit.forced && { last: D.credit.forced.last, lastPctOfUnpaid: D.credit.forced.lastPct, avg5: Math.round(D.credit.forced.avg5), median5y: Math.round(D.credit.forced.p50), top10pctLine: Math.round(D.credit.forced.p90), spike: D.credit.forced.spike },
+          deposit: D.credit.deposit && { balance: r2(D.credit.deposit.now), creditToDepositPct: D.credit.deposit.creditToDeposit == null ? null : Math.round(D.credit.deposit.creditToDeposit) },
+          insight: D.credit.insight,
+          note: '신용잔고 조 원(코스피는 유가증권시장 시가총액 대비 %), 반대매매 억 원. rankPct = 자료 기간(2021-10~)에서 낮은 쪽부터 몇 %. 과열 = 코스피 비율 상위 10%, 낮음 = 하위 30%, 급증 = 반대매매 5일 평균 상위 10%' } : { missing: true },
         shortDetail: D.shorts && { shortBalance: side(D.shorts.bal), lending: side(D.shorts.lend), chip: D.shorts.chip[0], title: D.shorts.title || null, insight: D.shorts.insight || null, unit: '잔고 조 원, last5와 prev5는 순증(+ 쌓임, − 갚음)' },
         fx3m: D.fx && { now: r2(D.fx.now), asOf: D.fx.asOf, low: r2(D.fx.lo), high: r2(D.fx.hi), highDate: D.fx.hiDate, place: D.fx.place, last5: r2(D.fx.week), chip: D.fx.chip?.[0] || null, insight: D.fx.insight || null },
         sowhat: { money: D.money, risk: D.risk, otherRisks: D.risks.slice(1), price: CH?.price || null, watch: CH?.watch || null },
