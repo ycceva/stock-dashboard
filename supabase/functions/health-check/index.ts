@@ -84,12 +84,16 @@ async function collect(since: Date, label: string): Promise<Item> {
     : { k: "collect", name: `${label} 자료 수집`, st: "ok", why: `${hm(at)} 완료` };
 }
 
+// ai_tracker는 원본이 그대로면 파일을 다시 쓰지 않으므로 하루 더 봐 준다(scan_ai06.py).
+const GRACE_H: Record<string, number> = { ai_tracker: 24 };
+
 async function files(names: string[], since: Date): Promise<Item> {
   const late: string[] = [];
   await Promise.all(names.map(async (n) => {
     const d = await file(n);
     const t = parseT(d?.updated ?? d?.at);
-    if (!t || t < since) late.push(`${n}(${hm(t)})`);
+    const from = new Date(since.getTime() - (GRACE_H[n] ?? 0) * 3600e3);
+    if (!t || t < from) late.push(`${n}(${hm(t)})`);
   }));
   return late.length
     ? { k: "files", name: "데이터 파일 날짜", st: "warn", why: `오늘 것이 아님: ${late.join(", ")}` }
