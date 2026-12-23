@@ -162,8 +162,8 @@
   }
 
   // ── ② 방향 넷 ──
-  // krm = kr-rates monthly { CYCLE }, uslead = fred-rates lead { CLI }, exp = 일평균 수출, news = { NSI, NSI_MA }(91일 이동평균)
-  function direction({ krm, uslead, exp, news }) {
+  // krm = kr-rates monthly { CYCLE }, uslead = fred-rates lead { CLI }, exp = 일평균 수출 (뉴스심리는 12/23 사용자 요청으로 뺌)
+  function direction({ krm, uslead, exp }) {
     const out = {};
     const cy = pts(krm, 'CYCLE');
     if (cy.length >= 24) {
@@ -194,17 +194,6 @@
       const [chip, tone] = d3 >= 0.2 ? ['오름', 'up'] : d3 > 0 ? ['오름폭 작음', 'mid'] : ['내림', 'dn'];
       out.usLead = { name: '미국 선행지수 (OECD)', asOf: last[0], value: r2(last[1]), chg3m: r2(d3), chip, tone,
         text: `3개월 ${sgn(d3, 2)}, 100 ${last[1] >= 100 ? '위' : '아래'}`, series: us.filter(x => x[0] >= '2023-01-01') };
-    }
-    const ma = pts(news, 'NSI_MA');
-    if (ma.length > 400) {
-      const last = ma.at(-1), m1 = at(ma, addDays(last[0], -30)), yr = ma.filter(x => x[0] >= addDays(last[0], -365));
-      const pk = yr.reduce((a, b) => (b[1] >= a[1] ? b : a));
-      const rising = m1 && last[1] > m1[1];
-      const [chip, tone] = last[1] >= 100 ? (rising ? ['좋아짐', 'up'] : ['100 위, 내림', 'mid']) : (rising ? ['100 아래, 오름', 'mid'] : ['꺾임', 'dn']);
-      // 차트는 주 단위(마지막 날부터 7일 간격)로 줄인다
-      const wk = []; for (let i = ma.length - 1; i >= 0 && ma[i][0] >= '2023-01-01'; i -= 7) wk.unshift(ma[i]);
-      out.news = { name: '뉴스심리 (3개월 평균)', asOf: last[0], value: r1(last[1]), m1Ago: r1(m1?.[1]), peak1y: { date: pk[0], value: r1(pk[1]) }, chip, tone,
-        text: `${pk[0].slice(2, 4)}년 ${mon(pk[0])}월 ${pk[1].toFixed(0)}에서 ${last[1].toFixed(1)}` + (last[1] < 100 ? ', 100 아래' : ''), series: wk };
     }
     return out;
   }
@@ -291,11 +280,11 @@
         : recA.length ? `침체 쪽 경고 1개(${list(recA)}). 하나 더 켜지면 침체 쪽이다`
         : `경고 없음` + (warn.length ? `, 주의 ${warn.length}개(${list(warn)})` : '') + '. 미국은 아직 확장이다',
     } : null;
-    // ② 방향: 한국 선행지수가 중심, 뉴스심리를 덧붙인다
-    const L = dir.krLead, N = dir.news;
+    // ② 방향: 한국 선행지수가 중심
+    const L = dir.krLead;
     const speed = L ? {
       chip: L.chip === '오름' ? '빨라짐' : L.chip === '꺾임' ? '느려짐' : '그대로', tone: L.chip === '오름' ? 'up' : 'mid',
-      text: `선행지수 ${L.text}` + (N ? `. 뉴스심리 ${N.value.toFixed(1)}${N.value < 100 ? '로 100 아래' : ''}` : ''),
+      text: `선행지수 ${L.text}`,
     } : null;
     // ③ 가격
     const price = yard ? {
@@ -313,7 +302,7 @@
     // 2층 카드의 "뜻" 문장(규칙). cycle = 첫 카드(김영익 방향과 문남중 국면을 나란히), price = 적정 코스피 카드
     const pos = x => (x === '비싸다' ? '위' : x === '싸다' ? '아래' : '사이');
     const meaning = {
-      cycle: [L && `방향(김영익): ` + [`한국 선행지수 ${L.chip}`, dir.exports && `수출 ${dir.exports.chip}`, dir.usLead && `미국 선행지수 ${dir.usLead.chip}`, N && `뉴스심리 ${N.chip}`].filter(Boolean).join(', '),
+      cycle: [L && `방향(김영익): ` + [`한국 선행지수 ${L.chip}`, dir.exports && `수출 ${dir.exports.chip}`, dir.usLead && `미국 선행지수 ${dir.usLead.chip}`].filter(Boolean).join(', '),
         phase && `국면(문남중): ${phase.text}`,
         L && phase && (L.chip === '꺾임' && !recA.length ? '속도는 꺾였지만 침체 쪽 경고는 없다. 신용, 금리차, 노동, 성장 칸이 빨강으로 바뀌는지가 다음 단계' : null)].filter(Boolean).join('. ') || null,
       price: yard ? `코스피 ${comma(yard.kospi)}: 몸집 잣대 ${comma(yard.body[0])}~${comma(yard.body[1])}보다 ${pos(yard.bodySide)}, 버는 돈 잣대 ${comma(yard.earn[0])}~${comma(yard.earn[1])}보다 ${pos(yard.earnSide)}` : null,
@@ -321,7 +310,7 @@
     // 늘릴 때, 줄일 때: 이 탭의 판단 규칙(김영익 선행지수, 문남중 급락 조건 점검)에 지금 값을 붙인다. 주간의견이 grades["2"].up/dn을 쓰면 그것을 쓴다
     const ex = dir.exports;
     const rules = {
-      up: '선행지수가 다시 오르거나 뉴스심리가 100을 넘을 때' + (L || N ? ` (지금 ${[L && `선행 3개월 ${sgn(L.chg3m)}`, N && `뉴스심리 ${N.value.toFixed(1)}`].filter(Boolean).join(', ')})` : ''),
+      up: '선행지수가 다시 오를 때' + (L ? ` (지금 선행 3개월 ${sgn(L.chg3m)})` : ''),
       dn: '침체 쪽 경고가 켜지거나(삼의 법칙 0.50, 하이일드 5%p, GDP 마이너스) 수출 증가율이 +20% 아래로 꺾일 때' + (phase || ex ? ` (지금 ${[phase && `침체 쪽 경고 ${phase.recAlarms}개`, ex && `수출 3개월 평균 ${sgn(ex.yoy3m, 0)}%`].filter(Boolean).join(', ')})` : ''),
     };
     return { asOf: today, checks: ck, direction: dir, yard, phase, speed, price, verdict, meaning, rules };

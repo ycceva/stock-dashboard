@@ -122,9 +122,9 @@
   const REL = { krLead: /산업활동동향/, exports: /수출입동향/, usLead: /OECD/ };
   function figCycle(yard, dir, events, today) {
     const next = re => { const e = arr(events).filter(x => re.test(x.t || '') && x.d >= (today || '')).sort((a, b) => a.d.localeCompare(b.d))[0]; return e ? `다음 ${mdOf(e.d)}` : ''; };
-    const note = (key, x, daily) => [daily ? `${mdOf(x.asOf)}까지` : `${monOf(x.asOf)}치`, REL[key] ? next(REL[key]) : ''].filter(Boolean).join(', ');
-    const rows = [['krLead', '한국 선행지수'], ['exports', '일평균 수출'], ['usLead', '미국 선행지수'], ['news', '뉴스심리']]
-      .filter(([key]) => dir?.[key]).map(([key, k]) => ({ k, v: dir[key].chip, note: note(key, dir[key], key === 'news'), tone: TONE(dir[key].tone) }));
+    const note = (key, x) => [`${monOf(x.asOf)}치`, REL[key] ? next(REL[key]) : ''].filter(Boolean).join(', ');
+    const rows = [['krLead', '한국 선행지수'], ['exports', '일평균 수출'], ['usLead', '미국 선행지수']]
+      .filter(([key]) => dir?.[key]).map(([key, k]) => ({ k, v: dir[key].chip, note: note(key, dir[key]), tone: TONE(dir[key].tone) }));
     const SHORT = { GDP: 'GDP', M2: 'M2', PBR: 'PBR', PER: 'PER', EXP: '수출' };
     const yards = arr(yard?.rows).filter(r => r.gapPct != null && r.fair).map(r => {
       const p = Math.round(r.gapPct);
@@ -161,21 +161,15 @@
     }
     return groups.length ? { groups, weekOf: weekOf || '' } : null;
   }
-  // 5 채널 6곳: 채널마다 가장 최근 태도와 그 날짜(ch-core toneDays) + 최근 n일 새 영상, 글 수(yt_videos).
-  //  날짜 칸으로 그리면 영상이 없는 날이 '판단 없음'으로 보여 판단을 빠뜨린 것처럼 읽혀서 바꿈(12/6)
+  // 5 채널과 인물: 효친클럽만(12/23 사용자). 최근 2일 글과 영상을 최근 것부터 다섯까지, 시각과 종류, 제목, 요약 첫 줄
   const kdayOf = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
-  function figChannel(G, videos, channels, short, side, today, n = 3) {
-    if (!G?.days?.length) return null;
-    const from = addDays(today, 1 - n);
-    const rows = arr(channels).map(c => {
-      let last = null;
-      for (const d of G.days) if (G.grid[c]?.[d]) last = { d, ...G.grid[c][d] };
-      const mine = arr(videos).filter(v => v.channel === c && v.uploaded_at).map(v => kdayOf(v.uploaded_at));
-      const recent = mine.filter(d => d >= from && d <= today).length;
-      const lastUp = mine.length ? mine.reduce((a, b) => (b > a ? b : a)) : null;
-      return { c: short?.[c] || c, tone: last ? { t: last.tone, tone: side?.[last.tone] || 'mid' } : null, toneDay: last?.d || null, title: last?.title || '', recent, lastUp };
-    });
-    return { n, rows };
+  const hmOf = t => { const k = new Date(Date.parse(t) + 9 * 3600e3).toISOString(); return `${+k.slice(5, 7)}/${+k.slice(8, 10)} ${k.slice(11, 16)}`; };
+  function figHyo(videos, today, max = 5) {
+    const from = addDays(today, -1);
+    const its = arr(videos).filter(v => v.channel === '효친클럽' && v.uploaded_at && kdayOf(v.uploaded_at) >= from)
+      .sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));
+    const one = v => { const x = String(v.summary || '').split(/\n+/)[0].trim(); return x.length > 90 ? x.slice(0, 89) + '…' : x; };
+    return { total: its.length, rows: its.slice(0, max).map(v => ({ k: `${hmOf(v.uploaded_at)} ${v.kind === 'post' ? '글' : v.kind === 'comment' ? '댓글' : '영상'}`, v: v.title || '', note: one(v) })) };
   }
   // 6 경제 일정: 2주 안 큰 일정을 먼저 넷까지 날짜와 이름만(이유와 예상치는 아래 '다가오는 주의할 일정'과 6번 탭, 12/6 사용자)
   function figCal(items, today) {
@@ -249,7 +243,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figChannel, figCal, plan,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figHyo, figCal, plan,
     splitChange, issues, sched, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;

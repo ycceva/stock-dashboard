@@ -62,9 +62,9 @@ test('탭별 그림 재료', () => {
   const c = OC.figCycle({ asOf: '2026-12-04', kospi: 5241.5,
     rows: [{ key: 'GDP', name: '경제 규모', gapPct: 24.2, fair: 4221 }, { key: 'PER', name: '회사 이익', gapPct: -6.4, fair: 5600 }, { key: 'M2', name: '시중 돈', gapPct: 1.2, fair: 5180 }] },
     { krLead: { asOf: '2026-10-01', chip: '꺾임', tone: 'dn' }, exports: { asOf: '2026-11-01', chip: '강함', tone: 'up' },
-      usLead: { asOf: '2026-10-01', chip: '오름폭 작음', tone: 'mid' }, news: { asOf: '2026-12-04', chip: '꺾임', tone: 'dn' } }, ev, '2026-12-06');
+      usLead: { asOf: '2026-10-01', chip: '오름폭 작음', tone: 'mid' } }, ev, '2026-12-06');
   assert.deepEqual(c.rows.map(r => [r.k, r.v, r.note]), [['한국 선행지수', '꺾임', '10월치, 다음 12/30'], ['일평균 수출', '강함', '11월치'],
-    ['미국 선행지수', '오름폭 작음', '10월치, 다음 12/10'], ['뉴스심리', '꺾임', '12/4까지']]);
+    ['미국 선행지수', '오름폭 작음', '10월치, 다음 12/10']]);
   assert.deepEqual(c.yards.map(r => [r.k, r.fair, r.gap, r.tone]), [['GDP', '4,221', '24% 비쌈', 'dn'], ['PER', '5,600', '6% 쌈', 'up'], ['M2', '5,180', '1% 비쌈', 'mid']]);
   assert.equal(c.kospi, '5,242');
   // 수급: 외국인, 해외 ETF, 공매도 잔고, 대차 잔고, 차트 추세
@@ -77,12 +77,13 @@ test('탭별 그림 재료', () => {
   assert.equal(OC.figFlow([], null, null), null);
   const s = OC.figSector([{ name: '보안', word: '강해짐', cls: 'gup' }, { name: '전력', word: '강해짐', cls: 'gup' }, { name: 'AI', word: '갈림', cls: 'gmid' }], '11/30');
   assert.deepEqual(s.groups.map(g => [g.word, g.tone, g.names.length]), [['강해짐', 'up', 2], ['갈림', 'mid', 1]]);
-  // 채널: 가장 최근 태도와 그 날짜, 최근 3일 새 영상 수(없으면 마지막 영상 날짜 뒤 '새 영상 없음')
-  const G = { days: ['2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06'], grid: { A: { '2026-12-04': { tone: '신중', title: '부채' } }, B: {} } };
-  const vids = [{ channel: 'A', uploaded_at: '2026-12-04T08:30:00Z' }, { channel: 'B', uploaded_at: '2026-12-02T23:00:00Z' }, { channel: 'B', uploaded_at: '2026-12-05T15:30:00Z' }];
-  const ch = OC.figChannel(G, vids, ['A', 'B'], { A: '에이' }, { '신중': 'dn' }, '2026-12-06');
-  assert.deepEqual(ch.rows[0], { c: '에이', tone: { t: '신중', tone: 'dn' }, toneDay: '2026-12-04', title: '부채', recent: 1, lastUp: '2026-12-04' });
-  assert.deepEqual([ch.rows[1].tone, ch.rows[1].recent, ch.rows[1].lastUp], [null, 1, '2026-12-06']); // 12/5 15:30Z = 12/6 00:30 KST
+  // 채널과 인물: 효친클럽만, 최근 2일, 최근 것부터
+  const vids = [{ channel: '효친클럽', uploaded_at: '2026-12-05T23:10:00Z', kind: 'post', title: '오늘 특징주', summary: '반도체 강세\n- 근거' },
+    { channel: '효친클럽', uploaded_at: '2026-12-03T23:00:00Z', kind: 'post', title: '사흘 전' }, { channel: '메리츠증권', uploaded_at: '2026-12-05T23:00:00Z', title: '다른 채널' },
+    { channel: '효친클럽', uploaded_at: '2026-12-05T01:00:00Z', kind: 'video', title: '라이브' }];
+  const hy = OC.figHyo(vids, '2026-12-06');
+  assert.deepEqual(hy.rows.map(r => [r.k, r.v, r.note]), [['12/6 08:10 글', '오늘 특징주', '반도체 강세'], ['12/5 10:00 영상', '라이브', '']]);
+  assert.equal(hy.total, 2);
   // 일정: 큰 일정 먼저 넷까지 날짜순, 이유는 의견의 w, 없으면 기본 이유
   const cal = OC.figCal([{ d: '2026-12-08', t: '옵션만기', big: false }, { d: '2026-12-10', t: 'FOMC(점도표)', big: true, w: '점도표가 내년 인하 횟수를 정함' },
     { d: '2026-12-10', t: '美 CPI', big: true }, { d: '2026-12-01', t: '지난 일', big: true }], '2026-12-06');

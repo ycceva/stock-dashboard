@@ -1,5 +1,5 @@
 // 2 경기와 밸류 탭 그리기 (시안 15판, docs/구성안/2026-12-04_경기밸류_시안.html)
-// 계산은 cycle-core.js(CycleCore.build 결과 C), 틀은 frame.js. 1층 판정 → 2층 근거 카드 셋. 3층 원래 차트는 index.html에 그대로.
+// 계산은 cycle-core.js(CycleCore.build 결과 C), 틀은 frame.js. 1층 판정 → 2층 적정 코스피 표와 2년 차트. 3층 차트와 잣대별 긴 차트, 뉴스심리는 12/23 사용자 요청으로 지움.
 // 판정 문장은 이 탭 숫자로 쓴 자동 문장(투자의견은 투자의견 탭에만)
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -29,7 +29,7 @@
   // 방향 카드 차트(2023년부터, 마지막 값 표시)
   function dirChart(D, kind) {
     const W = 380, l = 30, r = 310, t = 14, b = 146, s = D.series, v = s.map(x => x[1]);
-    const base = kind === 'ex' ? null : 100, col = { kr: K.tx, us: '#7fb0ff', ex: K.up, ns: K.dn }[kind];
+    const base = kind === 'ex' ? null : 100, col = { kr: K.tx, us: '#7fb0ff', ex: K.up }[kind];
     const lo = Math.min(...v, base ?? 0), hi = Math.max(...v, base ?? -Infinity), pad = (hi - lo) * 0.12;
     const a = kind === 'ex' ? 0 : lo - pad, z = hi + pad, X = i => sc(i, 0, v.length - 1, l, r), Y = x => sc(x, a, z, b, t);
     let o = '', xe, ye;
@@ -89,48 +89,17 @@
     rows.forEach((x, i) => { const m = x.d.slice(5, 7); if (m === '01' || m === '07') o += T(xs[i], 250, F.ymLabel(x.d), { size: 10, anchor: 'middle' }); });
     return svg(W, 256, o);
   }
-  // 잣대별 긴 차트(2005년부터, 로그). 흰 선 코스피, 색 선 그 잣대의 기준대로면 코스피
-  function yardChart(Yd, y) {
-    const rows = Yd.hist, W = 440, l = 34, r = 360, t = 10, b = 296, col = y.group === 'body' ? K.tx2 : K.orange;
-    const a = Math.log(800), z = Math.log(12000), X = i => sc(i, 0, rows.length - 1, l, r), Y = v => sc(Math.log(Math.max(800, Math.min(v, 12000))), a, z, b, t);
-    const xs = rows.map((_, i) => X(i)), k = rows.map(x => x.k), f = rows.map(x => x.f[y.key]);
-    let o = '';
-    for (const v of [1000, 2000, 4000, 8000]) o += hline(l, r, Y(v)) + T(l - 4, Y(v) + 4, `${v / 1000}천`, { size: 10, anchor: 'end' });
-    for (let i = 1; i < rows.length; i++) o += `<path d="M${xs[i - 1].toFixed(1)} ${Y(k[i - 1]).toFixed(1)} L${xs[i].toFixed(1)} ${Y(k[i]).toFixed(1)} L${xs[i].toFixed(1)} ${Y(f[i]).toFixed(1)} L${xs[i - 1].toFixed(1)} ${Y(f[i - 1]).toFixed(1)} Z" fill="${k[i] > f[i] ? K.dn : K.up}" opacity=".25"/>`;
-    o += `<path d="${path(xs, f.map(Y))}" fill="none" stroke="${col}" stroke-width="2.4"/><path d="${path(xs, k.map(Y))}" fill="none" stroke="${K.tx}" stroke-width="1.8"/>`;
-    const yk = Y(k.at(-1)), yf = Y(f.at(-1));
-    let lk = yk, lf = yf;
-    if (Math.abs(lk - lf) < 26) { const m = (lk + lf) / 2; [lk, lf] = yk < yf ? [m - 13, m + 13] : [m + 13, m - 13]; }
-    const x = xs.at(-1);
-    o += dot(x, yf, 4.5, col) + dot(x, yk, 4.5, K.tx, true);
-    o += T(x + 10, lk - 1, '지금', { size: 11.5, weight: 800, fill: K.tx }) + T(x + 10, lk + 12, fmt(k.at(-1)), { size: 11.5, weight: 800, fill: K.tx });
-    o += T(x + 10, lf - 1, y.std, { size: 11.5, weight: 800, fill: col }) + T(x + 10, lf + 12, fmt(f.at(-1)), { size: 11.5, weight: 800, fill: col });
-    rows.forEach((x2, i) => { if (x2.d.slice(5, 7) === '01' && +x2.d.slice(0, 4) % 5 === 0 && (i === 0 || rows[i - 1].d.slice(0, 4) !== x2.d.slice(0, 4))) o += T(xs[i], 312, x2.d.slice(0, 4), { size: 10, anchor: 'middle' }); });
-    const R = Yd.rows.find(q => q.key === y.key);
-    return `<div class="cy-m5c"><div class="cy-m5h"><b>${esc(y.name)}</b> <span class="t3 f-sm">${esc(y.how)} ${esc(y.std)}</span>` +
-      `${F.chip(`${R.cheap ? '싸다' : '비싸다'} ${Math.abs(Math.round(R.gapPct))}%`, R.cheap ? 'up' : 'dn')}</div>${svg(W, 318, o)}</div>`;
-  }
-  function yardCharts(Yd) {
-    const Y = k => Yd.rows.find(r => r.key === k);
-    const guide = `<div class="cy-m5c cy-guide"><div><b>읽는 법</b><br>흰 점(지금)이 색 점(기준: 추세나 중앙값)보다 위면 비싸고, 아래면 싸다. 붉은 칠은 비싼 구간, 초록 칠은 싼 구간이다.</div>` +
-      `<div><b>몸집 잣대</b>는 2007년, 2011년 무렵에도 붉게 벗어났다가 주가가 내리며 돌아왔다.</div>` +
-      `<div><b class="cy-or">버는 돈 잣대</b>(아래 두 개)는 이익과 수출이 늘면 색 선이 올라간다. 회사 이익 잣대는 이익이 줄 때마다 붉게 바뀌어(2015, 2019, 2023년) 흔들림이 가장 크다.</div></div>`;
-    return `<div class="f-mini t2">몸집 잣대</div><div class="cy-m5">${['GDP', 'M2', 'PBR'].map(k => yardChart(Yd, Y(k))).join('')}${guide}</div>` +
-      `<div class="f-mini cy-or" style="margin-top:12px">버는 돈 잣대</div><div class="cy-m5">${['EXP', 'PER'].map(k => yardChart(Yd, Y(k))).join('')}</div>`;
-  }
-
   // ── 쪽 전체 ──
   // fail = 못 받은 자료 이름 목록, top = 두 사람 칸 위에 넣을 HTML(AI 트래커, ai-tracker.js)
   // 1층: 판정 한 줄 → AI 트래커(사용자 12/5) → 두 사람 나란히(왼쪽 김영익 방향 차트 넷과 코스피는 비싼가, 오른쪽 문남중 급락 조건 점검 8줄)
   // (판단 틀 설명, 1층 뜻, 늘릴 때와 줄일 때, 그래서는 사용자 12/5 지움. meaning.cycle과 rules는 DASH_SNAPSHOT에만 남김)
-  // 2층: 적정 코스피 다섯 잣대. 3층 원래 차트는 index.html
+  // 2층: 적정 코스피 다섯 잣대
   function render(C, fail, top = '') {
     const D = C.direction, Yd = C.yard, wait = '<div class="f-wait">자료를 받지 못했습니다</div>';
     const head = C.verdict?.why || '자료를 불러오는 중입니다';
     const dirs = [D.krLead && dcard('한국 선행지수 순환변동치', D.krLead, 'kr', `${D.krLead.text}. 구성지표에 코스피가 들어 있어 주가 급락이 섞인 몫이 있다`),
       D.exports && dcard('일평균 수출', D.exports, 'ex', D.exports.text),
-      D.usLead && dcard('미국 선행지수 (OECD)', D.usLead, 'us', `${D.usLead.text}. 미국이 꺾이면 한국 수출이 뒤따른다`),
-      D.news && dcard('뉴스심리 (3개월 평균)', D.news, 'ns', `${D.news.text}. 선행지수보다 약 3개월 앞선다`)].filter(Boolean).join('') || wait;
+      D.usLead && dcard('미국 선행지수 (OECD)', D.usLead, 'us', `${D.usLead.text}. 미국이 꺾이면 한국 수출이 뒤따른다`)].filter(Boolean).join('') || wait;
     const colh = (who, q, c, sub) => `<div class="cy-colh"><div><b>${who}</b>${q ? ` <span class="cy-colq">${q}</span>` : ''}<div class="t3 f-sm">${sub}</div></div>${c ? F.chip(c.chip, c.tone) : ''}</div>`;
     const price = `<div class="cy-price">${colh('코스피는 비싼가', '', C.price, '잣대 다섯 개의 기준대로면 코스피 몇인가. 계산은 아래 2층')}` +
       (Yd ? `${kospiLine(Yd)}<div class="f-ql">${esc(C.price.text)}</div>` : wait) + '</div>';
@@ -142,20 +111,19 @@
       body,
     });
     if (fail?.length) h += `<div class="f-warn">받지 못한 자료: ${esc(fail.join(', '))}. 그 칸은 비어 있습니다</div>`;
-    h += F.sec('2층 근거', '가격: 잣대 다섯 개의 계산과 긴 흐름');
+    h += F.sec('2층 근거', '가격: 잣대 다섯 개의 계산');
 
     if (Yd) {
       h += F.card({ title: '적정 코스피는 어디인가', small: '잣대 다섯 개', chip: [Yd.chip, Yd.tone],
         sub: `잣대마다 "기준대로면 코스피가 몇이어야 하나"를 구해 지금 ${fmt(Yd.kospi)}(${+Yd.asOf.slice(5, 7)}/${+Yd.asOf.slice(8)})과 견준다. 몸집 잣대는 크기에 비해, 버는 돈 잣대는 벌이에 비해 비싼지 본다`,
         body: `<div class="cy-std"><b>기준은 둘이다.</b> <b>추세</b>(경제 규모, 시중 돈, 수출): 이 비율들은 자본시장이 커지며 해마다 조금씩 올라서, 2003년 이후 오른 길을 직선으로 긋고 그 위의 지금 값을 기준으로 삼는다. <b>중앙값</b>(PBR, PER): 길게 보면 오르는 흐름이 없어 줄 세운 한가운데 값을 쓴다. 이익이 바닥일 때 튀는 PER(2001년 51배)에 끌려가지 않게 평균 대신 쓴다.</div>` +
-          yardTable(Yd) + `<div class="f-mini" style="margin-top:14px">코스피와 두 묶음의 기준 범위 (최근 2년, 월말)</div>${fairChart(Yd)}` +
-          `<div class="f-mini" style="margin-top:14px">잣대별로 길게 보면 <span class="t3">2005년부터, 세로축 로그 눈금(같은 % 차이는 같은 높이). 흰 선 = 코스피, 색 선 = 그 잣대의 기준대로면 코스피</span></div>${yardCharts(Yd)}`,
+          yardTable(Yd) + `<div class="f-mini" style="margin-top:14px">코스피와 두 묶음의 기준 범위 (최근 2년, 월말)</div>${fairChart(Yd)}`,
         mean: C.meaning.price });
     }
     return h;
   }
 
-  const api = { render, kospiLine, dirChart, fairChart, yardChart };
+  const api = { render, kospiLine, dirChart, fairChart };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CycleView = api;
 })(this);

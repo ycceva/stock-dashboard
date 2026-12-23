@@ -1,6 +1,7 @@
 // 3 수급과 차트 탭의 코스피 차트 그리기 (시안 4판 docs/구성안/시안_스크립트/수급차트/chart.js에서 옮김)
 // 일봉과 주봉, 기간 선택, 이동평균선(5, 20, 60, 120), 볼린저밴드(20, 2), 거래량, 외국인과 기관 순매수, RSI(14), MACD OSC(12, 26, 9).
-// 계산은 chart-core.js(ChartCore.calc). KChart.mount(el, { day: S, week: SW })
+// 계산은 chart-core.js(ChartCore.calc). KChart.mount(el, { day: S, week: SW, kq: 코스닥 일봉 S })
+// 코스닥(12/23 사용자)은 투자자별 자료가 없어 외국인, 기관 칸 없이 일봉만 그린다
 (function (root) {
   const UP = '#22c55e', DN = '#ef5350', GOLD = '#f2c94c', BLUE = '#4f8ff7', VIO = '#b48cff', WHITE = '#e8edf7';
   const MAS = [[5, WHITE], [20, GOLD], [60, BLUE], [120, VIO]];
@@ -22,12 +23,13 @@
   function niceStep(span, n) { const raw = span / n, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 2.5, 5, 10].map(m => m * p).find(s => span / s <= n) || p * 10; }
 
   function draw(S, from, weekly) {
+    const panels = S.noFlow ? PANELS.filter(p => p.k !== 'f' && p.k !== 'i') : PANELS;
     const n = S.c.length - from, cw = (W - L - R) / n, X = k => L + cw * (k + 0.5), bw = Math.max(1, cw * 0.64);
     const idx = [...Array(n).keys()].map(k => from + k), xs = idx.map((_, k) => X(k));
     let y0 = 8, o = [];
-    const H = PANELS.reduce((s, p) => s + p.h + GAP, 0) + 14;
+    const H = panels.reduce((s, p) => s + p.h + GAP, 0) + 14;
     o.push(`<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block" class="kc-svg">`);
-    for (const P of PANELS) {
+    for (const P of panels) {
       const top = y0 + (P.t ? 14 : 0), h = P.h - (P.t ? 14 : 0);
       if (P.t) o.push(`<text x="${L}" y="${y0 + 9}" font-size="11.5" font-weight="700" fill="#a9b4c9">${P.t}</text>`);
       let lo, hi, Y;
@@ -105,38 +107,43 @@
       <span>시 ${fmt(S.o[i])} 고 ${fmt(S.h[i])} 저 ${fmt(S.l[i])}</span>
       ${MAS.map(([m, col]) => `<span style="color:${col}">${m}${weekly ? '주' : '일'} ${fmt(S.ma[m][i])}</span>`).join('')}
       <span>볼린저 %b ${pb == null ? '–' : pb.toFixed(2)}</span><span>RSI ${S.rsi[i] == null ? '–' : S.rsi[i].toFixed(0)}</span><span>OSC ${sgn(S.osc[i])}</span>
-      <span>외국인 <b class="${S.f[i] >= 0 ? 'up' : 'dn'}">${sj(S.f[i])}</b></span><span>기관 <b class="${S.i[i] >= 0 ? 'up' : 'dn'}">${sj(S.i[i])}</b></span>`;
+      ${S.noFlow ? '' : `<span>외국인 <b class="${S.f[i] >= 0 ? 'up' : 'dn'}">${sj(S.f[i])}</b></span><span>기관 <b class="${S.i[i] >= 0 ? 'up' : 'dn'}">${sj(S.i[i])}</b></span>`}`;
   }
 
-  const PERIODS = { day: [['3개월', 63], ['6개월', 126], ['1년', 250], ['3년', 750]], week: [['1년', 52], ['3년', 156], ['5년', 260]] };
+  const PERIODS = { day: [['3개월', 63], ['6개월', 126], ['1년', 250], ['3년', 750]], week: [['1년', 52], ['3년', 156], ['5년', 260]], kq: [['3개월', 63], ['6개월', 126], ['1년', 250]] };
   function mount(el, S) {
-    let tf = 'day', per = '6개월';
+    let ix = 'kospi', tf = 'day', per = '6개월';
     if (!S.week) PERIODS.week = null;
-    el.innerHTML = `<div class="kc-bar"><div class="kc-seg" data-g="tf"><button data-v="day">일봉</button>${S.week ? '<button data-v="week">주봉</button>' : ''}</div><div class="kc-seg" data-g="per"></div>
+    // 코스닥은 일봉만: tf 'kq'로 둔다
+    el.innerHTML = `<div class="kc-bar">${S.kq ? '<div class="kc-seg" data-g="ix"><button data-v="kospi">코스피</button><button data-v="kosdaq">코스닥</button></div>' : ''}<div class="kc-seg" data-g="tf"><button data-v="day">일봉</button>${S.week ? '<button data-v="week">주봉</button>' : ''}</div><div class="kc-seg" data-g="per"></div>
       <div class="kc-lg">${MAS.map(([m, c]) => `<span><i style="background:${c}"></i><em data-ma="${m}">${m}일</em></span>`).join('')}<span><i style="background:${BLUE};opacity:.5"></i>볼린저(20, 2)</span></div></div>
       <div class="kc-info"></div><div class="kc-body"></div>`;
     const body = el.querySelector('.kc-body'), inf = el.querySelector('.kc-info'), perBox = el.querySelector('[data-g="per"]');
+    const tfBox = el.querySelector('[data-g="tf"]');
     function render() {
-      if (!PERIODS[tf].some(p => p[0] === per)) per = PERIODS[tf][1][0];
-      perBox.innerHTML = PERIODS[tf].map(([t]) => `<button data-v="${t}" class="${t === per ? 'on' : ''}">${t}</button>`).join('');
+      const key = ix === 'kosdaq' ? 'kq' : tf;
+      if (!PERIODS[key].some(p => p[0] === per)) per = PERIODS[key][1][0];
+      perBox.innerHTML = PERIODS[key].map(([t]) => `<button data-v="${t}" class="${t === per ? 'on' : ''}">${t}</button>`).join('');
+      el.querySelectorAll('[data-g="ix"] button').forEach(b => b.classList.toggle('on', b.dataset.v === ix));
+      tfBox.style.display = ix === 'kosdaq' ? 'none' : '';
       el.querySelectorAll('[data-g="tf"] button').forEach(b => b.classList.toggle('on', b.dataset.v === tf));
-      el.querySelectorAll('[data-ma]').forEach(e => (e.textContent = e.dataset.ma + (tf === 'week' ? '주' : '일')));
-      const s = S[tf], len = PERIODS[tf].find(p => p[0] === per)[1], from = Math.max(0, s.c.length - len);
-      const g = draw(s, from, tf === 'week');
+      el.querySelectorAll('[data-ma]').forEach(e => (e.textContent = e.dataset.ma + (key === 'week' ? '주' : '일')));
+      const s = S[key], len = PERIODS[key].find(p => p[0] === per)[1], from = Math.max(0, s.c.length - len);
+      const g = draw(s, from, key === 'week');
       body.innerHTML = g.svg;
-      inf.innerHTML = info(s, s.c.length - 1, tf === 'week');
+      inf.innerHTML = info(s, s.c.length - 1, key === 'week');
       const svg = body.querySelector('svg'), xl = svg.querySelector('.kc-x');
       svg.addEventListener('mousemove', e => {
         const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.round((x - L) / g.cw - 0.5);
         if (k < 0 || k >= g.n) return;
         xl.setAttribute('x1', g.X(k)); xl.setAttribute('x2', g.X(k)); xl.setAttribute('visibility', 'visible');
-        inf.innerHTML = info(s, g.from + k, tf === 'week');
+        inf.innerHTML = info(s, g.from + k, key === 'week');
       });
-      svg.addEventListener('mouseleave', () => { xl.setAttribute('visibility', 'hidden'); inf.innerHTML = info(s, s.c.length - 1, tf === 'week'); });
+      svg.addEventListener('mouseleave', () => { xl.setAttribute('visibility', 'hidden'); inf.innerHTML = info(s, s.c.length - 1, key === 'week'); });
     }
     el.addEventListener('click', e => {
       const b = e.target.closest('button'); if (!b) return;
-      const g = b.parentElement.dataset.g; if (g === 'tf') tf = b.dataset.v; else if (g === 'per') per = b.dataset.v; else return;
+      const g = b.parentElement.dataset.g; if (g === 'ix') ix = b.dataset.v; else if (g === 'tf') tf = b.dataset.v; else if (g === 'per') per = b.dataset.v; else return;
       render();
     });
     render();

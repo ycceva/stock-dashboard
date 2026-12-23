@@ -87,11 +87,10 @@
     3: x => (!x ? none('수급 자료를 불러오는 중') : x.err ? errBox(x.err) : lines(x.rows)),
     // 4 종목과 섹터: 방향별 한 줄
     4: x => (x ? `<div class="op8-sgrid">${x.groups.map(g => `<div class="op8-srow">${pill(g.word, g.tone)}<span class="op8-snames">${esc(g.names.join(', '))}</span></div>`).join('')}</div>` : none('관심섹터 자료를 불러오는 중')),
-    // 5 채널 6곳: 채널마다 최근 태도 칩. 날짜는 최근 방송, 판단이 그보다 앞이면 판단 날짜를 따로(12/8: 한경 12/8 당잠사를 읽었는데 12/3만 보였다)
-    //  최근 방송이 판단보다 뒤면(뉴스만 전한 방송) 옛 태도 대신 '판단 없음'(12/8 사용자)
-    5: x => (x ? `<div class="op8-chips">${x.rows.map(r => { const st = r.tone && r.lastUp && r.toneDay < r.lastUp;
-      return `<div class="op8-chip ${r.tone && !st ? T(r.tone.tone) : 'n'}"><span>${esc(r.c)}</span><b>${r.tone && !st ? esc(r.tone.t) : '판단 없음'}</b>` +
-        `<small>${r.lastUp ? `최근 ${esc(md(r.lastUp))}${st ? ' 뉴스' : ''}` : '올린 것 없음'}${st ? `, 마지막 판단 ${esc(md(r.toneDay))}` : ''}</small></div>`; }).join('')}</div>` : none('채널 자료를 불러오는 중')),
+    // 5 채널과 인물: 효친클럽 최근 2일 글과 영상(12/23 사용자: 효친클럽만)
+    5: x => (!x ? none('효친클럽 자료를 불러오는 중') : !x.rows.length ? none('효친클럽 최근 2일 새 글과 영상 없음')
+      : `<div class="op8-hy">${x.rows.map(r => `<div><span class="k">${esc(r.k)}</span><b>${esc(r.v)}</b>${r.note ? `<small>${esc(r.note)}</small>` : ''}</div>`).join('')}` +
+        (x.total > x.rows.length ? `<div class="t3">외 ${x.total - x.rows.length}건은 5번 탭</div>` : '') + `</div>`),
     // 6 경제 일정: 2주 안 큰 일정 먼저 넷, 짧은 이유
     6: x => (x ? lines(x.rows) : none('2주 안 일정이 없습니다')),
   };

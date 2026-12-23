@@ -87,44 +87,23 @@ test('upcoming, tagOf, nextFomc: 2주 안 일정과 근거 번호, FOMC까지 �
   assert.equal(DC.nextFomc(ev, '2026-12-10'), null);
 });
 
-test('channelView: 새 영상 없음은 건너뛴 채널 방향, 겹친 종목, 요약 없는 기간', () => {
+test('channelView: 겹친 종목, 요약 없는 기간, 목록 밖 채널은 뺌', () => {
   const runs = [
     { run_at: '2026-12-10T23:00:00Z', window_start: '2026-12-08T23:00:00Z', window_end: '2026-12-10T23:00:00Z', channel_moods: { 효친클럽: '새 글 없음', 메리츠증권: '중립' } },
     { run_at: '2026-12-03T00:00:00Z', window_start: '2026-12-02T12:00:00Z', window_end: '2026-12-03T00:00:00Z', channel_moods: { 효친클럽: '조심스러운 낙관' } },
   ];
   const videos = [
     { channel: '효친클럽', uploaded_at: '2026-12-02T22:00:00Z', stocks: [{ name: '삼성전자', reason: '실적', stance: '긍정' }] },
-    { channel: '체슬리TV', uploaded_at: '2026-12-02T23:00:00Z', stocks: [{ name: '삼성전자', reason: '목표주가 상향', stance: '긍정' }, { name: 'SK하이닉스', stance: '중립' }] },
+    { channel: '메리츠증권', uploaded_at: '2026-12-02T23:00:00Z', stocks: [{ name: '삼성전자', reason: '목표주가 상향', stance: '긍정' }, { name: 'SK하이닉스', stance: '중립' }] },
+    { channel: '체슬리TV', uploaded_at: '2026-12-02T23:30:00Z', stocks: [{ name: '삼성전자', reason: '뺀 채널', stance: '긍정' }] },
     { channel: '김열매TV', uploaded_at: '2026-12-02T21:00:00Z', stocks: [{ name: '삼성전자', reason: '뺀 채널', stance: '긍정' }] },
   ];
   const v = DC.channelView(runs, videos);
-  assert.equal(v.moods['효친클럽'].text, '조심스러운 낙관'); // 최근 정리의 '새 글 없음'은 건너뜀
-  assert.equal(v.moods['메리츠증권'].text, '중립');
-  assert.equal(v.moods['한국경제TV'], null);
-  assert.equal(v.moods['김열매TV'], undefined); // 목록에서 뺀 채널
-  assert.deepEqual(v.stocks[0], { name: '삼성전자', channels: ['효친클럽', '체슬리TV'], n: 2, reasons: ['실적', '목표주가 상향'], stance: '긍정', last: '2026-12-02T23:00:00Z', shifts: [], scope: 'stock', signaled: false });
+  assert.deepEqual(v.stocks[0], { name: '삼성전자', channels: ['효친클럽', '메리츠증권'], n: 2, reasons: ['실적', '목표주가 상향'], stance: '긍정', last: '2026-12-02T23:00:00Z', shifts: [], scope: 'stock', signaled: false });
   assert.equal(v.gaps.length, 1); // 12/3 00시 ~ 12/8 23시: 노트북 꺼짐
   assert.equal(v.gaps[0].hours, 143);
-  assert.equal(v.byCh['체슬리TV'].length, 1);
-});
-
-test('moodOf와 channelView: 태도 형식(v7), 의견 없음, 겹친 회차', () => {
-  assert.deepEqual(DC.moodOf('중립: PQC 보안 강조, FOMC 매파 경계'), { tone: '중립', topic: 'PQC 보안 강조, FOMC 매파 경계', cls: 'mid', old: false }); // 주제 속 '경계'에 끌리지 않음
-  assert.equal(DC.moodOf('조심스러운 낙관: 5,500 안착').cls, 'up');
-  assert.equal(DC.moodOf('신중: 현금 병행').cls, 'dn');
-  assert.equal(DC.moodOf('새 의견 없음'), null);
-  assert.equal(DC.moodOf('의견 없음'), null);
-  assert.equal(DC.moodOf('텔레그램 로그인 필요'), null);
-  assert.equal(DC.moodOf('새 영상 없음(아침 방송 진행 중)'), null);
-  assert.deepEqual(DC.moodOf('반등 우호, FOMC 확인'), { tone: '', topic: '반등 우호, FOMC 확인', cls: 'info', old: true }); // 옛 자유 문장
-  const runs = [
-    { run_at: '2026-12-04T02:57:00Z', slot: '12/4 11시', channel_moods: { 효친클럽: '새 의견 없음' } },
-    { run_at: '2026-12-04T00:08:39Z', slot: '12/4 09시', channel_moods: { 효친클럽: '중립: FOMC 경계', 한국경제TV: '중립: FOMC 확인 후' } },
-    { run_at: '2026-12-04T00:07:59Z', slot: '12/4 09시', channel_moods: { 효친클럽: '경계: 겹친 실행', 메리츠증권: '낙관: 겹친 실행' } },
-  ];
-  const v = DC.channelView(runs, []);
-  assert.equal(v.moods['효친클럽'].tone, '중립'); // '새 의견 없음'은 건너뜀
-  assert.equal(v.moods['메리츠증권'], null); // 같은 회차의 앞선 줄은 버림
+  assert.equal(v.byCh['메리츠증권'].length, 1);
+  assert.equal(v.byCh['체슬리TV'], undefined);
 });
 
 // ── 투자의견 ──
@@ -251,12 +230,12 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
     { c: 'E', n: '델타', cap: 20000, p: Array.from({ length: W }, (_, i) => 50 + i), r: [] },
   ] };
   const videos = [
-    { channel: '한국경제TV', uploaded_at: '2026-12-03T22:00:00Z', stocks: [
+    { channel: '깨비증권 마블TV', uploaded_at: '2026-12-03T22:00:00Z', stocks: [
       { name: '알파·감마', reason: '언급', stance: '중립', signal: 'mention' },
       { name: '포드', reason: '리콜', stance: '부정', signal: 'shift', scope: 'stock', dir: 'down', shift: '유럽 판매 둔화 지속' },
       { name: '델타', reason: '시황', stance: '긍정', signal: 'mention' },
       { name: '메모리 반도체', signal: 'shift', scope: 'sector', dir: 'up', shift: 'D램 고정가 하락 멈춤, 재고 4주로 줄어 업황 바닥 통과' }] },
-    { channel: '체슬리TV', uploaded_at: '2026-12-03T23:00:00Z', stocks: [
+    { channel: '메리츠증권', uploaded_at: '2026-12-03T23:00:00Z', stocks: [
       { name: '알파', reason: '보고서', stance: '긍정', signal: 'shift', scope: 'stock', dir: 'up', shift: '이익 추정치가 3개월 만에 상향으로 돌아섬' },
       { name: '감마', reason: '실적', stance: '부정', signal: 'shift', scope: 'stock', dir: 'down', shift: '수주 잔고가 처음 줄어듦' }] },
     { channel: '효친클럽', uploaded_at: '2026-12-03T21:00:00Z', stocks: [
@@ -264,11 +243,11 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
       { name: '알파', reason: '증설', stance: '긍정', signal: 'shift', scope: 'stock', dir: 'up', shift: '기판 증설로 점유율 반등' }] },
   ];
   const V = DC.channelView([], videos);
-  assert.deepEqual(V.stocks.find(s => s.name === '감마').channels, ['한국경제TV', '체슬리TV']); // 묶어 적은 이름도 나눠 셈
+  assert.deepEqual(V.stocks.find(s => s.name === '감마').channels, ['깨비증권 마블TV', '메리츠증권']); // 묶어 적은 이름도 나눠 셈
   const out = DC.shiftView(ctx.GC, D, V.stocks);
   assert.deepEqual(out.stocks.map(s => [s.name, s.dir]), [['알파', 'up'], ['감마', 'down']]); // 델타는 단순 언급, 포드는 해외 종목 칸으로
   assert.equal(out.stocks[0].text, '이익 추정치가 3개월 만에 상향으로 돌아섬'); // 가장 최근 판정
-  assert.deepEqual(out.stocks[0].channels, ['체슬리TV', '효친클럽']);
+  assert.deepEqual(out.stocks[0].channels, ['메리츠증권', '효친클럽']);
   assert.deepEqual(out.stocks[0].chart, ['주봉 이번 주 돌파', '4주 +203%']);
   assert.deepEqual(out.stocks[1].chart, ['주봉 20주선 아래', '4주 −2.6%']);
   assert.deepEqual(out.sectors.map(s => [s.name, s.dir]), [['메모리 반도체', 'up']]);
@@ -277,7 +256,7 @@ test('shiftView: 흐름 변화로 판정된 것만, 종목은 국내 상장만, 
   assert.deepEqual(out.us[0].chart, []);
   assert.equal(out.pending, false);
   // 판정 칸이 없는 예전 자료뿐이면 pending
-  assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '한국경제TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);
+  assert.equal(DC.shiftView(ctx.GC, D, DC.channelView([], [{ channel: '깨비증권 마블TV', stocks: [{ name: '알파', reason: 'x' }] }]).stocks).pending, true);
 });
 
 test('차트 판정 칩: 금리와 신용 규칙 (경기 탭 판정은 cycle-core.js)', () => {
@@ -285,4 +264,28 @@ test('차트 판정 칩: 금리와 신용 규칙 (경기 탭 판정은 cycle-cor
   assert.equal(DC.verdictRates(-0.1, 3.6)[0], '장단기 역전');
   assert.equal(DC.verdictRates(0.5, 5.3)[0], '신용 경고');
   assert.equal(DC.verdictRates(0.5, 4.6)[0], '신용 주의');
+});
+
+test('전환점 경보: 선을 넘은 것만 on, 가까우면 near', () => {
+  const dates = Array.from({ length: 200 }, (_, i) => DC.addDays('2026-06-01', i));
+  // 10Y−2Y: 석 달 전쯤 −0.1로 역전됐다가 지금 +0.16 (역전 해소)
+  const s2 = dates.map((d, i) => (i < 120 ? -0.1 : 0.16));
+  // 10Y−3M: 줄곧 +0.6 (정상)
+  const s3 = dates.map(() => 0.6);
+  const A = DC.turningAlerts({
+    today: '2026-12-23', us10y: 5.02, us10y1m: 0.1,
+    sp: { '10Y−2Y': { dates, values: s2 }, '10Y−3M': { dates, values: s3 } },
+    b5: 2.55, mich: { v: 3.2, prev: 3.1 }, real: 0.86, hy: 3.57, hy3m: 0.1, yen: { v: 161.6, pct1m: 1.2 },
+    shortBal: { posInYearPct: 95, last5: 0.3, runIncreasing: true, runDays: 6 }, lending: { posInYearPct: 40, last5: -0.2, runIncreasing: false, runDays: 2 },
+    credit: { rankPct: 70, forcedSpike: false, forcedAvg5: 80 },
+  });
+  const on = A.on.map(r => r.k).sort();
+  assert.deepEqual(on, ['bal', 'spread10Y−2Y', 'us10y', 'yen']);
+  assert.match(A.on.find(r => r.k === 'spread10Y−2Y').what, /역전이 6개월 안에 풀림/);
+  assert.deepEqual(A.near.map(r => r.k), ['b5y5y']);
+  assert.ok(A.off.includes('하이일드 스프레드') && A.off.includes('미 장단기 금리차 10Y−3M'));
+  // 엔 급강세는 레벨이 낮아도 on
+  assert.equal(DC.turningAlerts({ yen: { v: 150, pct1m: -3.5 } }).on[0].k, 'yen');
+  // 자료가 없으면 줄도 없다
+  assert.deepEqual(DC.turningAlerts({}), { asOf: null, on: [], near: [], off: [] });
 });

@@ -213,7 +213,7 @@
   const monthly = ps => { const m = new Map(); ps.forEach(x => m.set(x[0].slice(0, 7), x)); return [...m.values()]; };
 
   function top(out, price, macro, kr, today) {
-    const { L, W, b5, mich, oil, dollar, yen, v } = out, C = L.COREPCE;
+    const { L, W, b5, mich, oil, dollar, yen, krw, v } = out, C = L.COREPCE;
 
     // ── ② 연준: 정책금리와 점도표 ──
     let fed = null;
@@ -467,6 +467,14 @@
       tone: yen.v >= 158 ? 'dn' : yen.v >= 155 ? 'mid' : 'up',
       why: '일본이 개입하면 엔이 급히 강해지고, 싼 엔을 빌린 돈(엔캐리)이 빠지며 세계 증시가 흔들린다',
       spark: [spk(pairs(macro, 'JPY', addDays(yen.d, -365)))], ref: 160 });
+    // 원/달러는 엔 바로 아래(12/23 사용자: 3번 탭 '원화는 우호적인가' 카드를 지우고 여기로). 자료는 kr-flow FX(한국은행 매매기준율, 3번 탭과 같은 값)
+    if (krw) card.push({ key: 'krw', name: '원/달러', big: Math.round(krw.v).toLocaleString('en-US'), asOf: md(krw.d),
+      sub: `1년 ${Math.round(krw.lo).toLocaleString('en-US')}~${Math.round(krw.hi).toLocaleString('en-US')} 중 ${krw.pos}% 자리, 한 달 ${krw.m1.pct == null ? '–' : sg(krw.m1.pct)}%`,
+      line: '1년 범위 80% 위 원화 약세권, 20% 아래 강세권',
+      pos: krw.pos >= 80 ? '원화 약세권' : krw.pos <= 20 ? '원화 강세권' : (krw.m1.pct ?? 0) >= 1 ? '원화 약해지는 중' : (krw.m1.pct ?? 0) <= -1 ? '원화 강해지는 중' : '중간',
+      tone: krw.pos >= 80 || (krw.m1.pct ?? 0) >= 2 ? 'dn' : krw.pos <= 20 || (krw.m1.pct ?? 0) <= -2 ? 'up' : 'mid',
+      why: '원/달러가 오르면(원화 약세) 외국인은 환차손을 걱정해 한국 주식을 덜 산다. 내리면 주가 수익에 환차익이 더해진다',
+      spark: [krw.hist.map(x => x[1])] });
     if (credit) card.push({ key: 'hy', name: '하이일드 스프레드', big: `${f2(credit.v)}%p`, asOf: md(credit.d),
       sub: `3개월 ${credit.m3.abs == null ? '–' : sg(credit.m3.abs, 2)}%p, ${credit.dir === '↑' ? '벌어지는 중' : credit.dir === '↓' ? '좁혀지는 중' : '제자리'}`,
       line: '4.5%p 경계, 5.2%p 위험', pos: credit.chip[0], tone: credit.chip[1],
@@ -485,7 +493,7 @@
     const y1v = x => (x?.y1?.abs == null ? null : x.v - x.y1.abs);
     const pct = a => (a == null ? null : `${a.toFixed(2)}%`);
     const GRP = { fed: '미국 금리', dots: '미국 금리', y2: '미국 금리', y10: '미국 금리', curve: '미국 금리', cpi: '미국 물가', pce: '미국 물가', real: '미국 물가',
-      dxy: '달러, 엔, 신용', yen: '달러, 엔, 신용', hy: '달러, 엔, 신용', bok: '한국' };
+      dxy: '달러, 엔, 원, 신용', yen: '달러, 엔, 원, 신용', krw: '달러, 엔, 원, 신용', hy: '달러, 엔, 원, 신용', bok: '한국' };
     const DAY = { every: '매 영업일' };
     const relOfK = k => out.relOf?.[k] || null;
     // 물가 두 줄(헤드라인 / 근원)의 1년 전
@@ -502,6 +510,7 @@
       real: () => { const rs = card.find(r => r.key === 'real').spark[0]; return { y1: rs.length >= 13 ? `${sg(rs[0], 2)}%p` : null, rel: relOfK('PCE') }; },
       dxy: () => ({ y1: y1v(dollar) == null ? null : f1(y1v(dollar)), rel: DAY }),
       yen: () => ({ y1: y1v(yen) == null ? null : f2(y1v(yen)), rel: DAY }),
+      krw: () => ({ y1: y1v(krw) == null ? null : Math.round(y1v(krw)).toLocaleString('en-US'), rel: DAY }),
       hy: () => ({ y1: y1v(credit) == null ? null : `${f2(y1v(credit))}%p`, rel: DAY }),
       bok: () => ({ y1: bok.y1 == null ? null : `${f2(bok.y1)}%`, rel: { cal: 'BOK' } }),
     };
@@ -535,7 +544,8 @@
   }
 
   // ── 화면 하나에 필요한 것 전부 ──
-  function build(price, macro0, todayKey, kr) {
+  // flow = kr-flow 결과(원/달러 FX만 쓴다, 없어도 됨)
+  function build(price, macro0, todayKey, kr, flow) {
     const today = todayKey || new Date().toISOString().slice(0, 10);
     const macro = withFomc(macro0);
     const L = {};
@@ -557,7 +567,9 @@
     };
     // 달러는 DXY(ICE 달러인덱스, 12/10 사용자). 서버가 못 받으면 연준 광의 지수로 대신한다
     const dxy = macro?.src?.DOLLAR === 'DXY', dollarName = dxy ? '달러인덱스 DXY' : '달러 (연준 광의)';
-    const out = { L, W, mich, b5, bei, oil, dollar, yen, path, rel, relOf, v, dxy, dollarName, yenDaily: macro?.src?.JPY === 'yahoo', charts: {}, text: {} };
+    let krw = flow?.series?.FX ? daily(flow, 'FX') : null;
+    if (krw) krw = { ...krw, pos: krw.hi > krw.lo ? Math.round((krw.v - krw.lo) / (krw.hi - krw.lo) * 100) : 50, hist: pairs(flow, 'FX', addDays(krw.d, -365)) };
+    const out = { L, W, mich, b5, bei, oil, dollar, yen, krw, path, rel, relOf, v, dxy, dollarName, yenDaily: macro?.src?.JPY === 'yahoo', charts: {}, text: {} };
 
     // 차트: 물가 5년, 임금 5년(월별), 기대인플레와 금리 경로 2년, 유가와 달러, 엔 1년(일별)
     const lastYm = C?.ym || L.CPI?.ym;

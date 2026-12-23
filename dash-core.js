@@ -140,32 +140,16 @@
     return { date: day, days: Math.round((Date.parse(day) - Date.parse(todayKey)) / DAY), sep: /점도표/.test(f.t) };
   }
 
-  // ── 채널 5곳 ───────────────────────────────────────
+  // ── 채널 3곳 ───────────────────────────────────────
   // 채널이 한 칸에 묶어 적은 이름(예: 삼성전자·SK하이닉스)을 종목 하나씩으로 나눈다
   const splitNames = s => String(s || '').split(/[·,/、]|\s+및\s+/).map(x => x.trim()).filter(Boolean);
-  const CHANNELS = ['효친클럽', '체슬리TV', '깨비증권 마블TV', '한국경제TV', '메리츠증권']; // 12/9 삼프로TV 뺌(인물 추적으로)
-  // 채널 태도: 채널요약 지시문 v7부터 "태도: 주제" 형식(다섯 가지 중 하나). 그 전 자유 문장은 낱말로 어림한다(old)
-  const TONE_CLS = { '낙관': 'up', '조심스러운 낙관': 'up', '중립': 'mid', '신중': 'dn', '경계': 'dn' };
-  const NONE = /^\s*(새 (영상|글|의견) 없음|의견 없음|컴퓨터 꺼짐|텔레그램 로그인 필요)/;
-  function moodOf(text) {
-    const s = String(text || '').trim();
-    if (!s || NONE.test(s)) return null;
-    const m = s.match(/^(조심스러운 낙관|낙관|중립|신중|경계)\s*:\s*(.*)$/);
-    if (m) return { tone: m[1], topic: m[2], cls: TONE_CLS[m[1]], old: false };
-    const cls = /낙관|긍정|매수|강세/.test(s) ? 'up' : /비관|부정|매도|약세|경계|신중|축소/.test(s) ? 'dn' : /중립|관망|혼조|엇갈/.test(s) ? 'mid' : 'info';
-    return { tone: '', topic: s, cls, old: true };
-  }
+  const CHANNELS = ['효친클럽', '깨비증권 마블TV', '메리츠증권']; // 12/9 삼프로TV 뺌(인물 추적으로), 12/23 한국경제TV, 체슬리TV 뺌
   // runs: yt_runs(최근 것부터), videos: yt_videos(최근 것부터)
   function channelView(runs, videos) {
     // 같은 회차(slot)가 두 번 저장됐으면(실행이 겹침) 나중 것만 쓴다
     const seen = new Set();
     runs = (runs || []).filter(r => !r.slot || (seen.has(r.slot) ? false : seen.add(r.slot)));
     videos = (videos || []).filter(v => CHANNELS.includes(v.channel)); // 목록에서 뺀 채널의 지난 영상은 세지 않는다
-    const moods = {};
-    for (const c of CHANNELS) {
-      const r = runs.find(x => moodOf(x.channel_moods?.[c]));
-      moods[c] = r ? { text: r.channel_moods[c], at: r.run_at, slot: r.slot, ...moodOf(r.channel_moods[c]) } : null;
-    }
     const byCh = Object.fromEntries(CHANNELS.map(c => [c, videos.filter(v => v.channel === c)]));
     // 여러 채널에서 겹친 종목: 이름으로 묶어 언급 채널 수가 많은 순
     const map = new Map();
@@ -194,7 +178,7 @@
       const a = Date.parse(asc[i - 1].window_end), b = Date.parse(asc[i].window_start);
       if (b - a > 6 * 3600e3) gaps.push({ from: asc[i - 1].window_end, to: asc[i].window_start, hours: Math.round((b - a) / 3600e3) });
     }
-    return { latest: runs[0] || null, moods, byCh, stocks, gaps };
+    return { latest: runs[0] || null, byCh, stocks, gaps };
   }
 
   // ── 투자의견 (Supabase market_opinions) ─────────────
@@ -377,9 +361,80 @@
     return out;
   }
 
-  const api = { moodOf, cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
+  // ── 전환점 경보(12/23 사용자: 금리차, 기대인플레 같은 결정적 지표를 의견이 평소에 못 본다) ──
+  // 흩어진 숫자 중 정한 선을 넘은 것만 모은다. state on = 선을 넘음(의견이 반드시 다룸), near = 선에 가까움(지켜봄).
+  // sp: { 이름: { dates, values } } 일별 금리차. 나머지는 지금 값.
+  function turningAlerts(x) {
+    const out = [], add = (k, name, now, line, state, what) => out.push({ k, name, now, line, state, what });
+    const f2 = v => (v == null ? '' : (Math.round(v * 100) / 100).toFixed(2));
+    const t = x.today;
+    if (x.us10y != null) {
+      const m = x.us10y1m;
+      const st = x.us10y >= 5 || (m != null && Math.abs(m) >= 0.4) ? 'on' : x.us10y >= 4.75 ? 'near' : 'off';
+      add('us10y', '미 10년물', `${f2(x.us10y)}%${m != null ? `, 한 달 ${sg(m, 2)}%p` : ''}`, '5% 위 또는 한 달 ±0.4%p', st,
+        x.us10y >= 5 ? '할인율 부담 구간. 성장주가 먼저 눌린다' : m != null && m <= -0.4 ? '금리 급락. 경기 걱정이 커지는지 본다' : m != null && m >= 0.4 ? '금리 급등. 성장주와 신흥국에 부담' : '5%에 가까움');
+    }
+    for (const [name, s] of Object.entries(x.sp || {})) {
+      const d = s && s.dates || [], v = s && s.values || [];
+      let n = -1;
+      for (let i = v.length - 1; i >= 0; i--) if (v[i] != null) { n = i; break; }
+      if (n < 0) continue;
+      const now = v[n], from180 = addDays(d[n], -180), from90 = addDays(d[n], -90);
+      let min = Infinity, ago = null;
+      for (let i = 0; i < n; i++) {
+        if (v[i] == null) continue;
+        if (d[i] >= from180 && v[i] < min) min = v[i];
+        if (d[i] <= from90) ago = v[i];
+      }
+      const chg = ago == null ? null : now - ago;
+      const st = now < 0 || min < 0 || (chg != null && chg >= 0.5) ? 'on' : now < 0.25 ? 'near' : 'off';
+      const what = now < 0 ? '역전. 시장이 경기 둔화와 금리 인하를 본다'
+        : min < 0 ? '역전이 6개월 안에 풀림. 과거 침체는 역전 해소 뒤 6~18개월에 왔다'
+          : chg != null && chg >= 0.5 ? '석 달 새 다시 가팔라짐. 장기금리 급등(물가, 재정 걱정)인지 단기금리 급락(인하 기대)인지 가린다'
+            : now < 0.25 ? '평탄. 역전에 가까움' : '정상';
+      add('spread' + name, `미 장단기 금리차 ${name}`, `${sg(now, 2)}%p${chg != null ? `, 석 달 ${sg(chg, 2)}%p` : ''}${min < 0 && now >= 0 ? `, 6개월 최저 ${sg(min, 2)}` : ''}`,
+        '역전, 역전 해소, 석 달 +0.5%p', st, what);
+    }
+    if (x.b5 != null) add('b5y5y', '기대인플레 5y5y', `${f2(x.b5)}%`, '2.6% 위', x.b5 >= 2.6 ? 'on' : x.b5 >= 2.5 ? 'near' : 'off',
+      x.b5 >= 2.6 ? '장기 물가 기대가 풀림. 연준이 금리를 못 내린다' : '2.6%에 가까움');
+    if (x.mich && x.mich.v != null) {
+      const up = x.mich.prev == null ? null : x.mich.v - x.mich.prev;
+      add('mich', '미시간 1년 기대인플레', `${x.mich.v}%${up != null ? `, 전달 ${sg(up, 1)}%p` : ''}`, '4% 위 또는 한 달 +0.5%p',
+        x.mich.v >= 4 || (up != null && up >= 0.5) ? 'on' : x.mich.v >= 3.5 ? 'near' : 'off', '소비자 물가 기대가 오름. 임금과 서비스 물가로 번질 수 있다');
+    }
+    if (x.real != null) add('real', '미 실질정책금리', `${sg(x.real, 2)}%p`, '0 아래 또는 2 위', x.real < 0 || x.real >= 2 ? 'on' : x.real < 0.5 || x.real >= 1.75 ? 'near' : 'off',
+      x.real < 0 ? '물가보다 금리가 낮음. 연준이 더 올릴 압력' : x.real >= 2 ? '과한 긴축. 경기를 누르고 인하로 돌 수 있다' : x.real < 0.5 ? '0에 가까움' : '2에 가까움');
+    if (x.hy != null) {
+      const st = x.hy >= 4.5 || (x.hy3m != null && x.hy3m >= 1) ? 'on' : x.hy >= 4 || (x.hy3m != null && x.hy3m >= 0.6) ? 'near' : 'off';
+      add('hy', '하이일드 스프레드', `${f2(x.hy)}%p${x.hy3m != null ? `, 석 달 ${sg(x.hy3m, 2)}%p` : ''}`, '4.5%p 경계, 5.2%p 위험, 석 달 +1%p', st,
+        x.hy >= 5.2 ? '신용 위험. 돈줄이 막힌다' : x.hy >= 4.5 ? '신용 경계. 주가보다 먼저 움직인다' : '빠르게 벌어짐');
+    }
+    if (x.yen && x.yen.v != null) {
+      const p = x.yen.pct1m;
+      const st = x.yen.v >= 160 || (p != null && p <= -3) ? 'on' : x.yen.v >= 158 ? 'near' : 'off';
+      add('yen', '엔/달러', `${f2(x.yen.v)}${p != null ? `, 한 달 ${sg(p, 1)}%` : ''}`, '158 경계, 160 개입선, 한 달 −3%(엔 급강세)', st,
+        p != null && p <= -3 ? '엔 급강세. 엔캐리 청산으로 세계 증시가 흔들릴 수 있다' : x.yen.v >= 160 ? '일본 개입선 위. 개입하면 엔이 급히 강해지고 엔캐리가 빠진다' : '개입선에 가까움');
+    }
+    for (const [k, name, s] of [['bal', '공매도 잔고', x.shortBal], ['lend', '대차 잔고', x.lending]]) {
+      if (!s || s.posInYearPct == null) continue;
+      const piling = s.last5 != null && s.last5 > 0;
+      const st = s.posInYearPct >= 90 && piling ? 'on' : (s.runIncreasing && s.runDays >= 5) || s.posInYearPct >= 80 ? 'near' : 'off';
+      add(k, name, `1년 범위 ${s.posInYearPct}% 자리, 최근 5일 ${sg(s.last5 || 0, 2)}조`, '1년 상단 10% 안에서 쌓임', st,
+        st === 'on' ? '하락에 거는 돈이 1년 최고권에서 더 쌓임' : s.runIncreasing && s.runDays >= 5 ? `${s.runDays}일째 쌓임` : '1년 상단에 가까움');
+    }
+    if (x.credit) {
+      const c = x.credit;
+      if (c.rankPct != null) add('credit', '신용잔고(코스피 시총 대비)', `자료 기간 하위부터 ${c.rankPct}%`, '상위 10% 과열', c.rankPct >= 90 ? 'on' : c.rankPct >= 80 ? 'near' : 'off',
+        '개인 빚이 과열권. 하락 때 반대매매로 낙폭이 커진다');
+      if (c.forcedSpike != null) add('forced', '반대매매', c.forcedAvg5 != null ? `5일 평균 ${c.forcedAvg5}억` : '', '5일 평균 상위 10%', c.forcedSpike ? 'on' : 'off',
+        '반대매매 급증. 빚 낸 개인이 밀려 팔고 있다');
+    }
+    return { asOf: t || null, on: out.filter(r => r.state === 'on'), near: out.filter(r => r.state === 'near'), off: out.filter(r => r.state === 'off').map(r => r.name) };
+  }
+
+  const api = { cutInputs, prevWeek, flowTriggers, chartEvents, tagOf, upcoming, nextFomc, channelView, CHANNELS, addDays,
     kst, weekMonday, isWeekday, opinionsView, sinceMove, picksMove, gcSummary, shiftView, splitNames, lastPts, r2,
-    verdictRates };
+    verdictRates, turningAlerts };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DashCore = api;
 })(this);

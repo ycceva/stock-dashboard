@@ -12,18 +12,17 @@ test('목록 읽기: 깨진 글이면 빈 목록', () => {
   assert.equal(PC.parse(JSON.stringify({ people: [{ name: '가' }] })).people[0].name, '가');
 });
 
-test('사람별 최근 출연, 태도 흐름, 7일 출연 수, 다른 사람 영상은 안 섞임', () => {
+test('사람별 최근 출연, 최근 2일 출연, 다른 사람 영상은 안 섞임', () => {
   const people = [{ name: '가', org: 'A증권' }, { name: '나', org: 'B대' }];
   const rows = [r('가', '2026-12-03', 9, '중립'), r('가', '2026-12-07', 20, '신중: 금리'), r('가', '2026-12-08', 9, '신중'),
     r('나', '2026-11-20', 9, '낙관', '옛 영상', '언더스탠딩')];
   const P = PC.build({ people, rows, today: '2026-12-09' });
   const a = P.list[0], b = P.list[1];
   assert.equal(a.last.d, '2026-12-08');
-  assert.deepEqual(a.flow.map(f => f.tone), ['중립', '신중']);
-  assert.equal(a.week.length, 3);
-  assert.equal(b.week.length, 0);
+  assert.equal(a.recent.length, 1);  // 12/8, 12/9만(12/7은 밖)
+  assert.equal(b.recent.length, 0);
   assert.equal(b.last.ch, '언더스탠딩');
-  assert.equal(P.head, '2명 중 최근 7일 출연 1명(가 3회)');
+  assert.equal(P.head, '2명 중 최근 2일 출연 1명(가 1회)');
 });
 
 test('소속 바뀜: 30일 안 기록만 표시, 확인 필요는 머리글에', () => {

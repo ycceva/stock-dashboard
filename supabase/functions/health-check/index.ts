@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
       if (dow === 0) items.push({ k: "collect", name: "아침 자료 수집", st: "skip", why: "일요일은 수집 없음" });
       else {
         items.push(await collect(am, "08:00"));
-        items.push(await files(["kospi_chart", "kospi_val", "research", "short", "weekly", "fish", "policy_raw", "ai_tracker"], am));
+        items.push(await files(["kospi_chart", "kospi_val", "research", "short", "weekly", "fish", "ai_tracker"], am));
       }
       // 08:10 채널 정리: 기록, 늦음(평소 08:25~08:32 저장, 08:45 넘으면), 실행 기록(report)에 남긴 실패 표시
       const { data: yt } = await db.from("yt_runs").select("run_at, slot, video_count, report").gte("run_at", am.toISOString()).order("run_at", { ascending: false }).limit(1);
