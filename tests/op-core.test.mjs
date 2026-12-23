@@ -77,13 +77,18 @@ test('탭별 그림 재료', () => {
   assert.equal(OC.figFlow([], null, null), null);
   const s = OC.figSector([{ name: '보안', word: '강해짐', cls: 'gup' }, { name: '전력', word: '강해짐', cls: 'gup' }, { name: 'AI', word: '갈림', cls: 'gmid' }], '11/30');
   assert.deepEqual(s.groups.map(g => [g.word, g.tone, g.names.length]), [['강해짐', 'up', 2], ['갈림', 'mid', 1]]);
-  // 채널과 인물: 효친클럽만, 최근 2일, 최근 것부터
-  const vids = [{ channel: '효친클럽', uploaded_at: '2026-12-05T23:10:00Z', kind: 'post', title: '오늘 특징주', summary: '반도체 강세\n- 근거' },
-    { channel: '효친클럽', uploaded_at: '2026-12-03T23:00:00Z', kind: 'post', title: '사흘 전' }, { channel: '메리츠증권', uploaded_at: '2026-12-05T23:00:00Z', title: '다른 채널' },
-    { channel: '효친클럽', uploaded_at: '2026-12-05T01:00:00Z', kind: 'video', title: '라이브' }];
-  const hy = OC.figHyo(vids, '2026-12-06');
-  assert.deepEqual(hy.rows.map(r => [r.k, r.v, r.note]), [['12/6 08:10 글', '오늘 특징주', '반도체 강세'], ['12/5 10:00 영상', '라이브', '']]);
-  assert.equal(hy.total, 2);
+  // 채널과 인물: 효친클럽 가장 최근 나잇효 요약, 앞 네 줄
+  const vids = [{ channel: '효친클럽', uploaded_at: '2026-12-05T07:20:00Z', kind: 'video', title: '1205 나잇효', url: 'https://y/a',
+      summary: '요지: 코스피 -2.2%, 외국인 1조 매도\n반도체와 소부장: 미국 규제로 하락\n방산: 강세\n그래서: 실적 확인\n남는 줄' },
+    { channel: '효친클럽', uploaded_at: '2026-12-04T07:20:00Z', kind: 'video', title: '1204 나잇효', summary: '하루 전' },
+    { channel: '효친클럽', uploaded_at: '2026-12-05T08:09:00Z', kind: 'post', title: '12/5 나잇효 링크', summary: '안내' },
+    { channel: '메리츠증권', uploaded_at: '2026-12-05T23:00:00Z', title: '나잇효 아님' }];
+  const ni = OC.figNight(vids, '2026-12-06');
+  assert.equal(ni.head, '12/5 (토) 나잇효');
+  assert.deepEqual(ni.lines.map(r => [r.k, r.v]), [['', '코스피 -2.2%, 외국인 1조 매도'], ['반도체와 소부장', '미국 규제로 하락'], ['방산', '강세'], ['그래서', '실적 확인']]);
+  assert.equal(ni.more, 1);
+  assert.equal(ni.url, 'https://y/a');
+  assert.deepEqual(OC.figNight(vids, '2026-12-12'), { none: true });
   // 일정: 큰 일정 먼저 넷까지 날짜순, 이유는 의견의 w, 없으면 기본 이유
   const cal = OC.figCal([{ d: '2026-12-08', t: '옵션만기', big: false }, { d: '2026-12-10', t: 'FOMC(점도표)', big: true, w: '점도표가 내년 인하 횟수를 정함' },
     { d: '2026-12-10', t: '美 CPI', big: true }, { d: '2026-12-01', t: '지난 일', big: true }], '2026-12-06');

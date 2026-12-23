@@ -18,7 +18,6 @@ const BackupCore = (() => {
     { t: 'sector_weekly',    name: '섹터 주간 정리',        key: ['for_date'], date: 'for_date', title: r => r.for_date },
     { t: 'stock_extra',      name: '종목별 추가 자료',      key: ['k'], date: 'at', title: r => r.k },
     { t: 'research_reports', name: '증권사 리포트',         key: ['kind', 'nid'], date: 'd', title: r => join(r.d, r.broker, r.name || r.ind, r.title) },
-    { t: 'gov_policy',       name: '정부정책',              key: ['id'], date: 'updated_at', title: r => join(r.region, r.name, r.stage) },
     { t: 'triggers',         name: '트리거',                key: ['id'], date: 'created_at', title: r => join(kst(r.created_at), r.kind, r.headline) },
     { t: 'trigger_candidates', name: '트리거 후보',         key: ['id'], date: 'found_at', title: r => join(kst(r.found_at), r.src, r.title) },
     { t: 'calendar_events',  name: '연간 캘린더',           key: ['id'], date: 'event_date', title: r => join(r.event_date + (r.end_date ? ' ~ ' + r.end_date : ''), r.category, r.title) },

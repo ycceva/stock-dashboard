@@ -39,9 +39,12 @@ test('대시보드가 쓰는 표와 만든 표가 모두 백업 목록에 있다
   const used = files.flatMap(f => [...read(f).matchAll(/(storage\s*)?\.from\('([a-z_]+)'\)/g)].filter(m => !m[1]).map(m => m[2]));
   const made = fs.readdirSync(new URL('supabase/migrations/', root)).flatMap(f =>
     [...read('supabase/migrations/' + f).matchAll(/create table (?:if not exists )?(?:public\.)?([a-z_]+)/gi)].map(m => m[1]));
+  // 뒤 마이그레이션에서 지운 표(drop table)는 뺀다
+  const dropped = new Set(fs.readdirSync(new URL('supabase/migrations/', root)).flatMap(f =>
+    [...read('supabase/migrations/' + f).matchAll(/drop table (?:if exists )?(?:public\.)?([a-z_]+)/gi)].map(m => m[1])));
   const have = new Set(B.TABLES.map(T => T.t));
   assert.ok(used.length > 10 && made.length > 5);
-  assert.deepEqual([...new Set([...used, ...made])].filter(t => t !== 'stock_images' && !have.has(t)), []);
+  assert.deepEqual([...new Set([...used, ...made])].filter(t => t !== 'stock_images' && !dropped.has(t) && !have.has(t)), []);
 });
 
 test('모든 표를 끝까지 담는다(1000건 넘는 표, 서버 한도가 더 작을 때도)', async () => {
@@ -91,8 +94,8 @@ test('파일 속 복원 코드가 모든 표를 빠짐없이 되돌리고, 실�
   for (const T of B.TABLES) assert.equal(JSON.stringify(ok.put[T.t]), JSON.stringify(d[T.t]), T.t);
   assert.equal(ok.keys.research_reports, 'kind,nid');
   assert.ok(ok.order.indexOf('yt_runs') < ok.order.indexOf('yt_videos'));
-  const no = await go('gov_policy');
-  assert.deepEqual(no.bad, ['정부정책: 거절']);
+  const no = await go('triggers');
+  assert.deepEqual(no.bad, ['트리거: 거절']);
   assert.equal(no.order.length, B.TABLES.length - 1);
 });
 

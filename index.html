@@ -1009,8 +1009,9 @@
     .op8-ln.sp .k { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     .op8-ln.sp small { margin-left: 0; padding-left: 0; }
     .op8-sp { display: block; width: 72px; height: 20px; }
-    .op8-hy { display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; } .op8-hy > div { min-width: 0; line-height: 1.45; }
-    .op8-hy .k { color: var(--tx3); font-size: 11.5px; margin-right: 6px; } .op8-hy b { font-weight: 600; } .op8-hy small { display: block; color: var(--tx3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .op8-ni { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; line-height: 1.5; min-width: 0; }
+    .op8-ni .hd { font-size: 12px; color: var(--tx2); } .op8-ni .hd a { color: inherit; text-decoration: none; } .op8-ni .hd a:hover { text-decoration: underline; }
+    .op8-ni p { margin: 0; color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .op8-ni .k { color: var(--tx); font-weight: 600; margin-right: 5px; }
     .op8-yd { margin-top: 8px; padding-top: 8px; border-top: 1px solid #1a2640; }
     .op8-ydh { display: flex; font-size: 12.5px; color: var(--tx2); font-weight: 700; margin-bottom: 6px; } .op8-ydh span { margin-left: auto; color: var(--tx3); font-weight: 400; }
     .op8-ydg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; text-align: center; }
@@ -1340,7 +1341,7 @@
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 백업 -->
-  <script src="backup.js?v=20261222"></script>
+  <script src="backup.js?v=20261223"></script>
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
@@ -1366,8 +1367,8 @@
   <script src="cal-view.js?v=20261206j"></script>
   <script src="score-core.js?v=20261221b"></script>
   <script src="share-core.js?v=20261223"></script>
-  <script src="op-core.js?v=20261223b"></script>
-  <script src="op-view.js?v=20261223b"></script>
+  <script src="op-core.js?v=20261223d"></script>
+  <script src="op-view.js?v=20261223d"></script>
   <script src="watch-core.js?v=20261211"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3717,7 +3718,7 @@
           2: C ? OpCore.figCycle(C.yard, C.direction, calEventsBetween(t, DashCore.addDays(t, 75), true), t) : null,
           3: FD && VIEW.F ? OpCore.figFlow(VIEW.F.rows, FD.foreign?.run, VIEW.CH) : VIEW.flowErr ? { err: `수급 자료를 불러오지 못했어요 (${VIEW.flowErr}). 3번 탭을 누르면 다시 받습니다` } : null,
           4: SK.M ? OpCore.figSector(SK.M.sectors, SK.M.weekOf ? StockCore.md(SK.M.weekOf) : '') : null,
-          5: VIEW.chLoaded && !VIEW.chErr ? OpCore.figHyo(VIEW.chVideos, t) : null,
+          5: VIEW.chLoaded && !VIEW.chErr ? OpCore.figNight(VIEW.chVideos, t) : null,
           6: OpCore.figCal(S.items, t),
         },
         issues: OpCore.issues(b), sched: S,
