@@ -88,7 +88,14 @@ test('탭별 그림 재료', () => {
   assert.deepEqual(ni.lines.map(r => [r.k, r.v]), [['', '코스피 -2.2%, 외국인 1조 매도'], ['반도체와 소부장', '미국 규제로 하락'], ['방산', '강세'], ['그래서', '실적 확인']]);
   assert.equal(ni.more, 1);
   assert.equal(ni.url, 'https://y/a');
+  assert.equal(ni.late, undefined);
   assert.deepEqual(OC.figNight(vids, '2026-12-12'), { none: true });
+  // 링크 글만 있고 영상 정리가 없는 날은 못 읽었다고 적는다. 오늘 올라온 예고 글은 세지 않는다
+  const missed = [...vids, { channel: '효친클럽', uploaded_at: '2026-12-06T07:11:00Z', kind: 'post', title: '[12/6 나잇효] 희토류' }];
+  assert.equal(OC.figNight(missed, '2026-12-07').late, '12/6 나잇효는 아직 못 읽음');
+  assert.equal(OC.figNight(missed, '2026-12-07').head, '12/5 (토) 나잇효');
+  assert.equal(OC.figNight(missed, '2026-12-06').late, undefined);
+  assert.deepEqual(OC.figNight([missed.at(-1)], '2026-12-07'), { none: true, late: '12/6 나잇효는 아직 못 읽음' });
   // 일정: 큰 일정 먼저 넷까지 날짜순, 이유는 의견의 w, 없으면 기본 이유
   const cal = OC.figCal([{ d: '2026-12-08', t: '옵션만기', big: false }, { d: '2026-12-10', t: 'FOMC(점도표)', big: true, w: '점도표가 내년 인하 횟수를 정함' },
     { d: '2026-12-10', t: '美 CPI', big: true }, { d: '2026-12-01', t: '지난 일', big: true }], '2026-12-06');

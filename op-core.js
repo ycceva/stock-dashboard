@@ -168,16 +168,19 @@
   // 요약 줄 "라벨: 내용"을 앞에서 max줄까지. 3일 안에 없으면 null 대신 { none: true }
   function figNight(videos, today, max = 4) {
     const from = addDays(today, -3);
+    // 링크 글은 있는데 영상 정리가 없는 가장 최근 날(읽기 실패). 옛 요약이 오늘 것처럼 보이지 않게 적는다(12/24)
+    const posts = arr(videos).filter(x => x.channel === '효친클럽' && x.kind === 'post' && /나잇효/.test(x.title || '') && x.uploaded_at).map(x => kdayOf(x.uploaded_at)).filter(d => d >= from && d < today).sort();
+    const lateAfter = d => (posts.length && posts.at(-1) > d ? { late: `${mdOf(posts.at(-1))} 나잇효는 아직 못 읽음` } : {});
     const v = arr(videos).filter(x => x.channel === '효친클럽' && x.kind !== 'post' && x.kind !== 'person' && /나잇효/.test(x.title || '') && x.uploaded_at && kdayOf(x.uploaded_at) >= from)
       .sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at))[0];
-    if (!v) return { none: true };
+    if (!v) return { none: true, ...lateAfter('') };
     const d = kdayOf(v.uploaded_at), dow = '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()];
     const all = String(v.summary || '').split(/\n+/).map(s => s.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
     const lines = all.slice(0, max).map(s => {
       const m = s.match(/^([^:：]{1,14})[:：]\s*([\s\S]+)$/);
       return m && m[1] !== '요지' ? { k: m[1].trim(), v: m[2].trim() } : { k: '', v: m ? m[2].trim() : s };
     });
-    return { head: `${mdOf(d)} (${dow}) 나잇효`, url: v.url || '', lines, more: Math.max(0, all.length - max) };
+    return { head: `${mdOf(d)} (${dow}) 나잇효`, url: v.url || '', lines, more: Math.max(0, all.length - max), ...lateAfter(d) };
   }
   // 6 경제 일정: 2주 안 큰 일정을 먼저 넷까지 날짜와 이름만(이유와 예상치는 아래 '다가오는 주의할 일정'과 6번 탭, 12/6 사용자)
   function figCal(items, today) {

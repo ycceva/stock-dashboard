@@ -7,6 +7,7 @@
 //  - 데이터 파일은 공개 저장소의 data/*.json을 읽는다(화면이 읽는 것과 같은 파일).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { channelState } from "./rules.js";
 
 const RAW = "https://raw.githubusercontent.com/ycceva/stock-dashboard/main/data/";
 const CORS = {
@@ -61,10 +62,6 @@ const missText = (v: string) => {
   const hit = v.split(/,\s*|\.\s+/).map((x) => x.trim()).filter((x) => /늦|미수신|미완료|못 |실패|멈춤|빠짐/.test(x));
   return hit.length ? cut(hit.join(", "), 240) : cut(v, 160);
 };
-// 채널 정리 실행 기록에서 경고할 줄만(네이버 차단, 라이브 자막 대기처럼 매일 있는 '읽기 실패', '못 읽음'은 뺀다)
-const FLAG = /기준점 저장 실패|저장 실패|⚠️|로그인 필요|검색 막힘|도구 고침/;
-const reportFlags = (rep?: string | null) =>
-  (rep ?? "").split(/\n|(?<=\.)\s+-\s+/).map((l) => l.trim()).filter((l) => FLAG.test(l)).map((l) => `실행 기록: ${cut(l.replace(/^[-\s]+/, ""), 140)}`);
 
 async function collect(since: Date, label: string): Promise<Item> {
   const c = await file("collect");
@@ -111,18 +108,16 @@ Deno.serve(async (req) => {
         items.push(await collect(am, "08:00"));
         items.push(await files(["kospi_chart", "kospi_val", "research", "short", "weekly", "fish", "ai_tracker"], am));
       }
-      // 08:10 채널 정리: 기록, 늦음(평소 08:25~08:32 저장, 08:45 넘으면), 실행 기록(report)에 남긴 실패 표시
-      const { data: yt } = await db.from("yt_runs").select("run_at, slot, video_count, report").gte("run_at", am.toISOString()).order("run_at", { ascending: false }).limit(1);
+      // 08:10 채널 정리: 기록, 늦음(평소 08:25~08:32 저장, 08:45 넘으면), 실행 기록(report)의 읽기 실패, 채널 영상 0건(rules.js)
+      const { data: yt } = await db.from("yt_runs").select("id, run_at, slot, video_count, report").gte("run_at", am.toISOString()).order("run_at", { ascending: false }).limit(1);
       const r = yt?.[0];
       if (!r) items.push({ k: "channel", name: "08:10 채널 정리", st: now >= kstAt("09:00") ? "fail" : "warn", why: "오늘 정리 기록 없음" });
       else {
         const at = new Date(r.run_at);
-        const why = [
-          r.video_count > 0 ? "" : "기록은 있으나 영상 0건",
-          late(at, "08:45"),
-          ...reportFlags(r.report),
-        ].filter(Boolean);
-        items.push({ k: "channel", name: "08:10 채널 정리", st: why.length ? "warn" : "ok", why: why.length ? why.join(" / ") : `${hm(at)} ${r.video_count}건` });
+        const { count, error: ce } = await db.from("yt_videos").select("video_id", { count: "exact", head: true }).eq("run_id", r.id).eq("kind", "video");
+        if (ce || count == null) throw new Error("채널 영상 수 읽기 실패: " + (ce?.message ?? "수 없음"));
+        const s = channelState({ total: r.video_count, videos: count, report: r.report, late: late(at, "08:45") });
+        items.push({ k: "channel", name: "08:10 채널 정리", st: s.st as St, why: s.why.length ? s.why.join(" / ") : `${hm(at)} ${r.video_count}건(채널 영상 ${count})` });
       }
       // 08:30 투자의견: 탭 판정, 늦음(평소 08:36~08:42 저장, 08:50 넘으면), 의견이 check에 스스로 남긴 경고(miss)
       const { data: op } = await db.from("market_opinions").select("written_at, body, coverage").eq("kind", "daily").eq("for_date", kstDay()).order("written_at", { ascending: false }).limit(1);
