@@ -115,41 +115,28 @@
     const rows = arr(chain).filter(n => n.key !== 'real' && n.key !== 'bok');
     return rows.length ? rows.map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone), spark: arr(n.spark), ref: n.ref ?? null })) : null;
   };
-  // 2 경기와 밸류: 방향 넷(몇 월 값인지, 다음 발표일은 캘린더에서) + 잣대마다 잰 적정 코스피(cycle-core yardsticks)
-  //  gapPct는 '지금 코스피가 그 잣대의 적정값보다 몇 % 위(+)나 아래(−)인가'. 지표가 늘었다는 뜻이 아니다(12/6 사용자 지적)
+  // 2 경기와 밸류(12/24 사용자: 탭과 같은 내용, 한눈에): 미국 급락 경고 8칸, 방향 셋의 흐름 선, 코스피 자리 그림은 탭의 kospiLine 그대로. C = CycleCore.build 결과
   const mdOf = d => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');
   const monOf = d => (d ? `${+d.slice(5, 7)}월` : '');
   const comma = n => Math.round(n).toLocaleString('en-US');
-  const REL = { krLead: /산업활동동향/, exports: /수출입동향/, usLead: /OECD/ };
-  function figCycle(yard, dir, events, today) {
-    const next = re => { const e = arr(events).filter(x => re.test(x.t || '') && x.d >= (today || '')).sort((a, b) => a.d.localeCompare(b.d))[0]; return e ? `다음 ${mdOf(e.d)}` : ''; };
-    const note = (key, x) => [`${monOf(x.asOf)}치`, REL[key] ? next(REL[key]) : ''].filter(Boolean).join(', ');
-    const rows = [['krLead', '한국 선행지수'], ['exports', '일평균 수출'], ['usLead', '미국 선행지수']]
-      .filter(([key]) => dir?.[key]).map(([key, k]) => ({ k, v: dir[key].chip, note: note(key, dir[key]), tone: TONE(dir[key].tone) }));
-    const SHORT = { GDP: 'GDP', M2: 'M2', PBR: 'PBR', PER: 'PER', EXP: '수출' };
-    const yards = arr(yard?.rows).filter(r => r.gapPct != null && r.fair).map(r => {
-      const p = Math.round(r.gapPct);
-      return { k: SHORT[r.key] || r.name, fair: comma(r.fair), gap: p === 0 ? '적정' : `${Math.abs(p)}% ${p > 0 ? '비쌈' : '쌈'}`, tone: Math.abs(r.gapPct) < 3 ? 'mid' : r.gapPct > 0 ? 'dn' : 'up' };
-    });
-    if (!yards.length && !rows.length) return null;
-    return { rows, yards, kospi: yard?.kospi ? comma(yard.kospi) : '', asOf: yard?.asOf ? mdOf(yard.asOf) : '' };
+  function figCycle(C) {
+    const D = C?.direction || {}, ph = C?.phase, L = D.krLead, X = D.exports, U = D.usLead;
+    const row = (x, k, note, spark, ref) => x && { k, v: x.chip, tone: TONE(x.tone), note, spark: [arr(x.series).slice(-spark).map(p => p[1])], ref };
+    const rows = [row(L, '한국 선행지수', L && `${monOf(L.asOf)} ${L.value.toFixed(1)}`, 24, 100), row(X, '일평균 수출', X && `3개월 ${X.yoy3m > 0 ? '+' : '−'}${Math.abs(Math.round(X.yoy3m))}%`, 24, null),
+      row(U, '미국 선행지수', U && `${monOf(U.asOf)} ${U.value.toFixed(1)}`, 24, 100)].filter(Boolean);
+    if (!rows.length && !C?.yard) return null;
+    const us = !ph ? '' : ph.recAlarms >= 2 ? '미국은 침체 경고' : ph.recAlarms ? '미국은 침체 신호 하나' : '미국은 침체 신호 없음';
+    const kr = L ? `한국 경기는 ${{ 오름: '빨라지는 중', 꺾임: '느려지는 중' }[L.chip] || '제자리'}` : '';
+    return { line: [us, kr].filter(Boolean).join(', '), rows, yard: C.yard || null, price: C.price?.text || '',
+      crash: ph ? { n: ph.alarms, rec: ph.recAlarms, cells: arr(C.checks).map(c => ({ t: c.name, side: c.side, state: c.state || '' })) } : null };
   }
-  // 3 수급과 차트: 외국인, 해외 ETF, 공매도 잔고, 대차 잔고의 이번 주 방향(flow-core rows의 note) + 코스피 차트 추세(chart-core)
-  function figFlow(rows, run, ch) {
-    const by = Object.fromEntries(arr(rows).map(r => [r.key, r]));
-    const jo = v => `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}조`;
-    const wk = (r, unit) => (r?.week != null ? `이번 주 ${r.week > 0 ? '+' : r.week < 0 ? '−' : ''}${Math.abs(r.week).toFixed(1)}${unit}` : '');
-    // 하루짜리면 그 앞 구간을 같이 적는다(예: 하루 순매도 −0.9조, 그 앞 5일 +6.8조)
-    const runTxt = !run ? '' : run.n === 1 && run.prev ? `하루 ${jo(run.sum)}, 그 앞 ${run.prev.n}일 ${jo(run.prev.sum)}` : `${run.n}일 연속 ${jo(run.sum)}`;
-    const ok = k => by[k] && !by[k].missing && by[k].note;
-    const out = [
-      ok('FOREIGN') && { k: '외국인 순매수', v: by.FOREIGN.note.short, tone: by.FOREIGN.note.tone || 'mid', note: runTxt || wk(by.FOREIGN, '조') },
-      ok('FUND') && { k: '해외 ETF', v: by.FUND.note.short, tone: by.FUND.note.tone || 'mid', note: wk(by.FUND, '억$') },
-      ok('BAL') && { k: '공매도 잔고', v: by.BAL.week < 0 ? '줄어듦(숏커버링)' : '늘어남', tone: by.BAL.week < 0 ? 'up' : 'dn', note: wk(by.BAL, '조') },
-      ok('LEND') && { k: '대차 잔고', v: by.LEND.week > 0 ? '늘어남' : '줄어듦', tone: by.LEND.week > 0 ? 'dn' : 'up', note: wk(by.LEND, '조') },
-      ch?.trend?.name && { k: '차트 추세', v: ch.trend.name, tone: ch.trend.tone || 'mid', note: ch.trend.gap20Pct != null ? `20일선 ${ch.trend.gap20Pct > 0 ? '+' : ''}${ch.trend.gap20Pct.toFixed(1)}%` : '' },
-    ].filter(Boolean);
-    return out.length ? { rows: out } : null;
+  // 3 수급과 차트(12/24 사용자: 탭과 같은 말, 차트로): 코스피 선과 수급 네 줄의 막대를 같은 20거래일에 맞춰 세운다.
+  //  말, 부호, 5일 합은 모두 flow-core digest(3번 탭 바둑판과 같은 것). bars = kospi_chart.json day [[날짜, 시, 고, 저, 종]]
+  function figFlow(dig, ch, bars) {
+    if (!dig?.rows?.length) return null;
+    const m = new Map(arr(bars).map(b => [b[0], b[4]])), px = dig.days.map(d => m.get(d) ?? null), now = px.filter(v => v != null).at(-1);
+    const kospi = now != null && ch?.trend?.name ? { vals: px, word: ch.trend.name, tone: ch.trend.tone || 'mid', now: comma(now), gap: ch.trend.gap20Pct != null ? `20일선 ${ch.trend.gap20Pct > 0 ? '+' : '−'}${Math.abs(ch.trend.gap20Pct).toFixed(1)}%` : '' } : null;
+    return { line: dig.line, span: `${mdOf(dig.days[0])}~${mdOf(dig.days.at(-1))}`, kospi, rows: dig.rows.map(r => ({ k: r.name, v: r.word, tone: r.tone, txt: r.txt, up: r.s5 > 0, asOf: mdOf(r.asOf), vals: r.vals })) };
   }
   // 4 종목과 섹터: 관심섹터를 방향별로(stock-core sectors, 주간 기록 sector_weekly)
   const SEC_TONE = { gup: 'up', gdn: 'dn', gmid: 'mid', gau: 'info', gn: 'n' };

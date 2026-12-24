@@ -230,3 +230,29 @@ test('개인 빚: 코스피 신용 ÷ 시가총액 자리로 과열, 반대매�
   assert.match(spike.risk, /반대매매가 최근 5일 평균 3000억/);
   assert.equal(FC.detail(F, null, {}).credit, null);
 });
+
+test('수급 요약 하나: 5일 합, 부호는 바둑판과 같고 판정 문장도 이 말을 쓴다', async () => {
+  const FV = (await import('../flow-view.js')).default;
+  const short = { dates: days, bal: days.map((_, i) => 50000 - i * 100), forShort: days.map(() => 1000) };
+  const F = FC.build(base(), short), g = F.digest, D = FC.detail(F, short);
+  for (const r of g.rows) {
+    const src = F.rows.find(x => x.key === r.key);
+    assert.ok(Math.abs(r.s5 - src.week * src.good) < 1e-9);
+    // 바둑판 칸과 카드 막대가 같은 날, 같은 부호
+    D.grid.rows.find(x => x.key === r.key).cells.forEach((v, i) => assert.equal(r.vals[i], typeof v === 'number' ? v : null));
+  }
+  assert.ok(g.line.startsWith(`외국인은 ${g.rows[0].word}`));
+  assert.ok(FV.verdict(F, null).why.startsWith(g.line));
+});
+
+test('수급 요약 낱말: 오래 팔다 하루 거의 안 사면 멈춤, ETF가 앞 주의 10분의 1이면 멈춤', () => {
+  const w = (tail, over) => FC.build(base({ FNB: days.map((_, i) => (i < N - tail.length ? -10000 : tail[i - N + tail.length])), ...over }), null).digest;
+  const word = tail => w(tail).rows[0].word;
+  assert.equal(word([200]), `${N - 1}일 팔다 하루 멈춤`);
+  assert.equal(word([5000]), `${N - 1}일 팔다 하루 삼`);
+  assert.equal(word([5000, 5000]), '2일째 사는 중');
+  assert.equal(word([]), `${N}일째 파는 중`);
+  const sh = days.map((_, i) => 100e6 + (i < 35 ? 0 : i < 40 ? (i - 34) * 1e7 : 5e7 + (i - 39) * 1e4));
+  const etf = w([], { EWY_SH: sh, IEMG_SH: days.map(() => 1e9) }).rows.find(r => r.key === 'FUND');
+  assert.deepEqual([etf.word, etf.tone], ['들어오다 멈춤', 'mid']);
+});

@@ -57,24 +57,19 @@ test('탭별 그림 재료', () => {
   assert.deepEqual(OC.figPrice([{ name: '물가', big: '재가속', sub: '근원 PCE 3.26%', tone: 'dn', spark: [[1, 2]], ref: 2 }]), [{ k: '물가', v: '재가속', note: '근원 PCE 3.26%', tone: 'dn', spark: [[1, 2]], ref: 2 }]);
   assert.deepEqual(OC.figPrice([{ key: 'real', name: '실질', big: '+1' }, { key: 'hy', name: '하이일드', big: '3%p' }]).map(r => r.k), ['하이일드']); // 실질정책금리는 1번 탭에만
   assert.equal(OC.figPrice([]), null);
-  // 경기: 방향 넷은 판정과 '몇 월치, 다음 발표일'(캘린더), 잣대는 적정 코스피와 비쌈/쌈
-  const ev = [{ d: '2026-12-30', t: '韓 산업활동동향(경기선행지수 순환변동치)' }, { d: '2026-12-10', t: '美 OECD 경기선행지수' }, { d: '2026-11-30', t: '韓 산업활동동향' }];
-  const c = OC.figCycle({ asOf: '2026-12-04', kospi: 5241.5,
-    rows: [{ key: 'GDP', name: '경제 규모', gapPct: 24.2, fair: 4221 }, { key: 'PER', name: '회사 이익', gapPct: -6.4, fair: 5600 }, { key: 'M2', name: '시중 돈', gapPct: 1.2, fair: 5180 }] },
-    { krLead: { asOf: '2026-10-01', chip: '꺾임', tone: 'dn' }, exports: { asOf: '2026-11-01', chip: '강함', tone: 'up' },
-      usLead: { asOf: '2026-10-01', chip: '오름폭 작음', tone: 'mid' } }, ev, '2026-12-06');
-  assert.deepEqual(c.rows.map(r => [r.k, r.v, r.note]), [['한국 선행지수', '꺾임', '10월치, 다음 12/30'], ['일평균 수출', '강함', '11월치'],
-    ['미국 선행지수', '오름폭 작음', '10월치, 다음 12/10']]);
-  assert.deepEqual(c.yards.map(r => [r.k, r.fair, r.gap, r.tone]), [['GDP', '4,221', '24% 비쌈', 'dn'], ['PER', '5,600', '6% 쌈', 'up'], ['M2', '5,180', '1% 비쌈', 'mid']]);
-  assert.equal(c.kospi, '5,242');
-  // 수급: 외국인, 해외 ETF, 공매도 잔고, 대차 잔고, 차트 추세
-  const fr = [{ key: 'FOREIGN', week: 4.68, note: { short: '순매수 커지는 중', tone: 'up' } }, { key: 'FUND', week: -1.2, note: { short: '유출로 돌아섬', tone: 'dn' } },
-    { key: 'BAL', week: -0.3, note: { short: 'x' } }, { key: 'LEND', week: 1.33, note: { short: 'y' } }, { key: 'FX', week: 3, note: { short: 'z' } }];
-  const f = OC.figFlow(fr, { pos: true, n: 5, sum: 6.8 }, { trend: { name: '하락 추세 속 반등', tone: 'mid', gap20Pct: 2.7 } });
-  assert.deepEqual(f.rows.map(r => [r.k, r.v, r.tone, r.note]), [['외국인 순매수', '순매수 커지는 중', 'up', '5일 연속 +6.8조'], ['해외 ETF', '유출로 돌아섬', 'dn', '이번 주 −1.2억$'],
-    ['공매도 잔고', '줄어듦(숏커버링)', 'up', '이번 주 −0.3조'], ['대차 잔고', '늘어남', 'dn', '이번 주 +1.3조'], ['차트 추세', '하락 추세 속 반등', 'mid', '20일선 +2.7%']]);
-  assert.equal(OC.figFlow(fr.slice(0, 1), { pos: false, n: 1, sum: -0.93, prev: { n: 5, sum: 6.8 } }, null).rows[0].note, '하루 −0.9조, 그 앞 5일 +6.8조');
-  assert.equal(OC.figFlow([], null, null), null);
+  // 경기: 2번 탭 계산 결과를 그대로 쓴다(미국 급락 경고, 방향 셋, 코스피 자리)
+  const c = OC.figCycle({ phase: { alarms: 3, recAlarms: 0 }, checks: [{ name: '긴축', side: 'tight', state: 'alarm' }, { name: '성장', side: 'rec', state: null }], yard: { kospi: 5241 }, price: { text: '몸집으로 보면 비싸다' },
+    direction: { krLead: { asOf: '2026-10-01', value: 103.71, chip: '꺾임', tone: 'dn', series: [['a', 104], ['b', 103.7]] }, exports: { yoy3m: 84.7, chip: '강함', tone: 'up', series: [['a', 40]] } } });
+  assert.equal(c.line, '미국은 침체 신호 없음, 한국 경기는 느려지는 중');
+  assert.deepEqual(c.rows.map(r => [r.k, r.v, r.note, r.spark]), [['한국 선행지수', '꺾임', '10월 103.7', [[104, 103.7]]], ['일평균 수출', '강함', '3개월 +85%', [[40]]]]);
+  assert.deepEqual([c.crash.n, c.crash.rec, c.crash.cells.map(x => x.state)], [3, 0, ['alarm', '']]);
+  assert.equal(OC.figCycle({ direction: {}, checks: [] }), null);
+  // 수급: 3번 탭 요약(flow-core digest)의 말과 숫자를 바꾸지 않고, 코스피를 같은 날짜에 맞춘다
+  const dig = { days: ['2026-12-22', '2026-12-23'], line: '외국인은 13일 팔다 하루 멈춤', rows: [{ key: 'FOREIGN', name: '외국인', word: '13일 팔다 하루 멈춤', tone: 'mid', s5: -2.28, txt: '−2.3조', asOf: '2026-12-23', vals: [-1.1, 0.02] }] };
+  const f = OC.figFlow(dig, { trend: { name: '하락 추세 속 반등', tone: 'mid', gap20Pct: 0.8 } }, [['2026-12-21', 0, 0, 0, 1], ['2026-12-23', 0, 0, 0, 5223.44]]);
+  assert.deepEqual([f.line, f.span, f.rows[0].v, f.rows[0].txt, f.rows[0].up], [dig.line, '12/22~12/23', '13일 팔다 하루 멈춤', '−2.3조', false]);
+  assert.deepEqual([f.kospi.vals, f.kospi.now, f.kospi.gap], [[null, 5223.44], '5,223', '20일선 +0.8%']);
+  assert.equal(OC.figFlow(null, null, null), null);
   const s = OC.figSector([{ name: '보안', word: '강해짐', cls: 'gup' }, { name: '전력', word: '강해짐', cls: 'gup' }, { name: 'AI', word: '갈림', cls: 'gmid' }], '11/30');
   assert.deepEqual(s.groups.map(g => [g.word, g.tone, g.names.length]), [['강해짐', 'up', 2], ['갈림', 'mid', 1]]);
   // 채널과 인물: 효친클럽 텔레그램 특징주. 내용은 댓글창 줄, 가장 최근 하루 치

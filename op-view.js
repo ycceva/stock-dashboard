@@ -29,7 +29,7 @@
     const scale = M.scale?.some(x => x.on) ? `<div class="op8-scale">${M.scale.map(x => `<span class="${x.on ? 'on ' + T(r.tone) : ''}">${esc(x.t)}</span>`).join('')}</div>` : '';
     const side = (t, cls, xs) => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${xs.length ? `<ul>${xs.map(i => `<li><div><b>${esc(i.t)}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div>${i.no ? `<i title="${i.no}번 탭">${i.no}</i>` : ''}</li>`).join('')}</ul>` : '<p class="t3">뚜렷한 것이 없습니다</p>'}</div>`;
     const three = X ? `<div class="op8-three">${side('누르는 것', 'dn', X.press)}${side('받치는 것', 'up', X.hold)}<div class="op8-sd3 do"><h3>오늘 할 일</h3><ol>${X.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ol></div></div>` : '';
-    // 돈이 가는 곳(12/21): 지수 판정이 경계여도 주도 테마는 따로 판정한다. 테마마다 낮은 카드 한 장, 넷을 한 줄에(12/24 사용자: 여백 많고 자리 차지하는 것 싫음). 첫 줄 이름과 판정, 근거 숫자, 할 일
+    // 돈이 가는 곳(12/21): 지수 판정이 경계여도 주도 테마는 따로 판정한다. 테마마다 낮은 카드 한 장, 넷을 한 줄에(12/24 사용자: 요약 페이지는 한눈에 파악되게). 첫 줄 이름과 판정, 근거 숫자, 할 일
     const lead = X?.lead?.length ? `<div class="op8-lead"><h3>돈이 가는 곳 <small>지수 판정과 따로 본 테마</small></h3><div class="op8-lc">${X.lead.map(i => `<div class="op8-lcd ${T(i.tone)}"><div class="op8-lch"><b>${esc(i.name)}</b>${i.mk === 'US' ? '<em>미국</em>' : ''}${pill(i.v, i.tone)}</div>${i.n ? `<small>${esc(i.n)}</small>` : ''}${i.do ? `<p>${esc(i.do)}</p>` : ''}</div>`).join('')}</div></div>` : '';
     // 판단이 바뀌는 조건(12/22 사용자: 한눈에 알게): 옮겨 갈 판정마다 카드 한 장. 머리는 화살표와 그 판정, 몇 개 충족인지 막대,
     //  아래는 조건마다 ✓/○, 조건, 지금 값. 체크 항목이 없는 조건(옛 의견, 주간 시나리오)은 조건 글 그대로
@@ -70,21 +70,40 @@
     });
     return `<svg class="op8-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${o}</svg>`;
   }
+  // 20거래일 그림: 막대(+ 초록, − 빨강) 또는 선. 폭은 칸에 맞춰 늘어난다
+  function flowSvg(vals, line) {
+    const W = 200, H = 34, n = vals.length, cw = W / n, v = vals.filter(x => x != null);
+    if (!v.length) return '<svg></svg>';
+    let o;
+    if (line) {
+      const lo = Math.min(...v), hi = Math.max(...v), pts = vals.map((x, i) => (x == null ? null : `${((i + 0.5) * cw).toFixed(1)},${(H - 3 - (x - lo) / (hi - lo || 1) * (H - 6)).toFixed(1)}`)).filter(Boolean);
+      o = `<polyline points="${pts.join(' ')}" fill="none" stroke="#c9d2e3" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`;
+    } else {
+      const up = Math.max(0, ...v), dn = Math.max(0, ...v.map(x => -x)), k = (H - 2) / (up + dn || 1), y0 = 1 + up * k;
+      o = `<line x1="0" x2="${W}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" stroke="#3a4a6b" vector-effect="non-scaling-stroke"/>` +
+        vals.map((x, i) => (!x ? '' : `<rect x="${(i * cw + cw * 0.15).toFixed(1)}" y="${(x > 0 ? y0 - x * k : y0).toFixed(1)}" width="${(cw * 0.7).toFixed(1)}" height="${Math.max(0.8, Math.abs(x) * k).toFixed(1)}" fill="${x > 0 ? '#22c55e' : '#ef5350'}"/>`)).join('');
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${o}</svg>`;
+  }
   // 한 줄: 점, 항목, 판정(색), (미니 차트), 보조 숫자
   const lines = rows => `<div class="op8-ln${rows.some(x => x.spark) ? ' sp' : ''}">${rows.map(x => `<div${x.note ? ` title="${esc(x.k + " " + x.v + ", " + x.note)}"` : ""}>${dot(x.tone || 'n')}` +
     `<span class="k">${esc(x.k)}</span><b class="${x.tone ? T(x.tone) : ''}">${esc(x.v)}</b>${x.spark ? mini(x.spark, x.tone, x.ref) : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
   const figs = {
     // 1 물가금리정책: 금리 성적표 열 줄과 1년 흐름
     1: x => (x ? lines(x) : none('물가금리정책 자료를 불러오는 중')),
-    // 2 경기와 밸류: 방향 넷(몇 월치, 다음 발표일) + 잣대마다 잰 적정 코스피
+    // 2 경기와 밸류: 한 줄 결론 → 미국 급락 경고 8칸 → 방향 셋 → 코스피 자리(2번 탭과 같은 그림)
     2: x => {
       if (!x) return none('경기와 밸류 자료를 불러오는 중');
       if (x.err) return errBox(x.err);
-      return (x.rows.length ? lines(x.rows) : '') + (x.yards.length ? `<div class="op8-yd"><div class="op8-ydh">경우별 코스피 적정지수<span>지금 ${esc(x.kospi)}${x.asOf ? `, ${esc(x.asOf)}` : ''}</span></div>` +
-        `<div class="op8-ydg">${x.yards.map(y => `<div><span>${esc(y.k)}</span><b>${esc(y.fair)}</b><em class="${T(y.tone)}">${esc(y.gap)}</em></div>`).join('')}</div></div>` : '');
+      const CV = root.CycleView, K = x.crash;
+      return (x.line ? `<p class="op8-sum">${esc(x.line)}</p>` : '') +
+        (K ? `<div class="op8-cr"><span class="k">미국 급락 경고</span><span class="cells">${K.cells.map((c, i) => `<i class="${esc(c.state)}${i && c.side !== K.cells[i - 1].side ? ' sep' : ''}" title="${esc(c.t)}"></i>`).join('')}</span><small>${K.cells.length}개 중 <b>${K.n}</b>, 침체 쪽 <b>${K.rec}</b></small></div>` : '') +
+        (x.rows.length ? lines(x.rows) : '') + (x.yard && CV ? `<div class="op8-val">${CV.kospiLine(x.yard)}<p>${esc(x.price)}</p></div>` : '');
     },
-    // 3 수급과 차트: 외국인, 해외 ETF, 공매도 잔고, 대차 잔고, 차트 추세
-    3: x => (!x ? none('수급 자료를 불러오는 중') : x.err ? errBox(x.err) : lines(x.rows)),
+    // 3 수급과 차트: 한 줄 결론 → 코스피 선과 수급 막대 네 줄(같은 날짜 축)
+    3: x => (!x ? none('수급 자료를 불러오는 중') : x.err ? errBox(x.err) : `<p class="op8-sum">${esc(x.line)}</p><div class="op8-fl"><div class="hd"><span>${esc(x.span)}</span><span class="lg"><i class="up"></i>주가를 받침 <i class="dn"></i>누름</span><span>5일 합</span></div>` +
+      (x.kospi ? `<div><div class="nm"><span>코스피</span><b class="${T(x.kospi.tone)}">${esc(x.kospi.word)}</b></div>${flowSvg(x.kospi.vals, true)}<div class="vl"><b>${esc(x.kospi.now)}</b><small>${esc(x.kospi.gap)}</small></div></div>` : '') +
+      x.rows.map(r => `<div title="${esc(`${r.asOf}까지`)}"><div class="nm"><span>${esc(r.k)}</span><b class="${T(r.tone)}">${esc(r.v)}</b></div>${flowSvg(r.vals)}<div class="vl"><b class="${r.up ? 'up' : 'dn'}">${esc(r.txt)}</b></div></div>`).join('') + `</div>`),
     // 4 종목과 섹터: 방향별 한 줄
     4: x => (x ? `<div class="op8-sgrid">${x.groups.map(g => `<div class="op8-srow">${pill(g.word, g.tone)}<span class="op8-snames">${esc(g.names.join(', '))}</span></div>`).join('')}</div>` : none('관심섹터 자료를 불러오는 중')),
     // 5 채널과 인물: 효친클럽 텔레그램 특징주 하루 치(12/24 사용자)
@@ -102,7 +121,7 @@
     let body;
     try { body = figs[c.no](fig); } catch (e) { console.error(c.no + '번 칸 그리기 실패:', e); body = `<div class="op8-nofig dn">그리기 실패: ${esc(e.message || e)}</div>`; }
     return `<div class="op8-card" data-go="${c.page}" title="${esc(c.why || '')}"><div class="op8-ch"><span class="op8-no">${c.no}</span><b>${esc(c.name)}</b>${v}</div>${chg}` +
-      `<div class="op8-fig">${body}</div>${c.why ? `<p class="op8-why">${esc(c.why)}</p>` : ''}</div>`;
+      `<div class="op8-fig">${body}</div>${c.why && !fig?.line ? `<p class="op8-why">${esc(c.why)}</p>` : ''}</div>`;
   }
   function six(M) {
     const src = M.graded ? `판정은 ${dayL(M.graded.for_date)} ${M.graded.kind === 'daily' ? '오늘 의견' : '주간의견'}, 숫자는 각 탭의 지금 값. 누르면 그 탭으로` : '아직 판정이 없어 숫자만 보입니다. 누르면 그 탭으로';

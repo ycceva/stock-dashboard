@@ -533,7 +533,34 @@
 
     // todayDates: ECOS 반영 전이라 네이버 증권 당일 집계로 채운 외국인 순매수 날짜(화면에 표시)
     // mcap: 유가증권시장 시가총액(억 원). detail의 신용잔고 ÷ 시가총액에 쓴다
-    return { asOf, todayDates: fnb.extra, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy), mcap };
+    return { asOf, todayDates: fnb.extra, rows, signals, on, n, state, fuel, weights, themes, summary: summarize(state, by, fuelBy), mcap, digest: digest(by) };
+  }
+
+  // 수급 요약 하나(12/24 사용자: 투자의견 3번 카드와 3번 탭이 다른 말을 한다). 바둑판, 탭 판정 문장, 투자의견 카드가 모두 이것을 쓴다.
+  //  기간은 최근 5거래일 합, 부호는 바둑판과 같다(+가 주가를 받치는 쪽: 공매도와 대차는 갚은 금액)
+  function digest(by) {
+    const days = by.FOREIGN.dates.slice(-20);
+    const WORD = { FUND: ['들어오는 중', '빠지는 중', '들어오다 멈춤', '빠지다 멈춤'], BAL: ['갚는 중', '새로 쌓이는 중', '거의 그대로', '거의 그대로'], LEND: ['갚는 중', '새로 빌리는 중', '거의 그대로', '거의 그대로'] };
+    const rows = [['FOREIGN', '외국인'], ['FUND', '해외 ETF'], ['BAL', '공매도'], ['LEND', '대차']].filter(([k]) => by[k] && !by[k].missing && by[k].week != null).map(([key, name]) => {
+      const r = by[key], g = r.good, s5 = r.week * g, p5 = r.prevWeek == null ? null : r.prevWeek * g, m = new Map(r.dates.map((d, i) => [d, r.values[i] * g]));
+      let word, tone = s5 > 0 ? 'up' : 'dn';
+      if (key === 'FOREIGN') {
+        const u = streak(r), was = u.prev?.n >= 3 ? `${u.prev.n}일 ${u.pos ? '팔다' : '사다'} ` : '';
+        if (u.n > 1) { word = `${u.n}일째 ${u.pos ? '사는' : '파는'} 중`; tone = u.pos ? 'up' : 'dn'; }
+        else if (was) { const stop = Math.abs(u.sum) < 0.1; word = `${was}하루 ${stop ? '멈춤' : u.pos ? '삼' : '팖'}`; tone = 'mid'; }
+        else word = s5 > 0 ? '사는 쪽' : '파는 쪽';
+      } else {
+        // 앞 5거래일의 10분의 1도 안 되면 멈춘 것으로 본다
+        const stop = p5 != null && Math.abs(s5) < Math.abs(p5) * 0.1;
+        word = WORD[key][stop ? (p5 > 0 ? 2 : 3) : s5 > 0 ? 0 : 1];
+        if (stop) tone = 'mid';
+      }
+      return { key, name, unit: r.unit, asOf: r.dates.at(-1), s5, txt: `${s5 > 0 ? '+' : s5 < 0 ? '−' : ''}${Math.abs(s5).toFixed(Math.abs(s5) >= 1 ? 1 : 2)}${r.unit}`, word, tone, vals: days.map(d => m.get(d) ?? null) };
+    });
+    const names = t => { const a = rows.filter(r => r.key !== 'FOREIGN' && r.tone === t).map(r => r.name); return a.length === 2 ? `${a[0]}와 ${a[1]}` : a.join(', '); };
+    const F0 = rows.find(r => r.key === 'FOREIGN'), good = names('up'), bad = names('dn');
+    const line = [F0 && `외국인은 ${F0.word}`, [good && `${eun(good)} 받치는 쪽`, bad && `${eun(bad)} 누르는 쪽`].filter(Boolean).join(', ')].filter(Boolean).join('. ');
+    return { days, rows, line };
   }
 
   // ── 3 수급과 차트 탭 시안 4판의 수급 숫자 (build 결과 F와 short.json으로) ──

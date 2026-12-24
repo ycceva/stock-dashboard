@@ -14,22 +14,24 @@
 
   // 자동 판정: 돈의 방향(수급 상태)과 가격 추세가 같은 쪽인가
   function verdict(F, CH) {
-    const inMoney = F.state === 'in' || F.state === 'turn';
-    const money = { in: '돈은 들어오고 있고', turn: '돈은 들어오는 쪽으로 돌아섰고', fade: '돈은 들어오지만 힘이 빠지고 있고', out: '돈은 빠지고 있고' }[F.state] || '돈의 방향은 아직 모르고';
-    if (!CH) return { v: inMoney ? '수급 유입' : '수급 약함', tone: inMoney ? 'up' : 'dn', why: `${money}, 차트 자료는 아직 없다` };
+    const inMoney = F.state === 'in' || F.state === 'turn', turn = F.state === 'turn', money = F.digest.line;
+    if (!CH) return { v: turn ? '수급 돌아서는 중' : inMoney ? '수급 유입' : '수급 약함', tone: inMoney ? 'up' : 'dn', why: `${money}. 차트 자료는 아직 없다` };
     const upTrend = CH.trend.order === 'up' && CH.trend.above20, dnTrend = CH.trend.order === 'dn' && !CH.trend.above20;
-    const [v, tone] = inMoney ? (upTrend ? ['수급과 추세 같은 쪽', 'up'] : ['수급 유입, 추세는 아직', 'mid'])
+    const [v, tone] = inMoney ? (upTrend ? ['수급과 추세 같은 쪽', 'up'] : [turn ? '수급 돌아서는 중, 추세는 아직' : '수급 유입, 추세는 아직', 'mid'])
       : upTrend ? ['추세는 위, 수급 이탈', 'mid'] : dnTrend ? ['수급과 추세 모두 약함', 'dn'] : ['수급 약함, 추세 혼조', 'mid'];
-    return { v, tone, why: `${money}, 가격은 ${ida(CH.trend.name)}` };
+    return { v, tone, why: `${money}. 가격은 ${ida(CH.trend.name)}` };
   }
 
   // ── 그림 ──
   const cellNum = (v, unit) => { const d = Math.abs(v) >= 1 ? 1 : 2; return Math.abs(v) < 0.005 ? '0' : sg(v, d); };
-  function grid(G) {
-    const x0 = 178, cw = 44, gap = 6, rh = 28, n = G.days.length, w = x0 + n * (cw + gap);
+  function grid(G, dg) {
+    const x0 = 178, cw = 44, gap = 6, rh = 28, n = G.days.length, x5 = x0 + n * (cw + gap) + 74, w = x5 + 2;
     const o = []; let y = 30;
     G.days.forEach((d, k) => { const x = x0 + k * (cw + gap), t = k === n - 1; o.push(`<text x="${x + cw / 2}" y="18" font-size="13" text-anchor="middle" fill="${t ? GOLD : '#8b97b0'}" font-weight="${t ? 800 : 500}">${md(d)}</text>`); });
+    o.push(`<text x="${x5}" y="18" font-size="13" text-anchor="end" fill="#c9d2e3" font-weight="800">5일 합</text>`);
     for (const r of G.rows) {
+      const g5 = dg.rows.find(x => x.key === r.key);
+      o.push(`<text x="${x5}" y="${y + 15}" font-size="13.5" font-weight="800" text-anchor="end" fill="${!g5 ? '#6f7c96' : g5.s5 > 0 ? UP : DN}">${g5 ? esc(g5.txt) : '–'}</text>`);
       o.push(`<text x="0" y="${y + 15}" font-size="14.5" fill="#c9d2e3">${esc(r.name)} <tspan font-size="12" fill="#6f7c96">(${esc(r.unit)})</tspan></text>`);
       r.cells.forEach((v, k) => {
         const x = x0 + k * (cw + gap), d = md(G.days[k]);
@@ -107,8 +109,8 @@
     const V = verdict(F, CH);
     const head = V.why;
     const legend = `<span class="fl-lg"><span><i style="background:#1f8a4c"></i>+ 주가를 받치는 쪽</span><span><i style="background:#b3363b"></i>− 주가를 누르는 쪽</span><span><i style="background:${MUTE}"></i>변화 없음, 휴장</span><span><i style="border:1px dashed #4a5a7a"></i>아직 안 나옴</span></span>`;
-    const flow = `<div class="fl-pnl"><div class="fl-qh"><span class="fl-qt up">수급 <small>최근 20거래일, 칸 안은 그날 값</small></span>${legend}</div>` +
-      `<div class="fl-rule">모든 줄이 같은 규칙이다. 외국인(현물, 코스피200 선물)과 ETF는 들어온 돈이 +, 공매도와 대차는 갚은 금액이 +(새로 쌓이면 −). 선물은 12/22부터 쌓아 그 전은 – </div>${grid(D.grid)}</div>`;
+    const flow = `<div class="fl-pnl"><div class="fl-qh"><span class="fl-qt up">수급 <small>최근 20거래일, 칸 안은 그날 값, 맨 오른쪽은 최근 5거래일 합</small></span>${legend}</div>` +
+      `<div class="fl-rule">모든 줄이 같은 규칙이다. 외국인(현물, 코스피200 선물)과 ETF는 들어온 돈이 +, 공매도와 대차는 갚은 금액이 +(새로 쌓이면 −). 선물은 12/22부터 쌓아 그 전은 – </div>${grid(D.grid, F.digest)}</div>`;
     return { V, html: Fr.hero({ head, headSrc: '숫자 규칙으로 쓴 이 탭의 판정', body: flow }) };
   }
 
