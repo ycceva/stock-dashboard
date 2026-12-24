@@ -151,14 +151,16 @@ test('주간 한눈에: top이 있으면 고르고, 없으면 null(옛 주간), 
   assert.equal(OC.pick([rows[0], { ...rows[0], id: 9, for_date: '2026-12-06' }], '2026-12-07').prevWeekly.id, 1);
 });
 
-test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 여섯까지, 미국 표시', () => {
+test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 넷까지, 소외는 남는 자리에', () => {
   const X = OC.top({ top: { line: '지수는 경계, 보안은 주도', lead: [
     { name: '사이버보안', v: '주도', n: '16개 중 15개 상승 추세', do: '눌림에서 산다' },
     { name: 'AI HW', v: '소외' }, { name: '양자', v: '모름' }, { name: 'CRWD', mk: 'US', v: '주도 시작' }, { v: '주도' },
     { name: '우주', v: '꺾임' }, { name: '바이오', v: '주도' }] } });
-  assert.equal(X.lead.length, 5);
-  assert.deepEqual(X.lead.map(i => i.tone), ['up', 'n', 'up', 'dn', 'up']);
-  assert.equal(X.lead[2].mk, 'US');
+  assert.deepEqual(X.lead.map(i => i.name), ['사이버보안', 'CRWD', '우주', '바이오']);
+  assert.deepEqual(X.lead.map(i => i.tone), ['up', 'up', 'dn', 'up']);
+  assert.equal(X.lead[1].mk, 'US');
+  const few = OC.top({ top: { line: 'x', lead: [{ name: 'AI HW', v: '소외' }, { name: '보안', v: '주도' }, { name: '전력', v: '소외' }] } });
+  assert.deepEqual(few.lead.map(i => i.name), ['보안', 'AI HW', '전력']);
   assert.equal(X.lead[0].do, '눌림에서 산다');
   assert.deepEqual(OC.top({ top: { line: '옛 의견' } }).lead, []);
 });

@@ -1060,15 +1060,14 @@
     .op8-sc { list-style: none; margin: 0; padding: 0; } .op8-sc li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 13.5px; line-height: 1.5; } .op8-sc li + li { border-top: 1px solid var(--line); } .op8-sc li .op8-pill { flex: 0 0 auto; } .op8-sc li small { color: var(--tx3); }
     .op8-sct { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 6px; } .op8-sct th, .op8-sct td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; } .op8-sct th:first-child, .op8-sct td:first-child { text-align: left; } .op8-sct th { color: var(--tx3); font-weight: 600; } .op8-sct .up { color: #4ade80; } .op8-sct .dn { color: #f87171; }
     @media (max-width: 700px) { .op8-score { grid-template-columns: 1fr; } }
-    .op8-lead { margin-top: 12px; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 12px 16px; } .op8-lead h3 { font-size: 13.5px; font-weight: 800; margin: 0 0 4px; color: var(--op-gold); } .op8-lead h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; }
-    /* 돈이 가는 곳: 테마마다 가로 카드(12/22, 개수는 의견에 따라 4~6개). 왼쪽 띠 색이 판정(주도 초록, 꺾임 빨강, 소외 회색) */
-    .op8-lc { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px; margin-top: 8px; }   /* 테마가 몇 개든 한 줄에 같은 폭 */
-    .op8-lcd { background: var(--op-tile); border: 1px solid var(--line); border-left: 3px solid #5a6885; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .op8-lead { margin-top: 10px; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px 10px; } .op8-lead h3 { font-size: 13.5px; font-weight: 800; margin: 0; color: var(--op-gold); } .op8-lead h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; }
+    /* 돈이 가는 곳: 낮은 카드 넷을 한 줄에(12/24), 폰만 두 줄. 왼쪽 띠 색이 판정(주도 초록, 꺾임 빨강, 소외 회색) */
+    .op8-lc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 7px; }
+    .op8-lcd { background: var(--op-tile); border: 1px solid var(--line); border-left: 3px solid #5a6885; border-radius: 8px; padding: 7px 10px; min-width: 0; line-height: 1.4; }
     .op8-lcd.up { border-left-color: #22c55e; } .op8-lcd.dn { border-left-color: #ef5350; }
-    .op8-lch { display: flex; align-items: center; gap: 6px; } .op8-lch em { font-style: normal; font-size: 11.5px; color: #8fb6ff; background: #132544; padding: 1px 7px; border-radius: 99px; }
-    .op8-lcn { font-size: 16px; color: var(--tx); line-height: 1.3; margin-top: 2px; } .op8-lcd small { font-size: 12.5px; color: var(--tx3); line-height: 1.4; }
-    .op8-lcd p { margin: auto 0 0; padding-top: 6px; border-top: 1px solid var(--line); font-size: 13px; color: var(--tx2); line-height: 1.4; }
-    @media (max-width: 1100px) { .op8-lc { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .op8-lch { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 6px; } .op8-lch b { font-size: 14.5px; font-weight: 600; color: var(--tx); } .op8-lch em { font-style: normal; font-size: 11px; color: #8fb6ff; background: #132544; padding: 0 6px; border-radius: 99px; } .op8-lch > :last-child { margin-left: auto; }
+    .op8-lcd small { display: block; margin-top: 3px; font-size: 12px; color: var(--tx3); } .op8-lcd p { margin: 1px 0 0; font-size: 12.5px; color: var(--tx2); }
+    @media (max-width: 700px) { .op8-lc { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-lcd { padding: 7px 8px; } .op8-lch { gap: 2px 4px; } .op8-lch b { font-size: 13.5px; } .op8-lch em { padding: 0 4px; } .op8-lch > span { font-size: 11px; padding: 1px 6px; } }
     .op8-sd3 ol { margin: 0; padding-left: 18px; } .op8-sd3 ol li { font-size: 14.5px; font-weight: 400; line-height: 1.45; padding: 8px 0; }
     /* 판단이 바뀌는 조건: 옮겨 갈 판정마다 카드(12/22). 머리 ▲▼와 판정, 충족 수와 막대, 조건마다 ✓/○와 지금 값 */
     .op8-gchg { font-size: 12.5px; color: #fcd34d; margin-bottom: 6px; } .op8-cond:empty { display: none; }
@@ -1100,7 +1099,7 @@
     .op8-fig .op8-row .so, .op8-fig .op8-row .gb { font-size: 12.5px; } .op8-fig .op8-row .gb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .op8-fig .op8-full { background: #0f1830; padding: 8px 10px; margin-bottom: 8px; } .op8-fig .op8-full p { font-size: 12.5px; }
     .op8-full { background: var(--op-tile); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; } .op8-full p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin: 0 0 4px; } .op8-full > small { font-size: 12px; color: var(--tx3); }
     @media (max-width: 1100px) { .op8-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-kl .ax { font-size: 17px; } .op8-kl .lb { font-size: 18px; } .op8-hero { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) { .op8-grid, .op8-two, .op8-three, .op8-three.n2, .op8-ccs, .op8-ccs.n2, .op8-lc { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
+    @media (max-width: 700px) { .op8-grid, .op8-two, .op8-three, .op8-three.n2, .op8-ccs, .op8-ccs.n2 { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
   </style>
 </head>
 <body>
@@ -1358,8 +1357,8 @@
   <script src="cal-view.js?v=20261206j"></script>
   <script src="score-core.js?v=20261221b"></script>
   <script src="share-core.js?v=20261223"></script>
-  <script src="op-core.js?v=20261224d"></script>
-  <script src="op-view.js?v=20261224d"></script>
+  <script src="op-core.js?v=20261224e"></script>
+  <script src="op-view.js?v=20261224e"></script>
   <script src="watch-core.js?v=20261224"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
