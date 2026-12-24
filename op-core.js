@@ -166,7 +166,7 @@
   const hmOf = t => { const k = new Date(Date.parse(t) + 9 * 3600e3).toISOString(); return `${+k.slice(5, 7)}/${+k.slice(8, 10)} ${k.slice(11, 16)}`; };
   // 5 채널과 인물: 효친클럽 가장 최근 나잇효(장 마감 뒤 라이브) 요약(12/23 사용자: 제목 목록 말고 전날 나잇효 요약)
   // 요약 줄 "라벨: 내용"을 앞에서 max줄까지. 3일 안에 없으면 null 대신 { none: true }
-  function figNight(videos, today, max = 4) {
+  function figNight(videos, today, max = 6) {
     const from = addDays(today, -3);
     // 링크 글은 있는데 영상 정리가 없는 가장 최근 날(읽기 실패). 옛 요약이 오늘 것처럼 보이지 않게 적는다(12/24)
     const posts = arr(videos).filter(x => x.channel === '효친클럽' && x.kind === 'post' && /나잇효/.test(x.title || '') && x.uploaded_at).map(x => kdayOf(x.uploaded_at)).filter(d => d >= from && d < today).sort();
@@ -182,17 +182,6 @@
     });
     return { head: `${mdOf(d)} (${dow}) 나잇효`, url: v.url || '', lines, more: Math.max(0, all.length - max), ...lateAfter(d) };
   }
-  // 6 경제 일정: 2주 안 큰 일정을 먼저 넷까지 날짜와 이름만(이유와 예상치는 아래 '다가오는 주의할 일정'과 6번 탭, 12/6 사용자)
-  function figCal(items, today) {
-    const ev = arr(items).filter(e => e && e.d >= today);
-    if (!ev.length) return null;
-    const pickd = [...ev.filter(e => e.big), ...ev.filter(e => !e.big)].slice(0, 4).sort((a, b) => a.d.localeCompare(b.d));
-    return { rows: pickd.map(e => {
-      const n = Math.max(0, daysBetween(today, e.d));
-      return { k: `${mdOf(e.d)} ${n ? 'D-' + n : '오늘'}`, v: e.t, tone: e.big ? 'gold' : '' };
-    }) };
-  }
-
   // ── 특이점, 일정 ── (주목할 섹터와 종목 picks는 12/18 사용자가 이 탭에서 뺌. 저장은 계속하고 '지난 의견'에서 보인다)
   // 달라진 점 한 줄(옛 형식): "3 수급: …"나 "반응 엇갈림: …"의 머리말, 첫 문장, 나머지
   function splitChange(s) {
@@ -204,8 +193,9 @@
     const nos = (label.match(/[1-6](?=\s*[가-힣])/g) || []);
     return { label, first, more, tone: /엇갈림/.test(label) ? 'mid' : 'info', nos };
   }
+  // 여덟까지(12/24 사용자: 한 줄 전체에 2단으로)
   function issues(body) {
-    const a = arr(body?.issues).filter(x => x && x.head).slice(0, 4).map(x => ({ tag: x.tag || '', tone: ['up', 'mid', 'dn', 'info'].includes(x.tone) ? x.tone : 'mid', head: x.head, so: x.so || '', body: x.body || '', src: x.src || '', nos: x.nos || '' }));
+    const a = arr(body?.issues).filter(x => x && x.head).slice(0, 8).map(x => ({ tag: x.tag || '', tone: ['up', 'mid', 'dn', 'info'].includes(x.tone) ? x.tone : 'mid', head: x.head, so: x.so || '', body: x.body || '', src: x.src || '', nos: x.nos || '' }));
     if (a.length) return a;
     return strs(body?.changes).slice(0, 4).map(s => { const x = splitChange(s); return { tag: x.label || '달라진 점', tone: x.tone, head: x.first, body: x.more, src: '', nos: x.nos.join(', ') }; });
   }
@@ -254,7 +244,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figNight, figCal, plan,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figNight, plan,
     splitChange, issues, sched, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;

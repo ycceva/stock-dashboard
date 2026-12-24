@@ -1,5 +1,5 @@
 // ★ 투자의견 탭 그리기 (시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html). 계산은 op-core.js, 스타일은 index.html의 '.op8' 묶음.
-// 맨 위 한 칸(판정, 한 줄 결론 | 내 메모, 판정과 시장 어긋남 경고, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 어긋남과 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 | 일정(두 줄씩, 누르면 원문) → 주간 인사이트(한눈에, 글 전체는 접음).
+// 맨 위 한 칸(판정, 한 줄 결론 | 내 메모, 판정과 시장 어긋남 경고, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 어긋남과 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 2단(여덟까지, 누르면 원문. 일정은 12/24에 6번 카드로 옮김) → 주간 인사이트(한눈에, 글 전체는 접음).
 // 그림은 HTML로 그려 글자가 줄지 않게 한다(코스피 선만 SVG, 칸 폭과 비슷한 viewBox). 의견 글(DB)은 모두 esc를 거친다.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -70,9 +70,9 @@
     });
     return `<svg class="op8-sp" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${o}</svg>`;
   }
-  // 한 줄: 점, 항목, 판정(색), (미니 차트), 보조 숫자. tone 'gold'는 큰 일정
-  const lines = rows => `<div class="op8-ln${rows.some(x => x.spark) ? ' sp' : ''}">${rows.map(x => `<div${x.note ? ` title="${esc(x.k + " " + x.v + ", " + x.note)}"` : ""}>${x.tone && x.tone !== 'gold' ? dot(x.tone) : `<i class="op8-dot ${x.tone === 'gold' ? 'gold' : 'n'}"></i>`}` +
-    `<span class="k">${esc(x.k)}</span><b class="${x.tone === 'gold' ? 'gold' : x.tone ? T(x.tone) : ''}">${esc(x.v)}</b>${x.spark ? mini(x.spark, x.tone, x.ref) : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
+  // 한 줄: 점, 항목, 판정(색), (미니 차트), 보조 숫자
+  const lines = rows => `<div class="op8-ln${rows.some(x => x.spark) ? ' sp' : ''}">${rows.map(x => `<div${x.note ? ` title="${esc(x.k + " " + x.v + ", " + x.note)}"` : ""}>${dot(x.tone || 'n')}` +
+    `<span class="k">${esc(x.k)}</span><b class="${x.tone ? T(x.tone) : ''}">${esc(x.v)}</b>${x.spark ? mini(x.spark, x.tone, x.ref) : ''}${x.note ? `<small>${esc(x.note)}</small>` : ''}</div>`).join('')}</div>`;
   const figs = {
     // 1 물가금리정책: 금리 성적표 열 줄과 1년 흐름
     1: x => (x ? lines(x) : none('물가금리정책 자료를 불러오는 중')),
@@ -93,8 +93,8 @@
         (x.late ? `<div class="dn">${esc(x.late)}</div>` : '') +
         x.lines.map(r => `<p>${r.k ? `<span class="k">${esc(r.k)}</span>` : ''}${esc(r.v)}</p>`).join('') +
         (x.more ? `<div class="t3">나머지 ${x.more}줄은 5번 탭</div>` : '') + `</div>`),
-    // 6 경제 일정: 2주 안 큰 일정 먼저 넷, 짧은 이유
-    6: x => (x ? lines(x.rows) : none('2주 안 일정이 없습니다')),
+    // 6 경제 일정: 다가오는 주의할 일정(12/24 사용자: 아래 칸과 겹쳐 이리로 합침). 누르면 이유, 예상, 좋음, 주의
+    6: x => schedHtml(x),
   };
   // 카드는 div로 둔다. a로 감싸면 안쪽 링크(5번 나잇효 영상)에서 브라우저가 카드를 잘라 버린다(12/24)
   function card(c, fig) {
@@ -116,15 +116,19 @@
   const sents = t => String(t).split(/(?<=[.。])\s+/).filter(Boolean);
   function issuesHtml(I) {
     if (!I.length) return `<div class="op8-empty">오늘 의견에 특이점이 없습니다</div>`;
-    return `<div class="op8-list">` + I.map(x => { const so = x.so || sents(x.body).at(-1) || '';
+    const row = x => { const so = x.so || sents(x.body).at(-1) || '';
       return `<details class="op8-row"><summary>${dot(x.tone)}<div>${x.tag ? `<em>${esc(x.tag)}</em>` : ''}<b>${esc(x.head)}</b>${so ? `<span class="so">${esc(so)}</span>` : ''}</div></summary>` +
-        `<div class="op8-full">${sents(x.body).map(t => `<p>${esc(t)}</p>`).join('')}<small>${[x.nos ? `근거 ${esc(x.nos)}` : '', x.src ? `출처 ${esc(x.src)}` : ''].filter(Boolean).join(', ')}</small></div></details>`; }).join('') + `</div>`;
+        `<div class="op8-full">${sents(x.body).map(t => `<p>${esc(t)}</p>`).join('')}<small>${[x.nos ? `근거 ${esc(x.nos)}` : '', x.src ? `출처 ${esc(x.src)}` : ''].filter(Boolean).join(', ')}</small></div></details>`; };
+    // 2단(12/24 사용자). 앞 절반이 왼쪽이라 폰에서 한 줄로 서도 순서가 그대로다
+    const half = Math.ceil(I.length / 2);
+    return `<div class="op8-two">${[I.slice(0, half), I.slice(half)].filter(a => a.length).map(a => `<div class="op8-list">${a.map(row).join('')}</div>`).join('')}</div>`;
   }
+  // 일정 목록: 6번 카드 안에 들어간다
   // 예상, 좋음, 주의 세 줄(있는 것만). 6번 탭(cal-view.js)도 같은 모양
   const planHtml = x => (x.exp || x.good || x.bad ? `<div class="pl-box">` + [['exp', '예상'], ['good', '좋음'], ['bad', '주의']]
     .filter(([k]) => x[k]).map(([k, l]) => `<div class="pl-row"><i class="pl-${k}">${l}</i><span>${esc(x[k])}</span></div>`).join('') + `</div>` : '');
   function schedHtml(S) {
-    if (!S.items.length) return `<div class="op8-empty">14일 안 일정이 없습니다</div>`;
+    if (!S?.items.length) return none('2주 안 일정이 없습니다');
     // 좋음과 주의는 기준까지만(콜론 앞), 예상과 이유는 펼치면
     const cut = t => String(t).split(/:\s/)[0];
     const row = x => `<details class="op8-row${x.big ? ' hot' : ''}"><summary><div class="op8-sd">${esc(md(x.d))}${x.when ? `<small>${esc(x.when.replace(/\s*\(.*\)\s*$/, ''))}</small>` : ''}</div><div><b>${esc(x.t)}</b>` +
@@ -133,7 +137,6 @@
     const more = S.items.slice(5);
     return `<div class="op8-list">${S.items.slice(0, 5).map(row).join('')}${more.length ? `<details class="op8-rest"><summary>일정 ${more.length}개 더 보기</summary>${more.map(row).join('')}</details>` : ''}</div>`;
   }
-  const SCHED_SRC = { day: '14일 안, 한국 시간. 왜 중요한지는 오늘 의견', cal: '14일 안. 왜 중요한지는 6번 탭 세 칸 기록', events: '14일 안. 6번 탭 일정 이름' };
 
   // ── 인사이트 ──
   function kline(K) {
@@ -195,8 +198,7 @@
   }
   function render(M) {
     return `<div class="op8">${hero(M)}${six(M)}` +
-      `<section class="op8-sec op8-two"><div>${sh('특이점 이슈와 뉴스', '반응이 엇갈린 것, 처음 보인 신호')}${issuesHtml(M.issues)}</div>` +
-      `<div>${sh('다가오는 주의할 일정', SCHED_SRC[M.sched.src])}${schedHtml(M.sched)}</div></section>` +
+      `<section class="op8-sec">${sh('특이점 이슈와 뉴스', '반응이 엇갈린 것, 처음 보인 신호. 누르면 자세히')}${issuesHtml(M.issues)}</section>` +
       weeklyHtml(M.weekly, M.kline, M.prevWeekly, M.score) + `</div>`;
   }
 

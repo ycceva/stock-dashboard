@@ -7,7 +7,7 @@
   const { esc } = F;
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 
-  // 예상, 좋음, 주의 세 줄(있는 것만). 투자의견 '다가오는 주의할 일정'과 같은 모양(스타일 .pl-*)
+  // 예상, 좋음, 주의 세 줄(있는 것만). 투자의견 6번 카드의 일정과 같은 모양(스타일 .pl-*)
   const plan = x => (x.exp || x.good || x.bad ? `<div class="pl-box">` + [['exp', '예상'], ['good', '좋음'], ['bad', '주의']]
     .filter(([k]) => x[k]).map(([k, l]) => `<div class="pl-row"><i class="pl-${k}">${l}</i><span>${esc(x[k])}</span></div>`).join('') + `</div>` : '');
   function top(M) {
