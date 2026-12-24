@@ -45,7 +45,7 @@
   const hist = r => (r.ev?.length ? r.ev.map(e => `<span class="${e.up ? (e.vol ? 'u' : 'w') : 'd'}">${md(e.d)}${e.up ? '↑' + (e.vr != null ? e.vr.toFixed(1) + '배' : '') : '↓'}</span>`).join(' ') : '기간 안 돌파, 이탈 없음');
   const wkLabel = r => (r.partial ? '이번 주(진행 중)' : '이번 주');
 
-  // ── 1층: 어장(fish-view.js, #fishSea) 아래 내 관심종목 ──
+  // ── 1층: 내 종목 일정(ev-view.js) 아래 내 관심종목 ──
   // 담은 이유(follow story, 12/18): 이유 한 줄과 깨지는 신호. 주간 판정이 있으면 칩과 그 한 줄을 앞에(마우스를 올리면 이어지는 신호)
   const STW = { '이어짐': 'up', '그대로': 'ph', '흔들림': 'mid', '깨짐': 'dn' };
   function story(r) {
@@ -164,8 +164,7 @@
   function render(M, GC) {
     M.sectors.forEach((s, i) => { s.color = PAL[i % PAL.length]; });
     const wk = M.wk ? `${md(M.wk)} 주` : '이번 주';
-    return `<div id="fishSea" class="fs-wrap"></div>` +
-      `<div class="f-hero sk"><div class="sk-pnl"><div class="sk-qh"><span class="sk-qt">내 관심종목</span><span class="t3">골든크로스 화면과 같은 주봉(5주선, 20주선). 이번 주 돌파나 이탈, 큰 등락, 리포트, 소식이 있는 것만 펼침. 목표가는 여섯 증권사 최근 리포트(미국은 비움). ★를 누르면 관심 해제</span></div>` +
+    return `<div class="f-hero sk"><div class="sk-pnl"><div class="sk-qh"><span class="sk-qt">내 관심종목</span><span class="t3">골든크로스 화면과 같은 주봉(5주선, 20주선). 이번 주 돌파나 이탈, 큰 등락, 리포트, 소식이 있는 것만 펼침. 목표가는 여섯 증권사 최근 리포트(미국은 비움). ★를 누르면 관심 해제</span></div>` +
         `<div class="sk-rows">${sigRows(GC, M.sig) || '<div class="t3 sk-note">이번 주 신호나 소식 있는 종목 없음</div>'}</div>` +
         (M.quiet.length ? `<div class="sk-qh2">조용한 종목 ${M.quiet.length}개 <span class="t3">이번 주 신호와 소식 없음</span></div><div class="sk-rows">${sigRows(GC, M.quiet)}</div>` : '') + addForm(M) + `</div></div>` +
       F.sec('2층 관심섹터 상세', '늘 접혀 있고 누르면 펼쳐진다. 한 줄 아래는 이번 주 왜 뜨거운지') +

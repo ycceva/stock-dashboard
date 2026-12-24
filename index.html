@@ -775,7 +775,7 @@
       .d-hist .miss { grid-template-columns: 68px minmax(0, 1fr); }
     }
   
-    /* ── 4 종목과 섹터 1층 어장 (fish-view.js, 시안 docs/구성안/2026-12-10_어장_시안.html) ── */
+    /* ── 어장 그림(12/25 화면에서 뺌, 사용자: 그 자리에 내 종목 일정. 되살릴 때를 위해 fish-view.js와 함께 남김) (fish-view.js, 시안 docs/구성안/2026-12-10_어장_시안.html) ── */
     .fs-wrap { margin-bottom: 14px; } .fs-wrap .au { color: #f2c94c; } .fs-modal .au { color: #f2c94c; }
     .fs-sea { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #0b2a4a; }
     .fs-bar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #0d1630; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
@@ -1106,6 +1106,21 @@
     .op8-full { background: var(--op-tile); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; } .op8-full p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin: 0 0 4px; } .op8-full > small { font-size: 12px; color: var(--tx3); }
     @media (max-width: 1100px) { .op8-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-kl .ax { font-size: 17px; } .op8-kl .lb { font-size: 18px; } .op8-hero { grid-template-columns: 1fr; } }
     @media (max-width: 700px) { .op8-grid, .op8-two, .op8-three, .op8-three.n2, .op8-ccs, .op8-ccs.n2 { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
+    /* ── 내 종목 일정 (ev-view.js, 시안 docs/구성안/2026-12-25_종목일정_시안.html) ── */
+    .ev-strip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px 6px;margin:14px 0;word-break:keep-all}
+    .ev-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}.ev-h h2{font-size:16.5px;font-weight:800;margin:0;color:var(--tx)}.ev-h>span{font-size:12.5px;color:var(--tx3)}
+    .ev-h>a{margin-left:auto;font-size:12.5px;color:#8fb6ff;text-decoration:none}.ev-f{margin-left:auto;display:flex;gap:6px}
+    .ev-f button{font:inherit;font-size:12.5px;color:var(--tx2);background:none;border:1px solid var(--line2);border-radius:8px;padding:4px 11px;cursor:pointer}.ev-f button.on{background:#1c2a47;color:#fff;border-color:#3b5284}
+    .ev-g h3{font-size:12.5px;font-weight:800;color:var(--tx3);margin:14px 0 2px}.ev-fold{border-top:1px solid var(--line)}.ev-fold>summary{display:flex;gap:8px;align-items:baseline;padding:11px 0;cursor:pointer;list-style:none;font-size:13.5px;color:var(--tx3)}.ev-fold>summary::-webkit-details-marker{display:none}.ev-fold>summary b{color:var(--tx2);white-space:nowrap}.ev-fold>summary em{font-style:normal;color:#8fb6ff;white-space:nowrap}.ev-fold>summary::after{content:'펼치기';margin-left:auto;color:#8fb6ff;font-size:12.5px;white-space:nowrap}.ev-fold[open]>summary::after{content:'접기'}
+    .ev-r{border-top:1px solid var(--line)}
+    .ev-r summary{display:grid;grid-template-columns:88px 116px minmax(0,1fr) 176px;gap:14px;align-items:center;padding:10px 0;cursor:pointer;list-style:none}.ev-r summary::-webkit-details-marker{display:none}
+    .ev-d b{display:block;font-size:14.5px;font-weight:800;color:var(--tx);white-space:nowrap}.ev-d small{font-size:12.5px;color:var(--tx3)}.ev-r.live .ev-d b{color:#fb7185}
+    .ev-n{font-size:14.5px;font-weight:800;color:var(--tx)}.ev-t b{display:block;font-size:14.5px;font-weight:600;color:var(--tx);line-height:1.4}.ev-t em{font-style:normal;font-size:13px;color:var(--tx2);line-height:1.5}
+    .ev-z{display:grid;grid-template-columns:auto 1fr;column-gap:7px;align-items:baseline}.ev-z b{font-size:15.5px;font-weight:800;color:var(--tx2)}.ev-z small{font-size:12px;color:var(--tx3)}
+    .ev-z i{grid-column:1/-1;height:5px;border-radius:3px;background:#1c2740;margin-top:5px;overflow:hidden}.ev-z u{display:block;height:100%;border-radius:3px;background:#6b7a96}.ev-z.big b{color:#f2c94c}.ev-z.big u{background:#f2c94c}
+    .ev-more{background:var(--tile);border-radius:10px;padding:10px 14px;margin:0 0 12px}.ev-more p{font-size:13.5px;line-height:1.65;color:var(--tx2);margin:0 0 4px}.ev-more small{font-size:12px;color:var(--tx3)}.ev-more a{color:#8fb6ff}
+    @media(max-width:760px){.ev-strip{padding:12px 14px 4px}.ev-r summary{grid-template-columns:72px minmax(0,1fr) auto;grid-template-areas:"d n z" "d t t";gap:2px 12px}.ev-d{grid-area:d;align-self:start}.ev-n{grid-area:n}.ev-t{grid-area:t}.ev-z{grid-area:z;display:flex;gap:5px}.ev-z i{display:none}.ev-f{margin-left:0;width:100%}}
+    .ev-no { padding: 8px 0 12px; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -1353,9 +1368,10 @@
   <script src="kchart.js?v=20261223"></script>
   <script src="flow-view.js?v=20261224"></script>
   <script src="stock-core.js?v=20261224"></script>
-  <script src="stock-view.js?v=20261224"></script>
+  <script src="stock-view.js?v=20261225"></script>
   <script src="fish-core.js?v=20261224"></script>
-  <script src="fish-view.js?v=20261211s"></script>
+  <script src="ev-core.js?v=20261225"></script>
+  <script src="ev-view.js?v=20261225"></script>
   <script src="ch-core.js?v=20261223b"></script>
   <script src="ch-view.js?v=20261223b"></script>
   <script src="people-core.js?v=20261223b"></script>
@@ -1364,7 +1380,7 @@
   <script src="score-core.js?v=20261221b"></script>
   <script src="share-core.js?v=20261223"></script>
   <script src="op-core.js?v=20261224g"></script>
-  <script src="op-view.js?v=20261224g"></script>
+  <script src="op-view.js?v=20261225"></script>
   <script src="watch-core.js?v=20261224"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -2071,7 +2087,7 @@
       const to = calKey(lastDay.getFullYear(), lastDay.getMonth(), lastDay.getDate());
       try {
         const { data, error } = await db.from('calendar_events')
-          .select('id,event_date,end_date,title,category,approx')
+          .select('id,event_date,end_date,title,category,approx').is('stk', null)  // 종목 일정(stk)은 투자의견 띠와 4번 탭에만
           .gte('event_date', from).lte('event_date', to).order('event_date');
         if (error) throw error;
         CAL_DB = data.length ? data.map(r => ({
@@ -3074,7 +3090,7 @@
         case 'cycle': { const C = VIEW.cycle?.C; return C?.phase && C.direction.krLead ? `침체 쪽 경고 ${C.phase.recAlarms}개, 선행 ${C.direction.krLead.value.toFixed(1)}` : '급락 조건, 선행지수, 적정 코스피'; }
         case 'flow': { const f = VIEW.F?.rows.find(r => r.key === 'FOREIGN'), T = VIEW.CH?.trend;
           return f?.week != null ? `외국인 5일 ${dSgn(f.week, '조', 1)}` + (T ? `, 20일선 ${T.above20 ? '위' : '아래'} ${dSgn(T.gap20Pct, '%', 1)}` : '') : '외국인, ETF, 공매도, 차트'; }
-        case 'stock': { const M = SK.M; return M ? (SK.FM ? `어장 명당 ${SK.FM.kr.fish.filter(f => f.show && FishCore.inZone(f)).length}, ` : '') + `내 종목 신호 ${M.sig.length}개` : '어장, 관심종목, 관심섹터'; }
+        case 'stock': { const M = SK.M; return M ? (SK.EV?.soon ? `2주 안 일정 ${SK.EV.soon}개, ` : '') + `내 종목 신호 ${M.sig.length}개` : '내 종목 일정, 관심종목, 관심섹터'; }
         case 'ch': return '효친클럽, KB, 메리츠, 추적 인물';
         case 'cal': return VIEW.next ? `다음: ${md(VIEW.next.d)} ${VIEW.next.t}` : '12개월 일정';
       }
@@ -3701,6 +3717,7 @@
         kline: W && kd ? OpCore.kospiSpan(kd, kv, DashCore.kst(W.written_at || W.for_date + 'T00:00:00Z').key) : null,
       };
       const tx = opMemoBox?.querySelector('textarea'), keep = tx && document.activeElement === tx ? [tx.selectionStart, tx.selectionEnd] : null;
+      M.ev = SK.EV ? EvView.strip(SK.EV) : '';
       el.innerHTML = OpView.render(M);
       const slot = el.querySelector('[data-op-memo]');
       if (slot) mountOpMemo(slot, keep);
@@ -3816,10 +3833,9 @@
     // ── 4 종목과 섹터 (계산 stock-core.js, 그리기 stock-view.js, 시안 4판) ──
     // 재료: 관심 목록 study_notes 'follow'(골든크로스 찜과 하나), sector_weekly(일요일 주간 인사이트), stock_extra(미국 주봉, 국내 목표가),
     //       research_reports(최근 3주), data/weekly.json(국내 주봉), study_notes 'lens'(공부 리포트, 12/13). 별과 추가 칸은 follow를 고쳐 쓴다.
-    // 1층 어장: data/fish.json(scan_fish.py, 매일 수집)을 FishCore.build가 섹터 점수(매일 투자의견 body.secs, 없으면 주간 기록),
-    //   종목 재료(body.cats), 리포트, 채널 언급 급증(yt_videos 22일: 최근 5일 대 그 전 10일), 관심종목과 합친다.
-    //   주봉 차트 data/fish_wk.json은 차트 창을 처음 열 때만 읽는다.
-    const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], lens: null, fish: null, yt: [], FM: null, wk: null, err: null, warn: [], M: null, busy: false };
+    // 맨 위 내 종목 일정(12/25, 옛 어장 자리): calendar_events 중 stk가 있는 행. 계산 ev-core.js, 그리기 ev-view.js.
+    // 어장은 그림만 뺐다. 계산(data/fish.json, FishCore.build → SK.FM)은 투자의견의 돈이 가는 곳, 4번 카드의 특이 종목, 스냅샷, 공유 쪽이 쓴다.
+    const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], lens: null, fish: null, yt: [], FM: null, evRows: null, EV: null, err: null, warn: [], M: null, busy: false };
     // 코드 채점(12/21): 판정과 시장의 어긋남은 지수만 있으면, 주목 종목과 관심종목 성적은 4번 탭 자료(국내 주봉, 미국 주봉)가 온 뒤에
     function scoreDrift() { try { return VIEW.IXS ? ScoreCore.drift(VIEW.ops, VIEW.IXS, todayKey()) : null; } catch (e) { console.error('어긋남 계산 실패:', e); return null; } }
     function scoreAll() {
@@ -3835,7 +3851,7 @@
       try {
         const since = DashCore.addDays(todayKey(), -24);
         const soft = (q, name) => q.then(r => { if (r.error) { SK.warn.push(name); console.warn(name + ' 로드 실패', r.error); return []; } return r.data || []; });
-        const [D, F, weeks, extra, reports, fish, yt, lens] = await Promise.all([
+        const [D, F, weeks, extra, reports, fish, yt, lens, evRows] = await Promise.all([
           GC.loadData(), GC.loadFollow(db),
           soft(db.from('sector_weekly').select('*').order('for_date', { ascending: false }).limit(9), '관심섹터 기록'),
           soft(db.from('stock_extra').select('k,data'), '미국 주봉과 목표가'),
@@ -3843,9 +3859,12 @@
           fetch('data/fish.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(e => { SK.warn.push('어장'); console.warn('어장 로드 실패', e); return null; }),
           soft(db.from('yt_videos').select('title,summary,stocks,uploaded_at').gte('uploaded_at', DashCore.addDays(todayKey(), -22)).order('uploaded_at', { ascending: false }).limit(1500), '채널 언급'),
           soft(db.from('study_notes').select('content').eq('id', 'lens'), '공부 리포트'),
+          // 시작이 지났어도 끝나지 않은 매도는 보여야 해서 시작일이나 종료일 중 하나가 오늘 이후면 읽는다. 못 불러오면 null(없음과 구분)
+          db.from('calendar_events').select('id,event_date,end_date,title,approx,stk').not('stk', 'is', null).or(`event_date.gte.${todayKey()},end_date.gte.${todayKey()}`).order('event_date')
+            .then(r => { if (r.error) { console.warn('종목 일정 로드 실패', r.error); return null; } return r.data || []; }),
         ]);
         let L = null; try { L = lens[0]?.content ? JSON.parse(lens[0].content) : null; } catch (e) { SK.warn.push('공부 리포트'); console.warn('공부 리포트 읽기 실패', e); }
-        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, lens: L, fish, yt, err: null });
+        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, lens: L, fish, yt, evRows, err: null });
         // 대표 종목에 새로 넣은 미국 종목(예: 앤트로픽 ANT)은 다음 수집 전이라 주봉이 없을 수 있어 그 종목만 바로 받는다
         const need = Object.values(F?.reps || {}).flat().filter(([mk, c]) => mk === 'US' && !SK.extra['US:' + c]).map(([mk, c]) => ({ mk, c }));
         if (need.length) invokeRates('stock-extra', { only: need }).then(r => { Object.assign(SK.extra, r?.data || {}); renderStock(); }).catch(e => console.warn('stock-extra 실패', e));
@@ -3860,23 +3879,20 @@
       if (!el) return;
       if (!SK.F) { if (SK.err) el.innerHTML = `<div class="d-card"><div class="rates-msg">종목과 섹터를 못 불러옴: ${esc(SK.err)}</div></div>`; return; }
       SK.M = StockCore.build(GC, { weekly: SK.D, follow: SK.F, weeks: SK.weeks, extra: SK.extra, reports: SK.reports, lens: SK.lens, today: todayKey(), daily: (VIEW.ops || []).filter(x => x.kind === 'daily') });
-      el.innerHTML = StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
-      renderFish();
+      SK.EV = EvCore.build({ rows: SK.evRows, follow: SK.F, today: todayKey() });
+      el.innerHTML = EvView.all(SK.EV) + StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
+      buildFish();
       renderMenu();
       safe('투자의견', renderOpTop); // 주간 칸의 코드 채점이 국내, 미국 주봉을 쓴다
     }
-    function renderFish() {
-      const box = document.getElementById('fishSea');
-      if (!box) return;
-      if (!SK.fish) { box.innerHTML = '<div class="d-card"><div class="rates-msg">어장 자료(data/fish.json)가 아직 없음. 다음 수집 뒤에 보인다</div></div>'; SK.FM = null; return; }
-      try {
-        SK.FM = FishCore.build(SK.fish, { weeks: SK.weeks, daily: (VIEW.ops || []).filter(x => x.kind === 'daily'), reports: SK.reports, yt: SK.yt, follow: SK.F, today: todayKey() });
-        FishView.mount(box, SK.FM, {
-          onStar: f => toggleFollow(f.mk.toUpperCase(), f.c, f.n, f.sec),
-          loadWk: () => SK.wk || (SK.wk = fetch('data/fish_wk.json', { cache: 'no-cache' }).then(r => r.json()).catch(e => { SK.wk = null; throw e; })),
-        });
-      } catch (e) { console.error('어장 그리기 실패', e); box.innerHTML = `<div class="d-card"><div class="rates-msg">어장을 못 그림: ${esc(e.message || e)}</div></div>`; }
+    // 어장 계산만(그림은 12/25에 뺌)
+    function buildFish() {
+      SK.FM = null;
+      if (!SK.fish) return;
+      try { SK.FM = FishCore.build(SK.fish, { weeks: SK.weeks, daily: (VIEW.ops || []).filter(x => x.kind === 'daily'), reports: SK.reports, yt: SK.yt, follow: SK.F, today: todayKey() }); }
+      catch (e) { console.error('어장 계산 실패', e); }
     }
+    document.addEventListener('click', e => { const f = e.target.closest('[data-evf]'); if (f) EvView.filter(f); });
     const ymdNow = () => todayKey().replace(/-/g, '');
     // follow 고쳐 쓰기: 저장 직전 DB에서 다시 읽어 바꾼다(다른 화면에서 바꾼 것을 덮지 않게)
     async function editFollow(fn) {
@@ -3987,7 +4003,7 @@
       put('calendar', snapCal);
       put('channels', snapChannels);
       put('gc', snapGc);
-      put('stock', () => (SK.M ? { ...StockCore.snapshot(SK.M), fish: SK.FM ? FishCore.snapshot(SK.FM) : null } : SK.err ? { error: SK.err } : null));
+      put('stock', () => (SK.M ? { ...StockCore.snapshot(SK.M), events: SK.EV ? EvCore.snapshot(SK.EV) : null, fish: SK.FM ? FishCore.snapshot(SK.FM) : null } : SK.err ? { error: SK.err } : null));
       out.screen = SNAP_SCREEN;
       return out;
     }
@@ -4053,7 +4069,8 @@
         '화면 밖 수급 신호와 연료(옛 판정 재료)': 'flow.signals, flow.fuel, triggers',
       },
       '4 종목과 섹터': {
-        '1층 어장(국내와 미국 바다: 차트, 수급, 핫이슈, 팔딱)': 'stock.fish',
+        '1층 내 종목 일정(보호예수, 전환, 대주주 매도, 증자, 실적)': 'stock.events',
+        '화면 밖 재료: 어장(국내와 미국: 차트, 수급, 핫이슈, 팔딱)': 'stock.fish',
         '1층 내 관심종목(신호, 소식, 목표가)': 'stock.stocks',
         '2층 섹터 상세(판단, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
         '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',

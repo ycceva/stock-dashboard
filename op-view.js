@@ -219,7 +219,7 @@
       (text ? `<details class="op8-more"><summary>주간 글 전체 읽기</summary>${text}</details>` : '') + `</div></div></section>`;
   }
   function render(M) {
-    return `<div class="op8">${hero(M)}${six(M)}` +
+    return `<div class="op8">${hero(M)}${M.ev || ''}${six(M)}` +
       `<section class="op8-sec">${sh('특이점 이슈와 뉴스', '반응이 엇갈린 것, 처음 보인 신호. 누르면 자세히')}${issuesHtml(M.issues)}</section>` +
       weeklyHtml(M.weekly, M.kline, M.prevWeekly, M.score) + `</div>`;
   }
