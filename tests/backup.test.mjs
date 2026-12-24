@@ -62,11 +62,11 @@ test('모든 표를 끝까지 담는다(1000건 넘는 표, 서버 한도가 더
 });
 
 test('한 표라도 못 읽거나 덜 읽히면 파일을 만들지 않고 알린다', async () => {
-  for (const opt of [{ broken: 'triggers' }, { short: 'yt_videos' }]) {
+  for (const opt of [{ broken: 'calendar_events' }, { short: 'yt_videos' }]) {
     const { html, alerts } = await run(sample(), opt);
     assert.equal(html, undefined);
     assert.equal(alerts.length, 1);
-    assert.match(alerts[0], /트리거.*막힘|2300건 중 1000건/);
+    assert.match(alerts[0], /연간 캘린더.*막힘|2300건 중 1000건/);
   }
 });
 
@@ -94,8 +94,8 @@ test('파일 속 복원 코드가 모든 표를 빠짐없이 되돌리고, 실�
   for (const T of B.TABLES) assert.equal(JSON.stringify(ok.put[T.t]), JSON.stringify(d[T.t]), T.t);
   assert.equal(ok.keys.research_reports, 'kind,nid');
   assert.ok(ok.order.indexOf('yt_runs') < ok.order.indexOf('yt_videos'));
-  const no = await go('triggers');
-  assert.deepEqual(no.bad, ['트리거: 거절']);
+  const no = await go('calendar_events');
+  assert.deepEqual(no.bad, ['연간 캘린더: 거절']);
   assert.equal(no.order.length, B.TABLES.length - 1);
 });
 

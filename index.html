@@ -505,7 +505,7 @@
     /* 차트 칸 (기존 차트를 새 칸 모양으로) */
     .rates-wrap { padding: 16px 18px 12px; }
     .rates-wrap .d-ch { margin-bottom: 8px; }
-    /* 접는 칸(12/16 사용자: 투자의견 탭 '오늘 잡힌 트리거', '원문과 기록'이 길다). 처음엔 접힘, 연 상태는 브라우저에 기억 */
+    /* 접는 칸(12/16 사용자: 투자의견 탭 '원문과 기록'이 길다). 처음엔 접힘, 연 상태는 브라우저에 기억 */
     .d-fold > summary { list-style: none; cursor: pointer; margin-bottom: 0; } .d-fold > summary::-webkit-details-marker { display: none; }
     .d-fold[open] > summary { margin-bottom: 12px; }
     .d-fold > summary .d-ct::after { content: '펼치기'; margin-left: 8px; font-size: 11.5px; font-weight: 700; color: var(--tx3); border: 1px solid var(--line2); border-radius: 6px; padding: 1px 7px; }
@@ -1017,15 +1017,11 @@
     .op8-ydg { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; text-align: center; }
     .op8-ydg div { background: #0f1830; border-radius: 7px; padding: 4px 2px; min-width: 0; } .op8-ydg span { display: block; font-size: 11.5px; color: var(--tx3); }
     .op8-ydg b { display: block; font-size: 13px; } .op8-ydg em { display: block; font-style: normal; font-size: 11.5px; font-weight: 700; white-space: nowrap; }
-    /* 점검 신호등(머리 줄)과 오늘 잡힌 트리거(투자의견) */
+    /* 점검 신호등(머리 줄) */
     .hc-wrap { position: relative; display: inline-block; } .hc-btn { cursor: pointer; font-family: inherit; }
     .hc-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: min(420px, 90vw); background: #0f1830; border: 1px solid var(--line2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
     .hc-pop.on { display: block; } .hc-at { font-size: 12px; color: var(--tx3); margin-bottom: 6px; }
     .hc-it { display: flex; gap: 6px; align-items: baseline; font-size: 12.5px; padding: 3px 0; flex-wrap: wrap; } .hc-it b { white-space: nowrap; }
-    .tg-row { padding: 10px 0; border-top: 1px solid var(--line2); } .tg-row:first-child { border-top: 0; padding-top: 0; } .tg-row.old { opacity: .55; }
-    .tg-chips { display: flex; gap: 5px; align-items: center; flex-wrap: wrap; margin-bottom: 5px; } .tg-chips .t3 { font-size: 11.5px; margin-left: 4px; }
-    .tg-hd { font-weight: 700; font-size: 14px; } .tg-hd a { color: var(--tx); } .tg-why { font-size: 13px; color: var(--tx2); margin-top: 3px; }
-    .tg-next { font-size: 12.5px; color: var(--tx3); margin-top: 3px; } .tg-next b { margin-right: 6px; color: var(--tx2); }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1133,7 +1129,7 @@
         <div class="d-logo">KR</div>
         <div>
           <div class="d-bn">주식 대시보드 <span class="d-pill" id="topPill">자료 불러오는 중</span></div>
-          <div class="d-bs">채널 5곳과 추적 인물, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
+          <div class="d-bs">채널 3곳과 추적 인물, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
         </div>
       </div>
       <div class="d-tbr">
@@ -1157,14 +1153,6 @@
     <section class="d-page" id="p-op">
       <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합 → 특이점과 일정 → 주간 인사이트 → 원문과 기록 -->
       <div id="opTop"><div class="d-card"><div class="d-bars"><span style="width:92%"></span><span style="width:64%"></span></div></div></div>
-      <details class="d-card d-fold" id="opTrigCard" data-fold="opTrig" style="display:none">
-        <summary class="d-ch">
-          <div><div class="d-ct">오늘 잡힌 트리거</div>
-            <div class="d-cs">정책, 관심 종목 등락과 공시를 30분마다 훑고, 10시, 12시, 14시에 판단해 남긴 것. 관심 섹터와 종목은 중간 이상, 그 밖은 큰 것만. 어제 것은 흐리게.</div></div>
-          <span class="vchip ph" id="opTrigChip">없음</span>
-        </summary>
-        <div id="opTrig"></div>
-      </details>
       <details class="d-card d-fold" id="opHistCard" data-fold="opHist">
         <summary class="d-ch">
           <div><div class="d-ct">원문과 기록</div>
@@ -1341,7 +1329,7 @@
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 백업 -->
-  <script src="backup.js?v=20261223"></script>
+  <script src="backup.js?v=20261224"></script>
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
@@ -1369,7 +1357,7 @@
   <script src="share-core.js?v=20261223"></script>
   <script src="op-core.js?v=20261223d"></script>
   <script src="op-view.js?v=20261223d"></script>
-  <script src="watch-core.js?v=20261211"></script>
+  <script src="watch-core.js?v=20261224"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -3011,14 +2999,14 @@
     const tone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
 
     // ════════════════════════════════════════════════════════
-    //  새 화면 (2026-12 재구성): 대메뉴, 쪽 넘기기, 투자의견, 외국인 수급, 채널 6곳
+    //  새 화면 (2026-12 재구성): 대메뉴, 쪽 넘기기, 투자의견, 외국인 수급, 채널 3곳
     //  계산은 dash-core.js(DashCore)와 flow-core.js(FlowCore). 여기는 화면만 그린다.
     // ════════════════════════════════════════════════════════
     const VIEW = { F: null, prev: null, raw: null, flowErr: null, ch: null, chRuns: [], chVideos: [], chErr: null, chLoaded: false, rates: null, fomc: null, next: null,
       verdicts: {}, ops: [], opv: null, opPick: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 5곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일에 씁니다.' },
+      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 3곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일에 씁니다.' },
       price: { grp: '근거', no: 1, title: '물가금리정책', q: '물가가 다시 오르나, 금리와 환율과 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
@@ -3610,14 +3598,10 @@
       if (VIEW.P) safe('물가금리정책', renderPriceTop);  // 물가 발표의 시장 예상은 투자의견 일정에서 읽는다
       safe('종목과 섹터', () => { if (SK.F) renderStock(); });  // 좋은 종목 리포트는 매일 의견(body.reps)에서 읽는다
     }
-    // ── 점검 신호등과 오늘 잡힌 트리거 (계산 watch-core.js. health_runs는 함수 health-check, triggers는 트리거 판단 예약이 씀) ──
+    // ── 점검 신호등 (계산 watch-core.js. health_runs는 함수 health-check가 씀) ──
     async function loadWatch() {
       VIEW.watchAt = Date.now();
-      const [h, t] = await Promise.all([
-        db.from('health_runs').select('run_at,slot,status,items,summary').order('run_at', { ascending: false }).limit(1),
-        db.from('triggers').select('created_at,kind,size,dir,interest,headline,why,market,check_next,stocks,src_url,alerted')
-          .gte('created_at', new Date(Date.now() - 50 * 3600e3).toISOString()).order('created_at', { ascending: false }).limit(30),
-      ]).catch(e => [{ error: e }, { error: e }]);
+      const h = await db.from('health_runs').select('run_at,slot,status,items,summary').order('run_at', { ascending: false }).limit(1).then(r => r, e => ({ error: e }));
       const btn = document.getElementById('healthBtn'), pop = document.getElementById('healthPop');
       if (h.error) { btn.className = 'vchip ph hc-btn'; btn.textContent = '점검 읽기 실패'; pop.innerHTML = `<div class="t3">${esc(h.error.message || String(h.error))}</div>`; }
       else {
@@ -3626,16 +3610,6 @@
         pop.innerHTML = `<div class="hc-at">${H.at ? `${hm(H.at)} ${H.slot === 'evening' ? '저녁' : H.slot === 'manual' ? '수동' : '아침'} 점검` : '점검 기록 없음'}</div>` +
           (H.items.length ? H.items.map(i => `<div class="hc-it"><span class="vchip sm ${i.st === 'ok' ? 'up' : i.st === 'fail' ? 'dn' : 'mid'}">${i.st === 'ok' ? '정상' : i.st === 'fail' ? '문제' : '주의'}</span><b>${esc(i.name)}</b><span class="t3">${esc(i.why || '')}</span></div>`).join('') : '');
       }
-      const card = document.getElementById('opTrigCard');
-      if (t.error) { card.style.display = ''; document.getElementById('opTrig').innerHTML = `<div class="t3">트리거를 불러오지 못했어요 (${esc(t.error.message || String(t.error))})</div>`; return; }
-      const T = WatchCore.triggers(t.data, todayKey()), nToday = T.filter(x => x.isToday).length;
-      card.style.display = T.length ? '' : 'none';
-      const chip = document.getElementById('opTrigChip');
-      chip.className = `vchip ${nToday ? 'info' : 'ph'}`; chip.textContent = nToday ? `오늘 ${nToday}건` : '오늘 없음';
-      document.getElementById('opTrig').innerHTML = T.map(x => `<div class="tg-row${x.isToday ? '' : ' old'}">` +
-        `<div class="tg-chips"><span class="vchip sm info">${esc(x.kind)}</span><span class="vchip sm ${x.size === '큼' ? 'dn' : x.size === '중간' ? 'mid' : 'ph'}">${esc(x.size)}</span><span class="vchip sm ${x.dirCls}">${esc(x.dir)}</span>${x.interest ? '<span class="vchip sm up">관심</span>' : ''}${x.market ? `<span class="vchip sm ph">${esc(x.market)}</span>` : ''}<span class="t3">${hm(x.created_at)}${x.alerted ? ' 알림' : ''}</span></div>` +
-        `<div class="tg-hd">${x.src_url ? `<a href="${esc(x.src_url)}" target="_blank" rel="noopener">${esc(x.headline)}</a>` : esc(x.headline)}</div>` +
-        `<div class="tg-why">${esc(x.why || '')}</div>` + (x.check_next ? `<div class="tg-next"><b>다음</b>${esc(x.check_next)}</div>` : '') + '</div>').join('');
     }
     // 의견 뒤 코스피 변화와 주목 종목 주가에 쓰는 자료 (실패해도 의견은 그린다)
     function loadKospi() {
