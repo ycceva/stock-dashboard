@@ -88,9 +88,9 @@
       `<div class="sk-num sk-mchg ${cls(r.chg)}">${sg(r.chg)}<small>${wkLabel(r)}</small></div><div class="sk-num sk-tg">${tgt(r)}</div>${star({ ...r, on: true })}</div>`).join('');
     const log = s.hist.filter(h => h.dir).reverse().map(h => `<div class="sk-lg"><span class="t3">${md(h.d)}</span><span><span class="sk-dw ${SC.DIRS[h.dir]?.[1] || 'gn'}">${esc(SC.DIRS[h.dir]?.[0] || h.dir)}</span> ${esc(h.one)}</span></div>`).join('');
     return `<details class="d-card sk-scd" id="sk-s-${i}"><summary><i class="sk-sdot" style="background:${s.color}"></i><span class="d-ct">${esc(s.name)}</span>` +
-      `<span class="sk-dw ${s.cls}">${esc(s.word)}</span><span class="sk-sone">${esc(c.view || c.one || '')}</span>` +
+      `<span class="sk-dw ${s.cls}">${esc(s.word)}</span><span class="sk-sone">${s.day ? `<b>${md(s.day.d)}</b> ${esc(s.day.one)}` : esc(c.view || c.one || '')}</span>` +
       `<button class="sk-rm" data-act="rm-sector" data-name="${esc(s.name)}">관심 해제</button></summary>` +
-      (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${s.cls}">${esc(s.word)}</span></div><div class="sk-one">${esc(c.one || '')}</div></div>` +
+      (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${SC.DIRS[s.wkDir]?.[1] || 'gn'}">${esc(SC.DIRS[s.wkDir]?.[0] || '기록 전')}</span> <span class="t3">${md(M.weekOf)} 주간 기록</span></div><div class="sk-one">${esc(c.view || c.one || '')}</div></div>` +
         `<div><div class="f-mini">다음 확인할 것</div>${nxt.length ? nxt.map(x => `<div class="sk-nx"><b>${esc(x.d || '')}</b>${esc(x.what || '')}</div>`).join('') : '<div class="t3 sk-nx">재료에 날짜 있는 일정 없음</div>'}</div></div>`
         : `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 이번 주 판단과 다음 확인할 것이 채워진다</div>`) +
       `<div class="f-mini" style="margin-top:12px">대표 종목 <span class="t3">주봉 30주, 5주선 노랑과 20주선 파랑. 목표가는 여섯 증권사의 1년 안 최근 리포트(미국은 네이버에 없어 비움). ★는 내 관심종목</span></div>` +

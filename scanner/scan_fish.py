@@ -232,12 +232,31 @@ def kr_raw(s, today, intraday, cyear):
     return day, week, flow, cons
 
 
+def mend_us(day, dates, vols, b):
+    """Yahoo 일봉은 최근 하루 이틀의 종가가 비어 올 때가 있다(12/24: 12/22가 빠져 엔비디아 +4.4%가 −0.4%로 나옴).
+    마지막 날과 그 앞날이 비었으면 네이버 종가와 전일 대비로 메우고, 그날 등락은 네이버 값을 돌려준다(날짜가 다르면 None)."""
+    try:
+        d = b["localTradedAt"][:10].replace("-", "")
+        px, diff, chg = (float(str(b[k]).replace(",", "")) for k in ("closePrice", "compareToPreviousClosePrice", "fluctuationsRatio"))
+    except (KeyError, TypeError, ValueError):
+        return None
+    if d in dates:
+        i, have = dates.index(d), {x[0] for x in day}
+        for k, v in ((i - 1, round(px - diff, 4)), (i, px)):
+            if k >= 0 and dates[k] not in have:
+                day.append([dates[k], v, v, v, v, vols[k] or 0])
+        day.sort(key=lambda x: x[0])
+    return chg if day and day[-1][0] == d else None
+
+
 def us_raw(s, crumb):
     j = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{s['c']}?range=1y&interval=1d")
     r = j["chart"]["result"][0]
     q = r["indicators"]["quote"][0]
     day = [[time.strftime("%Y%m%d", time.gmtime(t)), o, h, l, c, v]
            for t, o, h, l, c, v in zip(r["timestamp"], q["open"], q["high"], q["low"], q["close"], q["volume"]) if c is not None and o is not None]
+    b = get(f"https://api.stock.naver.com/stock/{s['rc']}/basic") or {}
+    chg = mend_us(day, [time.strftime("%Y%m%d", time.gmtime(t)) for t in r["timestamp"]], q["volume"], b)
     cons = None
     if crumb:
         t = get(f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{s['c']}?modules=earningsTrend&crumb={crumb}")
@@ -248,9 +267,8 @@ def us_raw(s, crumb):
                 cons = None
         except Exception:
             pass
-    b = get(f"https://api.stock.naver.com/stock/{s['rc']}/basic") or {}
     cap = int(float(b.get("marketValueKrwRaw") or 0) / 1e8)
-    return day, cons, cap, b.get("stockName") or s["n"]
+    return day, cons, cap, b.get("stockName") or s["n"], chg
 
 
 def name_re(s):
@@ -419,7 +437,7 @@ def main():
     for s in uni["us"]:
         p = pk["us"].get(s["c"])
         try:
-            day, cons, cap, name = us_raw(s, crumb)
+            day, cons, cap, name, chg = us_raw(s, crumb)
             if len(day) < NEW_MIN:
                 raise ValueError(f"자료 모자람 {len(day)}일")
             if not cap and p:
@@ -432,6 +450,8 @@ def main():
             wk = [w[4] for w in weekly_candles(day)]
             lab = f"상장 뒤 {len(day)}거래일" if len(day) < NEW_FULL else "최근 20거래일"
             sc = score(day, wk, lambda k: flow_us(day[:len(day) - k] if k else day, lab), cap, cons)
+            if chg is not None:
+                sc["chg"] = r1(chg)
             ok, low = member(p, cap, now, sc)
             fish.append({"c": s["c"], "n": name, "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc, "cons": c, "at": today})
             wkout["us"][s["c"]] = candles(weekly_candles(day), False)

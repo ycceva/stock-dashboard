@@ -118,11 +118,13 @@
     const quiet = stocks.filter(r => !r.hasSig);
 
     // 관심섹터: 이번 기록의 방향, 한 줄, 근거. 달라진 곳이 앞, 조용한 곳은 뒤
+    // 매일 08:30 투자의견의 섹터 판단(body.secs)이 일요일 기록보다 새로우면 방향과 한 줄은 그것으로(메뉴 칩, 섹터 줄, 투자의견 4번 카드가 같은 말). 자세한 판단과 근거는 주간 기록
     const repsOf = F.reps || {};
+    const DY = (o.daily || []).filter(x => x?.body?.secs?.length && (!W || ymd(x.for_date) > ymd(W.for_date))).sort((x, y) => (ymd(y.for_date) > ymd(x.for_date) ? 1 : -1))[0] || null;
     const sectors = (F.sectors || []).map(name => {
       const cur = (W?.sectors || []).find(s => s.name === name) || null;
-      const dir = cur?.dir && DIRS[cur.dir] ? cur.dir : null;
-      return { name, cur, dir, word: dir ? DIRS[dir][0] : '기록 전', cls: dir ? DIRS[dir][1] : 'gn',
+      const wkDir = cur?.dir && DIRS[cur.dir] ? cur.dir : null, dy = DY?.body.secs.find(s => s.name === name && DIRS[s.dir]) || null, dir = dy?.dir || wkDir;
+      return { name, cur, dir, wkDir, day: dy ? { d: ymd(DY.for_date), one: String(dy.one || '').trim() } : null, one: String((dy ? dy.one : cur?.one) || '').trim(), word: dir ? DIRS[dir][0] : '기록 전', cls: dir ? DIRS[dir][1] : 'gn',
         quiet: !dir || QUIET.has(dir), mine: stocks.filter(r => r.s === name).sort((p, q) => Math.abs(q.chg ?? 0) - Math.abs(p.chg ?? 0)),
         reps: (repsOf[name] || []).map(([mk, c, n]) => stockRow(GC, { mk, c, n, s: name }, ctx)).map(r => ({ ...r, mine: followed.has(`${r.mk}:${r.c}`) })),
         hist: history(name, weeks) };
@@ -132,7 +134,7 @@
     const changed = sectors.filter(s => !s.quiet);
     const groups = ORDER.filter(d => !QUIET.has(d)).map(d => ({ dir: d, word: DIRS[d][0], cls: DIRS[d][1], items: changed.filter(s => s.dir === d) })).filter(g => g.items.length);
     const cands = (W?.candidates || []).filter(c => c?.name).slice(0, 3);
-    const head = !W ? '관심섹터 기록 전' : changed.length ? `이번 주 달라진 섹터 ${changed.length}곳` : '이번 주 달라진 관심섹터 없음';
+    const head = !W && !DY ? '관심섹터 기록 전' : changed.length ? `이번 주 달라진 섹터 ${changed.length}곳` : '이번 주 달라진 관심섹터 없음';
     const sub = `내 종목 ${stocks.length}개 중 신호나 소식 있는 종목 ${sig.length}개` + (W ? `, 새 후보 ${cands.length}개` : '');
 
     // 3층 ① 주봉 골든크로스 이번 주 새 돌파(거래량 동반), 시총순. 내 섹터(관심종목, 대표 종목) 종목 표시
@@ -179,11 +181,11 @@
 
     // 메뉴 칩: 강해진 섹터 먼저, 없으면 약해진, 없으면 바뀐 곳
     const pick = d => sectors.filter(s => s.dir === d).map(s => s.name);
-    const chip = !W ? null : pick('강화').length ? [pick('강화').slice(0, 2).join(', ') + ' 강화', 'up']
+    const chip = !W && !DY ? null : pick('강화').length ? [pick('강화').slice(0, 2).join(', ') + ' 강화', 'up']
       : pick('약화').length ? [pick('약화').slice(0, 2).join(', ') + ' 약화', 'dn']
-      : changed.length ? [changed[0].name + ' ' + changed[0].word, 'mid'] : ['그대로', 'ph'];
+      : changed.length ? [changed.slice(0, 2).map(s => s.name).join(', ') + ' ' + changed[0].dir, 'mid'] : ['그대로', 'ph'];
 
-    return { W, weekOf: W ? ymd(W.for_date) : null, head, sub, groups, sectors, stocks, sig, quiet, cands, fresh, picks,
+    return { W, weekOf: W ? ymd(W.for_date) : null, secOf: ymd((DY || W)?.for_date) || null, head, sub, groups, sectors, stocks, sig, quiet, cands, fresh, picks,
       indThis, indPrev, wk, compWeek, chip, lens: lensOf(o.lens, F, o.today), asOf: o.weekly?.dates?.at(-1) || null, partial: !!o.weekly?.partialWeek };
   }
 
@@ -199,7 +201,7 @@
       crosses: r.ev?.length ? r.ev.map(e => `${md(e.d)} ${e.up ? '돌파' + (e.vr != null ? ` 거래량 ${e.vr.toFixed(1)}배` : '') : '이탈'}`) : undefined });
     const sec = s => {
       const c = s.cur || {};
-      return { name: s.name, dir: s.dir, word: s.word, one: c.one || null, view: c.view || undefined,
+      return { name: s.name, dir: s.wkDir, word: s.wkDir ? DIRS[s.wkDir][0] : '기록 전', one: c.one || null, daily: s.day ? { d: md(s.day.d), dir: s.dir, one: s.day.one } : undefined, view: c.view || undefined,
         ifUp: c.ifs?.up || undefined, ifDown: c.ifs?.down || undefined,
         next: Array.isArray(c.next) && c.next.length ? c.next.map(x => `${x.d || ''} ${x.what || ''}`.trim()) : undefined,
         evidence: Array.isArray(c.why) && c.why.length ? c.why.map(w => ({ item: w.item, fact: w.fact, dir: w.dir || '모름', src: w.src || '' })) : undefined,

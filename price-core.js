@@ -409,7 +409,7 @@
         why: 'FOMC 위원들이 적어 낸 연말 금리의 중간값. 연준이 스스로 밝힌 앞으로의 길',
         dots: fed.dots.filter(([y]) => y <= +today.slice(0, 4) + 2) });
     }
-    if (mkt) card.push({ key: 'y2', name: '시장 (미 2년물)', big: `${f2(mkt.y2)}%`, asOf: md(mkt.d),
+    if (mkt) card.push({ key: 'y2', name: '시장 (미 2년물)', short: '미 2년물', big: `${f2(mkt.y2)}%`, asOf: md(mkt.d),
       sub: `기준금리보다 ${sg(mkt.gap, 2)}%p` + (mkt.vsDots == null ? '' : `, 점도표보다 ${sg(mkt.vsDots, 2)}%p라 ${mkt.vsWord}`),
       line: '기준금리 중간 ±0.25%p 밖이면 인상, 인하 반영', pos: mkt.chip?.[0] || '', tone: mkt.chip?.[1] || 'mid',
       why: '시장이 보는 앞으로 2년 평균 기준금리. 연준 예고보다 높으면 시장이 더 긴축을 걱정한다',
@@ -475,7 +475,7 @@
       tone: krw.pos >= 80 || (krw.m1.pct ?? 0) >= 2 ? 'dn' : krw.pos <= 20 || (krw.m1.pct ?? 0) <= -2 ? 'up' : 'mid',
       why: '원/달러가 오르면(원화 약세) 외국인은 환차손을 걱정해 한국 주식을 덜 산다. 내리면 주가 수익에 환차익이 더해진다',
       spark: [krw.hist.map(x => x[1])] });
-    if (credit) card.push({ key: 'hy', name: '하이일드 스프레드', big: `${f2(credit.v)}%p`, asOf: md(credit.d),
+    if (credit) card.push({ key: 'hy', name: '하이일드 스프레드', short: '하이일드', big: `${f2(credit.v)}%p`, asOf: md(credit.d),
       sub: `3개월 ${credit.m3.abs == null ? '–' : sg(credit.m3.abs, 2)}%p, ${credit.dir === '↑' ? '벌어지는 중' : credit.dir === '↓' ? '좁혀지는 중' : '제자리'}`,
       line: '4.5%p 경계, 5.2%p 위험', pos: credit.chip[0], tone: credit.chip[1],
       why: '투기등급 회사가 국채보다 더 내는 이자. 벌어지면 돈줄이 막힌다는 경보로, 주가보다 먼저 움직인다',
@@ -538,7 +538,7 @@
     }
     // chain은 투자의견 탭 숫자 칸(OpCore.figPrice)이 읽는 모양: 이름, 큰 값, 위치 한마디, 색, 1년 흐름(미니 차트, 12/16)
     //  연준 예고는 지금 범위 중간에서 점도표 연말 값들로 가는 선. 칸이 좁아 short가 있으면 그 이름(금리차)
-    const chain = card.map(r => ({ key: r.key, name: r.short || r.name, big: r.big, sub: r.pos, tone: r.tone,
+    const chain = card.map(r => ({ key: r.key, name: r.short || r.name.replace(/ \/ 근원 .*/, ' / 근원').replace(/ (DXY|\(연준 광의\))$/, ''), big: r.big, sub: r.pos, tone: r.tone, asOf: r.asOf || '',
       spark: r.dots ? [[fed.mid, ...r.dots.map(x => x[1])]] : r.spark || [], ref: r.ref ?? null }));
     Object.assign(out, { fed, mkt, gap, long, fx, credit, bok, infl, card, chain, verdict });
   }

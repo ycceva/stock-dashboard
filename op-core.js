@@ -113,22 +113,32 @@
   //  실질정책금리와 한국은행은 1번 탭 성적표에만)
   const figPrice = chain => {
     const rows = arr(chain).filter(n => n.key !== 'real' && n.key !== 'bok');
-    return rows.length ? rows.map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone), spark: arr(n.spark), ref: n.ref ?? null })) : null;
+    const at = k => String(rows.find(n => n.key === k)?.asOf || '').replace(/^%p, /, '');
+    return rows.length ? { asOf: [at('y10') && `금리 ${at('y10')}`, at('dxy') && `달러 ${at('dxy')}`, at('pce') && `물가 ${at('pce')}`].filter(Boolean).join(', '), rows: rows.map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone), spark: arr(n.spark), ref: n.ref ?? null })) } : null;
   };
-  // 2 경기와 밸류(12/24 사용자: 탭과 같은 내용, 한눈에): 미국 급락 경고 8칸, 방향 셋의 흐름 선, 코스피 자리 그림은 탭의 kospiLine 그대로. C = CycleCore.build 결과
+  // 2 경기와 밸류(12/24 사용자: 탭과 같은 내용, 한눈에): 앤트로픽 ARR(2번 탭 AI 트래커와 같은 값. 12/24 사용자: 급락 경고 대신 AI 산업이 계속 크는지), 방향 셋의 흐름 선, 코스피 자리 그림은 탭의 kospiLine 그대로. C = CycleCore.build 결과
   const mdOf = d => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');
   const monOf = d => (d ? `${+d.slice(5, 7)}월` : '');
   const comma = n => Math.round(n).toLocaleString('en-US');
-  function figCycle(C) {
+  // 빨라지나: 최근 4주 증가율을 그 앞 4주와 견준다(1%p 안이면 비슷). ai = AiTracker.build 결과
+  function figArr(ai) {
+    const L = arr(arr(ai?.cards).find(c => c.key === 'revenue')?.labs).find(l => l.name === 'Anthropic'), s = arr(L?.series);
+    if (s.length < 9 || L.chg == null) return null;
+    const at = n => { const t = Date.parse(s.at(-1)[0]) - n * 864e5; return s.filter(p => Date.parse(p[0]) <= t).at(-1)?.[1]; };
+    const a = at(28), b = at(56), prev = a && b ? (a / b - 1) * 100 : null, y = at(364);
+    const [word, tone] = L.chg < -3 ? ['줄어드는 중', 'dn'] : L.chg <= 3 ? ['멈춤', 'mid'] : prev == null || Math.abs(L.chg - prev) <= 1 ? ['계속 느는 중', 'up'] : L.chg > prev ? ['점점 빨리 느는 중', 'up'] : ['늘지만 느려지는 중', 'mid'];
+    return { big: L.big, word, tone, chg: L.chg, prev, asOf: mdOf(L.asOf), was: y ? { v: `$${Math.round(y)}B`, x: s.at(-1)[1] / y } : null, vals: s.slice(-53).map(p => p[1]) };
+  }
+  function figCycle(C, ai) {
     const D = C?.direction || {}, ph = C?.phase, L = D.krLead, X = D.exports, U = D.usLead;
     const row = (x, k, note, spark, ref) => x && { k, v: x.chip, tone: TONE(x.tone), note, spark: [arr(x.series).slice(-spark).map(p => p[1])], ref };
-    const rows = [row(L, '한국 선행지수', L && `${monOf(L.asOf)} ${L.value.toFixed(1)}`, 24, 100), row(X, '일평균 수출', X && `3개월 ${X.yoy3m > 0 ? '+' : '−'}${Math.abs(Math.round(X.yoy3m))}%`, 24, null),
+    const rows = [row(L, '한국 선행지수', L && `${monOf(L.asOf)} ${L.value.toFixed(1)}`, 24, 100), row(X, '일평균 수출', X && `${monOf(X.asOf)} ${X.yoy3m > 0 ? '+' : '−'}${Math.abs(Math.round(X.yoy3m))}%`, 24, null),
       row(U, '미국 선행지수', U && `${monOf(U.asOf)} ${U.value.toFixed(1)}`, 24, 100)].filter(Boolean);
-    if (!rows.length && !C?.yard) return null;
+    const ar = figArr(ai);
+    if (!rows.length && !C?.yard && !ar) return null;
     const us = !ph ? '' : ph.recAlarms >= 2 ? '미국은 침체 경고' : ph.recAlarms ? '미국은 침체 신호 하나' : '미국은 침체 신호 없음';
     const kr = L ? `한국 경기는 ${{ 오름: '빨라지는 중', 꺾임: '느려지는 중' }[L.chip] || '제자리'}` : '';
-    return { line: [us, kr].filter(Boolean).join(', '), rows, yard: C.yard || null, price: C.price?.text || '',
-      crash: ph ? { n: ph.alarms, rec: ph.recAlarms, cells: arr(C.checks).map(c => ({ t: c.name, side: c.side, state: c.state || '' })) } : null };
+    return { line: [us, kr].filter(Boolean).join(', '), rows, asOf: [C?.yard && `코스피 ${mdOf(C.yard.asOf)}`, ar && `ARR ${ar.asOf}`].filter(Boolean).join(', '), yard: C?.yard || null, price: C?.price?.text || '', arr: ar };
   }
   // 3 수급과 차트(12/24 사용자: 탭과 같은 말, 차트로): 코스피 선과 수급 네 줄의 막대를 같은 20거래일에 맞춰 세운다.
   //  말, 부호, 5일 합은 모두 flow-core digest(3번 탭 바둑판과 같은 것). bars = kospi_chart.json day [[날짜, 시, 고, 저, 종]]
@@ -136,18 +146,26 @@
     if (!dig?.rows?.length) return null;
     const m = new Map(arr(bars).map(b => [b[0], b[4]])), px = dig.days.map(d => m.get(d) ?? null), now = px.filter(v => v != null).at(-1);
     const kospi = now != null && ch?.trend?.name ? { vals: px, word: ch.trend.name, tone: ch.trend.tone || 'mid', now: comma(now), gap: ch.trend.gap20Pct != null ? `20일선 ${ch.trend.gap20Pct > 0 ? '+' : '−'}${Math.abs(ch.trend.gap20Pct).toFixed(1)}%` : '' } : null;
-    return { line: dig.line, span: `${mdOf(dig.days[0])}~${mdOf(dig.days.at(-1))}`, kospi, rows: dig.rows.map(r => ({ k: r.name, v: r.word, tone: r.tone, txt: r.txt, up: r.s5 > 0, asOf: mdOf(r.asOf), vals: r.vals })) };
+    const lateRows = dig.rows.filter(r => r.asOf < dig.days.at(-1));
+    return { line: dig.line, asOf: lateRows.map(r => `${r.name}는 ${mdOf(r.asOf)}까지 나옴`).join(', '), span: `${mdOf(dig.days[0])}~${mdOf(dig.days.at(-1))}`, kospi, rows: dig.rows.map(r => ({ k: r.name, v: r.word, tone: r.tone, txt: r.txt, up: r.s5 > 0, asOf: mdOf(r.asOf), vals: r.vals })) };
   }
   // 4 종목과 섹터: 관심섹터를 방향별로(stock-core sectors, 주간 기록 sector_weekly)
   const SEC_TONE = { gup: 'up', gdn: 'dn', gmid: 'mid', gau: 'info', gn: 'n' };
-  function figSector(sectors, weekOf) {
+  // 방향별 섹터에 특이점이 생긴 종목을 2개까지 붙인다(FishCore.odd). 종목이 없으면 그 섹터 판단의 까닭 한 줄. secs = StockCore.build의 sectors
+  function figSector(secs, weekOf, oddOf, chgOf) {
     const groups = [];
-    for (const s of arr(sectors)) {
+    for (const s of arr(secs)) {
       let g = groups.find(x => x.word === s.word);
-      if (!g) groups.push(g = { word: s.word, tone: SEC_TONE[s.cls] || 'n', names: [] });
+      if (!g) groups.push(g = { word: s.word, tone: SEC_TONE[s.cls] || 'n', names: [], ones: [] });
       g.names.push(s.name);
+      if (s.one && s.dir !== '그대로') g.ones.push(s.one);
     }
-    return groups.length ? { groups, weekOf: weekOf || '' } : null;
+    for (const g of groups) {
+      g.picks = arr(oddOf?.(g.names)).map(p => ({ n: p.n, chg: `${p.chg > 0 ? '+' : p.chg < 0 ? '−' : ''}${Math.abs(p.chg).toFixed(1)}%`, up: p.chg > 0, vr: p.vr ? `거래량 ${p.vr}배` : '', why: p.why, news: p.news }));
+      g.one = g.picks.length ? '' : g.ones[0] || '';
+      delete g.ones;
+    }
+    return groups.length ? { groups, weekOf: weekOf || '', chgOf: chgOf || '' } : null;
   }
   const kdayOf = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
   // 5 채널과 인물: 효친클럽 텔레그램 특징주(아침 6시 반쯤 올라와 당일 것을 볼 수 있음, 12/24 사용자). 다른 글과 방송은 넣지 않는다
@@ -194,7 +212,12 @@
     const end = addDays(today, 14);
     const own = arr(body?.sched).filter(x => x && x.d && x.t && x.d >= today && x.d <= addDays(today, 30))
       .map(x => ({ d: x.d, when: x.when || '', t: x.t, w: x.w || '', ...plan(x), big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
-    if (own.length) return { src: 'day', items: own.slice(0, 7) };
+    // 의견이 빠뜨린 큰 일정(6번 탭 달력의 금색, 3주 안)을 잇는다. 같은 날 같은 낱말이 든 것은 이미 있는 것(12/24: 1/8 고용보고서가 빠져 있었다)
+    if (own.length) {
+      const words = t => String(t).split(/[^0-9A-Za-z가-힣]+/).filter(w => w.length >= 2), has = e => own.some(o => o.d === e.d && words(o.t).some(w => words(e.t).includes(w)));
+      const add = arr(events).filter(e => isBig?.(e.t) && e.d >= today && e.d <= addDays(today, 21) && !has(e)).map(e => ({ d: e.d, when: '', t: e.t, w: '', big: true }));
+      return { src: 'day', items: [...own, ...add].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 10) };
+    }
     const fromCal = arr(cells).flatMap(c => c.items || []).filter(x => x.end && x.end >= today && x.end <= end)
       .map(x => ({ d: x.end, when: '', t: x.t, w: x.w || '', ...plan(x), big: isBig ? isBig(x.t) : false })).sort((a, b) => a.d.localeCompare(b.d));
     if (fromCal.length) return { src: 'cal', items: fromCal.slice(0, 7) };

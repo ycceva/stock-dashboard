@@ -41,7 +41,7 @@
   }
   // 종목 재료(투자의견 body.cats): 호재 +, 악재 −. 3일 안 8, 7일 안 4. 같은 종목 여러 건은 더하고 ±10에서 자른다
   function catBonus(daily, mk, code, date) {
-    let b = 0; const txt = [];
+    let b = 0, now = null; const txt = [];
     for (const o of daily || []) {
       const d = ymd(o.for_date); if (d > date) continue;
       const age = (Date.UTC(+date.slice(0, 4), +date.slice(4, 6) - 1, +date.slice(6, 8)) - Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8))) / 864e5;
@@ -49,10 +49,11 @@
       for (const c of o.body?.cats || []) {
         if (String(c.mk || '').toLowerCase() !== mk || String(c.code || '').toUpperCase() !== String(code).toUpperCase()) continue;
         const w = age <= 2 ? 8 : 4; b += c.dir === '악재' ? -w : w;
+        if (age <= 1 && c.what && !(now?.d >= d)) now = { d, what: c.what };
         txt.push(`${+d.slice(4, 6)}/${+d.slice(6, 8)} ${c.dir || '호재'}: ${c.what || ''}`);
       }
     }
-    return { b: clamp(b, -10, 10), txt };
+    return { b: clamp(b, -10, 10), txt, now: now?.what || '' };
   }
   // 뉴스 급증(국내): 최근 24시간 건수 n을 평소 하루 평균 base와 견줌. 둘 이상이고 평소보다 늘어야 가점. 크게 내린 날(−3% 이하)은 악재 관심일 수 있어 뺀다
   function newsBonus(n, base, chg) {
@@ -129,7 +130,7 @@
         return { ...f, mk, z: Math.round(z * 10) / 10, z5: Math.round(z5 * 10) / 10, g: [gc, gz, gv].map(v => Math.round(v * 100) / 100),
           pw: Math.round(clamp((gc + gz + gv) / 2.4, 0, 1) * 100) / 100, fav: on, show: !!f.in || on,
           zb: { 섹터: S.z, 재료: cat.b, 뉴스: nb, 리포트: rep.b, 채널: ch.b, 컨센서스: Math.round(cb * 10) / 10 },
-          mc: ch.n, mcBase: ch.base, reps: rep.txt, cats: cat.txt, ctxt: consText(c, mk) };
+          mc: ch.n, mcBase: ch.base, reps: rep.txt, cats: cat.txt, catNow: cat.now, ctxt: consText(c, mk) };
       });
       out[mk] = { asof: M.asof || {}, fish };
     }
@@ -143,6 +144,20 @@
     const med = a => { const b = a.filter(v => v != null).sort((x, y) => x - y); if (!b.length) return null; const k = b.length >> 1; return Math.round((b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2) * 10) / 10; };
     const ch = g.map(f => f.chg).filter(v => v != null);
     return { upTrend: g.filter(f => (f.cw || '').startsWith('상승')).length, vs20w: med(g.map(f => f.gW)), day: ch.length ? Math.round(ch.reduce((a, v) => a + v, 0) / ch.length * 10) / 10 : null };
+  }
+  // 특이점이 생긴 종목(12/24 사용자: 투자의견 4번 카드에 이유와 함께 1, 2개씩). 크게 움직였거나(±7%, 또는 거래량 2.5배에 ±3%) 이틀 안 재료가 있고,
+  //  이유를 댈 수 있는 것만: 투자의견이 고른 재료나 섹터 판단에 이름이 나온 것이 먼저, 없으면 24시간 안 그 종목 기사 제목(원인으로 확인된 것은 아니라 '기사'로 표시)
+  function odd(m, secs, max = 2) {
+    const S = new Set(secs), out = [];
+    for (const f of [...(m?.kr?.fish || []), ...(m?.us?.fish || [])]) {
+      if (!f.show || !S.has(f.sec) || f.chg == null) continue;
+      const a = Math.abs(f.chg), v = f.vr ?? 1, move = a >= 7 || (v >= 2.5 && a >= 3), one = m.sectors?.[f.sec]?.one || '', cat = f.catNow || (move && one.includes(f.n) ? one : '');
+      const nw = move && !cat ? String(f.news?.t?.[0] || '').replace(/^\d+\/\d+ \d+:\d+ /, '') : '';
+      if (!cat && !nw) continue;
+      out.push({ n: f.n, sec: f.sec, chg: f.chg, vr: v >= 1.5 ? v : null, why: cat || nw.replace(new RegExp(`^${esc(f.n)}[,\\s]+`), ''), news: !cat, s: a * clamp(v, 1, 3) * (cat ? 2 : 1) });
+    }
+    const n = {};
+    return out.sort((p, q) => q.s - p.s).filter(p => (n[p.sec] = (n[p.sec] || 0) + 1) <= 2).slice(0, max);
   }
   function snapshot(m) {
     const row = f => ({ name: f.n, code: f.c, sector: f.sec, chart: Math.round(f.x), flow: Math.round(f.y), hot: Math.round(f.z),
@@ -166,7 +181,7 @@
       note: '4번 탭 1층 어장. bySector의 upTrend = 주봉 상승 추세 종목 수(n 중), vs20w = 20주선 대비 중간값 %, day = 그날 평균 등락 %(주도 테마 판정 재료). 세 축 0~100(50 중립): chart = 일봉 5/20일선과 주봉 5/20주선 간격, flow = 국내 외국인+기관 순매수 ÷ 시총(20, 5거래일), 미국은 오른 날 − 내린 날 거래대금 비율, hot = 섹터 점수(매일 투자의견 body.secs, 없으면 일요일 주간 기록) + 종목 재료(투자의견 body.cats) + 뉴스 급증(제목에 종목 이름이 든 네이버 기사, 최근 24시간 대 평소 하루) + 여섯 증권사 리포트 + 채널 언급 급증(최근 5일이 그 전 10일 평소의 1.5배를 넘은 만큼) + 이익 컨센서스 변화. news = 뉴스 급증 종목과 제목(호재인지 악재인지는 제목으로 가려 cats에 쓴다), cats = 재료 가점이 붙은 종목. zone = 세 축 모두 60 이상(명당), quietBox = 차트와 수급은 60 이상인데 핫이슈가 모자란 종목(이슈가 붙으면 명당 후보), hot = 팔딱(5일 새 차트+수급 급등, 핫이슈 급등, 거래량 폭발 중 둘 이상이 받침). 대상은 8개 섹터 시총 3000억 이상(2500억 아래 2주면 빠짐) + 내 관심종목, 신규 상장은 20거래일부터(차트와 수급 65 이상이면 5거래일부터)' };
   }
 
-  const api = { SECS, ICON, DIRZ, ZONE, HOT, inZone, inBox, isHot, breadth, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, snapshot, addDays, kstDay };
+  const api = { SECS, ICON, DIRZ, ZONE, HOT, inZone, inBox, isHot, breadth, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, odd, snapshot, addDays, kstDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FishCore = api;
 })(this);

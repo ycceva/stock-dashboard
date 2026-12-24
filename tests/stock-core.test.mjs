@@ -182,3 +182,14 @@ test('담은 이유(story): 주간 기록의 판정을 붙이고 스냅샷에 �
   assert.equal(S[0].story.lastWeek, '이어짐: NXP eIQ에 MHS 탑재');
   assert.equal(S[1].story, undefined);
 });
+
+test('섹터 방향: 매일 투자의견이 일요일 기록보다 새로우면 그것, 예약이 읽는 요약의 dir은 주간 기록 그대로', () => {
+  const o = { weekly, extra: {}, follow: { sectors: ['AI HW'], stocks: [] }, weeks: [{ for_date: '2026-12-21', sectors: [{ name: 'AI HW', dir: '갈림', one: '주간' }] }], reports: [] };
+  const day = d => [{ kind: 'daily', for_date: d, body: { secs: [{ name: 'AI HW', dir: '약화', one: '수출통제법' }] } }];
+  const M = SC.build(GC, { ...o, daily: day('2026-12-24') }), s = M.sectors[0];
+  assert.deepEqual([s.word, s.one, s.wkDir, M.secOf, M.chip], ['약해짐', '수출통제법', '갈림', '20261224', ['AI HW 약화', 'dn']]);
+  const q = SC.snapshot(M).sectors[0];
+  assert.deepEqual([q.dir, q.one, q.daily], ['갈림', '주간', { d: '12/24', dir: '약화', one: '수출통제법' }]);
+  const old = SC.build(GC, { ...o, daily: day('2026-12-20') });
+  assert.deepEqual([old.sectors[0].word, old.sectors[0].one, old.secOf], ['갈림', '주간', '20261221']);
+});

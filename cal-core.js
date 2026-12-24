@@ -4,7 +4,7 @@
 // cal = { asof, head, cells: [{ ym: '2026-12', to: '2026-12', one, items: [{ d, end, t, sub, w }], prep }] }
 (function (root) {
   // 큰 일정: 세 칸에서 '왜 중요'를 설명하는 종류. 12개월 달력에서 금색
-  const BIG = /FOMC(?!\(전략)|美 CPI|일본은행|금통위|엔비디아|브로드컴|마이크론|M7|삼성전자 잠정|CES|양회|잭슨홀|MSCI|네마녀|리밸런싱|정기변경|재구성|북클로징|윈도드레싱|펀드 결산/;
+  const BIG = /FOMC(?!\(전략)|美 CPI|美 고용보고서|일본은행|금통위|엔비디아|브로드컴|마이크론|M7|삼성전자 잠정|CES|양회|잭슨홀|MSCI|네마녀|리밸런싱|정기변경|재구성|북클로징|윈도드레싱|펀드 결산/;
   const ymOf = d => d.slice(0, 7);
   const ymDiff = (a, b) => (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(5, 7) - +a.slice(5, 7));
   const mon = ym => `${+ym.slice(5, 7)}월`;

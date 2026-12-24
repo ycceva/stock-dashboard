@@ -171,7 +171,7 @@ test('장기금리, 신용, 금리 성적표', () => {
   assert.equal(o.card.find(r => r.key === 'dxy').name, '달러 (연준 광의)'); // src 없으면 광의
   assert.equal(PC.build(priceM, { ...macroUp, src: { DOLLAR: 'DXY' } }, '2026-12-05').card.find(r => r.key === 'dxy').name, '달러인덱스 DXY');
   assert.equal(o.chain.length, o.card.length);
-  assert.deepEqual(Object.keys(o.chain[0]), ['key', 'name', 'big', 'sub', 'tone', 'spark', 'ref']);
+  assert.deepEqual(Object.keys(o.chain[0]), ['key', 'name', 'big', 'sub', 'tone', 'asOf', 'spark', 'ref']);
   const cv = o.card.find(r => r.key === 'curve');
   assert.match(cv.big, /^[+−]?\d\.\d\d \/ [+−]?\d\.\d\d$/);
   assert.equal(cv.spark.length, 2);

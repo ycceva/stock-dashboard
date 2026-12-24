@@ -146,6 +146,21 @@ async function fetchNowcast() {
   return v;
 }
 
+// 국채 3개월, 2년, 10년: FRED는 재무부가 그날 저녁 올린 값을 하루 늦게 옮긴다(12/24 사용자: 정말 최신이 맞나). 같은 값의 원본인 재무부 표에서 FRED에 아직 없는 날만 잇는다
+const TREASURY: Record<string, string> = { DGS3MO: "3 Mo", DGS2: "2 Yr", DGS10: "10 Yr" };
+async function fetchTreasury() {
+  const y = new Date().getUTCFullYear();
+  const res = await fetch(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`, {
+    headers: { "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000),
+  });
+  if (!res.ok) throw new Error(`재무부 ${res.status}`);
+  const [head, ...rows] = (await res.text()).trim().split(/\r?\n/).map((l) => l.split(",").map((c) => c.replaceAll('"', "")));
+  return Object.fromEntries(Object.entries(TREASURY).map(([k, name]) => {
+    const i = head.indexOf(name);
+    return [k, rows.slice(0, 10).map((r) => [r[0].replace(/^(\d+)\/(\d+)\/(\d+)$/, "$3-$1-$2"), Number(r[i])] as const).filter(([, v]) => i > 0 && v > 0)];
+  }));
+}
+
 async function fetchYahoo(sym: string, start: string) {
   const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?range=5y&interval=1d`, {
     headers: { "User-Agent": "Mozilla/5.0" },
@@ -228,7 +243,7 @@ Deno.serve(async (req) => {
     const table = body?.lead === true ? LEAD : risk ? RISK : price ? PRICE : macro ? MACRO : cycle ? CYCLE : RATES;
     const ids = Object.keys(table);
 
-    const [all, rel, sep, nowcast, yahoo, fomc] = await Promise.all([
+    const [all, rel, sep, nowcast, yahoo, fomc, tsy] = await Promise.all([
       Promise.all(ids.map((id) => fetchSeries(table[id], key, start))),
       price
         ? Promise.all(Object.entries(RELEASES).map(async ([k, n]) => [k, await releaseDates(n, key)] as const))
@@ -240,12 +255,19 @@ Deno.serve(async (req) => {
           fetchYahoo(sym, start!).then((v) => [k, v] as const).catch((e) => { console.error("야후 실패:", String(e)); return null; })))
         : Promise.resolve(null),
       macro ? fetchFomc().catch((e) => { console.error("FOMC 발표문 실패:", String(e)); return null; }) : Promise.resolve(null),
+      macro ? fetchTreasury().catch((e) => { console.error("재무부 실패:", String(e)); return null; }) : Promise.resolve(null),
     ]);
     // 야후를 받았으면 FRED 값 대신 쓴다
     const src: Record<string, string> = {};
     for (const y of yahoo ?? []) {
       const k = y ? ids.indexOf(y[0]) : -1;
       if (y && k >= 0) { all[k] = y[1]; src[y[0]] = y[0] === "DOLLAR" ? "DXY" : "yahoo"; }
+    }
+
+    for (const [id, rows] of Object.entries(tsy ?? {})) {
+      const k = ids.indexOf(id), last = all[k]?.filter(([, v]) => v != null).at(-1)?.[0] ?? "";
+      const add = rows.filter(([d]) => d > last).sort((a, b) => (a[0] < b[0] ? -1 : 1));
+      if (last && add.length) all[k] = [...all[k].filter(([d]) => d <= last), ...add];
     }
 
     // 날짜를 하나로 맞춘 표: dates[i]일 때 각 금리 값

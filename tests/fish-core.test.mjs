@@ -109,3 +109,15 @@ test('섹터 폭: 상승 추세 종목 수, 20주선 대비 중간값, 그날 �
   assert.deepEqual(b, { upTrend: 2, vs20w: 30, day: 2 });
   assert.deepEqual(FC.breadth([{ cw: null, gW: null, chg: null }]), { upTrend: 0, vs20w: null, day: null });
 });
+
+test('특이점이 생긴 종목: 이유를 댈 수 있는 것만, 확인된 재료가 기사 제목보다 앞', () => {
+  const f = (n, o) => ({ n, sec: '전력', show: true, chg: 0, vr: 1, ...o });
+  const m = { kr: { fish: [
+    f('기사만', { chg: 9, vr: 2, news: { t: ['12/23 14:25 기사만, 희토류 양산 추진'] } }), f('재료', { chg: 9.8, vr: 2.7, catNow: '12/23 수주 공시' }), f('이유없음', { chg: 20 }),
+    f('안움직임', { chg: 1, news: { t: ['12/23 10:00 안움직임 행사'] } }), f('안보임', { show: false, chg: 30, catNow: 'x' }), f('다른섹터', { sec: '우주', chg: 30, catNow: 'x' })] }, us: { fish: [] } };
+  assert.deepEqual(FC.odd(m, ['전력']).map(x => [x.n, x.why, x.news]), [['재료', '12/23 수주 공시', false], ['기사만', '희토류 양산 추진', true]]);
+  const u = { kr: { fish: [] }, us: { fish: [f('앤트로픽', { chg: 10.9 }), f('딴것', { chg: 12 })] }, sectors: { 전력: { one: '12/24 앤트로픽 신모델 호평' } } };
+  assert.deepEqual(FC.odd(u, ['전력']).map(x => [x.n, x.why]), [['앤트로픽', '12/24 앤트로픽 신모델 호평']]);
+  assert.deepEqual(FC.odd(null, ['전력']), []);
+  assert.equal(FC.catBonus([{ for_date: '2026-12-21', body: { cats: [{ mk: 'KR', code: '1', what: '옛 재료' }] } }], 'kr', '1', '20261224').now, '');
+});
