@@ -161,27 +161,31 @@
     }
     return groups.length ? { groups, weekOf: weekOf || '' } : null;
   }
-  // 5 채널과 인물: 효친클럽만(12/23 사용자). 최근 2일 글과 영상을 최근 것부터 다섯까지, 시각과 종류, 제목, 요약 첫 줄
   const kdayOf = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
-  const hmOf = t => { const k = new Date(Date.parse(t) + 9 * 3600e3).toISOString(); return `${+k.slice(5, 7)}/${+k.slice(8, 10)} ${k.slice(11, 16)}`; };
-  // 5 채널과 인물: 효친클럽 가장 최근 나잇효(장 마감 뒤 라이브) 요약(12/23 사용자: 제목 목록 말고 전날 나잇효 요약)
-  // 요약 줄 "라벨: 내용"을 앞에서 max줄까지. 3일 안에 없으면 null 대신 { none: true }
-  function figNight(videos, today, max = 6) {
+  // 5 채널과 인물: 효친클럽 최근 모닝효와 나잇효 방송 요약(12/24 사용자). 공지와 링크 글은 넣지 않는다
+  //  방송마다 요약 줄 "라벨: 내용"을 앞에서 max줄까지, 최근 방송이 위. 3일 안에 아무것도 없으면 { none: true }
+  //  링크 글은 있는데 요약이 없으면 알린다: 지난 방송이면 못 읽음(miss), 오늘 방송이면 다음 정리에서 읽음(wait)
+  function figHyo(videos, today, max = 3) {
     const from = addDays(today, -3);
-    // 링크 글은 있는데 영상 정리가 없는 가장 최근 날(읽기 실패). 옛 요약이 오늘 것처럼 보이지 않게 적는다(12/24)
-    const posts = arr(videos).filter(x => x.channel === '효친클럽' && x.kind === 'post' && /나잇효/.test(x.title || '') && x.uploaded_at).map(x => kdayOf(x.uploaded_at)).filter(d => d >= from && d < today).sort();
-    const lateAfter = d => (posts.length && posts.at(-1) > d ? { late: `${mdOf(posts.at(-1))} 나잇효는 아직 못 읽음` } : {});
-    const v = arr(videos).filter(x => x.channel === '효친클럽' && x.kind !== 'post' && x.kind !== 'person' && /나잇효/.test(x.title || '') && x.uploaded_at && kdayOf(x.uploaded_at) >= from)
-      .sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at))[0];
-    if (!v) return { none: true, ...lateAfter('') };
-    const d = kdayOf(v.uploaded_at), dow = '일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()];
-    const all = String(v.summary || '').split(/\n+/).map(s => s.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
-    const lines = all.slice(0, max).map(s => {
-      const m = s.match(/^([^:：]{1,14})[:：]\s*([\s\S]+)$/);
-      return m && m[1] !== '요지' ? { k: m[1].trim(), v: m[2].trim() } : { k: '', v: m ? m[2].trim() : s };
-    });
-    return { head: `${mdOf(d)} (${dow}) 나잇효`, url: v.url || '', lines, more: Math.max(0, all.length - max), ...lateAfter(d) };
+    const hyo = arr(videos).filter(x => x.channel === '효친클럽' && x.uploaded_at && kdayOf(x.uploaded_at) >= from);
+    const shows = ['모닝효', '나잇효'].map(name => {
+      const mine = hyo.filter(x => (x.title || '').includes(name));
+      const v = mine.filter(x => x.kind !== 'post' && x.kind !== 'person').sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at))[0];
+      const d = v ? kdayOf(v.uploaded_at) : '';
+      const posts = mine.filter(x => x.kind === 'post' && !/댓글/.test(x.title)).map(x => kdayOf(x.uploaded_at)).filter(p => p > d).sort();
+      const missed = posts.filter(p => p < today).at(-1);
+      if (!v && !posts.length) return null;
+      const all = String(v?.summary || '').split(/\n+/).map(s => s.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
+      const lines = all.slice(0, max).map(s => {
+        const m = s.match(/^([^:：]{1,14})[:：]\s*([\s\S]+)$/);
+        return m && m[1] !== '요지' ? { k: m[1].trim(), v: m[2].trim() } : { k: '', v: m ? m[2].trim() : s };
+      });
+      return { name, day: d ? `${mdOf(d)} (${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]})` : '', url: v?.url || '', at: v?.uploaded_at || '', lines, more: Math.max(0, all.length - max),
+        ...(missed ? { miss: `${mdOf(missed)} 방송은 못 읽음` } : posts.length ? { wait: '오늘 방송은 내일 아침에 정리' } : {}) };
+    }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
+    return shows.length ? { shows } : { none: true };
   }
+
   // ── 특이점, 일정 ── (주목할 섹터와 종목 picks는 12/18 사용자가 이 탭에서 뺌. 저장은 계속하고 '지난 의견'에서 보인다)
   // 달라진 점 한 줄(옛 형식): "3 수급: …"나 "반응 엇갈림: …"의 머리말, 첫 문장, 나머지
   function splitChange(s) {
@@ -244,7 +248,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figNight, plan,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figHyo, plan,
     splitChange, issues, sched, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;

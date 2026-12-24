@@ -77,26 +77,24 @@ test('탭별 그림 재료', () => {
   assert.equal(OC.figFlow([], null, null), null);
   const s = OC.figSector([{ name: '보안', word: '강해짐', cls: 'gup' }, { name: '전력', word: '강해짐', cls: 'gup' }, { name: 'AI', word: '갈림', cls: 'gmid' }], '11/30');
   assert.deepEqual(s.groups.map(g => [g.word, g.tone, g.names.length]), [['강해짐', 'up', 2], ['갈림', 'mid', 1]]);
-  // 채널과 인물: 효친클럽 가장 최근 나잇효 요약, 앞 네 줄
-  const vids = [{ channel: '효친클럽', uploaded_at: '2026-12-05T07:20:00Z', kind: 'video', title: '1205 나잇효', url: 'https://y/a',
-      summary: '요지: 코스피 -2.2%, 외국인 1조 매도\n반도체와 소부장: 미국 규제로 하락\n방산: 강세\n그래서: 실적 확인\n남는 줄' },
-    { channel: '효친클럽', uploaded_at: '2026-12-04T07:20:00Z', kind: 'video', title: '1204 나잇효', summary: '하루 전' },
-    { channel: '효친클럽', uploaded_at: '2026-12-05T08:09:00Z', kind: 'post', title: '12/5 나잇효 링크', summary: '안내' },
-    { channel: '메리츠증권', uploaded_at: '2026-12-05T23:00:00Z', title: '나잇효 아님' }];
-  const ni = OC.figNight(vids, '2026-12-06', 4);
-  assert.equal(ni.head, '12/5 (토) 나잇효');
-  assert.deepEqual(ni.lines.map(r => [r.k, r.v]), [['', '코스피 -2.2%, 외국인 1조 매도'], ['반도체와 소부장', '미국 규제로 하락'], ['방산', '강세'], ['그래서', '실적 확인']]);
-  assert.equal(ni.more, 1);
-  assert.equal(OC.figNight(vids, '2026-12-06').lines.length, 5); // 기본은 여섯 줄까지
-  assert.equal(ni.url, 'https://y/a');
-  assert.equal(ni.late, undefined);
-  assert.deepEqual(OC.figNight(vids, '2026-12-12'), { none: true });
-  // 링크 글만 있고 영상 정리가 없는 날은 못 읽었다고 적는다. 오늘 올라온 예고 글은 세지 않는다
-  const missed = [...vids, { channel: '효친클럽', uploaded_at: '2026-12-06T07:11:00Z', kind: 'post', title: '[12/6 나잇효] 희토류' }];
-  assert.equal(OC.figNight(missed, '2026-12-07').late, '12/6 나잇효는 아직 못 읽음');
-  assert.equal(OC.figNight(missed, '2026-12-07').head, '12/5 (토) 나잇효');
-  assert.equal(OC.figNight(missed, '2026-12-06').late, undefined);
-  assert.deepEqual(OC.figNight([missed.at(-1)], '2026-12-07'), { none: true, late: '12/6 나잇효는 아직 못 읽음' });
+  // 채널과 인물: 효친클럽 최근 모닝효와 나잇효 방송 요약, 최근 것이 위
+  const H = (kind, uploaded_at, title, summary = '') => ({ channel: '효친클럽', kind, uploaded_at, title, summary, url: 'https://y/' + title });
+  const vids = [H('video', '2026-12-04T23:08:00Z', '12/5 모닝효라이브', '요지: 나스닥 +0.5%\n종목: 아마존'),
+    H('video', '2026-12-05T07:20:00Z', '1205 나잇효', '12/5 장: 코스피 -2.2%\n반도체와 소부장: 미국 규제로 하락\n방산: 강세\n그래서: 실적 확인'),
+    H('video', '2026-12-04T07:20:00Z', '1204 나잇효', '하루 전'),
+    H('post', '2026-12-05T08:09:00Z', '12/5 나잇효 링크', '안내'), H('post', '2026-12-05T09:00:00Z', '공지사항', '공지'),
+    { channel: '메리츠증권', kind: 'video', uploaded_at: '2026-12-05T23:00:00Z', title: '나잇효 아님' }];
+  const hy = (v, day) => OC.figHyo(v, day);
+  const x1 = hy(vids, '2026-12-06').shows;
+  assert.deepEqual(x1.map(s => [s.name, s.day, s.more, s.miss, s.wait]), [['나잇효', '12/5 (토)', 1, undefined, undefined], ['모닝효', '12/5 (토)', 0, undefined, undefined]]);
+  assert.deepEqual(x1[0].lines.map(r => r.k), ['12/5 장', '반도체와 소부장', '방산']);
+  assert.deepEqual(x1[1].lines, [{ k: '', v: '나스닥 +0.5%' }, { k: '종목', v: '아마존' }]);
+  assert.deepEqual(hy(vids, '2026-12-12'), { none: true });
+  // 링크 글만 있고 요약이 없으면: 오늘 방송은 기다림, 지난 방송은 못 읽음. 댓글 줄은 세지 않는다
+  const live = [...vids, H('post', '2026-12-05T23:08:00Z', '12/6 모닝효라이브 시작 안내'), H('post', '2026-12-06T01:00:00Z', '12/5 나잇효 링크 댓글')];
+  assert.deepEqual(hy(live, '2026-12-06').shows.map(s => [s.name, s.miss, s.wait]), [['나잇효', undefined, undefined], ['모닝효', undefined, '오늘 방송은 내일 아침에 정리']]);
+  assert.deepEqual(hy(live, '2026-12-07').shows.map(s => [s.name, s.miss]), [['나잇효', undefined], ['모닝효', '12/6 방송은 못 읽음']]);
+  assert.deepEqual(hy([H('post', '2026-12-06T07:11:00Z', '[12/6 나잇효] 희토류')], '2026-12-07').shows.map(s => [s.name, s.day, s.lines.length, s.miss]), [['나잇효', '', 0, '12/6 방송은 못 읽음']]);
 });
 
 test('특이점, 일정: 새 형식이 없으면 옛 형식으로', () => {
