@@ -87,16 +87,15 @@
     3: x => (!x ? none('수급 자료를 불러오는 중') : x.err ? errBox(x.err) : lines(x.rows)),
     // 4 종목과 섹터: 방향별 한 줄
     4: x => (x ? `<div class="op8-sgrid">${x.groups.map(g => `<div class="op8-srow">${pill(g.word, g.tone)}<span class="op8-snames">${esc(g.names.join(', '))}</span></div>`).join('')}</div>` : none('관심섹터 자료를 불러오는 중')),
-    // 5 채널과 인물: 효친클럽 최근 모닝효와 나잇효 요약(12/24 사용자)
-    5: x => (!x ? none('효친클럽 자료를 불러오는 중') : x.none ? none('최근 3일 모닝효, 나잇효 정리 없음')
-      : `<div class="op8-ni">` + x.shows.map(s => { const head = `${s.name}${s.day ? ` ${s.day}` : ''}`;
-        return `<div class="hd"><b>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(head)}</a>` : esc(head)}</b>${s.miss ? `<span class="dn">${esc(s.miss)}</span>` : s.wait ? `<span>${esc(s.wait)}</span>` : ''}</div>` +
-          s.lines.map(r => `<p>${r.k ? `<span class="k">${esc(r.k)}</span>` : ''}${esc(r.v)}</p>`).join(''); }).join('') +
-        (x.shows.some(s => s.more) ? `<div class="t3">나머지는 5번 탭</div>` : '') + `</div>`),
+    // 5 채널과 인물: 효친클럽 텔레그램 특징주 하루 치(12/24 사용자)
+    5: x => (!x ? none('효친클럽 자료를 불러오는 중') : x.none ? none('최근 4일 특징주 글 없음')
+      : `<div class="op8-ni"><div class="hd"><b>특징주${x.day ? ` ${esc(x.day)}` : ''}</b>${x.miss ? `<span class="dn">${esc(x.miss)}</span>` : ''}</div>` +
+        x.lines.map(r => `<p>${r.k ? `<span class="k">${esc(r.k)}</span>` : ''}${esc(r.v)}</p>`).join('') +
+        (x.more ? `<div class="t3">나머지 ${x.more}줄은 5번 탭</div>` : '') + `</div>`),
     // 6 경제 일정: 다가오는 주의할 일정(12/24 사용자: 아래 칸과 겹쳐 이리로 합침). 누르면 이유, 예상, 좋음, 주의
     6: x => schedHtml(x),
   };
-  // 카드는 div로 둔다. a로 감싸면 안쪽 링크(5번 나잇효 영상)에서 브라우저가 카드를 잘라 버린다(12/24)
+  // 카드는 div로 둔다. a로 감싸면 안쪽 링크에서 브라우저가 카드를 잘라 버린다(12/24)
   function card(c, fig) {
     const v = c.v ? pill(c.v, c.tone) : '<span class="op8-pill n">판정 없음</span>';
     const chg = c.chg ? `<div class="op8-chg2">${esc(c.chg)}</div>` : '';

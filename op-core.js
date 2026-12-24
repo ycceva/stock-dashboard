@@ -162,28 +162,23 @@
     return groups.length ? { groups, weekOf: weekOf || '' } : null;
   }
   const kdayOf = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
-  // 5 채널과 인물: 효친클럽 최근 모닝효와 나잇효 방송 요약(12/24 사용자). 공지와 링크 글은 넣지 않는다
-  //  방송마다 요약 줄 "라벨: 내용"을 앞에서 max줄까지, 최근 방송이 위. 3일 안에 아무것도 없으면 { none: true }
-  //  링크 글은 있는데 요약이 없으면 알린다: 지난 방송이면 못 읽음(miss), 오늘 방송이면 다음 정리에서 읽음(wait)
-  function figHyo(videos, today, max = 3) {
-    const from = addDays(today, -3);
-    const hyo = arr(videos).filter(x => x.channel === '효친클럽' && x.uploaded_at && kdayOf(x.uploaded_at) >= from);
-    const shows = ['모닝효', '나잇효'].map(name => {
-      const mine = hyo.filter(x => (x.title || '').includes(name));
-      const v = mine.filter(x => x.kind !== 'post' && x.kind !== 'person').sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at))[0];
-      const d = v ? kdayOf(v.uploaded_at) : '';
-      const posts = mine.filter(x => x.kind === 'post' && !/댓글/.test(x.title)).map(x => kdayOf(x.uploaded_at)).filter(p => p > d).sort();
-      const missed = posts.filter(p => p < today).at(-1);
-      if (!v && !posts.length) return null;
-      const all = String(v?.summary || '').split(/\n+/).map(s => s.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
-      const lines = all.slice(0, max).map(s => {
-        const m = s.match(/^([^:：]{1,14})[:：]\s*([\s\S]+)$/);
-        return m && m[1] !== '요지' ? { k: m[1].trim(), v: m[2].trim() } : { k: '', v: m ? m[2].trim() : s };
-      });
-      return { name, day: d ? `${mdOf(d)} (${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]})` : '', url: v?.url || '', at: v?.uploaded_at || '', lines, more: Math.max(0, all.length - max),
-        ...(missed ? { miss: `${mdOf(missed)} 방송은 못 읽음` } : posts.length ? { wait: '오늘 방송은 내일 아침에 정리' } : {}) };
-    }).filter(Boolean).sort((a, b) => b.at.localeCompare(a.at));
-    return shows.length ? { shows } : { none: true };
+  // 5 채널과 인물: 효친클럽 텔레그램 특징주(아침 6시 반쯤 올라와 당일 것을 볼 수 있음, 12/24 사용자). 다른 글과 방송은 넣지 않는다
+  //  내용은 글의 댓글창에 있어 "M/D 특징주 댓글" 줄을 쓴다. 가장 최근 하루 치를 합쳐 max줄까지, "그래서" 줄은 늘 마지막에 남긴다
+  //  글은 올라왔는데 내용이 없는 더 최근 날은 miss로 알린다. 4일 안에 아무것도 없으면 { none: true }
+  function figStocks(videos, today, max = 8) {
+    const from = addDays(today, -4), day = x => kdayOf(x.uploaded_at);
+    const mine = arr(videos).filter(x => x.channel === '효친클럽' && x.kind === 'post' && /특징주/.test(x.title || '') && x.uploaded_at && day(x) >= from && day(x) <= today)
+      .sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at));
+    const isBody = x => String(x.video_id || '').startsWith('tgc:') && !!String(x.summary || '').trim();
+    const d = mine.filter(isBody).map(day).at(-1) || '', last = mine.map(day).at(-1) || '';
+    if (!last) return { none: true };
+    const all = mine.filter(x => isBody(x) && day(x) === d).flatMap(x => x.summary.split(/\n+/)).map(l => l.trim().replace(/^[-•]\s*/, '')).filter(Boolean).map(l => {
+      const m = l.match(/^\[([^\]]{1,24})\]\s*([\s\S]+)$/) || l.match(/^([^:：]{1,24})[:：]\s+([\s\S]+)$/);
+      return m ? { k: m[1].trim(), v: m[2].trim() } : { k: '', v: l };
+    });
+    const so = all.filter(r => r.k === '그래서').at(-1), rest = all.filter(r => r.k !== '그래서');
+    const lines = [...rest.slice(0, max - (so ? 1 : 0)), ...(so ? [so] : [])];
+    return { day: d ? `${mdOf(d)} (${'일월화수목금토'[new Date(d + 'T00:00:00Z').getUTCDay()]})` : '', lines, more: all.length - lines.length, ...(last > d ? { miss: `${mdOf(last)} 글은 못 읽음` } : {}) };
   }
 
   // ── 특이점, 일정 ── (주목할 섹터와 종목 picks는 12/18 사용자가 이 탭에서 뺌. 저장은 계속하고 '지난 의견'에서 보인다)
@@ -248,7 +243,7 @@
     return { pts, band: Math.max(0, pts.length - k) };
   }
 
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figHyo, plan,
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figStocks, plan,
     splitChange, issues, sched, insight, kospiSpan, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;
