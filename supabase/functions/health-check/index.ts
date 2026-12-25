@@ -2,12 +2,12 @@
 //  - 부르는 곳: Supabase 예약(pg_cron) 한국 09:10 매일(morning), 19:20 월~금(evening). 대시보드 신호등의 "다시 점검"(로그인 사용자).
 //  - 예약은 x-cron-key 머리글로 부른다(run-all과 같은 금고 값, check_run_all_key로 맞춰 봄).
 //  - 아침: 08:00 수집(월~토)과 데이터 파일 날짜, 08:10 채널 정리(yt_runs: 늦음, 실행 기록의 실패 표시), 08:30 투자의견(market_opinions: 늦음, check에 스스로 남긴 경고), 지난 하루 pg_cron 실패.
-//  - 저녁: 18:50 수집과 오늘 외국인 수급(foreign_today), pg_cron 실패.
+//  - 저녁: 18:50 수집과 오늘 외국인 수급(foreign_today), 19:05 공시 일정(dart-events의 마지막 답), pg_cron 실패.
 //  - 12/15에 "모두 정상"인데 채널 정리 마무리 실패, 투자의견 20분 늦음, 의견이 적은 '자료 늦음' 경고를 놓쳐서 늦음, 실행 기록, check를 더했다.
 //  - 데이터 파일은 공개 저장소의 data/*.json을 읽는다(화면이 읽는 것과 같은 파일).
 
 import { createClient } from "npm:@supabase/supabase-js@2";
-import { channelState } from "./rules.js";
+import { channelState, dartState } from "./rules.js";
 
 const RAW = "https://raw.githubusercontent.com/ycceva/stock-dashboard/main/data/";
 const CORS = {
@@ -95,7 +95,7 @@ Deno.serve(async (req) => {
     const by = await caller(req);
     if (!by) return json({ error: "로그인이 필요합니다" }, 401);
     const body = await req.json().catch(() => ({}));
-    const now = kstNow();
+    const now = kstNow(), now0 = new Date();
     const dow = now.getUTCDay(); // 한국 요일 0=일
     const slot: string = body?.slot ?? (now.getUTCHours() < 15 ? "morning" : "evening");
     const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -144,6 +144,9 @@ Deno.serve(async (req) => {
         const pm = kstAt("18:50");
         items.push(await collect(pm, "18:50"));
         items.push(await files(["foreign_today"], pm));
+        const { data: dr, error: de } = await db.rpc("health_dart_events");
+        const s = de ? { st: "warn", why: "결과를 못 읽음: " + de.message } : dartState(dr, kstAt("19:00"), now0 >= kstAt("19:10"));
+        items.push({ k: "dart", name: "19:05 공시 일정", st: s.st as St, why: s.why });
       }
     }
 

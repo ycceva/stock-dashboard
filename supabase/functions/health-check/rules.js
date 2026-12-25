@@ -31,3 +31,10 @@ export function channelState({ total, videos, report, late = "" }) {
   ].filter(Boolean);
   return { st: dead ? "fail" : why.length ? "warn" : "ok", why };
 }
+
+// 공시 일정(dart-events) 한 줄의 상태. r = 마지막 저장 실행의 답 {at, n, added, fail[]}(없으면 null), since = 오늘 기준 시각, due = 끝났어야 할 때인가
+export function dartState(r, since, due = true) {
+  if (!r?.at || new Date(r.at) < since) return due ? { st: "fail", why: "오늘 성공한 기록 없음" } : { st: "skip", why: "아직 도는 시각 전" };
+  const f = r.fail ?? [];
+  return f.length ? { st: "warn", why: `일부 못 읽음: ${cut(f.join(", "), 200)}` } : { st: "ok", why: `${r.n}종목 확인, 새 일정 ${r.added}건` };
+}

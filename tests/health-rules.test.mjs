@@ -1,7 +1,7 @@
 // 채널 정리 점검 규칙. 문장은 실제 실행 기록에서 가져옴
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { reportFlags, channelState } from '../supabase/functions/health-check/rules.js';
+import { reportFlags, channelState, dartState } from '../supabase/functions/health-check/rules.js';
 
 const BAD = `구간 12/22 23:50Z ~ 12/23 23:3xZ.
 읽기 실패: 유튜브 채널 목록 @hs_academy, @KBIAHLL, @meritzon (videos와 streams 모두 오류 no ytInitialData).
@@ -33,4 +33,13 @@ test('일부만 못 읽으면 주의', () => {
   assert.equal(channelState({ total: 5, videos: 0, report: '' }).st, 'warn');
   assert.equal(channelState({ total: 0, videos: 0, report: null }).st, 'warn');
   assert.deepEqual(channelState({ total: 9, videos: 4, report: '', late: '5분 늦음' }), { st: 'warn', why: ['5분 늦음'] });
+});
+
+test('공시 일정: 오늘 성공, 일부 실패, 기록 없음, 어제 기록, 시각 전', () => {
+  const since = new Date('2026-12-28T19:00:00+09:00'), at = '2026-12-28T10:05:40Z';
+  assert.deepEqual(dartState({ at, n: 17, added: 1, fail: [] }, since), { st: 'ok', why: '17종목 확인, 새 일정 1건' });
+  assert.equal(dartState({ at, n: 17, added: 0, fail: ['스피어 목록: 끊김'] }, since).st, 'warn');
+  assert.equal(dartState(null, since).st, 'fail');
+  assert.equal(dartState({ at: '2026-12-25T10:05:40Z', n: 17, added: 0, fail: [] }, since).st, 'fail');
+  assert.equal(dartState(null, since, false).st, 'skip');
 });
