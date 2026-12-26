@@ -134,7 +134,7 @@
       else if (o.chYt && !o.chYt.n && /읽기 실패[^\n]*유튜브/.test(o.chYt.report || '')) P.push({ name: '유튜브 채널', st: 'stop', now: `${md(d)} 정리에 채널 영상이 하나도 없음`, why: '유튜브를 통째로 읽지 못함', where: '5번 탭과 투자의견', todo: app('채널 정리') });
       else good.push({ name: '채널 정리', d: md(d) }); }
     if (o.loaded?.op) { const d = o.opDate || null; if (hm >= '09:10' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '투자의견', st: 'stop', now: `마지막 의견 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '투자의견 탭', todo: app('투자의견') }); else good.push({ name: '투자의견', d: md(d) }); }
-    if (o.loaded?.rv) { const w = dueReview(now), d = o.rvDate || null; if (w >= FIRST_REVIEW && (!d || d < w)) P.push({ name: '채점과 반박', st: 'stop', now: `마지막 반박 ${md(d)}`, why: '토요일 예약이 돌지 않았거나 저장하지 못함', where: '투자의견 맨 아래', todo: app('투자의견 반박') }); else if (d) good.push({ name: '반박', d: md(d) }); }
+    if (o.loaded?.rv) { const w = dueReview(now), d = o.rvDate || null; if (w >= FIRST_REVIEW && (!d || d < w)) P.push({ name: '투자의견 반박', st: 'stop', now: `마지막 반박 ${md(d)}`, why: '토요일 예약이 돌지 않았거나 저장하지 못함', where: '투자의견 옆 반박 칩', todo: app('투자의견 반박') }); else if (d) good.push({ name: '반박', d: md(d) }); }
     if (o.loaded?.dart && o.dart) {
       const due = dueDart(now), at = Date.parse(o.dart.at), d = kst(at).slice(0, 10), bad = o.dart.fail?.length;
       if (due && at < due) P.push({ name: '공시 일정', st: 'stop', now: `마지막 확인 ${md(d)}`, why: '평일 19:05 확인이 끝나지 않음', where: '내 종목 일정', todo: 'Claude에게 고쳐 달라고 하기', fix: true });

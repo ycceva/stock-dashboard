@@ -1,5 +1,5 @@
 // ★ 투자의견 탭 그리기 (시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html). 계산은 op-core.js, 스타일은 index.html의 '.op8' 묶음.
-// 맨 위 한 칸(판정, 한 줄 결론 | 내 메모, 뺀 근거와 고칠 점의 답, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 2단(여덟까지, 누르면 원문. 일정은 12/24에 6번 카드로 옮김) → 채점과 반박(review-view.js가 그린 글을 그대로 끼운다).
+// 맨 위 한 칸(판정, 한 줄 결론 | 내 메모, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 2단(여덟까지, 누르면 원문. 일정은 12/24에 6번 카드로 옮김).
 // 그림은 HTML로 그려 글자가 줄지 않게 한다(코스피 선만 SVG, 칸 폭과 비슷한 viewBox). 의견 글(DB)은 모두 esc를 거친다.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -45,7 +45,7 @@
     return `<section class="op8-hero op8-one"><div>${old}` +
       // 판정 줄 오른쪽은 내 메모 칸(12/22 사용자). 판정 칩은 제목 줄에 이미 있어 뺐다(12/22 사용자: 글 자리가 좁아짐). 칸 안은 index.html이 한 번 만든 textarea를 끼운다(다시 그려도 쓰던 글 유지)
       `<div class="op8-toprow"><div class="op8-top"><div><div class="op8-line">${esc(X ? X.line : r.headline || '')}</div><span class="op8-when">${esc(when)}${X?.next ? `. 다음 고비 ${esc(X.next)}` : ''}</span>${back}</div></div><div class="op8-memo" data-op-memo></div></div>` +
-      (M.notes || '') + scale + three + lead + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
+      scale + three + lead + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
   }
 
   // ── 6개 탭 종합: 3열 2줄 작은 칸. 칸마다 같은 모양의 줄(항목, 색 판정, 옅은 보조 숫자)로 딱 보면 파악되게(12/6 사용자: 물가와 금리 칸처럼) ──
@@ -160,7 +160,7 @@
   function render(M) {
     return `<div class="op8">${hero(M)}${M.ev || ''}${six(M)}` +
       `<section class="op8-sec">${sh('특이점 이슈와 뉴스', '반응이 엇갈린 것, 처음 보인 신호. 누르면 자세히')}${issuesHtml(M.issues)}</section>` +
-      (M.review || '') + `</div>`;
+      `</div>`;
   }
 
   const api = { render };

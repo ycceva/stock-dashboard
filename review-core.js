@@ -140,8 +140,8 @@
     return { asOf: src.ix.kospi.at(-1)[0], stances: st, now: st.at(-1) || null, themes: has ? themes(D, src, today) : [], picks: has ? picks(D, src, today) : null, conds: conds(D, src, today) };
   }
 
-  // ── 반박 담당이 저장한 글(op_reviews): body { headline, own {v, why}, rebut [{said, d, but, proof}], fixes [{id, t, why, how, from, until, state, result}] }
-  //  fixes는 지금까지의 고칠 점 전체에서 산 것과 최근에 끝난 것. state: live(산 것), good(효과 있어 끝냄), bad(효과 없어 버림)
+  // ── 반박 담당이 저장한 글(op_reviews): body { headline, own {v, why}, rebut [{said, d, but, proof}], fixes [{id, no, t, why, how, from, until, state, result}] }
+  //  화면에는 산 고칠 점의 no(반박 한 줄)와 t(고칠 점 한 줄)만 나온다. fixes는 지금까지의 고칠 점 전체에서 산 것과 최근에 끝난 것. state: live(산 것), good(효과 있어 끝냄), bad(효과 없어 버림)
   const latest = rows => arr(rows).filter(r => r && r.for_date && r.body).sort((a, b) => b.for_date.localeCompare(a.for_date))[0] || null;
   const liveFixes = row => arr(row?.body?.fixes).filter(f => f && f.id && f.t && f.state === 'live').slice(0, 3);
   // 투자의견이 고칠 점마다 날마다 남긴 답(body.fixes [{id, did, t}])을 센다
@@ -149,14 +149,8 @@
     const L = dailies(ops).filter(r => !from || r.for_date > from).map(r => ({ d: r.for_date, x: arr(r.body?.fixes).find(f => f && f.id === id) })), n = k => L.filter(l => l.x?.did === k).length;
     return { days: L.length, did: n('반영'), na: n('해당 없음'), no: n('반영 안 함'), silent: L.filter(l => !l.x).length, last: L.filter(l => l.x).at(-1) || null };
   }
-  // 오늘 의견 맨 위 두 줄: 멈춰서 뺀 근거, 산 고칠 점에 대한 답
-  function notes(row, review) {
-    const T = new Map(arr(review?.body?.fixes).map(f => [f.id, f.t]));
-    return { skip: arr(row?.body?.skip).filter(s => s && s.k).map(s => ({ k: s.k, why: s.why || '' })),
-      fixes: arr(row?.body?.fixes).filter(f => f && f.id && f.did).map(f => ({ id: f.id, name: T.get(f.id) || f.name || '', did: f.did, t: f.t || '' })).filter(f => f.name) };
-  }
 
-  const api = { build, dailies, move, runs, stances, themes, picks, pickItems, conds, latest, liveFixes, answers, notes, toneOf, addDays };
+  const api = { build, dailies, move, runs, stances, themes, picks, pickItems, conds, latest, liveFixes, answers, toneOf, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ReviewCore = api;
 })(this);

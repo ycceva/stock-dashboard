@@ -1032,6 +1032,7 @@
     .ck-n { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ck-n b { font-size: 14.5px; color: var(--tx); } .ck-n small { margin-left: auto; font-size: 12px; color: var(--tx3); } .ck-ps p { margin-top: 4px; }
     .ck-do { color: var(--tx); } .ck-do span { color: #f2c94c; font-weight: 700; margin-right: 8px; } .ck-copy { font: inherit; font-size: 12.5px; font-weight: 700; color: #93c5fd; background: none; border: 1px solid rgba(96,165,250,.35); border-radius: 7px; padding: 2px 9px; margin-left: 4px; cursor: pointer; }
     .ck-ok { margin-top: 12px; font-size: 12.5px; color: var(--tx2); } .ck-ok b { color: #6ee7b7; } .ck-ok div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 4px; } .ck-ok i { font-style: normal; color: var(--tx3); }
+    .rv8 li b { display: block; margin-top: 2px; font-size: 14.5px; color: var(--tx); } .rv8 li b::before { content: '→ '; color: #f2c94c; } #rvBtn { vertical-align: middle; margin-left: 8px; }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1065,15 +1066,6 @@
     .op8-sd3.dn h3 { color: #f87171; } .op8-sd3.up h3 { color: #4ade80; } .op8-sd3.do h3 { color: var(--op-gold); }
     .op8-sd3 ul { list-style: none; margin: 0; padding: 0; } .op8-sd3 ul li { display: flex; align-items: center; gap: 8px; padding: 7px 0; } .op8-sd3 li + li { border-top: 1px solid var(--line); } .op8-sd3 ul li > div { flex: 1; min-width: 0; }
     .op8-sd3 li b { display: block; font-size: 14.5px; font-weight: 400; line-height: 1.4; } .op8-sd3 li small { font-size: 12.5px; color: var(--tx3); } .op8-sd3 li i { font-style: normal; font-size: 12px; font-weight: 800; width: 20px; height: 20px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; display: grid; place-items: center; flex: 0 0 20px; }
-    /* 맨 위 두 줄(뺀 근거, 고칠 점의 답)과 맨 아래 채점과 반박(12/26, review-view.js) */
-    .rv8-notes { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid #3a3420; display: grid; gap: 7px; } .rv8-notes li, .rv8-p { display: flex; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.55; color: var(--tx2); } .rv8-notes b, .rv8-p b { color: var(--tx); } .rv8-notes .op8-pill, .rv8-p .op8-pill { flex: 0 0 auto; }
-    .rv8 { background: linear-gradient(160deg,#10203c 0%,#111a2e 55%); border-color: #2f4f86; } .rv8 .op8-sd3 { margin-top: 12px; } .rv8-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-    .rv8 table { width: 100%; border-collapse: collapse; } .rv8 th { color: var(--tx3); font-weight: 600; font-size: 12.5px; text-align: left; padding: 4px 10px 6px 0; border-bottom: 1px solid var(--line2); } .rv8 td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; line-height: 1.5; color: var(--tx2); } .rv8 tbody tr:last-child td { border-bottom: 0; } .rv8 td small { display: block; font-size: 12.5px; color: var(--tx3); } .rv8 td b { color: var(--tx); }
-    .rv8-d { white-space: nowrap; } .rv8-t { font-variant-numeric: tabular-nums; } .rv8-t th:nth-child(n+3), .rv8-t td:nth-child(n+3) { text-align: right; padding-right: 0; white-space: nowrap; width: 62px; } .rv8-t td:nth-child(2) { white-space: nowrap; } .rv8 td.up { color: #4ade80; } .rv8 td.dn { color: #f87171; }
-    .rv8-p { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line2); } .rv8-own { font-size: 14px; color: var(--tx2); margin: 0 0 8px; } .rv8-reb td:first-child { width: 38%; } .rv8-reb td:last-child { color: var(--tx); }
-    .rv8-fix ul { list-style: none; margin: 0; padding: 0; } .rv8-fix li { display: block !important; padding: 10px 0; } .rv8-fix li + li { border-top: 1px solid var(--line); } .rv8-fh { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; } .rv8-fh b { font-size: 15px; line-height: 1.5; } .rv8-fix li.live .rv8-fh b { color: var(--op-gold); } .rv8-fix p { font-size: 13.5px; line-height: 1.55; color: var(--tx2); margin: 3px 0 0; } .rv8-fix p span { color: var(--tx3); margin-right: 8px; }
-    @media (max-width: 1100px) { .rv8-two { grid-template-columns: 1fr; gap: 0; } }
-    @media (max-width: 700px) { .rv8-reb thead { display: none; } .rv8-reb tr, .rv8-reb td { display: block; width: auto !important; } .rv8-reb td { border: 0; padding: 2px 0; } .rv8-reb tr { padding: 10px 0; border-bottom: 1px solid var(--line); } .rv8-reb tbody tr:last-child { border: 0; } .rv8-reb td:first-child::before { content: '투자의견: '; color: var(--tx3); } .rv8-t th:nth-child(n+3), .rv8-t td:nth-child(n+3) { width: 52px; } }
     .op8-lead { margin-top: 10px; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px 10px; } .op8-lead h3 { font-size: 13.5px; font-weight: 800; margin: 0; color: var(--op-gold); } .op8-lead h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; }
     /* 돈이 가는 곳: 낮은 카드 넷을 한 줄에(12/24), 폰만 두 줄. 왼쪽 띠 색이 판정(주도 초록, 꺾임 빨강, 소외 회색) */
     .op8-lc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 7px; }
@@ -1178,7 +1170,7 @@
 
     <!-- ───────── 투자의견 (종합) ───────── -->
     <section class="d-page" id="p-op">
-      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드) → 특이점 → 채점과 반박(review-core.js, review-view.js) → 원문과 기록 -->
+      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드)(제목 옆 반박 칩: review-core.js, review-view.js) → 특이점 → 원문과 기록 -->
       <div id="opTop"><div class="d-card"><div class="d-bars"><span style="width:92%"></span><span style="width:64%"></span></div></div></div>
       <details class="d-card d-fold" id="opHistCard" data-fold="opHist">
         <summary class="d-ch">
@@ -1322,6 +1314,7 @@
 
   <!-- 캘린더 일정 추가/수정 창 -->
   <div class="ck" id="ckLayer"></div>
+  <div class="ck" id="rvLayer"></div>
   <div class="auth-overlay cal-modal" id="calModal">
     <div class="auth-box" style="max-width:340px;">
       <div class="auth-title" id="calModalTitle">일정 추가</div>
@@ -1357,37 +1350,37 @@
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 백업 -->
-  <script src="backup.js?v=20261226c"></script>
+  <script src="backup.js?v=20261226d"></script>
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261224"></script>
-  <script src="chart-core.js?v=20261226c"></script>
-  <script src="price-core.js?v=20261226c"></script>
-  <script src="dash-core.js?v=20261226c"></script>
-  <script src="frame.js?v=20261226c"></script>
+  <script src="chart-core.js?v=20261226d"></script>
+  <script src="price-core.js?v=20261226d"></script>
+  <script src="dash-core.js?v=20261226d"></script>
+  <script src="frame.js?v=20261226d"></script>
   <script src="price-view.js?v=20261223b"></script>
-  <script src="cycle-core.js?v=20261226c"></script>
+  <script src="cycle-core.js?v=20261226d"></script>
   <script src="cycle-view.js?v=20261223b"></script>
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261223"></script>
   <script src="flow-view.js?v=20261224"></script>
-  <script src="stock-core.js?v=20261226c"></script>
-  <script src="stock-view.js?v=20261226c"></script>
-  <script src="fish-core.js?v=20261226c"></script>
+  <script src="stock-core.js?v=20261226d"></script>
+  <script src="stock-view.js?v=20261226d"></script>
+  <script src="fish-core.js?v=20261226d"></script>
   <script src="ev-core.js?v=20261225"></script>
   <script src="ev-view.js?v=20261225"></script>
   <script src="ch-core.js?v=20261223b"></script>
   <script src="ch-view.js?v=20261223b"></script>
   <script src="people-core.js?v=20261223b"></script>
-  <script src="cal-core.js?v=20261226c"></script>
-  <script src="cal-view.js?v=20261226c"></script>
-  <script src="review-core.js?v=20261226"></script>
-  <script src="review-view.js?v=20261226"></script>
-  <script src="share-core.js?v=20261226c"></script>
-  <script src="op-core.js?v=20261226c"></script>
-  <script src="op-view.js?v=20261226c"></script>
-  <script src="check-core.js?v=20261226c"></script>
+  <script src="cal-core.js?v=20261226d"></script>
+  <script src="cal-view.js?v=20261226d"></script>
+  <script src="review-core.js?v=20261226d"></script>
+  <script src="review-view.js?v=20261226d"></script>
+  <script src="share-core.js?v=20261226d"></script>
+  <script src="op-core.js?v=20261226d"></script>
+  <script src="op-view.js?v=20261226d"></script>
+  <script src="check-core.js?v=20261226d"></script>
   <script src="check-view.js?v=20261226"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3037,7 +3030,7 @@
       verdicts: {}, ops: [], opv: null, opPick: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null, rvRow: null, rvErr: null, rvLoaded: false, dayPx: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 3곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 맨 아래 채점은 코드가, 반박은 다른 Claude가 토요일에 씁니다.' },
+      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 3곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다.' },
       price: { grp: '근거', no: 1, title: '물가금리정책', q: '물가가 다시 오르나, 금리와 환율과 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
@@ -3121,8 +3114,10 @@
       const el = document.getElementById('pagehead');
       if (!el) return;
       const P = PAGES[curPage], chip = pageChip(curPage);
+      // 반박 칩은 투자의견 제목 옆에만(산 고칠 점이 있을 때)
+      const rv = curPage === 'op' && ReviewCore.liveFixes(VIEW.rvRow).length ? ` <button type="button" class="vchip info ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer">반박</button>` : '';
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 6개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
-      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}</div>` +
+      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
         `<div class="d-ph-r">${chip ? `<span class="vchip ${toneCls(chip[1])}">${esc(chip[0])}</span>` : ''}${chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : ''}</div>`;
     }
@@ -3625,7 +3620,7 @@
       safe('종목과 섹터', () => { if (SK.F) renderStock(); });  // 좋은 종목 리포트는 매일 의견(body.reps)에서 읽는다
     }
     // ── 채점과 반박 (계산 review-core.js, 그리기 review-view.js) ──
-    // 채점은 여기서 날마다 새로 계산한다. op_reviews는 반박 담당(토요일)이 쓴 글, fish_day.json은 수집이 남긴 하루 종가
+    // 채점은 화면에 그리지 않고 스냅숏(투자의견과 반박 담당이 읽음)에만 넣는다. 여기서 날마다 새로 계산한다. op_reviews는 반박 담당(토요일)이 쓴 글, fish_day.json은 수집이 남긴 하루 종가
     async function loadReview() {
       VIEW.rvAt = Date.now();
       const [a, b] = await Promise.all([
@@ -3635,12 +3630,11 @@
       VIEW.rvErr = a.error ? a.error.message : null; if (!a.error) VIEW.rvRow = ReviewCore.latest(a.data);
       if (b) VIEW.dayPx = b;
       VIEW.rvLoaded = true;
-      drawCheck(); renderOpTop();
+      drawCheck(); renderHead();
     }
     function opScore() {
       try { return VIEW.IXS ? ReviewCore.build(VIEW.ops, { ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish }, todayKey()) : null; } catch (e) { console.error('채점 실패:', e); return null; }
     }
-    const opFixes = () => (VIEW.rvRow?.body?.fixes || []).filter(f => f && f.id && f.t).map(f => ({ ...f, a: ReviewCore.answers(f.id, VIEW.ops, f.from) }));
     // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
     async function loadCheck() {
       VIEW.checkAt = Date.now();
@@ -3660,29 +3654,31 @@
         opDate: VIEW.ops.reduce((m, o) => (o.for_date > m ? o.for_date : m), '') });
       const b = document.getElementById('ckBtn'), L = document.getElementById('ckLayer');
       b.className = `vchip ${CK.cls} ck-btn`; b.textContent = CK.label;
-      if (L.classList.contains('on')) placeCheck(); else L.innerHTML = CheckView.layer(CK);
+      if (popOn('ck')) placePop('ck'); else L.innerHTML = CheckView.layer(CK);
     }
-    // 칩 바로 아래, 오른쪽 끝을 칩에 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
-    function placeCheck() {
-      const L = document.getElementById('ckLayer'), b = document.getElementById('ckBtn').getBoundingClientRect(), w = L.offsetWidth, W = document.documentElement.clientWidth;
-      const x = Math.max(12, Math.min(b.right - w, W - w - 12));
+    // 칩을 누르면 그 바로 아래에 붙는 레이어 둘: 자료 점검(ck)과 반박(rv). 오른쪽 끝을 칩에 맞추고, 왼쪽이 모자라면 왼쪽 끝을 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
+    const POPS = { ck: drawCheck, rv: drawReview }, popOn = k => document.getElementById(k + 'Layer').classList.contains('on');
+    function placePop(k) {
+      const L = document.getElementById(k + 'Layer'), B = document.getElementById(k + 'Btn');
+      if (!B) return L.classList.remove('on');
+      const b = B.getBoundingClientRect(), w = L.offsetWidth, W = document.documentElement.clientWidth;
+      const x = Math.max(12, Math.min(b.right - w >= 12 ? b.right - w : b.left, W - w - 12));
       L.style.left = `${x + scrollX}px`; L.style.top = `${b.bottom + scrollY + 10}px`;
       L.style.setProperty('--ck-tail', `${Math.max(20, Math.min(b.left + b.width / 2 - x, w - 20))}px`);
     }
-    function closeCheck() { const L = document.getElementById('ckLayer'); if (!L.classList.contains('on')) return; L.classList.remove('on'); const b = document.getElementById('ckBtn'); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
-    document.getElementById('ckBtn').addEventListener('click', e => {
-      const L = document.getElementById('ckLayer');
-      if (L.classList.contains('on')) return closeCheck();
-      drawCheck(); L.classList.add('on'); e.currentTarget.setAttribute('aria-expanded', 'true'); placeCheck();
-    });
-    window.addEventListener('resize', () => { if (document.getElementById('ckLayer').classList.contains('on')) placeCheck(); });
-    document.getElementById('ckLayer').addEventListener('click', async e => {
+    function closePop(k) { if (!popOn(k)) return; document.getElementById(k + 'Layer').classList.remove('on'); const b = document.getElementById(k + 'Btn'); b?.setAttribute('aria-expanded', 'false'); b?.focus({ preventScroll: true }); }
+    function drawReview() { document.getElementById('rvLayer').innerHTML = ReviewView.layer(VIEW.rvRow, ReviewCore.liveFixes(VIEW.rvRow)); }
+    document.addEventListener('click', async e => {
+      for (const k in POPS) {
+        const hit = e.target.closest(`#${k}Btn`);
+        if (hit && !popOn(k)) { POPS[k](); document.getElementById(k + 'Layer').classList.add('on'); hit.setAttribute('aria-expanded', 'true'); placePop(k); }
+        else if (hit || e.target.closest('.ck-x') || !e.target.closest(`#${k}Layer`)) closePop(k);
+      }
       const c = e.target.closest('.ck-copy');
-      if (c) { try { await navigator.clipboard.writeText(CheckCore.askText(CK.probs[+c.dataset.ck])); c.textContent = '복사함. Claude에 붙여 넣기'; } catch { c.textContent = '복사 못 함'; } return; }
-      if (e.target.closest('.ck-x')) closeCheck();
+      if (c) try { await navigator.clipboard.writeText(CheckCore.askText(CK.probs[+c.dataset.ck])); c.textContent = '복사함. Claude에 붙여 넣기'; } catch { c.textContent = '복사 못 함'; }
     });
-    document.addEventListener('click', e => { if (!e.target.closest('#ckLayer, #ckBtn')) closeCheck(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCheck(); });
+    window.addEventListener('resize', () => { for (const k in POPS) if (popOn(k)) placePop(k); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') for (const k in POPS) closePop(k); });
     // 의견 뒤 코스피 변화와 주목 종목 주가에 쓰는 자료 (실패해도 의견은 그린다)
     function loadKospi() {
       fetchOnce('kr-rates', 'kospi', { kospi: true })
@@ -3763,8 +3759,6 @@
           6: S,
         },
         issues: OpCore.issues(b),
-        notes: ReviewView.notes(ReviewCore.notes(D, VIEW.rvRow)),
-        review: ReviewView.section({ score: opScore(), row: VIEW.rvRow, err: VIEW.rvErr, fixes: opFixes(), today: t }),
       };
       const tx = opMemoBox?.querySelector('textarea'), keep = tx && document.activeElement === tx ? [tx.selectionStart, tx.selectionEnd] : null;
       M.ev = SK.EV ? EvView.strip(SK.EV) : '';
@@ -3916,7 +3910,7 @@
       el.innerHTML = EvView.all(SK.EV) + StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
       buildFish();
       renderMenu();
-      safe('투자의견', renderOpTop); // 맨 아래 채점이 어장의 섹터와 종목을 쓴다
+      safe('투자의견', renderOpTop); // 돈이 가는 곳과 4번 카드가 어장의 섹터와 종목을 쓴다
     }
     // 어장 계산만(그림은 12/25에 뺌)
     function buildFish() {

@@ -78,7 +78,7 @@ test('반박: 토요일 11시까지 새것이 없으면 멈춤, 첫 토요일 �
   const at = s => C.dueReview(Date.parse(s));
   assert.deepEqual(['2027-01-02T10:30:00+09:00', '2027-01-02T11:00:00+09:00', '2027-01-03T09:00:00+09:00', '2027-01-08T09:00:00+09:00'].map(at), ['2026-12-26', '2027-01-02', '2027-01-02', '2027-01-02']);
   const M = (rvDate, s) => C.model({ ...base, now: Date.parse(s), loaded: { rv: true }, rvDate, check: chk([]) });
-  const has = m => m.probs.some(p => p.name === '채점과 반박');
+  const has = m => m.probs.some(p => p.name === '투자의견 반박');
   assert.equal(has(M(null, '2026-12-26T10:30:00+09:00')), false); assert.equal(has(M(null, '2026-12-26T11:30:00+09:00')), true);
   assert.equal(has(M('2026-12-26', '2027-01-02T10:30:00+09:00')), false); assert.equal(has(M('2026-12-26', '2027-01-03T10:00:00+09:00')), true);
 });
