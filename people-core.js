@@ -19,7 +19,7 @@
 
   // o = { people: parse 결과의 people, rows: yt_videos kind 'person', today: 'YYYY-MM-DD' }
   function build(o) {
-    const today = o.today, from = addDays(today, -1);
+    const today = o.today, from = addDays(today, -2);  // 화면이 '2일 전'이라 적는 날까지(12/26: 오늘과 어제만 세어 12/24 영상이 이틀이 안 돼 사라졌다)
     const list = (o.people || []).map(p => {
       const items = (o.rows || []).filter(v => v.guests === p.name && v.uploaded_at)
         .sort((a, b) => b.uploaded_at.localeCompare(a.uploaded_at));

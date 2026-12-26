@@ -19,10 +19,10 @@ test('사람별 최근 출연, 최근 2일 출연, 다른 사람 영상은 안 �
   const P = PC.build({ people, rows, today: '2026-12-09' });
   const a = P.list[0], b = P.list[1];
   assert.equal(a.last.d, '2026-12-08');
-  assert.equal(a.recent.length, 1);  // 12/8, 12/9만(12/7은 밖)
+  assert.equal(a.recent.length, 2);  // 12/9 기준 2일 전인 12/7까지(12/3은 밖)
   assert.equal(b.recent.length, 0);
   assert.equal(b.last.ch, '언더스탠딩');
-  assert.equal(P.head, '2명 중 최근 2일 출연 1명(가 1회)');
+  assert.equal(P.head, '2명 중 최근 2일 출연 1명(가 2회)');
 });
 
 test('소속 바뀜: 30일 안 기록만 표시, 확인 필요는 머리글에', () => {
