@@ -132,24 +132,26 @@
     }
     if (o.loaded?.ch) { const d = o.chAt ? kst(Date.parse(o.chAt)).slice(0, 10) : null; if (hm >= '08:50' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '채널 정리', st: 'stop', now: `마지막 정리 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '5번 탭과 투자의견', todo: app('채널 정리') });
       else if (o.chYt && !o.chYt.n && /읽기 실패[^\n]*유튜브/.test(o.chYt.report || '')) P.push({ name: '유튜브 채널', st: 'stop', now: `${md(d)} 정리에 채널 영상이 하나도 없음`, why: '유튜브를 통째로 읽지 못함', where: '5번 탭과 투자의견', todo: app('채널 정리') });
-      else good.push({ name: '채널 정리', d: md(d) }); }
-    if (o.loaded?.op) { const d = o.opDate || null; if (hm >= '09:10' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '투자의견', st: 'stop', now: `마지막 의견 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '투자의견 탭', todo: app('투자의견') }); else good.push({ name: '투자의견', d: md(d) }); }
-    if (o.loaded?.rv) { const w = dueReview(now), d = o.rvDate || null; if (w >= FIRST_REVIEW && (!d || d < w)) P.push({ name: '투자의견 반박', st: 'stop', now: `마지막 반박 ${md(d)}`, why: '토요일 예약이 돌지 않았거나 저장하지 못함', where: '투자의견 옆 반박 칩', todo: app('투자의견 반박') }); else if (d) good.push({ name: '반박', d: md(d) }); }
+      else good.push({ name: '채널 정리', d: md(d), job: true }); }
+    if (o.loaded?.op) { const d = o.opDate || null; if (hm >= '09:10' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '투자의견', st: 'stop', now: `마지막 의견 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '투자의견 탭', todo: app('투자의견') }); else good.push({ name: '투자의견', d: md(d), job: true }); }
+    if (o.loaded?.rv) { const w = dueReview(now), d = o.rvDate || null; if (w >= FIRST_REVIEW && (!d || d < w)) P.push({ name: '투자의견 반박', st: 'stop', now: `마지막 반박 ${md(d)}`, why: '토요일 예약이 돌지 않았거나 저장하지 못함', where: '투자의견 점검 칩', todo: app('투자의견 반박') }); else if (d) good.push({ name: '토요일 반박', d: md(d), job: true }); }
     if (o.loaded?.dart && o.dart) {
       const due = dueDart(now), at = Date.parse(o.dart.at), d = kst(at).slice(0, 10), bad = o.dart.fail?.length;
       if (due && at < due) P.push({ name: '공시 일정', st: 'stop', now: `마지막 확인 ${md(d)}`, why: '평일 19:05 확인이 끝나지 않음', where: '내 종목 일정', todo: 'Claude에게 고쳐 달라고 하기', fix: true });
       else if (bad) P.push({ name: '공시 일정', st: 'part', now: `${o.dart.n}종목 가운데 못 읽은 것이 있음`, why: o.dart.fail[0], where: '내 종목 일정', todo: '없음. 다음 평일 저녁에 다시 읽음' });
-      else good.push({ name: '공시 일정', d: md(d) });
+      else good.push({ name: '공시 일정', d: md(d), job: true });
     }
     for (const [key, name] of Object.entries(LIVE)) if (o.parts?.[key] === 'fail') P.push({ name, st: 'stop', now: '지금 화면에 못 불러옴', why: '여는 순간 받는 자료의 서버가 답하지 않음', where: '그 자료를 쓰는 탭', todo: '새로고침. 그래도 같으면 몇 분 뒤 다시 열기' });
-    const by = s => P.filter(p => p.st === s), stop = by('stop'), part = by('part'), tr = by('try');
+    // 돌기는 했는데 화면끼리 어긋나거나 빈칸인 것(audit-core.js screens)
+    for (const f of o.screens || []) P.push({ name: f.name, st: 'wrong', now: f.no, why: f.t, where: f.where, todo: 'Claude에게 고쳐 달라고 하기', fix: true });
+    const by = s => P.filter(p => p.st === s), stop = by('stop'), wrong = by('wrong'), part = by('part'), tr = by('try');
     const names = L => L.slice(0, 2).map(x => x.name).join(', ') + (L.length > 2 ? ` 외 ${L.length - 2}` : '');
-    const [cls, label, title] = stop.length ? ['dn', `${names(stop)} 멈춤`, `자료 ${stop.length}개가 멈췄습니다`] : part.length ? ['mid', `${names(part)} 일부 빠짐`, '일부만 받은 자료가 있습니다']
-      : tr.length ? ['info', `${names(tr)} 다시 받는 중`, '빠진 자료를 다시 받고 있습니다. 할 일은 없습니다'] : ['up', '자료 정상', '모두 최신입니다'];
-    return { cls, label, title, at: C ? `${md(kst(Date.parse(C.at)).slice(0, 10))} ${kst(Date.parse(C.at)).slice(11, 16)} 수집 기준` : '', probs: [...stop, ...part, ...tr], good };
+    const [cls, label, title] = stop.length ? ['dn', `${names(stop)} 멈춤`, `오늘 돌 것 가운데 ${stop.length}개가 안 돌았습니다`] : wrong.length ? ['mid', `${names(wrong)} 어긋남`, '다 돌았지만 화면에 어긋난 곳이 있습니다'] : part.length ? ['mid', `${names(part)} 일부 빠짐`, '일부만 받은 자료가 있습니다']
+      : tr.length ? ['info', `${names(tr)} 다시 받는 중`, '빠진 자료를 다시 받고 있습니다. 할 일은 없습니다'] : ['up', '자료 정상', '오늘 돌 것이 다 돌았습니다'];
+    return { cls, label, title, at: C ? `${md(kst(Date.parse(C.at)).slice(0, 10))} ${kst(Date.parse(C.at)).slice(11, 16)} 수집 기준` : '', probs: [...stop, ...wrong, ...part, ...tr], good };
   }
   // Claude에게 붙여 넣을 글
-  const askText = p => `주식 대시보드 자료 점검: "${p.name}"이 멈췄어. ${p.now}. 까닭: ${p.why}.${p.tries ? ` 저절로 ${p.tries}번 다시 받았지만 안 됐어.` : ''} 원인을 찾아 고치고 시험한 뒤, 올리기 전에 보여 줘.`;
+  const askText = p => `주식 대시보드 자료 점검: "${p.name}"이 ${p.st === 'wrong' ? `어긋나. ${p.now}. 고칠 방향: ${p.why}.` : `멈췄어. ${p.now}. 까닭: ${p.why}.`}${p.tries ? ` 저절로 ${p.tries}번 다시 받았지만 안 됐어.` : ''} 원인을 찾아 고치고 시험한 뒤, 올리기 전에 보여 줘.`;
 
   const api = { SRC, FILES, judge, retryList, tradingDays, cons, whyOf, dueCollect, dueDart, dueReview, model, askText, md };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

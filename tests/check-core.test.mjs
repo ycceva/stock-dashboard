@@ -92,3 +92,10 @@ test('채널 정리가 돌았어도 유튜브를 통째로 못 읽었으면 알�
   const M = chYt => C.model({ ...base, chYt, check: chk([]) }).probs.map(p => p.name).includes('유튜브 채널');
   assert.equal(M({ n: 0, report: '읽기 실패: 유튜브 전체' }), true); assert.equal(M({ n: 0, report: '새 영상 없음' }), false); assert.equal(M({ n: 3, report: '읽기 실패: 유튜브 한 곳' }), false);
 });
+
+test('상단 점검칩: 화면끼리 어긋난 것과 오늘 돈 예약을 함께 본다', () => {
+  const now = Date.parse('2026-12-27T10:00:00+09:00'), o = { check: { at: '2026-12-26T00:30:00Z', items: [] }, loaded: { op: true }, opDate: '2026-12-27', now };
+  const ok = C.model(o); assert.equal(ok.title, '오늘 돌 것이 다 돌았습니다'); assert.ok(ok.good.some(g => g.name === '투자의견' && g.job));
+  const m = C.model({ ...o, screens: [{ id: 'flow-word', name: '3번 탭 문구', where: '3번 탭 수급', no: '어긋난 말', t: '고칠 말' }] });
+  assert.deepEqual([m.cls, m.label, m.probs[0].st], ['mid', '3번 탭 문구 어긋남', 'wrong']); assert.match(C.askText(m.probs[0]), /어긋나. 어긋난 말. 고칠 방향: 고칠 말/);
+});

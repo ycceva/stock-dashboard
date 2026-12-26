@@ -1,6 +1,6 @@
 // ★ 채점(12/26 사용자: 채점은 오늘 돌 것이 다 돌았나, 오류는 없나, 지난 의견이 맞았나이고, 고칠 점은 오류와 모순을 고치라는 의견과 개선점, 투자의견은 그것을 반영한 결과다).
-//  돌았나는 check-core.js, 가격 성적은 review-core.js가 계산한다. 여기서는 의견 글을 자료와 맞대어 틀린 곳과 앞뒤가 안 맞는 곳을 찾고, 셋을 고칠 점 하나로 잇는다.
-//  투자의견 예약은 저장하기 전에 초안을 같은 규칙(window.DASH_AUDIT)에 넣어, 걸린 것이 없어질 때까지 고친다. 그래서 "고쳤다"는 말이 아니라 다시 채점한 결과로 고침을 정한다.
+//  돌았나는 상단 점검칩(check-core.js), 가격 성적은 review-core.js가 계산한다. 여기는 투자의견 점검: 의견 글을 자료와 맞대어 오류, 모순, 지난 의견 세 항목을 본다.
+//  투자의견 예약은 1차로 쓴 글을 같은 규칙(window.DASH_AUDIT)에 넣고, 걸린 것을 보고 다시 쓴 뒤 저장한다. "고쳤다"는 말이 아니라 다시 점검한 결과로 고침을 정한다.
 //  찾은 것 { id, kind: 오류|모순|판단, who: 의견|화면, no 무엇이 잘못됐나, t 어떻게 고치나 }
 (function (root) {
   const R = root.ReviewCore || require('./review-core.js');
@@ -64,15 +64,15 @@
   const WORD = { us10y: /10년물/, yen: /엔/, hy: /하이일드/, mich: /기대인플레|미시간/ };
   function alarms(D, src) {
     const txt = JSON.stringify(D.at(-1).body || {}), L = arr(src.alerts).filter(a => !(WORD[a.k] ? WORD[a.k].test(txt) : txt.includes(String(a.name).split(' ').pop())));
-    return L.length ? { id: 'alert-missed', kind: '오류', who: '의견', no: `켜진 경보 ${L.map(a => a.name).join(', ')}을 다루지 않았다`, t: '켜진 경보는 빠짐없이 적는다' } : null;
+    return L.length ? { id: 'alert-missed', kind: '오류', who: '의견', k: L.map(a => a.k), no: `켜진 경보 ${L.map(a => a.name).join(', ')}을 다루지 않았다`, t: '켜진 경보는 빠짐없이 적는다' } : null;
   }
 
-  // 6) 화면끼리 어긋남과 빈칸: 투자의견이 아니라 대시보드를 고쳐야 하는 것
+  // 6) 화면끼리 어긋남과 빈칸: 투자의견이 아니라 대시보드를 고쳐야 하는 것이라 상단 점검칩이 보여 준다
   function screens(src) {
     const out = [], w = src.flow?.week;
-    if (/돌아오기 시작|들어오는 중/.test(src.flow?.head || '') && w < 0) out.push({ id: 'flow-word', kind: '모순', who: '화면', no: `3번 탭은 외국인 돈이 돌아온다는데, 외국인은 이번 주 ${Math.abs(w).toFixed(1)}조를 팔았다`, t: '외국인이 팔고 있으면 돌아온다는 말을 쓰지 않는다' });
+    if (/돌아오기 시작|들어오는 중/.test(src.flow?.head || '') && w < 0) out.push({ id: 'flow-word', name: '3번 탭 문구', where: '3번 탭 수급', no: `3번 탭은 외국인 돈이 돌아온다는데, 외국인은 이번 주 ${Math.abs(w).toFixed(1)}조를 팔았다`, t: '외국인이 팔고 있으면 돌아온다는 말을 쓰지 않는다' });
     const no = Object.entries({ CPI: 'CPI', PCE: 'PCE', JOBS: '고용' }).filter(([k]) => src.rel?.[k] && !src.rel[k].next).map(x => x[1]);
-    if (no.length) out.push({ id: 'rel-blank', kind: '오류', who: '화면', no: `1번 탭의 다음 발표일이 비어 있다(${no.join(', ')})`, t: '캘린더의 날짜로 채운다' });
+    if (no.length) out.push({ id: 'rel-blank', name: '다음 발표일', where: '1번 탭 물가', no: `1번 탭의 다음 발표일이 비어 있다(${no.join(', ')})`, t: '캘린더의 날짜로 채운다' });
     return out;
   }
 
@@ -89,43 +89,48 @@
 
   // src: { ix, day, fish, alerts: 켜진 경보, flow: { head: 3번 탭 결론, week: 외국인 이번 주 }, rel: 발표일 표 }
   function find(D, src, today) { return D.length ? [numbers(D, src), condLate(D, src, today), price(D, src), moved(D), alarms(D, src)].filter(Boolean) : []; }
+  // 지난 의견에서 나온 고칠 점: 끝난 판정이 틀린 까닭과 토요일 반박. 코드가 스스로 확인하는 것은 코드 판정만 쓴다
+  const lessons = (D, row, src, S) => [past(D, src, S)?.fix, ...R.liveFixes(row).filter(f => !BY_CODE.includes(f.id)).map(f => ({ id: f.id, kind: '판단', no: f.no || f.why, t: f.t }))].filter(Boolean);
+  const slim = f => ({ id: f.id, kind: f.kind, no: f.no, t: f.t, ...(f.k ? { k: f.k } : {}) });
 
-  // 셋을 잇는다. ops 매일 의견, row 토요일 반박, S ReviewCore.build
-  // late: 오늘 의견이 나왔어야 할 시각(09:10)이 지났나
-  function build({ ops, row, src, S, today, late }) {
+  // ── 1차로 쓰고, 점검을 보고, 다시 썼나(12/26 사용자) ──
+  //  예약이 1차 글을 넣으면(window.DASH_AUDIT) 볼 것 list와 도장 key를 준다. 예약은 그것을 body.seen에 그대로 넣고, 다시 쓰면서 id마다 body.fixes에 답한다.
+  //  도장은 날짜와 id로 만든다. 점검을 안 돌렸거나 걸린 것을 빼고 적으면 맞지 않는다. "고쳤다"는 말은 저장된 글을 다시 점검해 확인한다
+  const SINCE = '2026-12-26';   // 이 날까지의 의견은 이 순서가 생기기 전에 썼다
+  const stamp = (d, L) => { let h = 5381; for (const c of `${d}|${L.map(x => x.id).join(',')}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
+  const seenOf = (b, d) => (Array.isArray(b?.seen?.list) && b.seen.list.every(x => x?.id) && b.seen.key === stamp(d, b.seen.list) ? b.seen : null);
+  const answer = (b, id) => arr(b?.fixes).find(f => f?.id === id && f.did && f.t);
+  // 초안 { stance, body }. seen = 볼 것(1차 글에서 걸린 것 + 직전 의견에서 걸린 것 + 지난 의견의 고칠 점), left = 저장하기 전에 남은 것
+  function draft(d, ops, src, today, row) {
+    const was = R.dailies(ops).filter(r => r.for_date < today), body = d.body || {}, now = find([...was, { kind: 'daily', for_date: today, written_at: new Date().toISOString(), stance: d.stance, body }], src, today);
+    let seen = seenOf(body, today);
+    if (!seen) {
+      const S = { stances: R.stances(was, src.ix, today), conds: R.conds(was, src, today) }, L = [...now];
+      for (const f of was.length ? [...find(was, src, was.at(-1).for_date).filter(f => f.id !== 'alert-missed'), ...lessons(was, row, src, S)] : []) if (!L.some(x => x.id === f.id)) L.push(f);
+      const list = L.map(slim); seen = { key: stamp(today, list), list };
+    }
+    const no = seen.list.filter(x => !answer(body, x.id));
+    return { seen, left: [...now.map(slim), ...(no.length || !seenOf(body, today) ? [{ id: 'answers', kind: '오류', no: `점검을 보고 다시 썼다는 답이 없다(${no.map(x => x.id).join(', ') || 'seen'})`, t: 'seen을 그대로 넣고 fixes에 id마다 어떻게 고쳤는지 쓴다' }] : [])] };
+  }
+
+  // 화면에 보일 점검: 오류, 모순, 지난 의견 세 항목. 항목마다 걸린 것과 "보고 썼나"
+  //  st: ok 고침, same 고쳤다는데 그대로, miss 답 없음, left 남음, na 쓸 자리 없었음, no 까닭을 쓰고 안 고침, next 다음 의견이 볼 것
+  const DID = { '반영': 'ok', '해당 없음': 'na', '반영 안 함': 'no' };
+  function build({ ops, row, src, S, today }) {
     const D = R.dailies(ops).filter(r => r.for_date <= today); if (!D.length) return null;
-    const op = D.at(-1), P = past(D, src, S), now = find(D, src, today), was = D.length > 1 ? find(D.slice(0, -1), src, D.at(-2).for_date) : [];
-    // 토요일 반박이 남긴 고칠 점. 코드가 스스로 확인하는 것은 코드 판정만 쓴다. 의견이 반박보다 뒤에 쓰였을 때만 답을 본다
-    const due = f => op.for_date > (f.from || '') && (f.from < row.for_date || !(Date.parse(op.written_at) < Date.parse(row.written_at)));
-    const live = R.liveFixes(row).filter(f => !BY_CODE.includes(f.id)).map(f => { const a = due(f) ? arr(op.body?.fixes).find(x => x?.id === f.id) : null; return { id: f.id, kind: '판단', who: '의견', no: f.no || f.why, t: f.t, did: a?.did || null, due: due(f) }; });
-    const judged = [...(P?.fix ? [P.fix] : []), ...live];
-    return { read: read(D, row, src, today, late), ask: asks(D, row, src, S), d: op.for_date, bad: [...now, ...screens(src)], past: P, judged, fixed: was.filter(w => !now.some(n => n.id === w.id)), n: now.length + screens(src).length + judged.filter(f => f.did !== '반영').length };
+    const op = D.at(-1), b = op.body, seen = seenOf(b, op.for_date), old = op.for_date <= SINCE, P = past(D, src, S);
+    // 경보는 그 뒤에도 켜지고 꺼진다. 저장된 글은 1차 때 켜져 있던 경보로만 다시 본다
+    const K = arr(seen?.list.find(x => x.id === 'alert-missed')?.k), now = find(D, { ...src, alerts: arr(src.alerts).filter(a => K.includes(a.k)) }, today);
+    const items = seen ? seen.list.map(x => { const a = answer(b, x.id), hit = now.some(f => f.id === x.id); return { ...x, how: a?.t || null, st: !a ? 'miss' : hit ? (a.did === '반영' ? 'same' : 'no') : DID[a.did] || 'miss' }; }) : [];
+    const add = (L, st) => { for (const f of L) if (!items.some(x => x.id === f.id)) items.push({ ...slim(f), st }); };
+    add(now, old ? 'next' : 'left'); add(lessons(D, row, src, S), 'next');
+    const rows = [['오류', '오류'], ['모순', '모순'], ['지난 의견', '판단']].map(([name, kind]) => {
+      const L = items.filter(x => x.kind === kind), bad = L.some(x => /^(miss|same|left)$/.test(x.st));
+      return { name, items: L, seen: old ? null : !seen ? 'no' : bad ? 'part' : 'ok' };
+    });
+    return { d: op.for_date, old, rows, past: P, cls: old ? (items.length ? 'mid' : 'up') : !seen ? 'dn' : rows.some(r => r.seen === 'part') ? 'mid' : 'up' };
   }
-  // 투자의견이 오늘 채점을 읽고 썼나(12/26 사용자). 의견은 채점의 물음(asks)마다 body.fixes에 답하고, 어느 의견의 채점을 읽었는지 body.audited에 날짜를 남긴다.
-  //  답이 있다는 말만 믿지 않는다. 물음은 여기서 직전 의견으로 다시 계산해 맞춰 보고, "반영"이라고 했는데 코드가 또 찾으면 그대로라고 적는다
-  const SINCE = '2026-12-26';   // 이 날까지의 의견은 이 채점이 생기기 전에 썼다
-  // 직전까지의 의견 D를 채점했을 때 다음 의견이 답해야 할 것. 경보는 그사이 켜지고 꺼질 수 있어 답을 묻지 않는다(저장 전 채점이 막는다)
-  function asks(D, row, src, S, at) {
-    if (!D.length) return [];
-    const fix = past(D, src, S)?.fix, sat = R.liveFixes(row).filter(f => !BY_CODE.includes(f.id) && !(at && Date.parse(row.written_at) > Date.parse(at)));
-    return [...find(D, src, D.at(-1).for_date).filter(f => f.id !== 'alert-missed'), ...(fix ? [fix] : []), ...sat].map(f => ({ id: f.id, no: f.no || f.why, t: f.t }));
-  }
-  function read(D, row, src, today, late) {
-    const op = D.at(-1), was = D.slice(0, -1), d = was.at(-1)?.for_date;
-    if (op.for_date < today) return { st: late ? 'none' : 'wait', of: op.for_date };
-    if (op.for_date <= SINCE || !was.length) return { st: 'old' };
-    const A = asks(was, row, src, { stances: R.stances(was, src.ix, op.for_date), conds: R.conds(was, src, op.for_date) }, op.written_at), F = arr(op.body?.fixes), again = find(D, src, today);
-    const L = A.map(a => { const x = F.find(f => f?.id === a.id); return { ...a, did: x?.did || null, same: x?.did === '반영' && again.some(f => f.id === a.id) }; });
-    const miss = L.filter(x => !x.did), same = L.filter(x => x.same);
-    return { st: op.body?.audited !== d || (L.length && miss.length === L.length) ? 'no' : miss.length || same.length ? 'part' : 'ok', of: d, n: L.length, miss, same, did: L.filter(x => x.did === '반영' && !x.same).length };
-  }
-  // 저장 전 초안 { stance, body }를 오늘 의견으로 놓고 본다. 직전 채점의 물음에 답을 빠뜨렸는지도 본다
-  function draft(d, ops, src, today, row, at) {
-    const D = [...R.dailies(ops).filter(r => r.for_date < today), { kind: 'daily', for_date: today, written_at: at || new Date().toISOString(), stance: d.stance, body: d.body || {} }], r = read(D, row, src, today), out = find(D, src, today);
-    if (r.st === 'no' || r.miss?.length) out.push({ id: 'answers', kind: '오류', who: '의견', no: `${md(r.of)} 채점에 답하지 않았다(audited ${D.at(-1).body.audited || '없음'}, 답 없는 id ${r.miss.map(x => x.id).join(', ') || '없음'})`, t: `audited에 ${r.of}을 쓰고 fixes에 id마다 답한다` });
-    return out;
-  }
-  const api = { asks, read, build, draft, find, gap20, past, screens };
+  const api = { build, draft, find, gap20, past, screens, stamp };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AuditCore = api;
 })(typeof window !== 'undefined' ? window : this);

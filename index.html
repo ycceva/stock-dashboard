@@ -1033,7 +1033,7 @@
     .ck-do { color: var(--tx); } .ck-do span { color: #f2c94c; font-weight: 700; margin-right: 8px; } .ck-copy { font: inherit; font-size: 12.5px; font-weight: 700; color: #93c5fd; background: none; border: 1px solid rgba(96,165,250,.35); border-radius: 7px; padding: 2px 9px; margin-left: 4px; cursor: pointer; }
     .ck-ok { margin-top: 12px; font-size: 12.5px; color: var(--tx2); } .ck-ok b { color: #6ee7b7; } .ck-ok div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 4px; } .ck-ok i { font-style: normal; color: var(--tx3); }
     #rvBtn { vertical-align: middle; margin-left: 8px; } .au h2 small { margin-left: 6px; font-weight: 400; } .au section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .au h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 800; } .au h3 .vchip { flex: none; }
-    .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; } .au-l.done li::before { content: '✓ '; color: #6ee7b7; }
+    .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; } 
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1156,7 +1156,7 @@
         <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
         <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받습니다. 채널 정리와 투자의견은 앱의 예약에서 지금 실행">🔄 전부 다시 돌리기</button>
         <span class="save-status" id="runAllStat"></span>
-        <button type="button" class="vchip ph ck-btn" id="ckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ckLayer" title="자료마다 마지막 날짜를 확인한 결과">자료 확인 중</button>
+        <button type="button" class="vchip ph ck-btn" id="ckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ckLayer" title="오늘 돌 것이 다 돌았는지 확인한 결과">자료 확인 중</button>
         <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
         <span class="save-status" id="saveStatus">● 로딩 중...</span>
       </div>
@@ -1171,7 +1171,7 @@
 
     <!-- ───────── 투자의견 (종합) ───────── -->
     <section class="d-page" id="p-op">
-      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드)(제목 옆 반박 칩: review-core.js, review-view.js) → 특이점 → 원문과 기록 -->
+      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드)(제목 옆 투자의견 점검 칩: audit-core.js, review-core.js, review-view.js) → 특이점 → 원문과 기록 -->
       <div id="opTop"><div class="d-card"><div class="d-bars"><span style="width:92%"></span><span style="width:64%"></span></div></div></div>
       <details class="d-card d-fold" id="opHistCard" data-fold="opHist">
         <summary class="d-ch">
@@ -1377,13 +1377,13 @@
   <script src="cal-core.js?v=20261226d"></script>
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
-  <script src="audit-core.js?v=20261226f"></script>
-  <script src="review-view.js?v=20261226f"></script>
+  <script src="audit-core.js?v=20261226g"></script>
+  <script src="review-view.js?v=20261226g"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261226d"></script>
   <script src="op-view.js?v=20261226d"></script>
-  <script src="check-core.js?v=20261226d"></script>
-  <script src="check-view.js?v=20261226"></script>
+  <script src="check-core.js?v=20261226g"></script>
+  <script src="check-view.js?v=20261226g"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -3120,8 +3120,8 @@
       const el = document.getElementById('pagehead');
       if (!el) return;
       const P = PAGES[curPage], chip = pageChip(curPage);
-      // 반박 칩은 투자의견 제목 옆에만(산 고칠 점이 있을 때)
-      const rv = curPage === 'op' && (AU = opAudit()) ? ` <button type="button" class="vchip ${/^(no|none)$/.test(AU.read.st) ? 'dn' : AU.n ? 'mid' : 'up'} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer">${AU.read.st === 'no' ? '채점 안 읽고 씀' : AU.read.st === 'none' ? '오늘 의견 없음' : AU.n ? `고칠 점 ${AU.n}` : '채점 이상 없음'}</button>` : '';
+      // 투자의견 점검 칩은 투자의견 제목 옆에만. 이름은 늘 같고 색이 상태를 말한다: 초록 보고 다 고침, 노랑 남은 것 있음, 빨강 안 보고 씀
+      const rv = curPage === 'op' && (AU = opAudit()) ? ` <button type="button" class="vchip ${AU.cls} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer" title="${{ up: '점검을 보고 다 고침', mid: '고칠 것이 남음', dn: '점검을 안 보고 씀' }[AU.cls]}">투자의견 점검</button>` : '';
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 6개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
       el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
@@ -3641,15 +3641,16 @@
     function opScore() {
       try { return VIEW.IXS ? ReviewCore.build(VIEW.ops, { ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish }, todayKey()) : null; } catch (e) { console.error('채점 실패:', e); return null; }
     }
-    // 채점(audit-core.js): 의견 글을 자료와 맞대어 오류와 모순을 찾고, 지난 판정과 토요일 반박을 고칠 점으로 잇는다
+    // 투자의견 점검(audit-core.js): 의견 글을 자료와 맞대어 오류와 모순을 찾고, 지난 판정과 토요일 반박에서 고칠 점을 가져온다
     let AU = null;
-    const auditSrc = () => ({ ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish, alerts: snapAlerts()?.on, flow: VIEW.F && { head: VIEW.F.summary?.head, week: VIEW.F.rows.find(r => r.key === 'FOREIGN')?.week }, rel: VIEW.P?.relOf });
+    const screenSrc = () => ({ flow: VIEW.F && { head: VIEW.F.summary?.head, week: VIEW.F.rows.find(r => r.key === 'FOREIGN')?.week }, rel: VIEW.P?.relOf });
+    const auditSrc = () => ({ ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish, alerts: snapAlerts()?.on, ...screenSrc() });
     function opAudit() {
       if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) return null;
-      try { return AuditCore.build({ ops: VIEW.ops, row: VIEW.rvRow, src: auditSrc(), S: opScore(), today: todayKey(), late: kstStamp().slice(11, 16) >= '09:10' }); } catch (e) { console.error('의견 채점 실패:', e); return null; }
+      try { return AuditCore.build({ ops: VIEW.ops, row: VIEW.rvRow, src: auditSrc(), S: opScore(), today: todayKey() }); } catch (e) { console.error('투자의견 점검 실패:', e); return null; }
     }
-    // 투자의견 예약이 저장하기 전에 초안 { stance, body }를 넣는다. 돌려준 줄이 없어야 저장한다
-    window.DASH_AUDIT = d => { try { return AuditCore.draft(d, VIEW.ops, auditSrc(), todayKey(), VIEW.rvRow).map(f => ({ id: f.id, no: f.no, t: f.t })); } catch (e) { return { error: String(e.message || e) }; } };
+    // 투자의견 예약이 1차로 쓴 글 { stance, body }를 넣는다. seen = 보고 다시 쓸 것, left가 비어야 저장한다
+    window.DASH_AUDIT = d => { try { if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) throw new Error('자료를 아직 못 받음'); return AuditCore.draft(d, VIEW.ops, auditSrc(), todayKey(), VIEW.rvRow); } catch (e) { return { error: String(e.message || e) }; } };
     // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
     async function loadCheck() {
       VIEW.checkAt = Date.now();
@@ -3665,7 +3666,7 @@
     function drawCheck() {
       CK = CheckCore.model({ check: VIEW.check, checkErr: VIEW.checkErr, parts: snapParts(),
         loaded: { ch: VIEW.chLoaded && !VIEW.chErr, op: VIEW.opsLoaded && !VIEW.opsErr, rv: VIEW.rvLoaded && !VIEW.rvErr, dart: SK.extraLoaded }, chAt: VIEW.chRuns[0]?.run_at,
-        chYt: VIEW.chRuns[0] ? { n: VIEW.chVideos.filter(v => v.kind === 'video' && v.run_id === VIEW.chRuns[0].id).length, report: VIEW.chRuns[0].report } : null, rvDate: VIEW.rvRow?.for_date, dart: SK.extra['RUN:dart'],
+        chYt: VIEW.chRuns[0] ? { n: VIEW.chVideos.filter(v => v.kind === 'video' && v.run_id === VIEW.chRuns[0].id).length, report: VIEW.chRuns[0].report } : null, rvDate: VIEW.rvRow?.for_date, dart: SK.extra['RUN:dart'], screens: AuditCore.screens(screenSrc()),
         opDate: VIEW.ops.reduce((m, o) => (o.for_date > m ? o.for_date : m), '') });
       const b = document.getElementById('ckBtn'), L = document.getElementById('ckLayer');
       b.className = `vchip ${CK.cls} ck-btn`; b.textContent = CK.label;
@@ -3683,7 +3684,7 @@
       L.style.setProperty('--ck-tail', `${Math.max(20, Math.min(b.left + b.width / 2 - x, w - 20))}px`);
     }
     function closePop(k) { if (!popOn(k)) return; document.getElementById(k + 'Layer').classList.remove('on'); const b = document.getElementById(k + 'Btn'); b?.setAttribute('aria-expanded', 'false'); b?.focus({ preventScroll: true }); }
-    function drawReview() { document.getElementById('rvLayer').innerHTML = ReviewView.layer(AU = opAudit(), CK); }
+    function drawReview() { document.getElementById('rvLayer').innerHTML = ReviewView.layer(AU = opAudit()); }
     document.addEventListener('click', async e => {
       for (const k in POPS) {
         const hit = e.target.closest(`#${k}Btn`);
@@ -4039,9 +4040,9 @@
       // 채점과 산 고칠 점(투자의견이 답할 것), 멈춘 자료(투자의견이 근거에서 뺄 것)
       put('review', () => ({ score: opScore(), fixes: ReviewCore.liveFixes(VIEW.rvRow).map(f => ({ id: f.id, t: f.t, why: f.why, how: f.how, until: f.until })), rebutAt: VIEW.rvRow?.for_date || null, error: VIEW.rvErr || undefined,
         note: '코드 채점(Claude가 고칠 수 없는 가격 계산. 정의는 review-core.js)과 반박 담당이 남긴 고칠 점. score.now = 지금 판정이 시작된 아침부터 코스피, 코스닥 등락(days일째). fixes = 지금 살아 있는 고칠 점, 의견이 날마다 답해야 함' }));
-      put('audit', () => { const a = opAudit(); return a && { of: a.d, ask: a.ask, bad: a.bad.map(f => ({ id: f.id, who: f.who, no: f.no, t: f.t })), past: a.past?.text || null, judged: a.judged.map(f => ({ id: f.id, no: f.no, t: f.t })),
-        note: '직전 의견을 코드로 채점한 것. who 의견 = 오늘 의견에서 고칠 것, 화면 = 대시보드 쪽 잘못이라 그 문구를 근거로 쓰지 않는다. judged = 지난 판정과 토요일 반박에서 나온 고칠 점. ask = 오늘 의견이 body.fixes에 id마다 답할 목록(of 날짜는 body.audited에). 초안은 window.DASH_AUDIT({ stance, body })로 저장 전에 채점한다' }; });
-      put('check', () => (CK ? { title: CK.title, at: CK.at, bad: CK.probs.map(p => ({ name: p.name, st: p.st, now: p.now, why: p.why, where: p.where })), note: 'st stop = 멈춘 자료(그 값은 옛날 것이라 근거에서 뺀다), part = 일부만 받음(전체 평균은 쓰지 않는다), try = 다시 받는 중' } : null));
+      put('audit', () => { const a = opAudit(); return a && { of: a.d, items: a.rows.flatMap(r => r.items.map(f => ({ in: r.name, id: f.id, no: f.no, t: f.t, st: f.st }))), past: a.past?.text || null,
+        note: '가장 새 의견의 투자의견 점검(코드 계산): 오류, 모순, 지난 의견. st ok 고침, same 고쳤다는데 그대로, miss 답 없음, left 안 고침, na 쓸 자리 없음, no 까닭 쓰고 둠, next 다음 의견이 볼 것. 오늘 쓰는 글은 window.DASH_AUDIT({ stance, body })로 점검한다' }; });
+      put('check', () => (CK ? { title: CK.title, at: CK.at, bad: CK.probs.map(p => ({ name: p.name, st: p.st, now: p.now, why: p.why, where: p.where })), note: 'st stop = 멈춘 자료(그 값은 옛날 것이라 근거에서 뺀다), wrong = 화면끼리 어긋남(그 문구를 근거로 쓰지 않는다), part = 일부만 받음(전체 평균은 쓰지 않는다), try = 다시 받는 중' } : null));
       put('indices', () => (VIEW.IX ? { ...VIEW.IX, note: '3번 탭 2층 차트의 두 지수. 코스닥은 중소형 성장주와 테마(보안, 바이오, 로봇 등)가 많다. 코스피 판정만으로 중소형 테마로 간 돈을 놓치지 않게 함께 본다. vs20, vs60 = 20, 60일선 대비 %, fromHi60 = 60일 최고 종가 대비 %, newHigh20 = 직전 20거래일 종가를 모두 넘음' } : null));
       put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));
       put('alerts', snapAlerts);
