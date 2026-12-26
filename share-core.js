@@ -1,10 +1,10 @@
-// 읽기 전용 공유 쪽(뮤즈, 피클이 링크로 읽음)의 한국 시장 칸 계산: 두 지수, 코스피 차트, 수급, 어장, 관심섹터와 관심종목, 코드 채점.
+// 읽기 전용 공유 쪽(뮤즈, 피클이 링크로 읽음)의 한국 시장 칸 계산: 두 지수, 코스피 차트, 수급, 어장, 관심섹터와 관심종목, 채점과 반박.
 // 대시보드 화면(index.html shareData)과 링크 서버(supabase/functions/share)가 이 파일 하나를 같이 쓴다.
 // 12/22 사용자: 링크는 로그인 없는 공개 주소이고, 누가 대시보드를 열지 않아도 늘 최근 수집과 같아야 한다.
 // 그래서 서버가 링크를 여는 순간 공개 수집 파일(data/)과 DB로 이 계산을 돌린다. 계산 자체는 각 *-core.js 그대로(서버도 깃허브에서 같은 파일을 받아 씀).
 // raw: { kc 코스피 차트, flow kr-flow 응답, short, ft foreign_today, weekly GC.loadData, follow, weeks sector_weekly, extra stock_extra 맵,
-//        reports research_reports, fish, yt yt_videos, lens, ops market_opinions(최근 150) }
-// C: { FlowCore, ChartCore, FlowView, StockCore, FishCore, ScoreCore, GC }. today: 'YYYY-MM-DD'(한국 날짜)
+//        reports research_reports, fish, yt yt_videos, lens, ops 매일 의견(최근 150), day fish_day, review op_reviews 최신 줄 }
+// C: { FlowCore, ChartCore, FlowView, StockCore, FishCore, ReviewCore, GC }. today: 'YYYY-MM-DD'(한국 날짜)
 (function (root) {
   const r2 = v => (v == null || !isFinite(v) ? null : Math.round(v * 100) / 100);
   const pick = (o, keys) => o && Object.fromEntries(keys.filter(k => o[k] != null).map(k => [k, o[k]]));
@@ -51,8 +51,8 @@
   }
 
   function market(raw, C, today) {
-    const errs = [], out = { indices: null, chart: null, flow: null, fish: null, sectors: [], stocks: [], score: null };
-    const ops = raw.ops || [], daily = ops.filter(x => x.kind === 'daily'), kc = raw.kc;
+    const errs = [], out = { indices: null, chart: null, flow: null, fish: null, sectors: [], stocks: [], score: null, review: null };
+    const ops = (raw.ops || []).filter(x => x.kind === 'daily'), kc = raw.kc;
 
     // 3번 탭: 두 지수(코스피 차트 파일만으로), 수급과 차트(외국인은 수급 계산과 같은 값으로 차트에 덮음)
     out.indices = tryOr(() => {
@@ -73,30 +73,21 @@
     // 4번 탭: 관심섹터와 관심종목(주봉), 어장
     const st = s => pick(s, ['name', 'mk', 'code', 'sector', 'state', 'price', 'chgWeekPct', 'gap20Pct', 'volX', 'partial', 'signals', 'news', 'target', 'story']);
     if (raw.follow) {
-      const K = tryOr(() => C.StockCore.snapshot(C.StockCore.build(C.GC, { weekly: raw.weekly, follow: raw.follow, weeks: raw.weeks, extra: raw.extra, reports: raw.reports, lens: raw.lens, today, daily })), errs, '종목과 섹터');
+      const K = tryOr(() => C.StockCore.snapshot(C.StockCore.build(C.GC, { weekly: raw.weekly, follow: raw.follow, weeks: raw.weeks, extra: raw.extra, reports: raw.reports, lens: raw.lens, today, daily: ops })), errs, '종목과 섹터');
       if (K) {
         out.sectors = (K.sectors || []).map(s => ({ ...pick(s, ['name', 'word', 'dir', 'one', 'view', 'ifUp', 'ifDown', 'next']), reps: (s.reps || []).map(r => pick(r, ['name', 'mk', 'chgWeekPct'])) }));
         out.stocks = (K.stocks || []).map(st);
       }
       if (raw.fish) {
-        const fs = tryOr(() => C.FishCore.snapshot(C.FishCore.build(raw.fish, { weeks: raw.weeks, daily, reports: raw.reports, yt: raw.yt, follow: raw.follow, today })), errs, '어장');
+        const fs = tryOr(() => C.FishCore.snapshot(C.FishCore.build(raw.fish, { weeks: raw.weeks, daily: ops, reports: raw.reports, yt: raw.yt, follow: raw.follow, today })), errs, '어장');
         out.fish = fs ? { kr: pick(fs.kr, ['asof', 'bySector']), us: pick(fs.us, ['asof', 'bySector']) } : null;
       }
     }
 
-    // 코드 채점: 판정과 시장의 어긋남, 판정 구간 성적, 주목 종목과 관심종목 성적
-    const ix = kc?.day && kc?.kq ? { kospi: kc.day.map(r => [r[0], r[4]]), kosdaq: kc.kq.map(r => [r[0], r[4]]) } : null;
-    if (ix) out.score = tryOr(() => {
-      const S = C.ScoreCore, extra = raw.extra || {};
-      const us = Object.fromEntries(Object.entries(extra).filter(([k]) => k.startsWith('US:')).map(([k, v]) => [k.slice(3), v]));
-      const src = { kr: raw.weekly, us, ix, spy: us.SPY };
-      const picks = raw.weekly ? S.picks(ops, src) : null;
-      return {
-        drift: S.drift(ops, ix, today) || null, verdicts: S.verdicts(ops, ix) || [],
-        story: (raw.weekly && raw.follow ? S.story(raw.follow, raw.weeks, src) : null) || [],
-        picks: picks ? { ...pick(picks, ['n', 'beat', 'mean', 'median', 'since', 'noStock']), rows: (picks.rows || []).slice(0, 30).map(x => pick(x, ['n', 'mk', 'd', 'bench', 'ret', 'idx', 'diff'])) } : null,
-      };
-    }, errs, '코드 채점');
+    // 채점(review-core.js)과 반박 담당이 쓴 글
+    const ix = kc?.day && kc?.kq ? { kospi: kc.day.map(r => [r[0], r[4]]), kosdaq: kc.kq.map(r => [r[0], r[4]]) } : null, row = raw.review;
+    if (ix) out.score = tryOr(() => C.ReviewCore.build(ops, { ix, day: raw.day, fish: raw.fish }, today), errs, '채점');
+    out.review = row ? { date: row.for_date, ...pick(row.body || {}, ['headline', 'own', 'rebut']), fixes: (row.body?.fixes || []).map(f => ({ ...pick(f, ['t', 'why', 'how', 'from', 'until', 'state', 'result']), a: C.ReviewCore.answers(f.id, ops, f.from) })) } : null;
 
     if (errs.length) out.errors = errs;
     return out;

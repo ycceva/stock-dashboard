@@ -4,7 +4,7 @@
 //    (x-cron-key = 금고 run_all_cron_key). 또는 로그인한 사용자.
 //  - body {from, to}(YYYY-MM-DD)로 기간을 줄 수 있다. 없으면 한국 날짜로 최근 5일(빠진 날을 다시 채움. 월요일 아침에도 금요일 저녁 리포트를 받게).
 //  - 목표가가 있는 종목 리포트는 상세에서 직전 목표가(prev)와 쓴 날 주가(px)를 받는다. 이미 받은 것은 다시 받지 않는다.
-//  - 산업 리포트 indepth는 제목으로만 거른 1차 값이다. 짧은 이슈 노트까지는 못 거른다(주간의견 예약이 읽고 판단).
+//  - 산업 리포트 indepth는 제목으로만 거른 1차 값이다. 짧은 이슈 노트까지는 못 거른다(투자의견 예약이 읽고 판단).
 import { createClient } from "npm:@supabase/supabase-js@2";
 
 const BASE = "https://stock.naver.com/api/stockSecurity/researches/v2";

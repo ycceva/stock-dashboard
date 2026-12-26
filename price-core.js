@@ -516,7 +516,7 @@
     };
     card.forEach(r => Object.assign(r, { grp: GRP[r.key] }, extra[r.key]?.() || {}));
 
-    // ── 자동 판정 한 줄과 칩 (주간의견 grades["1"]이 있으면 그쪽이 화면에 나옴) ──
+    // ── 자동 판정 한 줄과 칩 (투자의견 grades["1"]이 있으면 그쪽이 화면에 나옴) ──
     let verdict = null;
     if (fed || C) {
       const hot = ['hot', 'sticky'].includes(v.infl?.[3]), cool = ['cool', 'near'].includes(v.infl?.[3]);

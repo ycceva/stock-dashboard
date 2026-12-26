@@ -1,9 +1,8 @@
 // ★ 투자의견 탭 계산 (2026-12-06 매일 한 번 구조, 시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html,
 //   계획 docs/구성안/2026-12-06_매일한번_재구성_계획.md). 판단 글은 의견(market_opinions)이 쓰고, 여기서는 고르기와 묶기만 한다.
 // 의견 body(투자의견 지시문 v2): say(네 문장 안팎, 줄바꿈 \n, 마지막 문장이 할 일. v1의 action은 옛 의견만), conds[{tone,label,if}], check[{k,v,miss}],
-//   grades{1~6:{v,tone,why,chg}}, issues[{tag,tone,head,body,src,nos}], sched[{d,when,t,w}], picks[{kind,name,tone,reason,cond,sources}], back{days,from}
-//   주간(kind weekly, 일요일): title, flow(이번 주 판단까지 한 본문), review[{tone,label,t}].
-// 옛 의견(오늘의견 v6, 주간의견 v7)도 보이게 한다: headline, changes, view.scenarios, review{hit,miss}로 대신 채운다.
+//   grades{1~6:{v,tone,why,chg}}, issues[{tag,tone,head,body,src,nos}], sched[{d,when,t,w}], picks[{kind,name,tone,reason,cond,sources}], back{days,from}, skip[{k,why}](멈춰서 뺀 근거), fixes[{id,did,t}](고칠 점에 대한 답. 둘 다 review-core.js notes가 읽음)
+// 옛 의견(12/5까지)도 보이게 한다: headline, changes로 대신 채운다.
 (function (root) {
   const STANCES = ['비중 확대', '분할 매수', '비중 유지', '관망', '경계', '비중 축소'];
   const norm = s => String(s || '').replace(/\s/g, '');
@@ -20,15 +19,12 @@
   const hasGrades = r => !!r?.body?.grades && Object.keys(TABS).some(no => r.body.grades[no]?.v);
 
   // ── 의견 고르기 ──
-  // day: 오늘 의견(없으면 가장 최근 것, current false). graded: 탭별 판정이 있는 가장 최근 의견(매일 의견이 우선, 없으면 옛 주간의견)
-  // prevGraded: graded 바로 앞의 같은 종류 판정(어제와 비교). weekly, prevWeekly: 가장 최근 주간과 그 앞(월간은 12/18 사용자가 없앰)
+  // day: 오늘 의견(없으면 가장 최근 것, current false). graded: 탭별 판정이 있는 가장 최근 의견
+  // prevGraded: graded 바로 앞의 판정(어제와 비교)
   function pick(rows, today) {
-    const all = arr(rows).filter(r => r && r.for_date && r.for_date <= today).sort(byNew);
-    const of = k => all.filter(r => r.kind === k);
-    const daily = of('daily'), graded = all.find(hasGrades) || null;
-    const prevGraded = graded ? all.find(r => r !== graded && r.kind === graded.kind && r.for_date < graded.for_date && hasGrades(r)) || null : null;
-    return { day: daily[0] ? { row: daily[0], current: daily[0].for_date === today } : null, prevDay: daily[1] || null,
-      graded, prevGraded, weekly: of('weekly')[0] || null, prevWeekly: of('weekly')[1] || null };
+    const daily = arr(rows).filter(r => r && r.kind === 'daily' && r.for_date && r.for_date <= today).sort(byNew), graded = daily.find(hasGrades) || null;
+    const prevGraded = graded ? daily.find(r => r !== graded && r.for_date < graded.for_date && hasGrades(r)) || null : null;
+    return { day: daily[0] ? { row: daily[0], current: daily[0].for_date === today } : null, prevDay: daily[1] || null, graded, prevGraded };
   }
 
   // ── 1층 오늘 의견 ──
@@ -40,21 +36,12 @@
     if (act && !s.some(x => x.includes(act.slice(0, 20)))) s.push(act);
     return s;
   };
-  // 판단이 바뀌는 조건: conds, 없으면 시나리오의 강세와 약세(if → do)
-  function ifs(scenarios) {
-    const sc = arr(scenarios).filter(x => x && x.if && x.do);
-    const up = sc.find(x => /강세|낙관|상승/.test(x.name || '')), dn = sc.find(x => /약세|비관|하락/.test(x.name || ''));
-    const rest = sc.filter(x => !/기본/.test(x.name || '') && x !== up && x !== dn);
-    const a = up || rest.shift(), b = dn || rest.shift();
-    return [a && { tone: 'up', cond: a.if, act: a.do }, b && { tone: 'dn', cond: b.if, act: b.do }].filter(Boolean);
-  }
-  function conds(body, fallbackScenarios) {
+  // 판단이 바뀌는 조건: 의견의 conds
+  function conds(body) {
     // items(조건마다 ✓/○와 지금 값)가 있으면 같이 넘긴다(12/22 조건 카드)
     const c = arr(body?.conds).filter(x => x && x.if && x.label).slice(0, 3).map(x => ({ tone: TONE(x.tone), label: x.label, t: x.if,
       items: arr(x.items).filter(i => i && i.t).map(i => ({ t: i.t, now: i.now || '', ok: i.ok === true })) }));
-    if (c.length) return { src: 'day', items: c };
-    const f = ifs(fallbackScenarios).map(x => ({ tone: x.tone, label: x.act, t: x.cond, items: [] }));
-    return f.length ? { src: 'weekly', items: f } : null;
+    return c.length ? { items: c } : null;
   }
 
   // ── 맨 위 한 칸(12/18 사용자: 바쁜 날 이것만 봐도 시장이 파악되게, 6개 탭을 통합) ──
@@ -225,37 +212,8 @@
       .map(e => ({ d: e.d, when: '', t: e.t, w: '', big: isBig ? isBig(e.t) : false }));
     return { src: 'events', items: ev.slice(0, 7) };
   }
-  // ── 주간 인사이트 ──
-  // 새 형식(title, flow, review[], next[])이 없으면 옛 주간의견(headline, view.flow, review{hit,miss}, view.phase, 시나리오)으로
-  function insight(row) {
-    if (!row) return null;
-    const b = row.body || {}, v = b.view || {};
-    const review = arr(b.review).length ? arr(b.review).filter(x => x && x.t).map(x => ({ tone: TONE(x.tone), label: x.label || '', t: x.t, s: x.s || '' }))
-      : [b.review?.hit && { tone: 'up', label: '맞음', t: b.review.hit }, b.review?.miss && { tone: 'dn', label: '놓침', t: b.review.miss }].filter(Boolean);
-    const next = arr(b.next).length ? arr(b.next).filter(x => x && x.t).map(x => ({ tone: TONE(x.tone), label: x.label || '', t: x.t }))
-      : [v.phase && { tone: 'mid', label: '국면', t: v.phase }, ...ifs(v.scenarios).map(x => ({ tone: x.tone, label: x.tone === 'up' ? '강세면' : '약세면', t: `${x.cond} → ${x.act}` }))].filter(Boolean);
-    return { row, title: b.title || row.headline || '', text: b.flow || v.flow || '', review, next, top: weekTop(b) };
-  }
-  // 주간 한눈에(12/18 사용자: 맨 위 칸처럼 딱 보면 파악되게). body.top: line, next 이번 주 고비, happened 지난주 일 [{tone, t, n}], moved 옮겨 간 것 [{k, from, to}], todo 이번 주 할 일, up과 dn 판단이 바뀌는 조건
-  function weekTop(b) {
-    const x = b?.top;
-    if (!x || !x.line) return null;
-    return { line: x.line, next: x.next || '', happened: arr(x.happened).filter(i => i && i.t).slice(0, 3).map(i => ({ tone: TONE(i.tone), t: i.t, n: i.n || '' })),
-      moved: arr(x.moved).filter(i => i && i.k && i.from && i.to).slice(0, 3).map(i => ({ k: i.k, from: i.from, to: i.to })), todo: strs(x.todo).slice(0, 3), up: x.up || '', dn: x.dn || '' };
-  }
-  // 코스피 선: endDate까지 최근 n거래일, 마지막 k거래일(그 주)은 띠로
-  function kospiSpan(dates, values, endDate, n = 15, k = 5) {
-    if (!dates?.length) return null;
-    let e = -1;
-    for (let i = dates.length - 1; i >= 0; i--) if (dates[i] <= endDate && values[i] != null) { e = i; break; }
-    if (e < 1) return null;
-    const s = Math.max(0, e - n + 1), pts = [];
-    for (let i = s; i <= e; i++) if (values[i] != null) pts.push([dates[i], values[i]]);
-    return { pts, band: Math.max(0, pts.length - k) };
-  }
-
-  const api = { STANCES, TABS, stanceIdx, pick, sayParts, ifs, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figStocks, plan,
-    splitChange, issues, sched, insight, kospiSpan, addDays, daysBetween };
+  const api = { STANCES, TABS, stanceIdx, pick, sayParts, conds, top, gates, stanceDays, cards, overview, figPrice, figCycle, figFlow, figSector, figStocks, plan,
+    splitChange, issues, sched, addDays, daysBetween };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpCore = api;
 })(this);

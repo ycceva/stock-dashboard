@@ -1,5 +1,5 @@
 // ★ 투자의견 탭 그리기 (시안 2판 docs/구성안/2026-12-06_투자의견_매일한번_시안.html). 계산은 op-core.js, 스타일은 index.html의 '.op8' 묶음.
-// 맨 위 한 칸(판정, 한 줄 결론 | 내 메모, 판정과 시장 어긋남 경고, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 어긋남과 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 2단(여덟까지, 누르면 원문. 일정은 12/24에 6번 카드로 옮김) → 주간 인사이트(한눈에, 글 전체는 접음).
+// 맨 위 한 칸(판정, 한 줄 결론 | 내 메모, 뺀 근거와 고칠 점의 답, 누르는 것, 받치는 것, 할 일, 돈이 가는 곳, 조건. 12/18 시안, 12/21 돈이 가는 곳) → 6개 탭 종합(카드 6장) → 특이점 2단(여덟까지, 누르면 원문. 일정은 12/24에 6번 카드로 옮김) → 채점과 반박(review-view.js가 그린 글을 그대로 끼운다).
 // 그림은 HTML로 그려 글자가 줄지 않게 한다(코스피 선만 SVG, 칸 폭과 비슷한 viewBox). 의견 글(DB)은 모두 esc를 거친다.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -13,9 +13,6 @@
   const sh = (title, sub, extra = '') => `<div class="op8-sh"><h2>${esc(title)}</h2>${extra}${sub ? `<span>${esc(sub)}</span>` : ''}</div>`;
   const SIDE = { up: '우호', mid: '엇갈림', dn: '부담' };
   const sgn = (v, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
-
-  // 판정과 시장의 어긋남(코드가 계산, 12/21): 켜졌을 때만 맨 위에
-  const driftHtml = D => (D?.on ? `<div class="op8-drift"><b>판정과 시장이 어긋남</b>${esc(D.text)}<small>코드가 지수로 계산한 경고. 의견이 "왜 아직 ${esc(D.stance)}인가"를 답해야 한다</small></div>` : '');
 
   // ── 오늘 의견 ──
   function hero(M) {
@@ -32,7 +29,7 @@
     // 돈이 가는 곳(12/21): 지수 판정이 경계여도 주도 테마는 따로 판정한다. 테마마다 낮은 카드 한 장, 넷을 한 줄에(12/24 사용자: 요약 페이지는 한눈에 파악되게). 첫 줄 이름과 판정, 근거 숫자, 할 일
     const lead = X?.lead?.length ? `<div class="op8-lead"><h3>돈이 가는 곳 <small>지수 판정과 따로 본 테마</small></h3><div class="op8-lc">${X.lead.map(i => `<div class="op8-lcd ${T(i.tone)}"><div class="op8-lch"><b>${esc(i.name)}</b>${i.mk === 'US' ? '<em>미국</em>' : ''}${pill(i.v, i.tone)}</div>${i.n ? `<small>${esc(i.n)}</small>` : ''}${i.do ? `<p>${esc(i.do)}</p>` : ''}</div>`).join('')}</div></div>` : '';
     // 판단이 바뀌는 조건(12/22 사용자: 한눈에 알게): 옮겨 갈 판정마다 카드 한 장. 머리는 화살표와 그 판정, 몇 개 충족인지 막대,
-    //  아래는 조건마다 ✓/○, 조건, 지금 값. 체크 항목이 없는 조건(옛 의견, 주간 시나리오)은 조건 글 그대로
+    //  아래는 조건마다 ✓/○, 조건, 지금 값. 체크 항목이 없는 조건은 조건 글 그대로
     const condCard = x => {
       const its = x.items || [], done = its.filter(i => i.ok).length, up = x.tone === 'up';
       const head = `<div class="op8-cch"><span class="op8-cca">${up ? '▲' : '▼'}</span><span class="op8-cct">${esc(x.label)}</span>${its.length ? `<span class="op8-ccn"><em>${done}</em>/${its.length}</span>` : ''}</div>` +
@@ -41,14 +38,14 @@
       return `<div class="op8-cc ${up ? 'up' : 'dn'}">${head}${body}</div>`;
     };
     const cs = C ? [...C.items.filter(x => x.tone === 'up'), ...C.items.filter(x => x.tone !== 'up')] : [];
-    const conds = cs.length ? `<div class="op8-box op8-conds"><h3>판단이 바뀌는 조건 <small>${r.stance ? `지금은 ${esc(r.stance)}. ` : ''}카드의 조건이 다 맞으면 그 판정으로 옮긴다${C.src === 'weekly' ? ' (주간의견 기준)' : ''}</small></h3>` +
+    const conds = cs.length ? `<div class="op8-box op8-conds"><h3>판단이 바뀌는 조건 <small>${r.stance ? `지금은 ${esc(r.stance)}. ` : ''}카드의 조건이 다 맞으면 그 판정으로 옮긴다</small></h3>` +
       (Gt?.changed ? `<div class="op8-gchg">어제와 조건이 달라졌습니다${Gt.chg ? `: ${esc(Gt.chg)}` : '. 이유가 적혀 있지 않습니다'}</div>` : '') +
       `<div class="op8-ccs n${cs.length}">${cs.map(condCard).join('')}</div></div>` : '';
     const say = M.say.map(p => `<p>${esc(p)}</p>`).join('');
     return `<section class="op8-hero op8-one"><div>${old}` +
       // 판정 줄 오른쪽은 내 메모 칸(12/22 사용자). 판정 칩은 제목 줄에 이미 있어 뺐다(12/22 사용자: 글 자리가 좁아짐). 칸 안은 index.html이 한 번 만든 textarea를 끼운다(다시 그려도 쓰던 글 유지)
       `<div class="op8-toprow"><div class="op8-top"><div><div class="op8-line">${esc(X ? X.line : r.headline || '')}</div><span class="op8-when">${esc(when)}${X?.next ? `. 다음 고비 ${esc(X.next)}` : ''}</span>${back}</div></div><div class="op8-memo" data-op-memo></div></div>` +
-      driftHtml(M.drift) + scale + three + lead + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
+      (M.notes || '') + scale + three + lead + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
   }
 
   // ── 6개 탭 종합: 3열 2줄 작은 칸. 칸마다 같은 모양의 줄(항목, 색 판정, 옅은 보조 숫자)로 딱 보면 파악되게(12/6 사용자: 물가와 금리 칸처럼) ──
@@ -128,7 +125,7 @@
       `<div class="op8-fig">${body}</div>${c.why && !fig?.line && !fig?.groups ? `<p class="op8-why">${esc(c.why)}</p>` : ''}</div>`;
   }
   function six(M) {
-    const src = M.graded ? `판정은 ${dayL(M.graded.for_date)} ${M.graded.kind === 'daily' ? '오늘 의견' : '주간의견'}, 숫자는 각 탭의 지금 값. 누르면 그 탭으로` : '아직 판정이 없어 숫자만 보입니다. 누르면 그 탭으로';
+    const src = M.graded ? `판정은 ${dayL(M.graded.for_date)} 의견, 숫자는 각 탭의 지금 값. 누르면 그 탭으로` : '아직 판정이 없어 숫자만 보입니다. 누르면 그 탭으로';
     const tally = M.graded ? `<span class="op8-tally">` + M.overview.map(g => `<span class="${g.tone}">${dot(g.tone)}${g.label} <b>${g.items.length}</b></span>`).join('') + `</span>` : '';
     return `<section class="op8-sec">${sh('6개 탭 종합', src, tally)}<div class="op8-grid">${[...M.cards].sort((x, y) => x.no - y.no).map(c => card(c, M.figs[c.no])).join('')}</div></section>`;
   }
@@ -160,71 +157,13 @@
     return `<div class="op8-list">${S.items.slice(0, 5).map(row).join('')}${more.length ? `<details class="op8-rest"><summary>일정 ${more.length}개 더 보기</summary>${more.map(row).join('')}</details>` : ''}</div>`;
   }
 
-  // ── 인사이트 ──
-  function kline(K) {
-    if (!K || K.pts.length < 2) return '';
-    const w = 640, h = 220, L = 52, R = 18, Tp = 26, B = 30, v = K.pts.map(p => p[1]);
-    const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * 0.12 || 1, a = lo - pad, z = hi + pad;
-    const X = i => L + i * (w - L - R) / (K.pts.length - 1), Y = x => Tp + (z - x) / (z - a) * (h - Tp - B);
-    const step = Math.pow(10, Math.floor(Math.log10((z - a) / 2))) * ((z - a) / Math.pow(10, Math.floor(Math.log10((z - a) / 2))) > 5 ? 2 : 1);
-    let grid = '';
-    for (let g = Math.ceil(a / step) * step; g <= z; g += step) grid += `<line x1="${L}" x2="${w - R}" y1="${Y(g).toFixed(0)}" y2="${Y(g).toFixed(0)}" stroke="#1e2a44"/><text x="${L - 8}" y="${(Y(g) + 4).toFixed(0)}" text-anchor="end" class="ax">${Math.round(g).toLocaleString()}</text>`;
-    const b0 = X(K.band) - 10, b1 = X(K.pts.length - 1) + 10;
-    const band = K.band > 0 ? `<rect x="${b0.toFixed(0)}" y="${Tp - 6}" width="${(b1 - b0).toFixed(0)}" height="${h - Tp - B + 6}" rx="8" fill="#4f8ff7" opacity=".09"/><text x="${((b0 + b1) / 2).toFixed(0)}" y="${h - B - 8}" text-anchor="middle" class="ax" fill="#8fb6ff">그 주</text>` : '';
-    const pts = K.pts.map((p, i) => `${X(i).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
-    const hiI = v.indexOf(hi), last = K.pts.length - 1, chg = (v[last] / v[K.band > 0 ? K.band - 1 : 0] - 1) * 100;
-    const labs = [0, Math.round(last / 3), Math.round(last * 2 / 3), last].map(i => `<text x="${X(i).toFixed(1)}" y="${h - 8}" text-anchor="middle" class="ax">${md(K.pts[i][0])}</text>`).join('');
-    const hiL = hiI !== last ? `<circle cx="${X(hiI).toFixed(1)}" cy="${Y(hi).toFixed(1)}" r="5" fill="#e8edf7" stroke="#111a2e" stroke-width="2"/><text x="${(X(hiI) - 12).toFixed(1)}" y="${(Y(hi) + 5).toFixed(1)}" text-anchor="end" class="lb">고점 ${Math.round(hi).toLocaleString()}</text>` : '';
-    const lst = `<circle cx="${X(last).toFixed(1)}" cy="${Y(v[last]).toFixed(1)}" r="5" fill="${chg >= 0 ? '#34d399' : '#ef5350'}" stroke="#111a2e" stroke-width="2"/>` +
-      `<text x="${X(last).toFixed(1)}" y="${(Y(v[last]) + (hiI === last ? -12 : 24)).toFixed(1)}" text-anchor="end" class="lb">${md(K.pts[last][0])} ${Math.round(v[last]).toLocaleString()}${K.band > 0 ? ` (그 주 ${sgn(chg)}%)` : ''}</text>`;
-    return `<svg class="op8-kl" viewBox="0 0 ${w} ${h}" role="img" aria-label="코스피 종가">${grid}${band}<polyline points="${pts}" fill="none" stroke="#a9b4c6" stroke-width="2" stroke-linejoin="round"/>${hiL}${lst}${labs}</svg>`;
-  }
-  // 주간 인사이트: 판정과 한 줄 → 코스피 한 주와 지난주 일 → 옮겨 간 것, 이번 주 할 일, 지난 판단 채점 → 바뀌는 조건. 본문 전체는 접어 둔다(12/18)
-  //  top이 없는 옛 주간은 제목, 코스피, 채점만 보이고 본문은 접는다. 옛 형식의 next는 본문 아래 문장으로 잇는다
-  // 지난 판단 채점(12/21): 왼쪽 코드 채점(가격, Claude가 고칠 수 없음), 오른쪽 Claude 채점. 한 줄 전체
-  function scoreRow(S, W) {
-    const box = (t, body, cls = '') => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${body}</div>`;
-    const LT = { '맞음': 'up', '무난': 'mid', '빗나감': 'dn', '늦음': 'dn', '자료 없음': 'n' };
-    const pc = v => `<span class="${v > 0 ? 'up' : v < 0 ? 'dn' : ''}">${sgn(v)}%</span>`;
-    const lines = [];
-    for (const v of S?.verdicts || []) lines.push(`<li>${pill(v.label, LT[v.label] || 'mid')}<span>${esc(v.stance)} ${md(v.from)}~${v.to ? md(v.to) : '지금'}: 코스피 ${v.ks == null ? '–' : sgn(v.ks) + '%'}, 코스닥 ${v.kq == null ? '–' : sgn(v.kq) + '%'}</span></li>`);
-    const P = S?.picks;
-    if (P?.n) lines.push(`<li>${pill(P.beat * 2 > P.n ? '잘 고름' : '못 고름', P.beat * 2 > P.n ? 'up' : 'dn')}<span>주목 종목 ${P.n}개 중 ${P.beat}개가 지수보다 나음. 평균 ${sgn(P.mean)}%p, 중간값 ${sgn(P.median)}%p` +
-      `${P.kr ? `. 국내 ${P.kr.n}개 ${sgn(P.kr.mean)}%p` : ''}${P.us ? `, 미국 ${P.us.n}개 ${sgn(P.us.mean)}%p` : ''}${P.noStock?.length ? `<small> 종목 없이 섹터만 적어 못 센 것 ${P.noStock.length}개</small>` : ''}</span></li>`);
-    if (S?.story?.length) lines.push(`<li>${pill('엇갈림', 'dn')}<span>이야기는 이어짐인데 4주 지수보다 뒤처짐: ${S.story.map(x => `${esc(x.name)} ${sgn(x.diff)}%p`).join(', ')}</span></li>`);
-    else if (S?.story) lines.push(`<li>${pill('없음', 'n')}<span>이야기는 이어짐인데 가격이 지수보다 크게 뒤처진 관심종목은 없다</span></li>`);
-    const tbl = P?.rows?.length ? `<details class="op8-more"><summary>주목 종목 ${P.n}개 전부 보기</summary><table class="op8-sct"><thead><tr><th>종목</th><th>처음 고른 날</th><th>그 뒤</th><th>같은 기간 지수</th><th>차이</th></tr></thead><tbody>` +
-      P.rows.map(x => `<tr><td>${esc(x.n)}${x.mk === 'US' ? ' <small>미국</small>' : ''}</td><td>${md(x.d)}</td><td>${pc(x.ret)}</td><td>${esc(x.bench)} ${pc(x.idx)}</td><td>${pc(x.diff)}p</td></tr>`).join('') +
-      `</tbody></table><p class="t3" style="font-size:12px">기준은 처음 고른 날 직전 주 종가(주봉), 국내는 ${P.rows.some(x => x.bench === '코스닥') ? '코스피나 코스닥' : '코스피'}, 미국은 S&P500(SPY). 같은 종목을 여러 날 골라도 처음 고른 날 하나로 센다</p></details>` : '';
-    const left = lines.length ? box('숫자 채점 <small>코드가 가격으로 계산, Claude가 고칠 수 없음</small>', `<ul class="op8-sc">${lines.join('')}</ul>${tbl}`) : '';
-    const cnt = l => W.review.filter(x => x.label === l).length, half = cnt('절반 맞음');
-    const right = W.review.length ? box(`Claude 채점 <small>맞음 ${cnt('맞음')}${half ? `, 절반 맞음 ${half}` : ''}, 놓침 ${cnt('놓침')}</small>`, `<ul class="op8-wr">${W.review.map(x => `<li>${pill(x.label, x.tone)}<span>${esc(x.s || x.t)}</span></li>`).join('')}</ul>`) : '';
-    return left || right ? `<div class="op8-score">${left || box('숫자 채점', '<p class="t3">가격 자료를 불러오는 중</p>')}${right}</div>` : '';
-  }
-  function weeklyHtml(W, K, prev, S) {
-    if (!W) return `<section class="op8-sec">${sh('주간 인사이트', '매주 일요일')}<div class="op8-mo"><b>첫 주간 인사이트는 일요일에 나온다</b>한 주의 매일 의견과 숫자를 묶어 무엇이 먼저 움직였는지, 지난주 판단에서 맞은 것과 놓친 것, 이번 주 판단을 쓴다.</div></section>`;
-    const r = W.row, X = W.top, box = (t, body, cls = '') => `<div class="op8-sd3 ${cls}"><h3>${t}</h3>${body}</div>`;
-    const was = prev?.stance && r.stance && prev.stance !== r.stance ? `, 지난주 ${prev.stance}에서 바뀜` : '';
-    const chart = kline(K), kbox = chart ? box('코스피 한 주', chart) : '';
-    const hap = X?.happened.length ? box('지난주에 일어난 일', `<ul>${X.happened.map(i => `<li>${dot(i.tone)}<div><b>${esc(i.t)}</b>${i.n ? `<small>${esc(i.n)}</small>` : ''}</div></li>`).join('')}</ul>`) : '';
-    const mov = X?.moved.length ? box('무엇이 옮겨 갔나', `<ul class="op8-mv">${X.moved.map(i => `<li><small>${esc(i.k)}</small><div><span>${esc(i.from)}에서</span> <b>${esc(i.to)}</b></div></li>`).join('')}</ul>`) : '';
-    const todo = X?.todo.length ? box('이번 주 할 일', `<ol>${X.todo.map(t => `<li>${esc(t)}</li>`).join('')}</ol>`, 'do') : '';
-    const ifs = X && (X.up || X.dn) ? `<div class="op8-box"><ul class="op8-cond">${[['up', '좋아지면'], ['dn', '나빠지면']].filter(([k]) => X[k]).map(([k, l]) => `<li>${pill(l, k)}<span>${esc(X[k])}</span></li>`).join('')}</ul></div>` : '';
-    const text = W.text.split(/\n+/).filter(x => x.trim()).map(x => `<p>${esc(x.trim())}</p>`).join('') + W.next.map(x => `<p>${x.label ? `<b>${esc(x.label)}</b> ` : ''}${esc(x.t)}</p>`).join('') +
-      (W.review.some(x => x.s) ? W.review.map(x => `<p><b>${esc(x.label)}</b> ${esc(x.t)}</p>`).join('') : '');
-    const lead = [kbox, hap].filter(Boolean), rest = [mov, todo].filter(Boolean);
-    return `<section class="op8-sec">${sh('주간 인사이트', '매주 일요일, 지난주 흐름에서 이번 주 판단까지')}<div class="op8-hero op8-one op8-wh"><div>` +
-      `<div class="op8-top">${r.stance ? `<span class="op8-st ${T(r.tone)}">${esc(r.stance)}</span>` : ''}<div><div class="op8-line">${esc(X ? X.line : W.title)}</div><span class="op8-when">${esc(dayL(r.for_date))} 작성${esc(was)}${X?.next ? `. 이번 주 고비 ${esc(X.next)}` : ''}</span></div></div>` +
-      (lead.length ? `<div class="op8-three n${lead.length}">${lead.join('')}</div>` : '') + (rest.length ? `<div class="op8-three n${rest.length}">${rest.join('')}</div>` : '') + scoreRow(S, W) + ifs +
-      (text ? `<details class="op8-more"><summary>주간 글 전체 읽기</summary>${text}</details>` : '') + `</div></div></section>`;
-  }
   function render(M) {
     return `<div class="op8">${hero(M)}${M.ev || ''}${six(M)}` +
       `<section class="op8-sec">${sh('특이점 이슈와 뉴스', '반응이 엇갈린 것, 처음 보인 신호. 누르면 자세히')}${issuesHtml(M.issues)}</section>` +
-      weeklyHtml(M.weekly, M.kline, M.prevWeekly, M.score) + `</div>`;
+      (M.review || '') + `</div>`;
   }
 
-  const api = { render, scoreRow, driftHtml };
+  const api = { render };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.OpView = api;
 })(this);

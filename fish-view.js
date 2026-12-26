@@ -126,7 +126,7 @@
     function texts() {
       const a = D().asof || {}, sv = Object.values(model.sectors || {}).filter(v => v.d).sort((x, y) => y.d.localeCompare(x.d)), s = sv[0];
       bar.querySelector('.fs-asof').innerHTML = `<span class="fs-chip">차트 ${md(a.chart)} 종가</span><span class="fs-chip">수급 ${md(a.flow)}</span>` +
-        `<span class="fs-chip" title="섹터 점수는 매일 08:30 투자의견의 섹터 판단(없으면 일요일 주간 기록). 종목 재료, 뉴스 급증, 리포트, 채널 급증, 컨센서스 가점은 매일">핫이슈 ${s ? md(s.d) + (s.daily ? ' 섹터 판단' : ' 주간 섹터 판단') + ' + 뉴스, 재료' : '뉴스, 재료 매일'}</span>`;
+        `<span class="fs-chip" title="섹터 점수는 매일 08:30 투자의견의 섹터 판단(없으면 토요일 주간 기록). 종목 재료, 뉴스 급증, 리포트, 채널 급증, 컨센서스 가점은 매일">핫이슈 ${s ? md(s.d) + (s.daily ? ' 섹터 판단' : ' 주간 섹터 판단') + ' + 뉴스, 재료' : '뉴스, 재료 매일'}</span>`;
       [...bar.querySelectorAll('.fs-tabs button')].forEach(b => b.classList.toggle('on', b.dataset.m === ST.mk));
       myBtn.classList.toggle('go', ST.net === '★');
       bar.querySelector('#fsNames').innerHTML = D().fish.filter(f => f.show).map(f => `<option value="${esc(f.n)}">` + (ST.mk === 'us' ? `<option value="${esc(f.c)}">` : '')).join('');

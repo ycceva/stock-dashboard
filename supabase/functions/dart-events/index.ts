@@ -79,6 +79,11 @@ Deno.serve(async (req) => {
       if (P.add.length) { const { error } = await db.from("calendar_events").insert(P.add); if (error) throw new Error("저장 실패: " + error.message); }
       for (const u of P.upd) { const { error } = await db.from("calendar_events").update({ ...u.row, updated_at: new Date().toISOString() }).eq("id", u.id); if (error) fail.push(`고치기 ${u.id}: ${error.message}`); }
     }
+    // 머리 줄 자료 점검(check-core.js)이 읽는 기록. 저장까지 끝난 실행만 남긴다(실패한 날은 지난 시각 그대로라 멈춤으로 뜬다)
+    if (!dry) {
+      const at = new Date().toISOString(), { error } = await db.from("stock_extra").upsert({ k: "RUN:dart", data: { at, n: kr.length, added: P.add.length, fail: fail.slice(0, 5) }, at }, { onConflict: "k" });
+      if (error) console.error("실행 기록 저장 실패:", error.message);
+    }
     if (fail.length) console.error("dart-events 일부 실패:", JSON.stringify(fail));
     return json({ dry, n: kr.length, codes: codes.size, ms: [tCodes, Date.now() - t0], fail, found: found.length, ...P });
   } catch (e) {

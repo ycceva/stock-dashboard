@@ -74,3 +74,21 @@ test('레이어: 글은 모두 esc를 거치고 멈춘 자료에만 복사 단�
   const h = V.layer({ title: 't', at: '', probs: [{ st: 'stop', name: '<b>x', where: '', now: '', why: '', todo: '', fix: true }, { st: 'part', name: 'y', where: '', now: '', why: '', todo: '' }], good: [] });
   assert.ok(h.includes('&lt;b&gt;x')); assert.equal(h.split('ck-copy').length, 2);
 });
+test('반박: 토요일 11시까지 새것이 없으면 멈춤, 첫 토요일 전에는 말하지 않는다', () => {
+  const at = s => C.dueReview(Date.parse(s));
+  assert.deepEqual(['2027-01-02T10:30:00+09:00', '2027-01-02T11:00:00+09:00', '2027-01-03T09:00:00+09:00', '2027-01-08T09:00:00+09:00'].map(at), ['2026-12-26', '2027-01-02', '2027-01-02', '2027-01-02']);
+  const M = (rvDate, s) => C.model({ ...base, now: Date.parse(s), loaded: { rv: true }, rvDate, check: chk([]) });
+  const has = m => m.probs.some(p => p.name === '채점과 반박');
+  assert.equal(has(M(null, '2026-12-26T10:30:00+09:00')), false); assert.equal(has(M(null, '2026-12-26T11:30:00+09:00')), true);
+  assert.equal(has(M('2026-12-26', '2027-01-02T10:30:00+09:00')), false); assert.equal(has(M('2026-12-26', '2027-01-03T10:00:00+09:00')), true);
+});
+test('공시 일정: 평일 19:15가 지나도 그날 기록이 없으면 멈춤, 주말은 금요일 것', () => {
+  const M = (dart, s) => C.model({ ...base, now: Date.parse(s), loaded: { dart: true }, dart, check: chk([]) }).probs.filter(p => p.name === '공시 일정').map(p => p.st);
+  const fri = { at: '2026-12-25T10:06:00Z', n: 12, added: 0, fail: [] };
+  assert.deepEqual(M(fri, '2026-12-27T20:00:00+09:00'), []); assert.deepEqual(M(fri, '2026-12-28T19:10:00+09:00'), []); assert.deepEqual(M(fri, '2026-12-28T19:20:00+09:00'), ['stop']);
+  assert.deepEqual(M({ ...fri, fail: ['가나 list: 시간 초과'] }, '2026-12-27T20:00:00+09:00'), ['part']); assert.deepEqual(M(undefined, '2026-12-28T19:20:00+09:00'), []);
+});
+test('채널 정리가 돌았어도 유튜브를 통째로 못 읽었으면 알린다', () => {
+  const M = chYt => C.model({ ...base, chYt, check: chk([]) }).probs.map(p => p.name).includes('유튜브 채널');
+  assert.equal(M({ n: 0, report: '읽기 실패: 유튜브 전체' }), true); assert.equal(M({ n: 0, report: '새 영상 없음' }), false); assert.equal(M({ n: 3, report: '읽기 실패: 유튜브 한 곳' }), false);
+});

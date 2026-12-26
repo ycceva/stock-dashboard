@@ -107,62 +107,18 @@ test('channelView: 겹친 종목, 요약 없는 기간, 목록 밖 채널은 뺌
 });
 
 // ── 투자의견 ──
-test('kst, weekMonday, isWeekday: 한국 날짜와 그 주 월요일', () => {
+test('kst: 한국 날짜', () => {
   assert.deepEqual(DC.kst('2026-12-02T23:05:00Z'), { key: '2026-12-03', dow: 4, min: 485 });
-  assert.equal(DC.weekMonday('2026-12-03'), '2026-11-30');
-  assert.equal(DC.weekMonday('2026-12-06'), '2026-11-30'); // 일요일은 그 앞 월요일
-  assert.equal(DC.weekMonday('2026-12-07'), '2026-12-07');
-  assert.equal(DC.isWeekday('2026-12-05'), false);
-  assert.equal(DC.isWeekday('2026-12-04'), true);
 });
 
-test('opinionsView: 이번 주 의견, 오늘 업데이트, 의견 없는 날, 돌아보기', () => {
-  const rows = [
-    { id: 1, kind: 'weekly', for_date: '2026-11-30', written_at: '2026-11-30T12:00:00Z', body: {} },
-    { id: 6, kind: 'daily', for_date: '2026-12-01', written_at: '2026-11-30T23:00:00Z', body: {} },
-    { id: 3, kind: 'daily', for_date: '2026-12-07', written_at: '2026-12-06T23:00:00Z', body: {} },
-    { id: 2, kind: 'weekly', for_date: '2026-12-07', written_at: '2026-12-07T12:00:00Z', body: { review: { hit: '반도체 강세 맞음', miss: '환율 급등 놓침' } } },
-    { id: 4, kind: 'daily', for_date: '2026-12-08', written_at: '2026-12-07T23:00:00Z', body: {} },
-    { id: 5, kind: 'daily', for_date: '2026-12-10', written_at: '2026-12-09T23:00:00Z', body: {} },
-  ];
-  const v = DC.opinionsView(rows, '2026-12-10');
-  assert.equal(v.week.row.id, 2);
-  assert.equal(v.week.current, true);
-  assert.equal(v.prevWeek.id, 1);
-  assert.equal(v.today.row.id, 5);
-  assert.equal(v.today.current, true);
-  assert.deepEqual(v.reviews[1], { by: '2026-12-07', hit: '반도체 강세 맞음', miss: '환율 급등 놓침' });
-  assert.deepEqual(v.history.map(h => h.date), ['2026-12-10', '2026-12-09', '2026-12-08', '2026-12-07', '2026-12-06', '2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01', '2026-11-30']);
-  assert.equal(v.history[4].missing, true); // 오늘 업데이트는 주말에도 씀
-  assert.equal(v.history[1].missing, true); // 12/9 수요일 오늘 업데이트 없음
-  assert.deepEqual(v.history[3].items.map(r => r.id), [2, 3]); // 같은 날은 이번 주 의견 먼저
-  assert.equal(v.history[0].missing, false); // 오늘은 없음 표시 안 함
-  // 월요일 아침: 이번 주 의견은 아직, 지난주 의견을 보여 준다
-  const m = DC.opinionsView(rows, '2026-12-14');
-  assert.equal(m.week.row.id, 2);
-  assert.equal(m.week.current, false);
-  assert.equal(m.today.row.id, 5);
-  assert.equal(m.today.current, false);
-  // 수요일 주간 의견: 그날부터 최신 주간 의견, 직전 의견은 월요일 것
-  const wed = [...rows, { id: 7, kind: 'weekly', for_date: '2026-12-09', written_at: '2026-12-09T12:20:00Z', body: { review: { hit: '월 조건 유지', miss: '' } } }];
-  const w = DC.opinionsView(wed, '2026-12-10');
-  assert.equal(w.week.row.id, 7);
-  assert.equal(w.week.current, true);
-  assert.equal(w.prevWeek.id, 2);
-  assert.equal(w.reviews[2].by, '2026-12-09');
-  assert.equal(DC.opinionsView(wed, '2026-12-08').week.row.id, 2); // 수요일 전에는 월요일 의견
-  assert.equal(DC.opinionsView(wed, '2026-12-14').week.current, false); // 다음 주 월요일 아침
-  assert.equal(v.history.some(h => h.missingWeek), false); // 월요일, 수요일 주간의견 시절에는 없음 표시 안 함
-  // 일요일 주간 인사이트(12/13부터): 그 뒤 지난 일요일에 주간이 없으면 표시, 같은 날은 월간, 주간, 매일 순서
-  const sun = [{ id: 8, kind: 'weekly', for_date: '2026-12-13', written_at: '2026-12-12T23:30:00Z', body: {} },
-    { id: 9, kind: 'daily', for_date: '2026-12-27', written_at: '2026-12-26T23:30:00Z', body: {} },
-    { id: 10, kind: 'monthly', for_date: '2027-01-01', written_at: '2026-12-31T23:30:00Z', body: {} },
-    { id: 11, kind: 'daily', for_date: '2027-01-01', written_at: '2026-12-31T23:30:00Z', body: {} }];
-  const s2 = DC.opinionsView(sun, '2027-01-01');
-  assert.deepEqual(s2.history.filter(h => h.missingWeek).map(h => h.date), ['2026-12-27', '2026-12-20']);
-  assert.deepEqual(s2.history[0].items.map(r => r.id), [10, 11]);
-  // 의견이 없으면 빈 목록
-  assert.deepEqual(DC.opinionsView([], '2026-12-10').history, []);
+test('opinionsView: 날짜순 기록, 의견 없는 날, 매일 의견만', () => {
+  const row = (id, d, kind = 'daily') => ({ id, kind, for_date: d, written_at: d + 'T00:00:00Z', body: {} });
+  const v = DC.opinionsView([row(1, '2026-12-01'), row(3, '2026-12-07'), row(9, '2026-12-06', 'weekly'), row(5, '2026-12-10')], '2026-12-11');
+  assert.deepEqual(v.history.map(h => h.date), ['2026-12-10', '2026-12-09', '2026-12-08', '2026-12-07', '2026-12-06', '2026-12-05', '2026-12-04', '2026-12-03', '2026-12-02', '2026-12-01']); // 오늘은 없음 표시 안 함
+  assert.deepEqual(v.history.filter(h => !h.missing).map(h => h.items[0].id), [5, 3, 1]);
+  const w = DC.opinionsView([row(1, '2026-12-01'), row(3, '2026-12-07')], '2026-12-10', 5);
+  assert.equal(w.older, 1); assert.equal(w.history.at(-1).date, '2026-12-05');
+  assert.deepEqual(DC.opinionsView([], '2026-12-10'), { history: [], older: 0 });
 });
 
 test('sinceMove: 장 마감 전에 쓴 의견은 전날 종가가 기준', () => {
@@ -174,14 +130,6 @@ test('sinceMove: 장 마감 전에 쓴 의견은 전날 종가가 기준', () =>
   const b = DC.sinceMove(d, v, '2026-12-04T07:00:00Z'); // 12/4 16:00, 그날 종가가 기준이라 아직 변화 없음
   assert.equal(b.from, '2026-12-04');
   assert.equal(b.pct, null);
-});
-
-test('picksMove: 의견 직전 주 종가 대비 주봉 종가 변화, 종목이 아니면 null', () => {
-  const D = { dates: ['20261127', '20261204', '20261211'], stocks: [{ c: '005930', n: '삼성전자', p: [100, 110, 121] }] };
-  const out = DC.picksMove(D, [{ name: '삼성 전자' }, { name: '반도체' }], '2026-12-07');
-  assert.equal(out[0].pct.toFixed(1), '10.0');
-  assert.equal(out[0].from, '20261204');
-  assert.equal(out[1].pct, null);
 });
 
 test('gcSummary: 이번 주 새 돌파, 찜 종목, 채널 언급 종목의 주봉 상태', async () => {

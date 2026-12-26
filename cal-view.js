@@ -11,9 +11,9 @@
   const plan = x => (x.exp || x.good || x.bad ? `<div class="pl-box">` + [['exp', '예상'], ['good', '좋음'], ['bad', '주의']]
     .filter(([k]) => x[k]).map(([k, l]) => `<div class="pl-row"><i class="pl-${k}">${l}</i><span>${esc(x[k])}</span></div>`).join('') + `</div>` : '');
   function top(M) {
-    const src = M.asof ? `${md(M.asof)} ${M.by || '주간의견이 쓴 판단'}` + (M.stale ? `. ${M.age}일 지난 글이라 새 주간의견을 기다리는 중` : '') : '';
+    const src = M.asof ? `${md(M.asof)} ${M.by || '투자의견이 쓴 판단'}` + (M.stale ? `. ${M.age}일 지난 글이라 새 글을 기다리는 중` : '') : '';
     const hero = `<div class="cl6-hero"><div class="k1">앞으로의 고비</div>` +
-      `<div class="h">${M.head ? esc(M.head) : '<span class="t3">일요일 주간 인사이트가 세 칸을 쓰면 여기에 판정이 나온다</span>'}</div>` +
+      `<div class="h">${M.head ? esc(M.head) : '<span class="t3">토요일 투자의견이 세 칸을 쓰면 여기에 판정이 나온다</span>'}</div>` +
       (src ? `<div class="src">${esc(src)}</div>` : '') + `</div>`;
     if (!M.cells.length) return hero;
     return hero + `<div class="cl6-three">` + M.cells.map(c => `<div class="cl6-col">` +

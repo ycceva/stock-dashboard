@@ -12,7 +12,8 @@ const BackupCore = (() => {
   // 순서 = 파일에서 보이는 순서이자 복원 순서(yt_videos가 yt_runs를 가리키므로 yt_runs가 먼저).
   // key: 기본 키(쪽 나눠 읽기와 복원에 쓴다), date: 최근 날짜로 보여 줄 칸, title: 한 건의 제목
   const TABLES = [
-    { t: 'market_opinions',  name: '투자의견',              key: ['id'], date: 'for_date', title: r => join(r.for_date, r.kind === 'weekly' ? '매주' : '매일', r.stance, r.headline) },
+    { t: 'market_opinions',  name: '투자의견',              key: ['id'], date: 'for_date', title: r => join(r.for_date, r.stance, r.headline) },
+    { t: 'op_reviews',       name: '투자의견 반박과 고칠 점', key: ['for_date'], date: 'for_date', title: r => join(r.for_date, r.body?.headline) },
     { t: 'yt_runs',          name: '채널 정리',             key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, `영상 ${r.video_count ?? 0}개`) },
     { t: 'yt_videos',        name: '채널과 인물 영상',      key: ['video_id'], date: 'uploaded_at', title: r => join(kst(r.uploaded_at), r.channel, r.guests, r.title) },
     { t: 'sector_weekly',    name: '섹터 주간 정리',        key: ['for_date'], date: 'for_date', title: r => r.for_date },
@@ -22,7 +23,6 @@ const BackupCore = (() => {
     { t: 'study_notes',      name: '노트와 관심 목록',      key: ['id'], date: 'updated_at', title: r => NOTE_NAMES[r.id] || r.id },
     { t: 'entries',          name: '월별 분석',             key: ['id'], title: r => r.month },
     { t: 'timeline',         name: '연간 타임라인(예전)',   key: ['month'], title: r => r.month + '월' },
-    { t: 'health_runs',      name: '자동 점검 기록',        key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, r.status) },
     { t: 'share_page',       name: '공유 쪽 숫자 사본',     key: ['id'], date: 'at', title: r => join(kst(r.at), r.id) },
   ];
   const NOTE_NAMES = { freenote: '자유노트 1', freenote2: '자유노트 2', follow: '팔로업 종목', gc_watch: '골든크로스 관심 종목', lens: '공부 리포트', people: '추적 인물' };

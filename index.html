@@ -598,8 +598,8 @@
     .d-hist summary .mv { font-size: 12px; white-space: nowrap; text-align: right; color: var(--tx3); }
     .d-hist summary:hover .hl { color: #93c5fd; }
     .d-hist .bd { padding: 0 0 12px 92px; display: grid; gap: 2px; }
-    .d-hist .rv { margin-top: 8px; background: var(--tile); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; font-size: 12.5px; color: var(--tx2); line-height: 1.55; }
-    .d-hist .rv b { color: var(--tx); margin-right: 6px; }
+
+
     .d-hist .miss { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 10px; padding: 7px 0; font-size: 12px; color: var(--tx3); }
     .d-hist-more { margin-top: 10px; background: none; border: 1px solid var(--line2); border-radius: 7px; color: var(--tx2); font-size: 12px; padding: 4px 10px; cursor: pointer; }
     .d-hist-more:hover { color: var(--tx); border-color: #3b4a66; }
@@ -1045,9 +1045,7 @@
     .pl-row { display: flex; gap: 8px; align-items: baseline; line-height: 1.5; } .pl-row span { color: var(--tx2); min-width: 0; }
     .pl-row i { font-style: normal; flex: 0 0 auto; font-size: 11.5px; font-weight: 800; padding: 1px 7px; border-radius: 6px; }
     .pl-exp { background: #1c2740; color: #a9b4c6; } .pl-good { background: #0f2e1d; color: #4ade80; } .pl-bad { background: #3a1416; color: #f87171; }
-    .op8-kl { width: 100%; height: auto; display: block; } .op8-kl .ax { font-size: 12px; fill: #7d89a3; } .op8-kl .lb { font-size: 13px; font-weight: 700; fill: #e8edf5; }
-    .op8-mo { border: 1px dashed var(--line2); border-radius: 14px; padding: 18px 20px; color: var(--tx2); font-size: 14px; line-height: 1.65; }
-    .op8-mo b { display: block; color: var(--tx); font-size: 16px; margin-bottom: 6px; }
+
     /* 맨 위 한 칸: 판정, 누르는 것과 받치는 것, 할 일, 되돌리는 조건 (12/18) */
     .op8-top { display: flex; align-items: center; gap: 18px; } .op8-top > div { min-width: 0; } .op8-top .op8-tag { margin-left: 8px; }
     .op8-st { flex: 0 0 auto; font-size: 26px; font-weight: 800; padding: 10px 20px; border-radius: 12px; } .op8-st.up { background: #0f2e1d; color: #4ade80; } .op8-st.mid { background: #33270a; color: #fbbf24; } .op8-st.dn { background: #3a1416; color: #f87171; }
@@ -1067,11 +1065,15 @@
     .op8-sd3.dn h3 { color: #f87171; } .op8-sd3.up h3 { color: #4ade80; } .op8-sd3.do h3 { color: var(--op-gold); }
     .op8-sd3 ul { list-style: none; margin: 0; padding: 0; } .op8-sd3 ul li { display: flex; align-items: center; gap: 8px; padding: 7px 0; } .op8-sd3 li + li { border-top: 1px solid var(--line); } .op8-sd3 ul li > div { flex: 1; min-width: 0; }
     .op8-sd3 li b { display: block; font-size: 14.5px; font-weight: 400; line-height: 1.4; } .op8-sd3 li small { font-size: 12.5px; color: var(--tx3); } .op8-sd3 li i { font-style: normal; font-size: 12px; font-weight: 800; width: 20px; height: 20px; border-radius: 6px; background: #1c2a47; color: #8fb6ff; display: grid; place-items: center; flex: 0 0 20px; }
-    .op8-drift { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid #7a5a1a; background: rgba(242,201,76,.08); font-size: 14px; line-height: 1.5; } .op8-drift b { color: var(--op-gold); font-weight: 400; margin-right: 6px; } .op8-drift small { display: block; color: var(--tx3); font-size: 12px; margin-top: 2px; }
-    .op8-score { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; margin-top: 12px; } .op8-score .op8-sd3 h3 small { font-weight: 600; }
-    .op8-sc { list-style: none; margin: 0; padding: 0; } .op8-sc li { display: flex; gap: 10px; align-items: baseline; padding: 7px 0; font-size: 13.5px; line-height: 1.5; } .op8-sc li + li { border-top: 1px solid var(--line); } .op8-sc li .op8-pill { flex: 0 0 auto; } .op8-sc li small { color: var(--tx3); }
-    .op8-sct { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; margin-top: 6px; } .op8-sct th, .op8-sct td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; } .op8-sct th:first-child, .op8-sct td:first-child { text-align: left; } .op8-sct th { color: var(--tx3); font-weight: 600; } .op8-sct .up { color: #4ade80; } .op8-sct .dn { color: #f87171; }
-    @media (max-width: 700px) { .op8-score { grid-template-columns: 1fr; } }
+    /* 맨 위 두 줄(뺀 근거, 고칠 점의 답)과 맨 아래 채점과 반박(12/26, review-view.js) */
+    .rv8-notes { list-style: none; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid #3a3420; display: grid; gap: 7px; } .rv8-notes li, .rv8-p { display: flex; gap: 10px; align-items: baseline; font-size: 14px; line-height: 1.55; color: var(--tx2); } .rv8-notes b, .rv8-p b { color: var(--tx); } .rv8-notes .op8-pill, .rv8-p .op8-pill { flex: 0 0 auto; }
+    .rv8 { background: linear-gradient(160deg,#10203c 0%,#111a2e 55%); border-color: #2f4f86; } .rv8 .op8-sd3 { margin-top: 12px; } .rv8-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .rv8 table { width: 100%; border-collapse: collapse; } .rv8 th { color: var(--tx3); font-weight: 600; font-size: 12.5px; text-align: left; padding: 4px 10px 6px 0; border-bottom: 1px solid var(--line2); } .rv8 td { padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 14px; line-height: 1.5; color: var(--tx2); } .rv8 tbody tr:last-child td { border-bottom: 0; } .rv8 td small { display: block; font-size: 12.5px; color: var(--tx3); } .rv8 td b { color: var(--tx); }
+    .rv8-d { white-space: nowrap; } .rv8-t { font-variant-numeric: tabular-nums; } .rv8-t th:nth-child(n+3), .rv8-t td:nth-child(n+3) { text-align: right; padding-right: 0; white-space: nowrap; width: 62px; } .rv8-t td:nth-child(2) { white-space: nowrap; } .rv8 td.up { color: #4ade80; } .rv8 td.dn { color: #f87171; }
+    .rv8-p { margin: 8px 0 0; padding-top: 10px; border-top: 1px solid var(--line2); } .rv8-own { font-size: 14px; color: var(--tx2); margin: 0 0 8px; } .rv8-reb td:first-child { width: 38%; } .rv8-reb td:last-child { color: var(--tx); }
+    .rv8-fix ul { list-style: none; margin: 0; padding: 0; } .rv8-fix li { display: block !important; padding: 10px 0; } .rv8-fix li + li { border-top: 1px solid var(--line); } .rv8-fh { display: flex; gap: 10px; align-items: baseline; justify-content: space-between; } .rv8-fh b { font-size: 15px; line-height: 1.5; } .rv8-fix li.live .rv8-fh b { color: var(--op-gold); } .rv8-fix p { font-size: 13.5px; line-height: 1.55; color: var(--tx2); margin: 3px 0 0; } .rv8-fix p span { color: var(--tx3); margin-right: 8px; }
+    @media (max-width: 1100px) { .rv8-two { grid-template-columns: 1fr; gap: 0; } }
+    @media (max-width: 700px) { .rv8-reb thead { display: none; } .rv8-reb tr, .rv8-reb td { display: block; width: auto !important; } .rv8-reb td { border: 0; padding: 2px 0; } .rv8-reb tr { padding: 10px 0; border-bottom: 1px solid var(--line); } .rv8-reb tbody tr:last-child { border: 0; } .rv8-reb td:first-child::before { content: '투자의견: '; color: var(--tx3); } .rv8-t th:nth-child(n+3), .rv8-t td:nth-child(n+3) { width: 52px; } }
     .op8-lead { margin-top: 10px; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px 10px; } .op8-lead h3 { font-size: 13.5px; font-weight: 800; margin: 0; color: var(--op-gold); } .op8-lead h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; }
     /* 돈이 가는 곳: 낮은 카드 넷을 한 줄에(12/24), 폰만 두 줄. 왼쪽 띠 색이 판정(주도 초록, 꺾임 빨강, 소외 회색) */
     .op8-lc { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 7px; }
@@ -1095,11 +1097,7 @@
     .op8-cc > p { margin: 8px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--tx2); }
     .op8 summary { cursor: pointer; list-style: none; } .op8 summary::-webkit-details-marker { display: none; }
     .op8-more { margin-top: 12px; } .op8-more summary, .op8-rest > summary { font-size: 13px; font-weight: 700; color: #8fb6ff; } .op8-more p { font-size: 14px; line-height: 1.7; color: var(--tx2); margin: 8px 0 0; }
-    /* 주간 인사이트 한눈에: 맨 위 칸과 같은 틀, 파란 테두리 */
-    .op8-wh { background: linear-gradient(160deg,#10203c 0%,#111a2e 55%); border-color: #2f4f86; } .op8-three.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-three.n1 { grid-template-columns: 1fr; } .op8-three + .op8-three { margin-top: 12px; }
     .op8-sd3 h3 small { font-weight: 600; color: var(--tx3); margin-left: 6px; } .op8-sd3 li i.op8-dot { width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%; align-self: flex-start; margin-top: 6px; }
-    .op8-mv li { display: block !important; } .op8-mv li div { font-size: 14.5px; } .op8-mv li span { color: var(--tx2); } .op8-mv li b { display: inline; }
-    .op8-wr li { align-items: baseline !important; font-size: 13.5px; line-height: 1.5; } .op8-wr li .op8-pill { flex: 0 0 auto; } .op8-wr li > span:last-child { color: var(--tx2); }
     /* 특이점(2단)과 6번 카드 일정: 두 줄씩, 누르면 원문 */
     .op8-list { background: var(--op-card); border: 1px solid var(--line); border-radius: 14px; padding: 4px 16px; word-break: keep-all; } .op8-row + .op8-row, .op8-rest { border-top: 1px solid var(--line); } .op8-rest > summary { padding: 11px 0; }
     .op8-row > summary { display: flex; gap: 12px; padding: 11px 0; } .op8-row > summary > div:last-child { flex: 1; min-width: 0; } .op8-row .op8-dot { margin-top: 6px; } .op8-dot.info { background: #5b8def; }
@@ -1110,8 +1108,8 @@
     .op8-fig .op8-list { background: none; border: 0; padding: 0; } .op8-fig .op8-row > summary { padding: 7px 0; gap: 10px; } .op8-fig .op8-row b { font-size: 13px; } .op8-fig .op8-sd { font-size: 13px; } .op8-fig .op8-sd small { font-size: 11.5px; }
     .op8-fig .op8-row .so, .op8-fig .op8-row .gb { font-size: 12.5px; } .op8-fig .op8-row .gb { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .op8-fig .op8-full { background: #0f1830; padding: 8px 10px; margin-bottom: 8px; } .op8-fig .op8-full p { font-size: 12.5px; }
     .op8-full { background: var(--op-tile); border-radius: 10px; padding: 10px 14px; margin-bottom: 12px; } .op8-full p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin: 0 0 4px; } .op8-full > small { font-size: 12px; color: var(--tx3); }
-    @media (max-width: 1100px) { .op8-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-kl .ax { font-size: 17px; } .op8-kl .lb { font-size: 18px; } .op8-hero { grid-template-columns: 1fr; } }
-    @media (max-width: 700px) { .op8-grid, .op8-two, .op8-three, .op8-three.n2, .op8-ccs, .op8-ccs.n2 { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
+    @media (max-width: 1100px) { .op8-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .op8-hero { grid-template-columns: 1fr; } }
+    @media (max-width: 700px) { .op8-grid, .op8-two, .op8-three, .op8-ccs, .op8-ccs.n2 { grid-template-columns: 1fr; } .op8-hero { padding: 16px; } .op8-top { align-items: flex-start; gap: 12px; } .op8-st { font-size: 20px; padding: 8px 12px; } .op8-line { font-size: 17px; } .op8-scale span { font-size: 11px; } }
     /* ── 내 종목 일정 (ev-view.js, 시안 docs/구성안/2026-12-25_종목일정_시안.html) ── */
     .ev-strip{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 18px 6px;margin:14px 0;word-break:keep-all}
     .ev-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:4px}.ev-h h2{font-size:16.5px;font-weight:800;margin:0;color:var(--tx)}.ev-h>span{font-size:12.5px;color:var(--tx3)}
@@ -1180,12 +1178,12 @@
 
     <!-- ───────── 투자의견 (종합) ───────── -->
     <section class="d-page" id="p-op">
-      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드) → 특이점 → 주간 인사이트 → 원문과 기록 -->
+      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드) → 특이점 → 채점과 반박(review-core.js, review-view.js) → 원문과 기록 -->
       <div id="opTop"><div class="d-card"><div class="d-bars"><span style="width:92%"></span><span style="width:64%"></span></div></div></div>
       <details class="d-card d-fold" id="opHistCard" data-fold="opHist">
         <summary class="d-ch">
           <div><div class="d-ct">원문과 기록</div>
-            <div class="d-cs">매일 의견과 주간 인사이트가 날짜순으로 쌓입니다. 오른쪽은 의견을 쓴 뒤 코스피 변화. 펼치면 전문과 주목 종목의 그 뒤 주가가 나옵니다. 맥이 꺼져 의견이 없는 날도 표시합니다.</div></div>
+            <div class="d-cs">매일 의견이 날짜순으로 쌓입니다. 오른쪽은 의견을 쓴 뒤 코스피 변화. 펼치면 전문이 나옵니다. 맥이 꺼져 의견이 없는 날도 표시합니다.</div></div>
           <span class="vchip ph" id="opHistChip">기록 없음</span>
         </summary>
         <div id="opHist"><div class="d-bars"><span style="width:92%"></span><span style="width:70%"></span></div></div>
@@ -1359,36 +1357,37 @@
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 백업 -->
-  <script src="backup.js?v=20261224"></script>
+  <script src="backup.js?v=20261226c"></script>
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261224"></script>
-  <script src="chart-core.js?v=20261221"></script>
-  <script src="price-core.js?v=20261224"></script>
-  <script src="dash-core.js?v=20261223c"></script>
-  <script src="frame.js?v=20261205b"></script>
+  <script src="chart-core.js?v=20261226c"></script>
+  <script src="price-core.js?v=20261226c"></script>
+  <script src="dash-core.js?v=20261226c"></script>
+  <script src="frame.js?v=20261226c"></script>
   <script src="price-view.js?v=20261223b"></script>
-  <script src="cycle-core.js?v=20261223b"></script>
+  <script src="cycle-core.js?v=20261226c"></script>
   <script src="cycle-view.js?v=20261223b"></script>
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261223"></script>
   <script src="flow-view.js?v=20261224"></script>
-  <script src="stock-core.js?v=20261224"></script>
-  <script src="stock-view.js?v=20261225"></script>
-  <script src="fish-core.js?v=20261224"></script>
+  <script src="stock-core.js?v=20261226c"></script>
+  <script src="stock-view.js?v=20261226c"></script>
+  <script src="fish-core.js?v=20261226c"></script>
   <script src="ev-core.js?v=20261225"></script>
   <script src="ev-view.js?v=20261225"></script>
   <script src="ch-core.js?v=20261223b"></script>
   <script src="ch-view.js?v=20261223b"></script>
   <script src="people-core.js?v=20261223b"></script>
-  <script src="cal-core.js?v=20261224"></script>
-  <script src="cal-view.js?v=20261206j"></script>
-  <script src="score-core.js?v=20261221b"></script>
-  <script src="share-core.js?v=20261223"></script>
-  <script src="op-core.js?v=20261224g"></script>
-  <script src="op-view.js?v=20261225"></script>
-  <script src="check-core.js?v=20261226"></script>
+  <script src="cal-core.js?v=20261226c"></script>
+  <script src="cal-view.js?v=20261226c"></script>
+  <script src="review-core.js?v=20261226"></script>
+  <script src="review-view.js?v=20261226"></script>
+  <script src="share-core.js?v=20261226c"></script>
+  <script src="op-core.js?v=20261226c"></script>
+  <script src="op-view.js?v=20261226c"></script>
+  <script src="check-core.js?v=20261226c"></script>
   <script src="check-view.js?v=20261226"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -2178,7 +2177,7 @@
       grid.innerHTML = CalView.months(list, todayKey, calDateLabel);
       renderCalTop();
     }
-    // 위 판정과 세 칸: sector_weekly.cal(일요일 주간 인사이트가 씀)
+    // 위 판정과 세 칸: sector_weekly.cal(토요일 투자의견이 씀)
     async function loadCalView() {
       try {
         const { data, error } = await db.from('sector_weekly').select('for_date,cal').not('cal', 'is', null).order('for_date', { ascending: false }).limit(1);
@@ -3035,10 +3034,10 @@
     //  계산은 dash-core.js(DashCore)와 flow-core.js(FlowCore). 여기는 화면만 그린다.
     // ════════════════════════════════════════════════════════
     const VIEW = { F: null, prev: null, raw: null, flowErr: null, ch: null, chRuns: [], chVideos: [], chErr: null, chLoaded: false, rates: null, fomc: null, next: null,
-      verdicts: {}, ops: [], opv: null, opPick: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null };
+      verdicts: {}, ops: [], opv: null, opPick: null, opsErr: null, opsLoaded: false, opsAt: 0, histDays: 21, kospi: null, kospiErr: null, gcData: null, gcWatch: [], gcErr: null, rvRow: null, rvErr: null, rvLoaded: false, dayPx: null };
     const STATE_TONE = { in: 'up', turn: 'up', fade: 'mid', out: 'dn' };
     const PAGES = {
-      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 3곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 주간 인사이트는 일요일에 씁니다.' },
+      op: { grp: '종합', title: '투자의견', q: '오늘 시장은 어디로 가나, 그래서 무엇을 하나', note: '1~6번 탭, 증권사 리포트, 채널 3곳과 추적 인물을 모두 종합해 매일 08:30에 씁니다. 맨 아래 채점은 코드가, 반박은 다른 Claude가 토요일에 씁니다.' },
       price: { grp: '근거', no: 1, title: '물가금리정책', q: '물가가 다시 오르나, 금리와 환율과 신용은 어디로 가나' },
       cycle: { grp: '근거', no: 2, title: '경기와 밸류에이션', q: '경기 사이클은 오르나 꺾이나, 코스피는 비싼가' },
       flow: { grp: '근거', no: 3, title: '수급과 차트', q: '돈이 들어오나, 가격은 추세의 어디에 있나, 둘이 같은 쪽인가' },
@@ -3299,7 +3298,7 @@
       // 코스피와 코스닥 나란히(12/21). 코스닥 일봉(kc.kq)이 아직 없으면 칸을 그리지 않는다
       try { const ks = ChartCore.indexState(raw.kc?.day), kq = ChartCore.indexState(raw.kc?.kq); VIEW.IX = ks && kq ? { kospi: ks, kosdaq: kq, lead: ChartCore.indexLead(ks, kq) } : null; }
       catch (e) { console.error('두 지수 계산 실패:', e); VIEW.IX = null; }
-      // 코드 채점(score-core.js)이 쓰는 지수 일봉 [[날짜, 종가]]
+      // 채점(review-core.js)이 쓰는 지수 일봉 [[날짜, 종가]]
       VIEW.IXS = raw.kc?.day && raw.kc?.kq ? { kospi: raw.kc.day.map(r => [r[0], r[4]]), kosdaq: raw.kc.kq.map(r => [r[0], r[4]]) } : null;
       // 3번 탭 그리기가 실패해도 계산 결과(VIEW.F, FD)는 남기고 투자의견과 메뉴는 그린다. 실패하면 3번 탭에 사유를 보인다
       try { renderFlowPage(true); } catch (e) {
@@ -3508,8 +3507,8 @@
         const since = new Date(Date.now() - 8 * 86400e3).toISOString();
         const since60 = new Date(Date.now() - 60 * 86400e3).toISOString();
         const [r1, r2, r4, r5] = await Promise.all([
-          db.from('yt_runs').select('id,run_at,slot,window_start,window_end,missed_hours,common_flow,channel_moods,video_count').order('run_at', { ascending: false }).limit(60),
-          db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,summary,direction,stocks,reports,short_form,created_at')
+          db.from('yt_runs').select('id,run_at,slot,window_start,window_end,missed_hours,common_flow,channel_moods,video_count,report').order('run_at', { ascending: false }).limit(60),
+          db.from('yt_videos').select('video_id,run_id,kind,channel,title,url,uploaded_at,guests,summary,direction,stocks,reports,short_form,created_at')
             .gte('created_at', since).order('uploaded_at', { ascending: false, nullsFirst: false }).limit(400),
           // 추적 인물(12/9): 사람마다 최근 출연이 드물어 60일치. 목록은 study_notes 'people'
           db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,org,summary,direction,stocks').eq('kind', 'person').gte('uploaded_at', since60).order('uploaded_at', { ascending: false }).limit(500),
@@ -3570,7 +3569,7 @@
         st.innerHTML = `<div class="d-ch"><div><div class="d-ct">아직 저장된 정리가 없습니다</div><div class="d-cs">예약 '채널 정리'가 매일 08:10에 정리하면 여기 쌓입니다. 노트북이 오래 꺼져 있었으면 최근 48시간만 정리되고, 그 앞 기간은 '요약 없는 기간'으로 표시합니다.</div></div><span class="vchip ph">첫 정리 대기</span></div>`;
       } else {
         const gaps = V.gaps.slice(-3).reverse();
-        st.innerHTML = `<div class="d-cs"><b style="color:var(--tx)">마지막 정리 ${esc(L.slot || hm(L.run_at))}</b>${L.window_start && L.window_end ? `, 구간 ${hm(L.window_start)} ~ ${hm(L.window_end)}` : ''}${L.missed_hours ? `, 꺼져 있던 시간 약 ${Math.round(L.missed_hours)}시간` : ''}. 아래는 최근 24시간 영상과 글, 채널마다 최근 것부터. 지난 것은 DB에 쌓여 투자의견과 주간, 월간 인사이트가 읽는다</div>` +
+        st.innerHTML = `<div class="d-cs"><b style="color:var(--tx)">마지막 정리 ${esc(L.slot || hm(L.run_at))}</b>${L.window_start && L.window_end ? `, 구간 ${hm(L.window_start)} ~ ${hm(L.window_end)}` : ''}${L.missed_hours ? `, 꺼져 있던 시간 약 ${Math.round(L.missed_hours)}시간` : ''}. 아래는 최근 24시간 영상과 글, 채널마다 최근 것부터. 지난 것은 DB에 쌓여 투자의견이 읽는다</div>` +
           (gaps.length ? `<div class="d-now">요약 없는 기간 (노트북 꺼짐): ${gaps.map(g => `${hm(g.from)} ~ ${hm(g.to)} (약 ${g.hours}시간)`).join(', ')}</div>` : '');
       }
       const html = ChCore.ORDER.map((c, i) => {
@@ -3608,7 +3607,7 @@
       VIEW.opsAt = Date.now();
       try {
         const { data, error } = await db.from('market_opinions')
-          .select('id,kind,for_date,written_at,slot,headline,stance,tone,body,coverage')
+          .select('id,kind,for_date,written_at,slot,headline,stance,tone,body,coverage').eq('kind', 'daily')
           .order('for_date', { ascending: false }).order('written_at', { ascending: false }).limit(150);
         if (error) throw error;
         const sig = (data || []).map(o => o.id + '@' + o.written_at).join(',');
@@ -3625,6 +3624,23 @@
       if (VIEW.P) safe('물가금리정책', renderPriceTop);  // 물가 발표의 시장 예상은 투자의견 일정에서 읽는다
       safe('종목과 섹터', () => { if (SK.F) renderStock(); });  // 좋은 종목 리포트는 매일 의견(body.reps)에서 읽는다
     }
+    // ── 채점과 반박 (계산 review-core.js, 그리기 review-view.js) ──
+    // 채점은 여기서 날마다 새로 계산한다. op_reviews는 반박 담당(토요일)이 쓴 글, fish_day.json은 수집이 남긴 하루 종가
+    async function loadReview() {
+      VIEW.rvAt = Date.now();
+      const [a, b] = await Promise.all([
+        db.from('op_reviews').select('for_date,written_at,body').order('for_date', { ascending: false }).limit(1),
+        fetch('data/fish_day.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
+      ]);
+      VIEW.rvErr = a.error ? a.error.message : null; if (!a.error) VIEW.rvRow = ReviewCore.latest(a.data);
+      if (b) VIEW.dayPx = b;
+      VIEW.rvLoaded = true;
+      drawCheck(); renderOpTop();
+    }
+    function opScore() {
+      try { return VIEW.IXS ? ReviewCore.build(VIEW.ops, { ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish }, todayKey()) : null; } catch (e) { console.error('채점 실패:', e); return null; }
+    }
+    const opFixes = () => (VIEW.rvRow?.body?.fixes || []).filter(f => f && f.id && f.t).map(f => ({ ...f, a: ReviewCore.answers(f.id, VIEW.ops, f.from) }));
     // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
     async function loadCheck() {
       VIEW.checkAt = Date.now();
@@ -3639,8 +3655,9 @@
     let CK = null;
     function drawCheck() {
       CK = CheckCore.model({ check: VIEW.check, checkErr: VIEW.checkErr, parts: snapParts(),
-        loaded: { ch: VIEW.chLoaded && !VIEW.chErr, op: VIEW.opsLoaded && !VIEW.opsErr }, chAt: VIEW.chRuns[0]?.run_at,
-        opDate: VIEW.ops.filter(o => o.kind === 'daily').reduce((m, o) => (o.for_date > m ? o.for_date : m), '') });
+        loaded: { ch: VIEW.chLoaded && !VIEW.chErr, op: VIEW.opsLoaded && !VIEW.opsErr, rv: VIEW.rvLoaded && !VIEW.rvErr, dart: SK.extraLoaded }, chAt: VIEW.chRuns[0]?.run_at,
+        chYt: VIEW.chRuns[0] ? { n: VIEW.chVideos.filter(v => v.kind === 'video' && v.run_id === VIEW.chRuns[0].id).length, report: VIEW.chRuns[0].report } : null, rvDate: VIEW.rvRow?.for_date, dart: SK.extra['RUN:dart'],
+        opDate: VIEW.ops.reduce((m, o) => (o.for_date > m ? o.for_date : m), '') });
       const b = document.getElementById('ckBtn'), L = document.getElementById('ckLayer');
       b.className = `vchip ${CK.cls} ck-btn`; b.textContent = CK.label;
       if (L.classList.contains('on')) placeCheck(); else L.innerHTML = CheckView.layer(CK);
@@ -3688,13 +3705,11 @@
     const liList = (x, n) => { const a = strList(x).slice(0, n); return a.length ? `<ul class="d-oplist">${a.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''; };
     const dayLabel = key => `${md(key)} (${WD[new Date(key + 'T00:00:00').getDay()]})`;
     const pctTxt = p => `${p > 0 ? '+' : p < 0 ? '−' : ''}${Math.abs(p).toFixed(1)}%`;
-    const ymdKey = s => (s ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : '');
     const pickList = x => (Array.isArray(x) ? x : []).filter(p => p && p.name);
-    function picksHtml(picks, moves) {
-      return pickList(picks).map((p, i) => {
-        const mv = moves?.[i], src = strList(p.sources).join(', ');
+    function picksHtml(picks) {
+      return pickList(picks).map(p => {
+        const src = strList(p.sources).join(', ');
         return `<div class="d-pick"><b>${esc(p.name)}</b>${esc(p.reason || '')}` +
-          (mv?.pct != null ? ` <span class="${mv.pct > 0 ? 'up' : mv.pct < 0 ? 'dn' : ''}">그 뒤 ${pctTxt(mv.pct)}</span>` : '') +
           (src ? `<small>${esc(src)}</small>` : '') + '</div>';
       }).join('');
     }
@@ -3732,14 +3747,11 @@
       const D = K.day?.row || null, b = D?.body || {};
       const isBig = x => CalCore.BIG.test(x || '');
       const up = DashCore.upcoming(calEventsBetween(t, DashCore.addDays(t, 21), true), t, 21);
-      // 판단이 바뀌는 조건이 오늘 의견에 없으면(옛 형식) 가장 최근 주간의견의 시나리오
-      const lastWeekly = VIEW.ops.filter(r => r.kind === 'weekly' && r.body?.view?.scenarios).sort((x, y) => y.for_date.localeCompare(x.for_date))[0];
       const C = VIEW.cycle?.C, FD = VIEW.FD;
       const cards = OpCore.cards(K.graded, K.prevGraded), S = OpCore.sched(b, VIEW.CALM?.cells, up, t, isBig);
-      const W = K.weekly, kd = VIEW.kospi?.dates, kv = VIEW.kospi?.series?.KOSPI;
       const M = {
         day: K.day, prevDay: K.prevDay, slot: D ? `${hm(D.written_at).split(' ')[1]} 작성` : '', say: OpCore.sayParts(D),
-        conds: OpCore.conds(b, lastWeekly?.body?.view?.scenarios), top: OpCore.top(b), gates: OpCore.gates(D, K.prevDay), days: OpCore.stanceDays(VIEW.ops, D),
+        conds: OpCore.conds(b), top: OpCore.top(b), gates: OpCore.gates(D, K.prevDay), days: OpCore.stanceDays(VIEW.ops, D),
         scale: [...OpCore.STANCES].reverse().map(t => ({ t, on: OpCore.stanceIdx(D?.stance) === OpCore.stanceIdx(t) })),
         graded: K.graded, cards, overview: OpCore.overview(cards),
         figs: {
@@ -3751,8 +3763,8 @@
           6: S,
         },
         issues: OpCore.issues(b),
-        weekly: OpCore.insight(W), prevWeekly: K.prevWeekly, drift: scoreDrift(), score: scoreAll(),
-        kline: W && kd ? OpCore.kospiSpan(kd, kv, DashCore.kst(W.written_at || W.for_date + 'T00:00:00Z').key) : null,
+        notes: ReviewView.notes(ReviewCore.notes(D, VIEW.rvRow)),
+        review: ReviewView.section({ score: opScore(), row: VIEW.rvRow, err: VIEW.rvErr, fixes: opFixes(), today: t }),
       };
       const tx = opMemoBox?.querySelector('textarea'), keep = tx && document.activeElement === tx ? [tx.selectionStart, tx.selectionEnd] : null;
       M.ev = SK.EV ? EvView.strip(SK.EV) : '';
@@ -3796,12 +3808,11 @@
       if (keep) { const tx = opMemoBox.querySelector('textarea'); tx.focus(); tx.setSelectionRange(keep[0], keep[1]); }
     }
 
-    const KIND_LABEL = { daily: '오늘 의견', weekly: '주간', monthly: '월간' };
     function renderHistory(O) {
       const el = document.getElementById('opHist'), chip = document.getElementById('opHistChip');
       if (!el) return;
       if (!VIEW.ops.length) {
-        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 투자의견은 매일 08:30, 주간 인사이트는 일요일에 쌓입니다.' : '불러오는 중'}</div>`;
+        el.innerHTML = `<div class="d-cs" style="margin-top:8px">${VIEW.opsErr ? `의견을 불러오지 못했어요 (${esc(VIEW.opsErr)})` : VIEW.opsLoaded ? '아직 쓴 의견이 없습니다. 투자의견은 매일 08:30에 쌓입니다.' : '불러오는 중'}</div>`;
         return;
       }
       chip.className = 'vchip info'; chip.textContent = `의견 ${VIEW.ops.length}개`;
@@ -3810,25 +3821,20 @@
         const out = h.items.map(r => {
           const b = r.body || {};
           const mv = kd ? DashCore.sinceMove(kd, kv, r.written_at) : null;
-          const moves = r.kind === 'weekly' && VIEW.gcData ? DashCore.picksMove(VIEW.gcData, pickList(b.picks), r.for_date) : null;
-          const mvFrom = moves?.find(m => m.pct != null)?.from;
-          const rv = O.reviews[r.id];
           return `<details><summary><span class="dt">${dayLabel(r.for_date)}</span>` +
-            `<span class="kc"><span class="vchip sm ${r.kind === 'daily' ? 'ph' : 'info'}">${KIND_LABEL[r.kind] || '의견'}</span><span class="vchip sm ${toneCls(r.tone)}">${esc(r.stance || '–')}</span></span>` +
+            `<span class="kc"><span class="vchip sm ${toneCls(r.tone)}">${esc(r.stance || '–')}</span></span>` +
             `<span class="hl">${esc(r.headline)}</span>` +
             `<span class="mv ${mv?.pct > 0 ? 'up' : mv?.pct < 0 ? 'dn' : ''}">${mv?.pct != null ? `그 뒤 코스피 ${pctTxt(mv.pct)}` : mv ? '다음 종가 대기' : ''}</span></summary><div class="bd">` + viewHtml(b.view) +
             (strList(b.evidence).length ? `<div class="d-op-sub">판정 근거</div>${liList(b.evidence, 6)}` : '') +
             (strList(b.changes).length ? `<div class="d-op-sub">달라진 점</div>${liList(b.changes, 4)}` : '') +
-            (strList(b.watch).length ? `<div class="d-op-sub">${r.kind === 'weekly' ? '이번 주 확인할 것' : '오늘 볼 것'}</div>${liList(b.watch, 4)}` : '') +
-            (pickList(b.picks).length ? `<div class="d-op-sub">주목${mvFrom ? ` <span class="d-mini-s">그 뒤 주가는 ${md(ymdKey(mvFrom))} 주봉 종가 대비</span>` : ''}</div>${picksHtml(b.picks, moves)}` : '') +
+            (strList(b.watch).length ? `<div class="d-op-sub">오늘 볼 것</div>${liList(b.watch, 4)}` : '') +
+            (pickList(b.picks).length ? `<div class="d-op-sub">주목</div>${picksHtml(b.picks)}` : '') +
             (strList(b.risks).length ? `<div class="d-op-sub">경계</div>${liList(b.risks, 3)}` : '') +
             (b.action ? `<div class="d-op-act"><b>그래서</b>${esc(b.action)}</div>` : '') +
-            (rv ? `<div class="rv"><b>돌아보기</b>${md(rv.by)} 주 의견이 적은 것. 맞은 것: ${esc(rv.hit || '–')} 놓친 것: ${esc(rv.miss || '–')}</div>` : '') +
             `<div class="d-op-meta">${esc(slotText(r))} 작성` +
             (mv?.pct != null ? `. 코스피 ${md(mv.from)} ${dFmt(mv.base, 2)}에서 ${md(mv.to)} ${dFmt(mv.now, 2)}` : '') +
             (r.coverage ? `. 자료 범위: ${esc(r.coverage)}` : '') + `</div></div></details>`;
         });
-        if (h.missingWeek) out.push(`<div class="miss"><span>${dayLabel(h.date)}</span><span>주간 인사이트 없음. 그날 맥이 꺼져 있었거나 예약이 실패</span></div>`);
         if (h.missing) out.push(`<div class="miss"><span>${dayLabel(h.date)}</span><span>투자의견 없음. 맥이 꺼져 있었거나 예약이 실패한 날</span></div>`);
         return out.join('');
       }).join('');
@@ -3845,6 +3851,7 @@
       const old = t => Date.now() - (t || 0) > 30e3;
       if (old(VIEW.opsAt)) loadOpinions();
       if (old(VIEW.checkAt)) loadCheck(); else drawCheck();
+      if (old(VIEW.rvAt)) loadReview();
       if (old(VIEW.chAt)) loadChannels();
       if (Date.now() - dataAt > 30 * 60e3) reloadData();
     }
@@ -3867,22 +3874,11 @@
     });
 
     // ── 4 종목과 섹터 (계산 stock-core.js, 그리기 stock-view.js, 시안 4판) ──
-    // 재료: 관심 목록 study_notes 'follow'(골든크로스 찜과 하나), sector_weekly(일요일 주간 인사이트), stock_extra(미국 주봉, 국내 목표가),
+    // 재료: 관심 목록 study_notes 'follow'(골든크로스 찜과 하나), sector_weekly(토요일 투자의견이 씀), stock_extra(미국 주봉, 국내 목표가),
     //       research_reports(최근 3주), data/weekly.json(국내 주봉), study_notes 'lens'(공부 리포트, 12/13). 별과 추가 칸은 follow를 고쳐 쓴다.
     // 맨 위 내 종목 일정(12/25, 옛 어장 자리): calendar_events 중 stk가 있는 행. 계산 ev-core.js, 그리기 ev-view.js.
     // 어장은 그림만 뺐다. 계산(data/fish.json, FishCore.build → SK.FM)은 투자의견의 돈이 가는 곳, 4번 카드의 특이 종목, 스냅샷, 공유 쪽이 쓴다.
     const SK = { D: null, F: null, weeks: [], extra: {}, reports: [], lens: null, fish: null, yt: [], FM: null, evRows: null, EV: null, err: null, warn: [], M: null, busy: false };
-    // 코드 채점(12/21): 판정과 시장의 어긋남은 지수만 있으면, 주목 종목과 관심종목 성적은 4번 탭 자료(국내 주봉, 미국 주봉)가 온 뒤에
-    function scoreDrift() { try { return VIEW.IXS ? ScoreCore.drift(VIEW.ops, VIEW.IXS, todayKey()) : null; } catch (e) { console.error('어긋남 계산 실패:', e); return null; } }
-    function scoreAll() {
-      if (!VIEW.IXS) return null;
-      try {
-        const us = Object.fromEntries(Object.entries(SK.extra || {}).filter(([k]) => k.startsWith('US:')).map(([k, v]) => [k.slice(3), v]));
-        const src = { kr: SK.D, us, ix: VIEW.IXS, spy: us.SPY };
-        return { verdicts: ScoreCore.verdicts(VIEW.ops, VIEW.IXS), picks: SK.D ? ScoreCore.picks(VIEW.ops, src) : null, story: SK.D && SK.F ? ScoreCore.story(SK.F, SK.weeks, src) : null };
-      } catch (e) { console.error('코드 채점 실패:', e); return null; }
-    }
-
     async function loadStock() {
       try {
         const since = DashCore.addDays(todayKey(), -24);
@@ -3900,7 +3896,8 @@
             .then(r => { if (r.error) { console.warn('종목 일정 로드 실패', r.error); return null; } return r.data || []; }),
         ]);
         let L = null; try { L = lens[0]?.content ? JSON.parse(lens[0].content) : null; } catch (e) { SK.warn.push('공부 리포트'); console.warn('공부 리포트 읽기 실패', e); }
-        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, lens: L, fish, yt, evRows, err: null });
+        Object.assign(SK, { D, F, weeks, extra: Object.fromEntries(extra.map(r => [r.k, r.data])), reports, lens: L, fish, yt, evRows, err: null, extraLoaded: extra.length > 0 });
+        drawCheck();  // 공시 일정이 돌았나(extra의 RUN:dart)
         // 대표 종목에 새로 넣은 미국 종목(예: 앤트로픽 ANT)은 다음 수집 전이라 주봉이 없을 수 있어 그 종목만 바로 받는다
         const need = Object.values(F?.reps || {}).flat().filter(([mk, c]) => mk === 'US' && !SK.extra['US:' + c]).map(([mk, c]) => ({ mk, c }));
         if (need.length) invokeRates('stock-extra', { only: need }).then(r => { Object.assign(SK.extra, r?.data || {}); renderStock(); }).catch(e => console.warn('stock-extra 실패', e));
@@ -3914,12 +3911,12 @@
       const el = document.getElementById('stockTop');
       if (!el) return;
       if (!SK.F) { if (SK.err) el.innerHTML = `<div class="d-card"><div class="rates-msg">종목과 섹터를 못 불러옴: ${esc(SK.err)}</div></div>`; return; }
-      SK.M = StockCore.build(GC, { weekly: SK.D, follow: SK.F, weeks: SK.weeks, extra: SK.extra, reports: SK.reports, lens: SK.lens, today: todayKey(), daily: (VIEW.ops || []).filter(x => x.kind === 'daily') });
+      SK.M = StockCore.build(GC, { weekly: SK.D, follow: SK.F, weeks: SK.weeks, extra: SK.extra, reports: SK.reports, lens: SK.lens, today: todayKey(), daily: VIEW.ops || [] });
       SK.EV = EvCore.build({ rows: SK.evRows, follow: SK.F, today: todayKey() });
       el.innerHTML = EvView.all(SK.EV) + StockView.render(SK.M, GC) + (SK.warn.length ? `<div class="t3" style="font-size:12px;margin-top:8px">못 불러온 자료: ${esc(SK.warn.join(', '))}</div>` : '');
       buildFish();
       renderMenu();
-      safe('투자의견', renderOpTop); // 주간 칸의 코드 채점이 국내, 미국 주봉을 쓴다
+      safe('투자의견', renderOpTop); // 맨 아래 채점이 어장의 섹터와 종목을 쓴다
     }
     // 어장 계산만(그림은 12/25에 뺌)
     function buildFish() {
@@ -4013,6 +4010,7 @@
         kospi: VIEW.kospi ? 'ok' : VIEW.kospiErr ? 'fail' : 'wait',
         channels: !VIEW.chLoaded ? 'wait' : VIEW.chErr ? 'fail' : 'ok',
         calendar: !calLoadedAt ? 'wait' : CAL_DB ? 'ok' : 'builtin',
+        review: !VIEW.rvLoaded ? 'wait' : VIEW.rvErr ? 'fail' : 'ok',
         gc: VIEW.gcData ? 'ok' : VIEW.gcErr ? 'fail' : 'wait',
         stock: SK.M ? 'ok' : SK.err ? 'fail' : 'wait',
       };
@@ -4028,8 +4026,10 @@
       const put = (k, f) => { try { const v = f(); if (v != null) out[k] = v; } catch (e) { out[k] = { error: String(e.message || e) }; } };
       put('kospi', snapKospi);
       put('flow', snapFlow);
-      put('score', () => { const d = scoreDrift(), a = scoreAll(); return d || a ? { drift: d, ...(a || {}), picks: a?.picks ? { ...a.picks, rows: a.picks.rows.slice(0, 30) } : null,
-        note: '코드 채점(Claude가 고칠 수 없는 가격 계산). drift.on = 지금 판정이 사흘 넘게 이어지는 동안 지수가 반대로 크게 감(경계, 비중 축소인데 코스피나 코스닥 +5% 이상, 사자인데 −5% 이하, 유지인데 ±8% 이상). verdicts = 판정 구간마다 코스피, 코스닥 등락과 맞음, 빗나감, 무난, 늦음. picks = 주목 종목을 처음 고른 날 직전 주 종가부터 지금까지, 같은 기간 지수(국내 코스피나 코스닥, 미국 S&P500) 대비 diff %p. noStock = 종목 없이 섹터만 적어 채점 못 한 주목. story = 관심종목 이야기가 이어짐인데 4주 지수보다 5%p 넘게 뒤처진 종목' } : null; });
+      // 채점과 산 고칠 점(투자의견이 답할 것), 멈춘 자료(투자의견이 근거에서 뺄 것)
+      put('review', () => ({ score: opScore(), fixes: ReviewCore.liveFixes(VIEW.rvRow).map(f => ({ id: f.id, t: f.t, why: f.why, how: f.how, until: f.until })), rebutAt: VIEW.rvRow?.for_date || null, error: VIEW.rvErr || undefined,
+        note: '코드 채점(Claude가 고칠 수 없는 가격 계산. 정의는 review-core.js)과 반박 담당이 남긴 고칠 점. score.now = 지금 판정이 시작된 아침부터 코스피, 코스닥 등락(days일째). fixes = 지금 살아 있는 고칠 점, 의견이 날마다 답해야 함' }));
+      put('check', () => (CK ? { title: CK.title, at: CK.at, bad: CK.probs.map(p => ({ name: p.name, st: p.st, now: p.now, why: p.why, where: p.where })), note: 'st stop = 멈춘 자료(그 값은 옛날 것이라 근거에서 뺀다), part = 일부만 받음(전체 평균은 쓰지 않는다), try = 다시 받는 중' } : null));
       put('indices', () => (VIEW.IX ? { ...VIEW.IX, note: '3번 탭 2층 차트의 두 지수. 코스닥은 중소형 성장주와 테마(보안, 바이오, 로봇 등)가 많다. 코스피 판정만으로 중소형 테마로 간 돈을 놓치지 않게 함께 본다. vs20, vs60 = 20, 60일선 대비 %, fromHi60 = 60일 최고 종가 대비 %, newHigh20 = 직전 20거래일 종가를 모두 넘음' } : null));
       put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));
       put('alerts', snapAlerts);
@@ -4055,8 +4055,8 @@
       const C = S.cycle || {}, P = S.price || {}, R = S.rates, raw = VIEW.raw || {};
       const pick = (o, keys) => o && Object.fromEntries(keys.filter(k => o[k] != null).map(k => [k, o[k]]));
       const live = ShareCore.market({ kc: raw.kc, flow: raw.flow, short: raw.short, ft: raw.today, weekly: SK.D, follow: SK.F, weeks: SK.weeks, extra: SK.extra,
-        reports: SK.reports, fish: SK.fish, yt: SK.yt, lens: SK.lens, ops: VIEW.ops || [] },
-        { FlowCore, ChartCore, FlowView, StockCore, FishCore, ScoreCore, GC }, todayKey());
+        reports: SK.reports, fish: SK.fish, yt: SK.yt, lens: SK.lens, ops: VIEW.ops || [], day: VIEW.dayPx, review: VIEW.rvRow },
+        { FlowCore, ChartCore, FlowView, StockCore, FishCore, ReviewCore, GC }, todayKey());
       if (live.errors) console.warn('공유 쪽 계산 일부 실패:', live.errors);
       return {
         v: 2, builtAt: S.builtAt, ...live,
@@ -4134,7 +4134,7 @@
       if (!pts.length) return null;
       const last = pts[pts.length - 1][1];
       const ch = n => (pts.length > n ? r2((last / pts[pts.length - 1 - n][1] - 1) * 100) : null);
-      // 최근 10거래일 [날짜, 종가, 하루 등락 %]: 주간 인사이트가 하루 2% 넘게 움직인 날을 빠뜨리지 않게(12/6)
+      // 최근 10거래일 [날짜, 종가, 하루 등락 %]: 의견이 하루 2% 넘게 움직인 날을 빠뜨리지 않게(12/6)
       const days = pts.slice(-11).map((p, i, a) => (i ? [p[0], p[1], r2((p[1] / a[i - 1][1] - 1) * 100)] : null)).filter(Boolean);
       return { asOf: pts[pts.length - 1][0], close: last, chg1dPct: ch(1), chg5dPct: ch(5), chg20dPct: ch(20), days };
     }
@@ -4255,7 +4255,7 @@
       const pick = (x, keys) => x && Object.fromEntries(keys.filter(k => x[k] != null).map(k => [k, typeof x[k] === 'number' ? r2(x[k]) : x[k]]));
       const { fed, mkt, long, fx, credit, bok, infl } = P;
       return {
-        // 화면 1층, 2층과 같은 숫자(price-core.js top). verdict는 규칙 판정(주간의견 grades["1"]이 화면에선 앞섬)
+        // 화면 1층, 2층과 같은 숫자(price-core.js top). verdict는 규칙 판정(의견 grades["1"]이 화면에선 앞섬)
         verdict: P.verdict,
         scorecard: (P.card || []).map(r => ({ name: r.name, now: r.big, asOf: r.asOf, line: r.line, position: r.pos, detail: r.sub, tone: r.tone, why: r.why })),
         fedVsMarketGap: r2(P.gap),
@@ -4310,7 +4310,7 @@
         fomc: VIEW.fomc ? { decisionDate: VIEW.fomc.date, daysLeft: VIEW.fomc.days, dotPlot: VIEW.fomc.sep } : null,
         next14days: up.slice(0, 16).map(e => ({ d: e.d, ...(e.end && e.end !== e.d ? { end: e.end } : {}), t: e.t, ...(e.tag ? { affects: e.tag } : {}), ...(e.a ? { approx: true } : {}) })),
         top: VIEW.CALM ? CalCore.snapshot(VIEW.CALM, CAL_DB || [], t) : null,
-        note: 'affects는 영향을 주는 근거 번호: 1 물가금리정책, 3 외국인 수급, 4 종목과 섹터. top은 6번 탭 세 칸(calAsOf = 지금 세 칸을 쓴 주, head = 그 판정)과 앞으로 7달 큰 일정. 주간의견은 이것을 보고 sector_weekly.cal을 새로 쓴다',
+        note: 'affects는 영향을 주는 근거 번호: 1 물가금리정책, 3 외국인 수급, 4 종목과 섹터. top은 6번 탭 세 칸(calAsOf = 지금 세 칸을 쓴 주, head = 그 판정)과 앞으로 7달 큰 일정. 토요일 의견은 이것을 보고 sector_weekly.cal을 새로 쓴다',
       };
     }
     function snapChannels() {

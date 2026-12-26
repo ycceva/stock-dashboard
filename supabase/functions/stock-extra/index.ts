@@ -3,7 +3,7 @@
 //    거래량 배수 r = 그 주 거래량 / 직전 20주 평균(국내 data/weekly.json의 r과 같은 뜻, 골든크로스 거래량 조건용).
 //  - 국내 종목 리포트 목표가: 여섯 증권사의 1년 안 가장 최근 리포트에서 목표가가 있는 첫 건(사용자 12/5: 목표가는 리포트에 있는 것만).
 //    목록 m.stock.naver.com/api/research/stock/<코드>, 목표가는 상세 stock.naver.com/api/stockSecurity/researches/v2/company/<nid>.
-//  - 대상: study_notes 'follow'의 stocks(관심종목)와 reps(섹터 대표 종목), 코드 채점(score-core.js, 12/21)용 SPY와 최근 60일 투자의견 주목 종목(picks)의 미국 티커.
+//  - 대상: study_notes 'follow'의 stocks(관심종목)와 reps(섹터 대표 종목).
 //    body {only:[{mk,c}]}면 그 종목만(화면에서 별을 새로 눌렀을 때).
 //  - 부르는 곳: 자료 수집 예약(collect-morning, collect-evening)의 call_run_all()이 call_stock_extra()로(x-cron-key), 또는 로그인한 사용자.
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -100,21 +100,6 @@ async function allowed(req: Request, admin: any) {
   return !!user;
 }
 
-// 최근 60일 투자의견 주목 종목의 미국 티커: v17부터 items [{mk, c}], 그 전 글은 괄호 안 대문자 티커(score-core.js pickItems와 같은 규칙)
-// 한글에 붙은 영문(HD현대, SK하이닉스)과 국내 그룹 약칭(LS ELECTRIC)은 미국 티커가 아니다
-const STOP = new Set(["AI", "HW", "SW", "ESS", "ETF", "PQC", "IT", "US", "KR", "MSCI", "GPU", "HBM", "DRAM", "ARR", "HD", "SK", "LS", "LG", "KT", "CJ", "GS", "LX", "HL", "DB", "KB", "ELECTRIC"]);
-async function pickTickers(admin: any) {
-  const since = new Date(Date.now() - 60 * 86400_000).toISOString().slice(0, 10);
-  const { data } = await admin.from("market_opinions").select("body").eq("kind", "daily").gte("for_date", since);
-  const out: { mk: string; c: string }[] = [];
-  for (const r of data ?? []) for (const p of r.body?.picks ?? []) {
-    const items = Array.isArray(p?.items) ? p.items.filter((x: any) => x?.mk === "US" && x?.c) : [];
-    if (items.length) items.forEach((x: any) => out.push({ mk: "US", c: String(x.c) }));
-    else for (const m of String(p?.name ?? "").matchAll(/(?<![가-힣])\b[A-Z]{2,5}\b(?![가-힣])/g)) if (!STOP.has(m[0])) out.push({ mk: "US", c: m[0] });
-  }
-  return out;
-}
-
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -125,7 +110,7 @@ Deno.serve(async (req) => {
     if (!want.length) {
       const { data } = await admin.from("study_notes").select("content").eq("id", "follow").maybeSingle();
       const F = JSON.parse(data?.content || "{}");
-      want = [...(F.stocks ?? []), ...Object.values(F.reps ?? {}).flat().map((x: any) => ({ mk: x[0], c: x[1] })), { mk: "US", c: "SPY" }, ...(await pickTickers(admin))];
+      want = [...(F.stocks ?? []), ...Object.values(F.reps ?? {}).flat().map((x: any) => ({ mk: x[0], c: x[1] }))];
     }
     const keys = [...new Set(want.filter((x) => x && (x.mk === "US" || x.mk === "KR") && /^[A-Za-z0-9.\-]{1,12}$/.test(x.c)).map((x) => `${x.mk}:${x.c}`))].slice(0, 120);
     const { data: old } = keys.length ? await admin.from("stock_extra").select("k, data").in("k", keys) : { data: [] };

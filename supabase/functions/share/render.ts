@@ -1,6 +1,6 @@
 // 읽기 전용 공유 쪽의 글(12/22 사용자: 뮤즈, 피클 같은 다른 AI가 링크로 읽고 같이 주식 얘기).
 // 숫자 먼저, Claude 의견은 뒤에: 다른 AI가 먼저 혼자 판단하고 그다음 Claude 의견을 따지게 한다(같은 모델 편향 깨기).
-// d = 대시보드 사본(share_page 'main') 위에 여는 순간 계산한 한국 시장 칸(share-core.js, liveAt, srcAt)을 덮은 것. day, week = 가장 최근 market_opinions 행.
+// d = 대시보드 사본(share_page 'main') 위에 여는 순간 계산한 한국 시장 칸(share-core.js, liveAt, srcAt)을 덮은 것. day = 가장 최근 매일 의견.
 // 투자의견 탭에서 '원문과 기록'만 뺀다. 내 메모는 넣지 않는다.
 // deno-lint-ignore-file no-explicit-any
 type Any = any;
@@ -18,20 +18,19 @@ const TABS: Record<string, string> = { 1: '물가금리정책', 2: '경기와 �
 const TONE: Record<string, string> = { up: '우호', mid: '엇갈림', dn: '부담' };
 
 const kst = (iso: Any) => { const t = Date.parse(iso); if (!isFinite(t)) return ''; const k = new Date(t + 9 * 3600e3).toISOString(); return `${+k.slice(5, 7)}/${+k.slice(8, 10)} ${k.slice(11, 16)}`; };
-function head(d: Any, day: Any, week: Any) {
+function head(d: Any, day: Any) {
   const live = d?.liveAt
-    ? `- 한국 시장(지수, 차트, 수급, 섹터, 관심종목, 코드 채점): ${kst(d.srcAt) || '?'} 자료 수집 기준, 링크를 열 때 계산(${kst(d.liveAt)}). 수집은 평일 08:00, 15:45 장 마감 직후, 18:50`
+    ? `- 한국 시장(지수, 차트, 수급, 섹터, 관심종목, 채점): ${kst(d.srcAt) || '?'} 자료 수집 기준, 링크를 열 때 계산(${kst(d.liveAt)}). 수집은 평일 08:00, 15:45 장 마감 직후, 18:50`
     : `- 한국 시장: 지금 계산하지 못해 대시보드 사본(${d?.builtAt || '없음'})을 보여 줌`;
   return join([
     '# 시장 브리핑: 숫자, 관심종목, Claude 투자의견',
     live,
     `- 금리, 물가, 경기: ${d?.builtAt || '없음'} 대시보드 기준(발표 때만 바뀜). 숫자마다 날짜는 그 줄에 적힘`,
-    `- 매일 의견 ${day?.for_date || '없음'}, 주간 의견 ${week?.for_date || '없음'}`,
+    `- 투자의견 ${day?.for_date || '없음'}, 반박 ${d?.review?.date || '없음'}`,
     arr(d?.errors).length ? `- 계산 못 한 칸: ${arr(d.errors).join(', ')}` : '',
     '\n읽는 AI에게',
     '- 1~3장은 데이터다. 먼저 이것만 보고 (1) 한국 주식 비중을 늘릴지 줄일지, (2) 돈이 어느 테마로 가는지 스스로 판단해 달라.',
-    '- 4~6장은 Claude(다른 AI)가 쓴 의견과 그 성적이다. 판단한 뒤 비교해서 틀렸거나 놓친 것, 지나치게 조심하거나 낙관한 곳을 짚어 달라.',
-    '- 4장 매일 의견과 5장 주간 의견의 역할: 주간(일요일)이 그 주의 큰 방향과 기준선이고, 매일(08:30, 미국 장 마감 뒤)은 그 기준선에서 그날 바뀐 것만 쓴다. 지금 판정은 4장이 최신이다.',
+    '- 4장은 Claude(다른 AI)가 매일 08:30에 쓴 의견, 5장은 그 성적, 6장은 또 다른 Claude의 반박이다. 판단한 뒤 비교해서 틀렸거나 놓친 것, 지나치게 조심하거나 낙관한 곳을 짚어 달라.',
     '- 단위: 조 = 조 원, 억$ = 억 달러, %p = 퍼센트포인트. 날짜는 한국 날짜, 월/일.',
     '\n숫자 정의',
     '- 외국인 현물: 코스피(유가증권시장) 주식만. 코스닥, 선물, 옵션은 안 들어감. 한국은행 ECOS(하루 늦음), 그 사이 날은 네이버 증권 당일 집계',
@@ -172,36 +171,31 @@ function opinion(day: Any) {
     arr(b.cats).length ? '\n### 종목 재료' : '', ...arr(b.cats).map(c => `- ${c.name}(${c.code || ''}) ${c.dir || ''}: ${c.what || ''}${c.src ? ` (${c.src})` : ''}`)]);
 }
 
-function weekly(week: Any) {
-  const b = week?.body;
-  if (!b) return '';
-  const t = b.top || {};
-  return join([`## 5. Claude 주간 인사이트 (${week.for_date})`, b.title ? `**${b.title}**` : '', t.line ? `- 한 줄: ${t.line}` : '',
-    ...arr(t.happened).map(h => `- 있었던 일: ${h.t}(${h.n})`), ...arr(t.moved).map(m => `- 옮겨 간 것, ${m.k}: ${m.from} → ${m.to}`),
-    t.up ? `- 오르는 쪽 조건: ${t.up}` : '', t.dn ? `- 내리는 쪽 조건: ${t.dn}` : '', arr(t.todo).length ? `- 할 일: ${arr(t.todo).map(txt).join(', ')}` : '',
-    b.flow ? `\n${b.flow}\n` : '', arr(b.review).length ? '### 지난주 채점(Claude)' : '',
-    ...arr(b.review).map(r => `- ${r.label || ''}: ${r.s || ''}. ${r.t || ''}`)]);
-}
-
 function score(S: Any) {
   if (!S) return '';
-  const p = S.picks;
-  return join(['## 6. 코드 채점(Claude가 고칠 수 없는 가격 계산)',
-    '- 채점 방식: 판정과 주목 종목은 그날 저장된 매일 의견에서 그대로 꺼낸다. 판정 구간은 같은 판정이 이어진 날들이고, 지수는 첫날 아침 직전 종가부터 잰다.',
-    '  주목 종목은 처음 고른 날 직전 주 종가로 고정해(주봉) 같은 기간 지수(국내 코스피나 코스닥, 미국 S&P500)와 비교한다. 같은 종목을 여러 번 골라도 처음 날 하나로 센다.',
-    '- 기준: 어긋남 경고는 경계인데 지수 +5% 이상, 사자인데 −5% 이하, 유지인데 ±8% 넘게 움직이면 판정 사흘째부터 켠다. 구간 성적은 코스피와 코스닥 평균으로 경계면 −2% 이하 맞음, +3% 이상 빗나감(사자는 거꾸로), 유지면 ±4% 넘게 움직였을 때 늦음.',
-    '  이 기준은 12/21에 정했고 그 전 구간도 같은 기준으로 다시 매겼다(사후에 정한 문턱이라는 한계가 있다).',
-    S.drift ? `- ${S.drift.on ? '경고, 판정과 시장이 어긋남' : '어긋남 없음'}: ${S.drift.text}` : '',
-    arr(S.verdicts).length ? '- 판정 구간 성적(코스피와 코스닥 평균 등락으로 매김):' : '',
-    ...arr(S.verdicts).map(v => `  - ${v.stance} ${md(v.from)}~${v.to ? md(v.to) : '지금'}: 코스피 ${sg(v.ks)}%, 코스닥 ${sg(v.kq)}% → ${v.label}`),
-    p?.n ? `- 주목 종목 ${p.n}개 중 ${p.beat}개가 같은 기간 지수보다 나음(평균 ${sg(p.mean)}%p, 중간값 ${sg(p.median)}%p, ${md(p.since)}부터)` : '',
-    ...arr(p?.rows).slice(0, 20).map(x => `  - ${x.n}(${md(x.d)} 고름): ${sg(x.ret)}%, ${x.bench} ${sg(x.idx)}% → ${sg(x.diff)}%p`),
-    arr(p?.noStock).length ? `- 종목 없이 섹터만 적어 못 셈: ${arr(p.noStock).join(', ')}` : '',
-    arr(S.story).length ? `- 이야기는 '이어짐'인데 4주 지수보다 뒤처진 관심종목: ${arr(S.story).map(x => `${x.name} ${sg(x.diff)}%p`).join(', ')}` : '']);
+  const p = S.picks, c = S.conds, span = (r: Any) => `${md(r.from)}~${r.to ? md(r.to) : '지금'}`;
+  return join(['## 5. 채점(Claude가 고칠 수 없는 가격 계산)',
+    '- 방식: 저장된 매일 의견에서 판정과 고른 것을 그대로 꺼내, 그날 아침에 알 수 있던 마지막 종가부터 잰다. 지수는 국내가 코스피와 코스닥 평균, 미국이 S&P500이다. 최근 4주만 보고, 이어지는 중이면서 거래일 닷새가 안 된 것은 매기지 않는다(아직 이름).',
+    '- 기준: 경계와 비중 축소는 그동안 지수가 −2% 이하면 맞음, +3% 이상이면 빗나감(사라는 판정은 거꾸로). 비중 유지와 관망은 ±4% 넘게 움직였으면 늦음. 테마는 주도와 주도 시작이 지수보다 1%p 넘게 나으면, 꺾임과 소외는 1%p 넘게 못하면 맞음.',
+    `- 채점 기준일: ${md(S.asOf)} 종가`,
+    table(['지수 판정', '기간', '결과', '코스피', '코스닥'], arr(S.stances).map((r: Any) => [r.stance, span(r), r.v, `${sg(r.ks)}%`, `${sg(r.kq)}%`])),
+    table(['테마', '판정', '기간', '결과', '테마 종목 가운데 값', '지수'], arr(S.themes).map((r: Any) => [`${r.name}(${r.mk === 'US' ? '미국' : '국내'})`, r.v, span(r), r.res, `${sg(r.ret)}%`, `${sg(r.idx)}%`])),
+    p?.n ? `\n- 주목 종목: ${p.res}. 고른 지 닷새 넘은 ${p.old}개 중 ${p.beat}개가 지수보다 나음(가운데 값 ${sg(p.median)}%p)` : '',
+    ...arr(p?.rows).slice(0, 20).map((x: Any) => `  - ${x.n}(${md(x.d)} 고름): ${sg(x.ret)}%, 지수 ${sg(x.idx)}% → ${sg(x.diff)}%p`),
+    c?.days ? `- 판단이 바뀌는 조건: ${c.res}. 다 맞았는데 판정을 안 바꾼 일 ${arr(c.late).length}번, 까닭 없이 조건을 바꾼 날 ${arr(c.moved).length}번` + arr(c.flips).filter((f: Any) => f.all).map((f: Any) => `, ${md(f.d)} ${f.to}로 바꿀 때 전날 조건 ${f.all}개 중 ${f.done}개 맞음`).join('') : '']);
 }
 
-export function render(d: Any, day: Any, week: Any): string {
-  return [head(d, day, week),
+function review(R: Any) {
+  if (!R) return '';
+  return join([`## 6. 반박(투자의견을 쓰지 않은 다른 Claude, ${R.date})`, R.headline ? `**${R.headline}**` : '',
+    R.own?.v ? `- 의견을 읽기 전에 따로 낸 판정: ${R.own.v}. ${R.own.why || ''}` : '',
+    ...arr(R.rebut).map((r: Any) => `- 의견이 한 말(${r.d || ''}): ${r.said}\n  - 이렇게도 봐야 한다: ${r.but}${r.proof ? ` (${r.proof})` : ''}`),
+    arr(R.fixes).length ? '\n### 고칠 점' : '',
+    ...arr(R.fixes).map((f: Any) => `- ${f.t}: ${f.state === 'live' ? `${md(f.until)}에 확인` : f.state === 'good' ? '효과 있음' : '효과 없어 버림'}${f.result ? `. ${f.result}` : ''}. 의견의 답: 반영 ${f.a?.did ?? 0}일, 해당 없음 ${f.a?.na ?? 0}일, 반영 안 함 ${f.a?.no ?? 0}일`)]);
+}
+
+export function render(d: Any, day: Any): string {
+  return [head(d, day),
     '## 1. 시장 숫자\n' + (join([indices(d?.indices), chart(d?.chart), flow(d?.flow), macro(d?.price, d?.rates), cycle(d?.cycle)]) || '아직 없음(대시보드가 한 번 열리면 채워진다)'),
-    fish(d?.fish), mine(d), opinion(day), weekly(week), score(d?.score)].filter(has).join('\n\n') + '\n';
+    fish(d?.fish), mine(d), opinion(day), score(d?.score), review(d?.review)].filter(has).join('\n\n') + '\n';
 }

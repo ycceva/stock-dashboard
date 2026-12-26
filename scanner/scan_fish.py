@@ -22,7 +22,8 @@
   - 내 관심종목은 시총과 상관없이 보인다(화면이 follow로 정함). 그래서 명단의 모든 종목을 받고 in으로만 가른다.
   - 점수가 나쁘다고 빠지지 않는다(바닥으로 가라앉을 뿐). 상장폐지나 거래정지로 자료가 끊기면 지난 값을 7일까지만 쓴다.
 명단: scanner/fish_universe.json(섹터 분류는 Claude 판단, 매달 점검). 국내 시총은 data/weekly.json(이 작업 앞 단계).
-결과: data/fish.json(점수), data/fish_wk.json(주봉 60주 캔들, '주봉 차트 보기' 창에서만 읽음).
+결과: data/fish.json(점수), data/fish_wk.json(주봉 60주 캔들, '주봉 차트 보기' 창에서만 읽음),
+     data/fish_day.json(하루 종가 45거래일과 SPY, 투자의견 채점 review-core.js가 읽음).
 장중(15:50 전)에 돌리면 국내 오늘 일봉과 수급은 잠정이라 쓰지 않는다.
 .github/workflows/collect.yml에서 돈다. 파이썬 기본 기능만 쓴다.
 
@@ -47,6 +48,8 @@ UNI = ROOT / "scanner" / "fish_universe.json"
 WEEKLY = ROOT / "data" / "weekly.json"
 OUT = ROOT / "data" / "fish.json"
 OUT_WK = ROOT / "data" / "fish_wk.json"
+OUT_DAY = ROOT / "data" / "fish_day.json"
+DAY_N = 45   # 채점은 최근 4주를 본다. 기준이 될 앞날과 휴장을 넉넉히 넣은 길이
 KST = timezone(timedelta(hours=9))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
@@ -207,6 +210,16 @@ def cons_kr(c, upto=None):
 
 
 # ---------- 받기 ----------
+def day_table(px, prev, n=DAY_N):
+    """{종목: [[YYYYMMDD, 시, 고, 저, 종, 량]]} → {"d": [날짜], "c": {종목: [종가]}}. 이번에 못 받은 종목은 지난 표의 값을 쓴다"""
+    M = {c: dict(zip(prev.get("d", []), v)) for c, v in prev.get("c", {}).items()}
+    for c, day in px.items():
+        M[c] = {d[0]: round(d[4], 2) for d in day}
+    dates = sorted({d for m in M.values() for d, v in m.items() if v is not None})[-n:]
+    C = {c: [m.get(d) for d in dates] for c, m in M.items()}
+    return {"d": dates, "c": {c: v for c, v in C.items() if any(x is not None for x in v)}}
+
+
 def fchart(code, tf, n):
     t = get(f"https://fchart.stock.naver.com/sise.nhn?symbol={code}&timeframe={tf}&count={n}&requestType=0", enc="euc-kr") or ""
     return [[d[0]] + [float(v) for v in d[1:]] for d in (x.split("|") for x in re.findall(r'data="([^"]+)"', t))]
@@ -287,12 +300,17 @@ def mend_us(day, dates, vols, b):
     return chg if day and day[-1][0] == d else None
 
 
+def us_rows(r):
+    q = r["indicators"]["quote"][0]
+    return [[time.strftime("%Y%m%d", time.gmtime(t)), o, h, l, c, v]
+            for t, o, h, l, c, v in zip(r["timestamp"], q["open"], q["high"], q["low"], q["close"], q["volume"]) if c is not None and o is not None]
+
+
 def us_raw(s, crumb):
     j = get(f"https://query1.finance.yahoo.com/v8/finance/chart/{s['c']}?range=1y&interval=1d")
     r = j["chart"]["result"][0]
     q = r["indicators"]["quote"][0]
-    day = [[time.strftime("%Y%m%d", time.gmtime(t)), o, h, l, c, v]
-           for t, o, h, l, c, v in zip(r["timestamp"], q["open"], q["high"], q["low"], q["close"], q["volume"]) if c is not None and o is not None]
+    day = us_rows(r)
     b = get(f"https://api.stock.naver.com/stock/{s['rc']}/basic") or {}
     chg = mend_us(day, [time.strftime("%Y%m%d", time.gmtime(t)) for t in r["timestamp"]], q["volume"], b)
     cons = None
@@ -404,6 +422,8 @@ def main():
     capkr = {s["c"]: s["cap"] for s in weekly.get("stocks", [])}
     prev = json.loads(OUT.read_text()) if OUT.exists() else {}
     prevwk = json.loads(OUT_WK.read_text()) if OUT_WK.exists() else {}
+    prevday = json.loads(OUT_DAY.read_text()) if OUT_DAY.exists() else {}
+    px = {"kr": {}, "us": {}}
     pk = {m: {x["c"]: x for x in prev.get(m, {}).get("fish", [])} for m in ("kr", "us")}
     out = {"updated": now.isoformat(timespec="seconds"), "intraday": intraday}
     wkout = {"kr": {}, "us": {}}
@@ -443,7 +463,7 @@ def main():
             rec = {"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc,
                    "cons": c, "consAt": c_at, "news": None, "at": today}
             fish.append(rec); later.append((s, rec, p))
-            wkout["kr"][s["c"]] = candles(week, True)
+            wkout["kr"][s["c"]] = candles(week, True); px["kr"][s["c"]] = day
             asof = max(asof, day[-1][0]); asof_flow = max(asof_flow, flow[-1]["d"]); d5 = max(d5, sc["d5"])
         except Exception as e:
             fails["kr"].append(f"{s['n']}({e})")
@@ -492,7 +512,7 @@ def main():
                 sc["chg"] = r1(chg)
             ok, low = member(p, cap, now, sc)
             fish.append({"c": s["c"], "n": name, "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc, "cons": c, "at": today})
-            wkout["us"][s["c"]] = candles(weekly_candles(day), False)
+            wkout["us"][s["c"]] = candles(weekly_candles(day), False); px["us"][s["c"]] = day
             asof = max(asof, day[-1][0]); d5 = max(d5, sc["d5"])
         except Exception as e:
             fails["us"].append(f"{s['c']}({e})")
@@ -510,6 +530,11 @@ def main():
         raise SystemExit("받은 종목이 너무 적어 저장하지 않는다")
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     OUT_WK.write_text(json.dumps(wkout, ensure_ascii=False, separators=(",", ":")))
+    try:   # 미국 테마와 종목을 견줄 지수(SPY). 못 받으면 지난 값
+        px["us"]["SPY"] = us_rows(get("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=3mo&interval=1d")["chart"]["result"][0])
+    except Exception as e:
+        print("SPY 실패", type(e).__name__, flush=True)
+    OUT_DAY.write_text(json.dumps({"updated": out["updated"], **{m: day_table(px[m], prevday.get(m, {})) for m in ("kr", "us")}}, separators=(",", ":")))
 
 
 if __name__ == "__main__":

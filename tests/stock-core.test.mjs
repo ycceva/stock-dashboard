@@ -101,7 +101,7 @@ test('골든크로스 새 돌파: 거래량 동반만, 내 섹터 표시', () =>
   else assert.equal(M.fresh.length, 0);
 });
 
-test('산업 리포트: 인뎁스만, 주간의견이 뺀 nid는 빼고, 이번 주와 지난주로', () => {
+test('산업 리포트: 인뎁스만, 투자의견이 뺀 nid는 빼고, 이번 주와 지난주로', () => {
   const reports = [
     { kind: 'industry', nid: '1', d: '2026-12-03', indepth: true, title: '깊은 것' },
     { kind: 'industry', nid: '2', d: '2026-12-02', indepth: false, title: 'Weekly' },
@@ -183,7 +183,7 @@ test('담은 이유(story): 주간 기록의 판정을 붙이고 스냅샷에 �
   assert.equal(S[1].story, undefined);
 });
 
-test('섹터 방향: 매일 투자의견이 일요일 기록보다 새로우면 그것, 예약이 읽는 요약의 dir은 주간 기록 그대로', () => {
+test('섹터 방향: 매일 투자의견이 주간 기록보다 새로우면 그것, 예약이 읽는 요약의 dir은 주간 기록 그대로', () => {
   const o = { weekly, extra: {}, follow: { sectors: ['AI HW'], stocks: [] }, weeks: [{ for_date: '2026-12-21', sectors: [{ name: 'AI HW', dir: '갈림', one: '주간' }] }], reports: [] };
   const day = d => [{ kind: 'daily', for_date: d, body: { secs: [{ name: 'AI HW', dir: '약화', one: '수출통제법' }] } }];
   const M = SC.build(GC, { ...o, daily: day('2026-12-24') }), s = M.sectors[0];

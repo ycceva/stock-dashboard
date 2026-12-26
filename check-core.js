@@ -101,7 +101,19 @@
     return null;
   }
   const LIVE = { flow: '외국인 돈의 흐름', rates: '금리', price: '물가', cycle: '경기', kospi: '코스피 지수' };
-  // o: { check: data/check.json, checkErr, chAt: 마지막 채널 정리 시각, opDate: 마지막 매일 의견 날짜, loaded: {ch, op}, parts, now }
+  // 공시 일정(dart-events, 평일 19:05)이 끝났어야 할 마지막 시각. 10분을 준다
+  function dueDart(now) {
+    for (let k = 0; k < 4; k++) { const d = addDays(kst(now).slice(0, 10), -k), at = Date.parse(`${d}T19:05:00+09:00`); if (dow(d) % 6 && at + 10 * 6e4 <= now) return at; }
+    return null;
+  }
+  // 반박이 나왔어야 할 마지막 토요일(10:00에 쓰기 시작, 한 시간을 준다)
+  function dueReview(now) {
+    const t = kst(now), d = t.slice(0, 10), back = (dow(d) + 1) % 7;
+    return addDays(d, -(back === 0 && t.slice(11, 16) < '11:00' ? 7 : back));
+  }
+  const FIRST_REVIEW = '2026-12-26';
+  // o: { check: data/check.json, checkErr, chAt: 마지막 채널 정리 시각, chYt: 그 정리의 { n 채널 영상 수, report 실행 기록 }, opDate: 마지막 매일 의견 날짜, rvDate: 마지막 반박 날짜,
+  //      dart: 공시 일정의 마지막 실행 { at, n, added, fail }, loaded: {ch, op, rv, dart}, parts, now }
   function model(o) {
     const now = o.now || Date.now(), k = kst(now), today = k.slice(0, 10), hm = k.slice(11, 16), C = o.check, P = [], good = [];
     const app = n => `Claude 앱의 예약에서 "${n}"를 찾아 지금 실행`;
@@ -118,8 +130,17 @@
           todo: st === 'try' || i.once ? '없음' : i.st === 'part' ? '없음. 다음 수집 때 빠진 종목만 다시 받음' : 'Claude에게 고쳐 달라고 하기', fix: st === 'stop' && !i.once });
       }
     }
-    if (o.loaded?.ch) { const d = o.chAt ? kst(Date.parse(o.chAt)).slice(0, 10) : null; if (hm >= '08:50' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '채널 정리', st: 'stop', now: `마지막 정리 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '5번 탭과 투자의견', todo: app('채널 정리') }); else good.push({ name: '채널 정리', d: md(d) }); }
+    if (o.loaded?.ch) { const d = o.chAt ? kst(Date.parse(o.chAt)).slice(0, 10) : null; if (hm >= '08:50' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '채널 정리', st: 'stop', now: `마지막 정리 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '5번 탭과 투자의견', todo: app('채널 정리') });
+      else if (o.chYt && !o.chYt.n && /읽기 실패[^\n]*유튜브/.test(o.chYt.report || '')) P.push({ name: '유튜브 채널', st: 'stop', now: `${md(d)} 정리에 채널 영상이 하나도 없음`, why: '유튜브를 통째로 읽지 못함', where: '5번 탭과 투자의견', todo: app('채널 정리') });
+      else good.push({ name: '채널 정리', d: md(d) }); }
     if (o.loaded?.op) { const d = o.opDate || null; if (hm >= '09:10' ? d !== today : !d || d < addDays(today, -1)) P.push({ name: '투자의견', st: 'stop', now: `마지막 의견 ${md(d)}`, why: '예약이 돌지 않았거나 저장하지 못함', where: '투자의견 탭', todo: app('투자의견') }); else good.push({ name: '투자의견', d: md(d) }); }
+    if (o.loaded?.rv) { const w = dueReview(now), d = o.rvDate || null; if (w >= FIRST_REVIEW && (!d || d < w)) P.push({ name: '채점과 반박', st: 'stop', now: `마지막 반박 ${md(d)}`, why: '토요일 예약이 돌지 않았거나 저장하지 못함', where: '투자의견 맨 아래', todo: app('투자의견 반박') }); else if (d) good.push({ name: '반박', d: md(d) }); }
+    if (o.loaded?.dart && o.dart) {
+      const due = dueDart(now), at = Date.parse(o.dart.at), d = kst(at).slice(0, 10), bad = o.dart.fail?.length;
+      if (due && at < due) P.push({ name: '공시 일정', st: 'stop', now: `마지막 확인 ${md(d)}`, why: '평일 19:05 확인이 끝나지 않음', where: '내 종목 일정', todo: 'Claude에게 고쳐 달라고 하기', fix: true });
+      else if (bad) P.push({ name: '공시 일정', st: 'part', now: `${o.dart.n}종목 가운데 못 읽은 것이 있음`, why: o.dart.fail[0], where: '내 종목 일정', todo: '없음. 다음 평일 저녁에 다시 읽음' });
+      else good.push({ name: '공시 일정', d: md(d) });
+    }
     for (const [key, name] of Object.entries(LIVE)) if (o.parts?.[key] === 'fail') P.push({ name, st: 'stop', now: '지금 화면에 못 불러옴', why: '여는 순간 받는 자료의 서버가 답하지 않음', where: '그 자료를 쓰는 탭', todo: '새로고침. 그래도 같으면 몇 분 뒤 다시 열기' });
     const by = s => P.filter(p => p.st === s), stop = by('stop'), part = by('part'), tr = by('try');
     const names = L => L.slice(0, 2).map(x => x.name).join(', ') + (L.length > 2 ? ` 외 ${L.length - 2}` : '');
@@ -130,7 +151,7 @@
   // Claude에게 붙여 넣을 글
   const askText = p => `주식 대시보드 자료 점검: "${p.name}"이 멈췄어. ${p.now}. 까닭: ${p.why}.${p.tries ? ` 저절로 ${p.tries}번 다시 받았지만 안 됐어.` : ''} 원인을 찾아 고치고 시험한 뒤, 올리기 전에 보여 줘.`;
 
-  const api = { SRC, FILES, judge, retryList, tradingDays, cons, whyOf, dueCollect, model, askText, md };
+  const api = { SRC, FILES, judge, retryList, tradingDays, cons, whyOf, dueCollect, dueDart, dueReview, model, askText, md };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.CheckCore = api;
 })(this);

@@ -11,7 +11,7 @@ const C = {
   FlowView: { verdict: () => ({ v: '약함', tone: 'dn', why: '빠짐' }) },
   StockCore: { build: () => ({}), snapshot: () => ({ sectors: [{ name: '보안', word: '주도', reps: [{ name: '지니언스', mk: 'KR', chgWeekPct: -4.6, extra: 1 }] }], stocks: [{ name: '루닛', mk: 'KR', price: 19730, reports: ['빼는 칸'] }] }) },
   FishCore: { build: () => { throw new Error('어장 깨짐'); }, snapshot: () => null },
-  ScoreCore: { drift: () => null, verdicts: () => [], picks: () => null, story: () => [] },
+  ReviewCore: { build: () => null, answers: () => ({ did: 2 }) },
   GC: {},
 };
 const kc = { day: [['2026-12-21', 0, 0, 0, 5290.34]], kq: [['2026-12-21', 0, 0, 0, 759.19]] };
@@ -31,4 +31,9 @@ test('칸마다 따로: 차트와 어장이 깨져도 지수, 수급, 관심은 
 test('자료가 하나도 없어도 죽지 않는다', () => {
   const m = SH.market({}, C, '2026-12-22');
   assert.deepEqual([m.indices, m.flow, m.chart, m.fish, m.score, m.sectors.length, m.stocks.length], [null, null, null, null, null, 0, 0]);
+});
+
+test('반박과 고칠 점의 답이 함께 나간다', () => {
+  const m = SH.market({ kc, review: { for_date: '2026-12-26', body: { headline: '늦었다', rebut: [{ said: 'a', but: 'b' }], fixes: [{ id: 'f1', t: '가격을 적는다', state: 'live', until: '2027-01-23' }] } } }, C, '2026-12-26');
+  assert.deepEqual([m.review.date, m.review.headline, m.review.fixes[0].t, m.review.fixes[0].a.did, m.review.fixes[0].id], ['2026-12-26', '늦었다', '가격을 적는다', 2, undefined]);
 });

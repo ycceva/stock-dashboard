@@ -92,7 +92,7 @@
       `<button class="sk-rm" data-act="rm-sector" data-name="${esc(s.name)}">관심 해제</button></summary>` +
       (s.cur ? `<div class="sk-sc2"><div><div class="f-mini">이번 주 판단 <span class="sk-dw ${SC.DIRS[s.wkDir]?.[1] || 'gn'}">${esc(SC.DIRS[s.wkDir]?.[0] || '기록 전')}</span> <span class="t3">${md(M.weekOf)} 주간 기록</span></div><div class="sk-one">${esc(c.view || c.one || '')}</div></div>` +
         `<div><div class="f-mini">다음 확인할 것</div>${nxt.length ? nxt.map(x => `<div class="sk-nx"><b>${esc(x.d || '')}</b>${esc(x.what || '')}</div>`).join('') : '<div class="t3 sk-nx">재료에 날짜 있는 일정 없음</div>'}</div></div>`
-        : `<div class="t3 sk-note">일요일 주간 인사이트 기록 뒤에 이번 주 판단과 다음 확인할 것이 채워진다</div>`) +
+        : `<div class="t3 sk-note">토요일 투자의견이 주간 기록을 쓴 뒤에 이번 주 판단과 다음 확인할 것이 채워진다</div>`) +
       `<div class="f-mini" style="margin-top:12px">대표 종목 <span class="t3">주봉 30주, 5주선 노랑과 20주선 파랑. 목표가는 여섯 증권사의 1년 안 최근 리포트(미국은 네이버에 없어 비움). ★는 내 관심종목</span></div>` +
       (reps || mineRows ? reps + mineRows : '<div class="t3 sk-note">대표 종목 없음</div>') +
       (why.length ? `<div class="f-mini" style="margin-top:14px">이번 주 근거 <span class="t3">여섯 증권사 리포트와 채널</span></div>` +
@@ -173,7 +173,7 @@
       `<div class="d-card"><div class="sk-qh"><span class="d-ct">주봉 골든크로스 이번 주 새 돌파</span><span class="t3">${M.fresh.length}종목, ${M.asOf ? md(M.asOf) : ''} 주${M.partial ? '(잠정, 금요일 마감에 확정)' : ''}, 거래량 동반, 시총순. 내 섹터 종목은 노란 글씨</span>` +
         `<a class="sk-addin" href="screener.html">골든크로스 화면 ↗</a></div>${fresh(GC, M)}</div>` +
       `<div class="d-card"><div class="sk-qh"><span class="d-ct">좋은 종목 리포트</span><span class="t3">${wk} ${M.compWeek}건 중(신한, KB, 삼성, 메리츠, 대신, 미래에셋). 매일 아침 투자의견이 고름. 신규 커버, 근거가 분명한 목표가 변화, 깊은 분석만</span></div>${picks(M)}</div>` +
-      `<div class="d-card"><div class="sk-qh"><span class="d-ct">산업 리포트</span><span class="t3">인뎁스만, 같은 여섯 곳. ${wk} ${M.indThis.length}건(Weekly, 판매 실적, 코멘트는 제목으로 거르고, 짧은 이슈 노트는 주간의견이 거름)</span></div>` +
+      `<div class="d-card"><div class="sk-qh"><span class="d-ct">산업 리포트</span><span class="t3">인뎁스만, 같은 여섯 곳. ${wk} ${M.indThis.length}건(Weekly, 판매 실적, 코멘트는 제목으로 거르고, 짧은 이슈 노트는 투자의견이 거름)</span></div>` +
         (M.lens || []).map(lensItem).join('') + (M.lens?.length ? `<div class="f-mini" style="margin-top:14px">이번 주 ${M.indThis.length}건</div>` : '') +
         `${indTable(M.indThis)}<div class="f-mini" style="margin-top:14px">지난주 ${M.indPrev.length}건</div>${indTable(M.indPrev)}</div>`;
   }

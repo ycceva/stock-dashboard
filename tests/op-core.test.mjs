@@ -6,38 +6,35 @@ const OC = require('../op-core.js');
 
 const G = (v1, t1) => ({ 1: { v: v1, tone: t1, why: '금리' }, 2: { v: '확장 후반', tone: 'mid' }, 5: { v: '조심', tone: 'mid', chg: '한 칸 더 조심' } });
 const rows = [
-  { id: 1, kind: 'weekly', for_date: '2026-11-30', written_at: '2026-12-03T00:42:00Z', headline: '주간', body: { grades: G('금리 부담', 'dn'), view: { flow: '흐름', phase: '반등', scenarios: [{ name: '강세', if: 'FOMC 무난', do: '늘린다' }, { name: '약세', if: '5,000 이탈', do: '멈춘다' }] }, review: { hit: '맞음', miss: '' } } },
+  { id: 1, kind: 'daily', for_date: '2026-11-30', written_at: '2026-11-30T00:00:00Z', headline: '첫 의견', body: { grades: G('금리 부담', 'dn') } },
   { id: 2, kind: 'daily', for_date: '2026-12-05', written_at: '2026-12-05T01:23:00Z', headline: '옛 형식', stance: '비중 유지', body: { changes: ['반응 엇갈림: 전력기기 급락. 4주 급등 뒤'] } },
   { id: 3, kind: 'daily', for_date: '2026-12-06', written_at: '2026-12-05T23:30:00Z', headline: '새 형식', stance: '비중 유지', body: { say: '첫째. 둘째.\n셋째. 넷째.', grades: G('부담', 'dn'), conds: [{ tone: 'dn', label: '매수 중단', if: '5,000 이탈' }] } },
   { id: 4, kind: 'daily', for_date: '2026-12-07', written_at: '2026-12-06T23:30:00Z', headline: '다음 날', stance: '관망', body: { grades: G('완화', 'up') } },
 ];
 
-test('고르기: 오늘 의견, 판정 있는 최근 의견과 그 앞, 인사이트', () => {
+test('고르기: 오늘 의견, 판정 있는 최근 의견과 그 앞', () => {
   const K = OC.pick(rows, '2026-12-06');
   assert.equal(K.day.row.id, 3); assert.equal(K.day.current, true);
   assert.equal(K.prevDay.id, 2);
   assert.equal(K.graded.id, 3);
-  assert.equal(K.prevGraded, null); // 같은 종류(매일) 중 앞선 판정이 없다
-  assert.equal(K.weekly.id, 1);
+  assert.equal(K.prevGraded.id, 1); // 판정이 없는 의견은 건너뛴다
   const L = OC.pick(rows, '2026-12-07');
   assert.equal(L.prevGraded.id, 3);
-  // 오늘 의견이 아직이면 가장 최근 것(current false), 판정은 옛 주간의견
+  // 오늘 의견이 아직이면 가장 최근 것(current false), 판정은 그 앞에서 판정이 있는 것
   const E = OC.pick(rows.slice(0, 2), '2026-12-06');
   assert.equal(E.day.current, false); assert.equal(E.graded.id, 1);
 });
 
-test('오늘 의견: 줄바꿈으로 나눈 글, 조건(없으면 주간 시나리오), 자료 점검', () => {
+test('오늘 의견: 줄바꿈으로 나눈 글, 조건', () => {
   assert.deepEqual(OC.sayParts(rows[2]), ['첫째. 둘째.', '셋째. 넷째.']);
   assert.deepEqual(OC.sayParts(rows[1]), ['옛 형식']);
   // 옛 의견의 action은 따로 칸 없이 의견 끝 문장으로
   assert.deepEqual(OC.sayParts({ headline: '판단', body: { action: '비중 유지, 추격 매수는 쉰다.' } }), ['판단', '비중 유지, 추격 매수는 쉰다.']);
-  assert.deepEqual(OC.conds(rows[2].body, null), { src: 'day', items: [{ tone: 'dn', label: '매수 중단', t: '5,000 이탈', items: [] }] });
+  assert.deepEqual(OC.conds(rows[2].body), { items: [{ tone: 'dn', label: '매수 중단', t: '5,000 이탈', items: [] }] });
   // 조건마다 체크 항목(✓/○, 지금 값)을 같이 넘긴다
   const ci = OC.conds({ conds: [{ tone: 'up', label: '분할 매수 재개', if: 'x', items: [{ t: '외국인 순매수', now: '12일째 매도', ok: false }, { t: '60일선 위', ok: true }, { now: '빈 조건' }] }] });
   assert.deepEqual(ci.items[0].items, [{ t: '외국인 순매수', now: '12일째 매도', ok: false }, { t: '60일선 위', now: '', ok: true }]);
-  const f = OC.conds(rows[1].body, rows[0].body.view.scenarios);
-  assert.equal(f.src, 'weekly'); assert.deepEqual(f.items.map(x => [x.tone, x.label]), [['up', '늘린다'], ['dn', '멈춘다']]);
-  assert.equal(OC.conds({}, null), null);
+  assert.equal(OC.conds({}), null);
 });
 
 test('6개 탭 카드: 바뀐 카드가 앞, 어제와 비교, 세 칸 묶기', () => {
@@ -120,19 +117,6 @@ test('특이점, 일정: 새 형식이 없으면 옛 형식으로', () => {
   assert.equal(s3.src, 'events'); assert.equal(s3.items[0].t, '옵션만기');
 });
 
-test('인사이트: 새 형식과 옛 주간의견, 코스피 구간', () => {
-  const old = OC.insight(rows[0]);
-  assert.equal(old.title, '주간'); assert.equal(old.text, '흐름');
-  assert.deepEqual(old.review.map(x => x.label), ['맞음']);
-  assert.deepEqual(old.next.map(x => x.label), ['국면', '강세면', '약세면']);
-  const nw = OC.insight({ headline: 'h', body: { title: 't', flow: 'f', review: [{ tone: 'dn', label: '놓침', t: 'x' }], next: [{ tone: 'up', label: '강세면', t: 'y' }] } });
-  assert.deepEqual([nw.title, nw.review[0].label, nw.next[0].t], ['t', '놓침', 'y']);
-  assert.equal(OC.insight(null), null);
-  const K = OC.kospiSpan(['a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'b1'], [1, 2, 3, 4, 5, 6, 7], 'a9', 4, 2);
-  assert.deepEqual(K.pts.map(p => p[1]), [3, 4, 5, 6]); assert.equal(K.band, 2);
-  assert.equal(OC.kospiSpan(['a'], [1], 'z'), null);
-});
-
 test('맨 위 한 칸: top, 되돌리는 조건과 기준 밀림, 같은 판정 며칠째', () => {
   assert.equal(OC.top({}), null);
   const X = OC.top({ top: { line: '사지 않는다', press: [{ no: 3, t: '외국인이 판다', n: '−11조' }, { no: 9, t: '탭 밖' }, { n: '이름 없음' }], todo: ['쫓지 않는다'] } });
@@ -147,14 +131,6 @@ test('맨 위 한 칸: top, 되돌리는 조건과 기준 밀림, 같은 판정 
   const days = [row('2026-12-11', '비중 유지', ['a']), row('2026-12-12', '경계', ['a']), a, b];
   assert.equal(OC.stanceDays(days, b), 4); assert.equal(OC.stanceDays(days, days[0]), 1); assert.equal(OC.stanceDays([], null), 0);
   assert.equal(OC.issues({ issues: [{ head: 'A', so: '그래서' }] })[0].so, '그래서');
-});
-
-test('주간 한눈에: top이 있으면 고르고, 없으면 null(옛 주간), 지난 주간', () => {
-  assert.equal(OC.insight(rows[0]).top, null);
-  const W = OC.insight({ headline: 'h', body: { flow: 'f', top: { line: '사지 않는다', happened: [{ tone: 'x', t: '급락', n: '−5%' }, { n: '이름 없음' }], moved: [{ k: '걱정', from: '금리', to: 'AI 자금' }, { k: '끝 없음', from: 'a' }], todo: ['기다린다'], up: '회복' }, review: [{ tone: 'up', label: '맞음', t: '긴 글', s: '짧게' }] } });
-  assert.deepEqual(W.top, { line: '사지 않는다', next: '', happened: [{ tone: 'mid', t: '급락', n: '−5%' }], moved: [{ k: '걱정', from: '금리', to: 'AI 자금' }], todo: ['기다린다'], up: '회복', dn: '' });
-  assert.equal(W.review[0].s, '짧게');
-  assert.equal(OC.pick([rows[0], { ...rows[0], id: 9, for_date: '2026-12-06' }], '2026-12-07').prevWeekly.id, 1);
 });
 
 test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 넷까지, 소외는 남는 자리에', () => {

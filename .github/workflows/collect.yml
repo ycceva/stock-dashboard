@@ -9,7 +9,7 @@
 #   미국 CAPE(실러 자료, 월별) → data/cape.json
 #   AI 트래커(06.ai 요약) → data/ai_tracker.json
 #   코스피 일봉, 주봉, 투자자별 순매수(네이버) → data/kospi_chart.json
-#   어장(4번 탭 1층: 섹터 종목의 차트, 수급, 컨센서스, 주봉. 네이버, 와이즈리포트, 야후) → data/fish.json, data/fish_wk.json
+#   어장(4번 탭 1층: 섹터 종목의 차트, 수급, 컨센서스, 주봉. 네이버, 와이즈리포트, 야후) → data/fish.json, data/fish_wk.json, data/fish_day.json
 # 깃허브 자체 예약은 붐비면 몇 시간 늦거나 빠져서 쓰지 않는다. 대신 Supabase가 정해진 시각에 이 작업을 부른다
 # (한국 08:00 월~토, 15:45 월~금 장 마감 직후, 18:50 월~금, Edge Function run-all). 대시보드의 "전부 다시 돌리기" 버튼도 같은 함수를 부른다.
 # 단계마다 따로 돈다: 하나가 실패해도 나머지는 받고 저장한다. 결과는 data/collect.json에 남긴다.
@@ -112,7 +112,7 @@ jobs:
           node scanner/check_data.mjs first || echo "need=0" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/collect.json $(ls data/check.json data/foreign_today.json data/futures.json data/credit.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json data/fish.json data/fish_wk.json 2>/dev/null)
+          git add data/collect.json $(ls data/check.json data/foreign_today.json data/futures.json data/credit.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json data/fish.json data/fish_wk.json data/fish_day.json 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "매일 자료 수집 $(TZ=Asia/Seoul date +%Y-%m-%d\ %H:%M) ($BY)"
           git pull --rebase
