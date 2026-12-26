@@ -1036,7 +1036,9 @@
     .ck-do { color: var(--tx); } .ck-do span { color: #f2c94c; font-weight: 700; margin-right: 8px; } .ck-copy { font: inherit; font-size: 12.5px; font-weight: 700; color: #93c5fd; background: none; border: 1px solid rgba(96,165,250,.35); border-radius: 7px; padding: 2px 9px; margin-left: 4px; cursor: pointer; }
     .ck-ok { margin-top: 12px; font-size: 12.5px; color: var(--tx2); } .ck-ok b { color: #6ee7b7; } .ck-ok div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 4px; } .ck-ok i { font-style: normal; color: var(--tx3); }
     #rvBtn { vertical-align: middle; margin-left: 8px; } .au h2 small { margin-left: 6px; font-weight: 400; } .au section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .au h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 800; } .au h3 .vchip { flex: none; }
-    .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; } 
+    .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; }
+    .rd { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 9px; } .rd span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); font-size: 11.5px; line-height: 1.3; text-align: center; word-break: keep-all; color: var(--tx3); }
+    .rd b { font-size: 13px; color: var(--tx2); } .rd .up { color: #6ee7b7; } .rd .mid { color: #fcd34d; border-color: rgba(251,191,36,.35); }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1381,8 +1383,9 @@
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
   <script src="num-core.js?v=20261226h"></script>
-  <script src="audit-core.js?v=20261226i"></script>
-  <script src="review-view.js?v=20261226h"></script>
+  <script src="read-core.js?v=20261226n"></script>
+  <script src="audit-core.js?v=20261226n"></script>
+  <script src="review-view.js?v=20261226n"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261226d"></script>
   <script src="op-view.js?v=20261226d"></script>
@@ -3124,10 +3127,10 @@
       const el = document.getElementById('pagehead');
       if (!el) return;
       const P = PAGES[curPage], chip = pageChip(curPage);
-      // 투자의견 점검 칩은 투자의견 제목 옆에만. 이름은 늘 같고 색이 상태를 말한다: 초록 보고 다 고침, 노랑 남은 것 있음, 빨강 안 보고 씀
+      // 투자의견 점검 칩은 투자의견 제목 옆에만. 이름은 늘 같고 색이 상태를 말한다: 초록 다 읽고 다 고침, 노랑 남은 것 있음, 빨강 안 보고 썼거나 읽은 기록 없음
       // 판정 칩은 그 옆, 오른쪽은 VIX 계기판(12/26 사용자)
       const op = curPage === 'op', ck = chip ? `<span class="vchip ${toneCls(chip[1])}">${esc(chip[0])}</span>` : '', when = chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : '';
-      const rv = op && (AU = opAudit()) ? ` <button type="button" class="vchip ${AU.cls} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer" title="${{ up: '점검을 보고 다 고침', mid: '고칠 것이 남음', dn: '점검을 안 보고 씀' }[AU.cls]}">투자의견 점검</button>` : '';
+      const rv = op && (AU = opAudit()) ? ` <button type="button" class="vchip ${AU.cls} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer" title="${{ up: '자료를 다 읽고, 점검을 보고 다 고침', mid: '못 읽은 칸이나 고칠 것이 남음', dn: '점검을 안 보고 썼거나 읽은 기록이 없음' }[AU.cls]}">투자의견 점검</button>` : '';
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 6개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
       el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}${op ? ` <span class="d-ph-op">${ck}${when}</span>` : ''}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
@@ -3631,7 +3634,8 @@
     }
     // 투자의견 예약이 1차로 쓴 글 { stance, body }를 넣는다. 다른 Claude는 window.DASH_DRAFT를 읽고 찾은 모순을 DASH_FOUND로, 다시 본 결과를 DASH_FOUND_AGAIN으로 넣는다.
     //  seen = 보고 다시 쓸 것, ask = 자료에 없는 숫자, left가 비어야 저장한다
-    window.DASH_AUDIT = d => { try { if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) throw new Error('자료를 아직 못 받음'); const w = window.DASH_DRAFT = { ...window.DASH_DRAFT, stance: d.stance, body: d.body }, o = AuditCore.draft(w, VIEW.ops, { ...auditSrc(), snap: window.DASH_SNAPSHOT }, todayKey(), VIEW.rvRow); if (o.ask) w.ask = o.ask; return o; } catch (e) { return { error: String(e.message || e) }; } };
+    const READ_NOW = () => RDS && ReadCore.log(RDS);
+    window.DASH_AUDIT = d => { try { if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) throw new Error('자료를 아직 못 받음'); const w = window.DASH_DRAFT = { ...window.DASH_DRAFT, stance: d.stance, body: d.body, read: READ_NOW() }, o = AuditCore.draft(w, VIEW.ops, { ...auditSrc(), snap: window.DASH_SNAPSHOT }, todayKey(), VIEW.rvRow); if (o.ask) w.ask = o.ask; return o; } catch (e) { return { error: String(e.message || e) }; } };
     window.DASH_FOUND = x => { if (!window.DASH_DRAFT) return { error: '1차 글이 없음' }; window.DASH_DRAFT.found = { list: x?.list || [], out: x?.out || [] }; return { ok: true, list: window.DASH_DRAFT.found.list.length }; };
     window.DASH_FOUND_AGAIN = x => { if (!window.DASH_DRAFT) return { error: '1차 글이 없음' }; window.DASH_DRAFT.again = x; return { ok: true }; };
     // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
@@ -4036,10 +4040,43 @@
       put('channels', snapChannels);
       put('gc', snapGc);
       put('stock', () => (SK.M ? { ...StockCore.snapshot(SK.M), events: SK.EV ? EvCore.snapshot(SK.EV) : null, fish: SK.FM ? FishCore.snapshot(SK.FM) : null } : SK.err ? { error: SK.err } : null));
-      out.screen = SNAP_SCREEN;
       return out;
     }
     Object.defineProperty(window, 'DASH_SNAPSHOT', { get: buildSnapshot, configurable: true });
+
+    // 투자의견은 DASH_READ(앞 조각의 끝 표시)로 1~6번 탭 자료를 처음부터 끝까지 조각으로 받는다. 무엇을 끝까지 받았나는 read-core.js가 적고 DASH_AUDIT의 seen.read로 나간다.
+    // 처음 부를 때의 자료로 고정한다(읽는 사이 숫자가 바뀌지 않게)
+    let RD = null, RDS = null;   // RD 만드는 중인 약속, RDS 다 만든 것
+    async function startRead() {
+      let S = buildSnapshot();
+      for (let i = 0; i < 12 && !(S.ready && VIEW.opsLoaded); i++) { if (S.auth === false) break; await new Promise(r => setTimeout(r, 2000)); S = buildSnapshot(); }
+      if (S.auth === false) throw new Error('대시보드 로그인 필요');
+      if (!S.ready || !VIEW.opsLoaded) throw new Error('자료를 아직 못 받음');
+      await loadChannels(); if (VIEW.chErr) await loadChannels();
+      return ReadCore.start(buildSnapshot(), await readDb(), { date: todayKey() });
+    }
+    // 채널 글과 리포트 원문: 지난 의견 뒤에 들어온 것. 채널은 길어야 48시간, 리포트는 쉰 기간 전체(길어야 14일). 채널 요약은 자르지 않는다(전망 방송의 금리와 환율 경로)
+    async function readDb() {
+      const ago = h => new Date(Date.now() - h * 3600e3).toISOString(), t = x => Date.parse(x), prev = (VIEW.ops || []).find(o => o.for_date < todayKey())?.written_at || ago(48);
+      const ch = Math.max(t(prev), t(ago(48))), rep = new Date(Math.max(t(prev), t(ago(24 * 14)))).toISOString();
+      const pick = (r, ks) => Object.fromEntries(ks.split(' ').filter(k => r[k] != null && r[k] !== '').map(k => [k, r[k]]));
+      const news = VIEW.chErr ? null : VIEW.chVideos.filter(v => t(v.created_at) > ch).map(v => ({ person: v.kind === 'person', ...pick(v, 'channel kind uploaded_at title guests summary direction stocks reports') })).sort((a, b) => String(a.channel).localeCompare(String(b.channel)));
+      const list = p => news && news.filter(v => v.person === p).map(({ person, ...v }) => v);
+      let R = null;
+      for (let i = 0; i < 2 && !R; i++) {
+        const { data, error } = await db.from('research_reports').select('kind,d,name,code,broker,op,prev,goal,px,ind,title,sum,nid,indepth').gt('created_at', rep).order('d').limit(300);
+        if (error) console.warn('투자의견이 읽을 리포트 로드 실패', error); else R = data || [];
+      }
+      return {
+        videos: list(false), people: list(true),
+        hyo: VIEW.chErr ? null : VIEW.chVideos.filter(v => v.channel === '효친클럽' && t(v.uploaded_at) > t(ago(48)) && t(v.created_at) <= ch).map(v => ({ ...pick(v, 'kind uploaded_at title'), summary: String(v.summary || '').slice(0, 800) })),
+        company: R && R.filter(r => r.kind === 'company').map(r => ({ ...pick(r, 'd name code broker op prev goal px title nid'), sum: String(r.sum || '').slice(0, 250) })),
+        industry: R && R.filter(r => r.kind === 'industry' && r.indepth).map(r => ({ ...pick(r, 'd broker ind title nid'), sum: String(r.sum || '').slice(0, 600) })),
+      };
+    }
+    window.DASH_READ = async m => {
+      try { const first = !RD; if (first) RD = startRead(); const R = RDS = await RD; return ReadCore.next(R, first ? undefined : m); } catch (e) { RD = null; return { error: String(e.message || e) }; }
+    };
 
     // 읽기 전용 공유 쪽(12/22 사용자: 뮤즈, 피클이 링크로 읽고 같이 주식 얘기. 글은 supabase/functions/share/render.ts).
     // 판단 재료가 다 오면 사본을 share_page 'main'에 저장한다(대시보드가 열릴 때마다, 08:30 예약 포함).
@@ -4075,56 +4112,6 @@
       };
       setTimeout(tick, 5000);
     }
-    // 탭 화면 칸 목록(12/6 대조): 탭에 글자나 숫자로 나온 칸(접힌 칸 포함)을 어디서 읽나. 투자의견은 칸마다 읽었는지 check에 적고, 비었으면 miss.
-    // 탭에 칸을 새로 만들면 여기에도 넣는다. 값은 스냅숏 경로, 'db:표 이름'(지시문이 직접 읽음), 'skip:까닭'(판단에 안 씀)
-    const SNAP_SCREEN = {
-      '1 물가금리정책': {
-        '1층 판정 한 줄, 다음 물가 발표(날짜, 시장 예상, 연은 예측), 금리 성적표(기준금리, 연준 예고, 2년물, 10년물, 금리차, CPI, PCE, 실질정책금리, DXY, 엔, 원/달러, 하이일드, 한국은행)': 'price.verdict, price.scorecard, price.releases, price.inflationNowcast',
-        '2층 지표별 차트 아홉 장과 칩, 지난, 다음 발표': 'price.verdicts, price.breakeven5y5y, price.breakeven10y, price.michigan1y, price.wti, rates, price.ratePath, price.dollarIndex, price.usdjpy',
-        '투자의견 제목 칸의 VIX 계기판(값, 구간, 한 달 전)': 'price.vix',
-        '2층 이 탭 보는 법': 'skip:계산법과 칩 규칙 설명. 규칙은 price.note에 있음',
-      },
-      '2 경기와 밸류': {
-        '1층 판정과 규칙': 'cycle.verdict, cycle.rules, cycle.meaning',
-        '1층 확장인가 침체인가(급락 조건 8줄)': 'cycle.phase, cycle.crashChecks',
-        '1층 빨라지나 느려지나(한국 선행지수, 수출, 미국 선행지수)': 'cycle.speed, cycle.direction',
-        '1층 AI 추적': 'cycle.aiTracker',
-        '2층 적정 코스피는 어디인가(잣대 표, 2년 밴드)': 'cycle.price, cycle.fairKospi',
-      },
-      '3 수급과 차트': {
-        '1층 판정 한 줄': 'flow.verdictAuto',
-        '1층 수급 바둑판 20거래일': 'flow.dailyGrid',
-        '2층 코스피, 코스닥 차트와 코스피 차트 분석 표': 'flow.chart, indices',
-        '2층 외국인: 현물과 선물이 같은 쪽인가': 'flow.foreignRun, flow.foreignWeeks, flow.foreign, flow.futures',
-        '2층 숏 세력은 물러나나': 'flow.shortDetail, flow.shortBalance, flow.lending, flow.foreignShortSelling',
-        '2층 개인 빚은 과열인가': 'flow.credit',
-        '2층 해외 ETF로 들어오는 돈': 'flow.etfDetail, flow.etf',
-        '화면 밖 수급 신호와 연료(옛 판정 재료)': 'flow.signals, flow.fuel, triggers',
-      },
-      '4 종목과 섹터': {
-        '1층 내 종목 일정(보호예수, 전환, 대주주 매도, 증자, 실적)': 'stock.events',
-        '화면 밖 재료: 어장(국내와 미국: 차트, 수급, 핫이슈, 팔딱)': 'stock.fish',
-        '1층 내 관심종목(신호, 소식, 목표가, 미국 공시 filing)': 'stock.stocks',
-        '2층 섹터 상세(판단, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
-        '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',
-        '3층 좋은 종목 리포트(투자의견 한 줄)': 'stock.reportPicks, db:research_reports(nid로 요약)',
-        '3층 산업 리포트(brief 세 줄)': 'stock.industryThisWeek, stock.industryLastWeek, db:research_reports(요약)',
-        '3층 공부 리포트(산업 리포트 카드 맨 위, 접힌 칸)': 'stock.lens',
-        '4층 내 메모': 'skip:화면에 섹터 판단에 쓰지 않는다고 밝힌 기록',
-      },
-      '5 채널과 인물': {
-        '1층 채널 3곳의 최근 방송과 요지': 'db:yt_videos',
-        '1층과 2층 추적 인물(최근 2일 출연 요약, 그 밖의 사람은 마지막 출연)': 'channels.people',
-        '2층 채널별 최근 2일 영상과 글(효친클럽 먼저)': 'db:yt_videos, channels.latestRun, channels.gaps',
-        '화면 밖 재료: 흐름 변화, 갈리는 곳': 'channels.top, channels.shifts',
-      },
-      '6 경제 일정': {
-        '판정 한 줄': 'calendar.top.head',
-        '세 칸(이달, 다음 달, 몇 달 후의 결론, 일정과 왜, 준비)': 'calendar.top.cells',
-        '12개월 전체 일정': 'calendar.next14days, calendar.top.bigNext7m, calendar.fomc',
-      },
-    };
-
     function snapKospi() {
       if (!VIEW.kospi) return VIEW.kospiErr ? { error: VIEW.kospiErr } : null;
       const pts = DashCore.lastPts(VIEW.kospi.dates, VIEW.kospi.series?.KOSPI || [], 21);

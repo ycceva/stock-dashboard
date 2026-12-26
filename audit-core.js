@@ -4,7 +4,7 @@
 //  "고쳤다"는 말이 아니라 다시 확인한 결과로 고침을 정한다: 숫자는 코드가 글을 다시 보고, 모순은 찾은 Claude가 다시 본다. 오늘 돌 것이 다 돌았나는 상단 점검칩(check-core.js)의 일이다.
 //  찾은 것 { id, kind: 오류|모순|판단|규칙, no 무엇이 잘못됐나, t 어떻게 고치나 }
 (function (root) {
-  const R = root.ReviewCore || require('./review-core.js'), N = root.NumCore || require('./num-core.js');
+  const R = root.ReviewCore || require('./review-core.js'), N = root.NumCore || require('./num-core.js'), RD = root.ReadCore || require('./read-core.js');
   const arr = x => (Array.isArray(x) ? x : []), norm = s => String(s || '').replace(/\s/g, '');
   const num = s => +String(s).replace(/,/g, '');
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, iso = s => (s && s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : s);
@@ -98,11 +98,11 @@
   // ── 1차로 쓰고, 점검을 보고, 다시 썼나(12/26 사용자) ──
   //  예약이 1차 글을 넣고(window.DASH_AUDIT) 다른 Claude가 모순을 찾아 넣으면(window.DASH_FOUND), 볼 것 list와 도장 key를 준다. 예약은 그것을 body.seen에 그대로 넣고, 다시 쓰면서 id마다 body.fixes에 답한다.
   //  도장은 날짜와 id로 만든다. 점검을 안 돌렸거나 걸린 것을 빼고 적으면 맞지 않는다
-  const SINCE = '2026-12-26';   // 이 날까지의 의견은 이 순서가 생기기 전에 썼다
+  const SINCE = '2026-12-26';   // 이 날까지의 의견은 이 순서와 읽은 기록이 생기기 전에 썼다
   const stamp = (d, L) => { let h = 5381; for (const c of `${d}|${L.map(x => x.id).join(',')}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0; return h.toString(36); };
   const seenOf = (b, d) => (Array.isArray(b?.seen?.list) && b.seen.list.every(x => x?.id) && b.seen.key === stamp(d, b.seen.list) ? b.seen : null);
   const answer = (b, id) => arr(b?.fixes).find(f => f?.id === id && f.did && f.t);
-  // d: { stance, body, found: 다른 Claude가 찾은 것(못 돌았으면 null), again: 다시 본 결과 }
+  // d: { stance, body, found: 다른 Claude가 찾은 것(못 돌았으면 null), again: 다시 본 결과, read: 1~6번 탭을 어디까지 받아 갔나(read-core.js) }
   //  seen = 보고 다시 쓸 것, ask = 자료에 없는 숫자, left = 저장하기 전에 남은 것
   function draft(d, ops, src, today, row) {
     const was = R.dailies(ops).filter(r => r.for_date < today), body = d.body || {}, rules = find([...was, { kind: 'daily', for_date: today, written_at: new Date().toISOString(), stance: d.stance, body }], src, today).map(slim);
@@ -115,11 +115,15 @@
     // 다시 쓴 글: 숫자는 코드가 처음부터 다시 맞대고(새로 들어간 틀린 숫자도 잡는다), 모순은 찾은 Claude의 답을 쓴다. 결과는 seen.again에 남긴다
     const back = !M, now = back ? numbers(body, src.snap || {}).bad : [], fresh = now.filter(x => !seen.list.some(y => y.n === x.n)).map((x, i) => ({ ...slim(x), id: `new${i + 1}` }));
     if (back) seen = { ...seen, again: { ...d.again, ...Object.fromEntries(seen.list.filter(x => x.n).map(x => [x.id, now.some(y => y.n === x.n) ? 'same' : 'ok'])) } };
+    // 읽은 기록은 늘 지금 것으로. 끝까지 읽고도 못 읽은 칸은 화면에 남기고, 안 읽었거나 읽다 만 것은 저장하기 전에 마저 읽게 한다
+    const read = d.read || RD.valid(seen.read, today); if (read) seen = { ...seen, read };
+    if (!read || read.open) rules.push({ id: 'read', kind: '규칙', no: read ? '1~6번 탭 자료를 읽다 말았다' : '1~6번 탭 자료를 읽은 기록이 없다', t: 'DASH_READ로 끝까지 읽고, 빠졌던 내용을 글에 반영한다' });
     const no = seen.list.filter(x => !answer(body, x.id)), same = seen.list.filter(x => answer(body, x.id)?.did === '반영' && seen.again?.[x.id] === 'same');
     return { seen, ...(M ? { ask: M.ask } : {}), left: [...rules, ...fresh, ...same.map(x => ({ ...x, t: `아직 그대로다. ${x.t}` })), ...(no.length || !seenOf(body, today) ? [{ id: 'answers', kind: '규칙', no: `점검을 보고 다시 썼다는 답이 없다(${no.map(x => x.id).join(', ') || 'seen'})`, t: 'seen을 그대로 넣고 fixes에 id마다 어떻게 고쳤는지 쓴다' }] : [])] };
   }
 
-  // 화면에 보일 점검: 오류, 모순, 지난 의견 세 항목. 항목마다 걸린 것과 "보고 썼나"
+  // 화면에 보일 점검: 오류, 모순, 지난 의견은 항목마다 걸린 것과 "보고 썼나", 읽은 자료(read)는 탭마다 다 받아 갔나
+  //  read.st: ok 다 읽음, part 일부 못 읽음(빈 칸 포함), no 읽은 기록 없음, null 기록이 생기기 전 의견
   //  st: ok 고침(다시 확인함), did 고쳤다고 답함(확인은 못 함), same 고쳤다는데 그대로, miss 답 없음, na 쓸 자리 없었음, no 까닭을 쓰고 안 고침, next 다음 의견이 볼 것
   function build({ ops, row, src, S, today }) {
     const D = R.dailies(ops).filter(r => r.for_date <= today); if (!D.length) return null;
@@ -131,7 +135,8 @@
       const L = items.filter(x => x.kind === kind), bad = L.some(x => /^(miss|same)$/.test(x.st)), off = kind === '모순' && seen?.alone;
       return { name, items: L, off, seen: old || off ? null : !seen ? 'no' : bad ? 'part' : 'ok' };
     });
-    return { d: op.for_date, old, rows, nums: seen?.nums || null, out: seen?.out ?? null, past: P, cls: old ? (items.length ? 'mid' : 'up') : !seen ? 'dn' : rows.some(r => r.off || r.seen === 'part') ? 'mid' : 'up' };
+    const log = RD.valid(seen?.read, op.for_date), read = old && !log ? { st: null } : !log ? { st: 'no' } : { ...log, st: log.miss.length || log.none.length ? 'part' : 'ok' };
+    return { d: op.for_date, old, rows, read, nums: seen?.nums || null, out: seen?.out ?? null, past: P, cls: old ? (items.length ? 'mid' : 'up') : !seen || read.st === 'no' ? 'dn' : read.st === 'part' || rows.some(r => r.off || r.seen === 'part') ? 'mid' : 'up' };
   }
   const api = { build, draft, find, gap20, numbers, past, screens, stamp };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

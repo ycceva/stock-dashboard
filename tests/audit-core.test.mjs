@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const R = require('../review-core.js'), A = require('../audit-core.js'), V = require('../review-view.js');
+const R = require('../review-core.js'), A = require('../audit-core.js'), V = require('../review-view.js'), C = require('../read-core.js');
 
 const days = []; for (let d = '2026-09-01'; d <= '2026-12-24'; d = R.addDays(d, 1)) if (new Date(d + 'T00:00:00Z').getUTCDay() % 6) days.push(d);
 const last = { '2026-12-10': 5351, '2026-12-11': 5064, '2026-12-14': 5131, '2026-12-15': 5010, '2026-12-16': 5040, '2026-12-17': 5154, '2026-12-18': 5150, '2026-12-21': 5290, '2026-12-22': 5173, '2026-12-23': 5223, '2026-12-24': 5246 };
@@ -16,7 +16,11 @@ const op = (d, stance, b = {}) => ({ kind: 'daily', for_date: d, written_at: d +
 const row = { for_date: '2026-12-26', written_at: '2026-12-26T01:00:00Z', body: { fixes: [{ id: 'price-gap', no: '겹침', t: '겹침', state: 'live', from: '2026-12-26' }, { id: 'x', no: '<b>반박', t: '고칠 말', state: 'live', from: '2026-12-26' }] } };
 const run = (ops, r = row) => A.build({ ops, row: r, src, today: '2026-12-27', S: R.build(ops, src, '2026-12-27') });
 const base = [op('2026-12-11', '비중 유지'), op('2026-12-12', '경계'), op('2026-12-22', '비중 유지', { sched: exp('일평균 54억 달러 이상: 유지') }), op('2026-12-25', '비중 유지'), op('2026-12-26', '비중 유지')];
-const row3 = (a, n) => a.rows.find(r => r.name === n), ids = L => L.map(x => x.id), draft = (body, more) => A.draft({ stance: '비중 유지', body, ...more }, base, src, '2026-12-27', row);
+// 1~6번 탭을 끝까지 읽은 기록(read-core.js)
+const full = () => { const S = { builtAt: '', units: '' }; for (const [, L] of Object.values(C.SCREEN)) for (const [, ps] of L) for (const p of ps.split(' ')) if (!p.startsWith('db:')) { const k = p.split('.'), last = k.pop(); let o = S; for (const x of k) o = o[x] ??= {}; o[last] = { x: 1 }; } return S; };
+const readAll = (date, bad = 0, S = full()) => { const X = C.start(S, { videos: [], people: [], hyo: [], company: [], industry: bad ? null : [] }, { date }); let t = C.next(X); while (!t.startsWith('{')) t = C.next(X, t.match(/표시 (\w+)\]$/)[1]); return C.log(X); };
+const RD27 = readAll('2026-12-27');
+const row3 = (a, n) => a.rows.find(r => r.name === n), ids = L => L.map(x => x.id), draft = (body, more) => A.draft({ stance: '비중 유지', body, read: RD27, ...more }, base, src, '2026-12-27', row);
 const D1 = { say: '10년물', picks: pick('눌림에서'), top: { todo: ['보안: 가격 미정'] }, sched: exp('일평균 51억 달러 이상: 유지'), conds: [{ label: '경계로 복귀', items: [{ t: '코스피 20일선 아래 종가', ok: false, now: '5,246, 20일선 5,400 위' }] }] };
 const D2 = { say: '10년물', picks: pick('90,000원까지 눌림에서'), sched: exp('일평균 51억 달러 이상: 유지').map(s => ({ ...s, w: '20일까지 실적이 나와 기준을 낮췄다' })), conds: [{ label: '경계로 복귀', items: [{ t: '코스피 20일선 아래 종가', ok: false, now: `5,246, 20일선 ${ma20} 위` }] }] };
 const ans = (L, did = '반영') => L.map(id => ({ id, did, t: `${id} 고침` }));
@@ -62,8 +66,24 @@ test('다른 Claude가 못 돌면 모순이 없다고 하지 않는다', () => {
   const s = draft(D1).seen; assert.equal(s.alone, true); const a = day27({ ...D2, seen: s, fixes: ans(ids(s.list)) }); assert.deepEqual([row3(a, '모순').off, a.cls], [true, 'mid']);
   const h = V.layer(a); assert.match(h, /못 봄/); assert.match(h, /찾지 못함/);
 });
-test('화면: 세 항목과 체크만, 확인한 개수를 적고, 글은 esc', () => {
-  const h = V.layer(run(base)); assert.equal((h.match(/<section>/g) || []).length, 3); assert.match(h, /투자의견 점검/); assert.match(h, /&lt;b&gt;반박/); assert.match(h, /확인 전/); assert.doesNotMatch(h, /undefined|NaN|null|보고 썼음|다 돌았/);
+test('화면: 네 항목과 체크만, 확인한 개수를 적고, 글은 esc', () => {
+  const h = V.layer(run(base)); assert.equal((h.match(/<section>/g) || []).length, 4); assert.match(h, /투자의견 점검/); assert.match(h, /&lt;b&gt;반박/); assert.match(h, /확인 전/); assert.doesNotMatch(h, /undefined|NaN|null|보고 썼음|다 돌았/);
   const seen = go(D1).seen, k = V.layer(day27({ ...D2, seen, fixes: ans(L1) })); assert.equal((k.match(/✓ 보고 썼음/g) || []).length, 3); assert.match(k, /숫자 \d+개 가운데 \d+개를 자료와 맞댐/); assert.match(k, /c1 고침/); assert.doesNotMatch(k, /undefined|NaN|null|살 가격/);
   assert.equal((V.layer(day27({})).match(/>안 보고 씀</g) || []).length, 3); assert.match(V.layer(day27({})), /확인 전/); assert.equal(V.layer(null), '');
+});
+test('읽은 자료: 안 읽었으면 저장 전에 걸리고, 기록은 seen에 남아 화면에 나온다', () => {
+  const day = d => ({ ...D2, seen: { ...go(D1).seen, again: { c1: 'ok', n1: 'ok' } }, fixes: ans(L1), ...d });
+  assert.ok(ids(go(D1, { read: null }).left).includes('read')); assert.match(go(D1, { read: { ...RD27, open: true } }).left.find(x => x.id === 'read').no, /읽다 말았다/);
+  assert.deepEqual(go(D1).seen.read, RD27); assert.ok(!ids(go(D1).left).includes('read'));
+  assert.ok(!ids(go(D1, { read: readAll('2026-12-27', 1) }).left).includes('read'));                                       // 끝까지 갔는데 못 읽은 칸은 저장을 막지 않고 화면에 남긴다
+  assert.ok(!ids(go(day({}), { read: null }).left).includes('read'));                                                       // 다시 쓴 글에 든 기록도 받는다
+  // 12/27 의견부터 기록이 있어야 한다. 도장은 날짜와 묶인다
+  const at28 = read => { const one = A.draft({ stance: '비중 유지', body: D2, read, found: { list: [], out: [] } }, base, src, '2026-12-28', row); return A.build({ ops: [...base, op('2026-12-28', '비중 유지', { ...D2, seen: { ...one.seen, ...(read ? {} : { read: undefined }) }, fixes: ans(ids(one.seen.list)) })], row, src, today: '2026-12-28', S: R.build(base, src, '2026-12-28') }); };
+  const ok = at28(readAll('2026-12-28')), part = at28(readAll('2026-12-28', 1)), no = at28(null), fake = at28(RD27);
+  assert.deepEqual([ok.read.st, ok.cls, part.read.st, part.cls, no.read.st, no.cls], ['ok', 'up', 'part', 'mid', 'no', 'dn']);
+  assert.equal(fake.read.st, 'no');                                                                                         // 어제 기록을 넣으면 안 맞는다
+  assert.match(V.layer(ok), /✓ 다 읽음/); assert.match(V.layer(part), /4번 탭 산업 리포트: 끝까지 못 읽음/); assert.match(V.layer(part), /일부 못 읽음/); assert.match(V.layer(no), /읽은 기록 없음/);
+  // 자료가 빈 칸도 못 읽은 칸처럼 4/5로 세고 칩이 노랑이다
+  const S = full(); S.cycle.aiTracker = null; const gap = at28(readAll('2026-12-28', 0, S)); assert.deepEqual([gap.read.st, gap.cls], ['part', 'mid']); assert.match(V.layer(gap), /<b>2<\/b>4\/5/); assert.match(V.layer(gap), /31칸 중 30칸/); assert.match(V.layer(gap), /2번 탭 AI 추적: 자료가 비어 있음/);
+  assert.match(V.layer(run(base)), /다음 의견부터 확인/); assert.doesNotMatch(V.layer(part) + V.layer(ok) + V.layer(no), /undefined|NaN|null/);
 });
