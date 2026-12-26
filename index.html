@@ -1377,8 +1377,9 @@
   <script src="cal-core.js?v=20261226d"></script>
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
-  <script src="audit-core.js?v=20261226g"></script>
-  <script src="review-view.js?v=20261226g"></script>
+  <script src="num-core.js?v=20261226h"></script>
+  <script src="audit-core.js?v=20261226h"></script>
+  <script src="review-view.js?v=20261226h"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261226d"></script>
   <script src="op-view.js?v=20261226d"></script>
@@ -3649,8 +3650,11 @@
       if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) return null;
       try { return AuditCore.build({ ops: VIEW.ops, row: VIEW.rvRow, src: auditSrc(), S: opScore(), today: todayKey() }); } catch (e) { console.error('투자의견 점검 실패:', e); return null; }
     }
-    // 투자의견 예약이 1차로 쓴 글 { stance, body }를 넣는다. seen = 보고 다시 쓸 것, left가 비어야 저장한다
-    window.DASH_AUDIT = d => { try { if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) throw new Error('자료를 아직 못 받음'); return AuditCore.draft(d, VIEW.ops, auditSrc(), todayKey(), VIEW.rvRow); } catch (e) { return { error: String(e.message || e) }; } };
+    // 투자의견 예약이 1차로 쓴 글 { stance, body }를 넣는다. 다른 Claude는 window.DASH_DRAFT를 읽고 찾은 모순을 DASH_FOUND로, 다시 본 결과를 DASH_FOUND_AGAIN으로 넣는다.
+    //  seen = 보고 다시 쓸 것, ask = 자료에 없는 숫자, left가 비어야 저장한다
+    window.DASH_AUDIT = d => { try { if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) throw new Error('자료를 아직 못 받음'); const w = window.DASH_DRAFT = { ...window.DASH_DRAFT, stance: d.stance, body: d.body }, o = AuditCore.draft(w, VIEW.ops, { ...auditSrc(), snap: window.DASH_SNAPSHOT }, todayKey(), VIEW.rvRow); if (o.ask) w.ask = o.ask; return o; } catch (e) { return { error: String(e.message || e) }; } };
+    window.DASH_FOUND = x => { if (!window.DASH_DRAFT) return { error: '1차 글이 없음' }; window.DASH_DRAFT.found = { list: x?.list || [], out: x?.out || [] }; return { ok: true, list: window.DASH_DRAFT.found.list.length }; };
+    window.DASH_FOUND_AGAIN = x => { if (!window.DASH_DRAFT) return { error: '1차 글이 없음' }; window.DASH_DRAFT.again = x; return { ok: true }; };
     // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
     async function loadCheck() {
       VIEW.checkAt = Date.now();
@@ -4041,7 +4045,7 @@
       put('review', () => ({ score: opScore(), fixes: ReviewCore.liveFixes(VIEW.rvRow).map(f => ({ id: f.id, t: f.t, why: f.why, how: f.how, until: f.until })), rebutAt: VIEW.rvRow?.for_date || null, error: VIEW.rvErr || undefined,
         note: '코드 채점(Claude가 고칠 수 없는 가격 계산. 정의는 review-core.js)과 반박 담당이 남긴 고칠 점. score.now = 지금 판정이 시작된 아침부터 코스피, 코스닥 등락(days일째). fixes = 지금 살아 있는 고칠 점, 의견이 날마다 답해야 함' }));
       put('audit', () => { const a = opAudit(); return a && { of: a.d, items: a.rows.flatMap(r => r.items.map(f => ({ in: r.name, id: f.id, no: f.no, t: f.t, st: f.st }))), past: a.past?.text || null,
-        note: '가장 새 의견의 투자의견 점검(코드 계산): 오류, 모순, 지난 의견. st ok 고침, same 고쳤다는데 그대로, miss 답 없음, left 안 고침, na 쓸 자리 없음, no 까닭 쓰고 둠, next 다음 의견이 볼 것. 오늘 쓰는 글은 window.DASH_AUDIT({ stance, body })로 점검한다' }; });
+        note: '가장 새 의견의 투자의견 점검(코드 계산): 오류, 모순, 지난 의견. st ok 고침(다시 확인함), did 고쳤다고 답함, same 고쳤다는데 그대로, miss 답 없음, na 쓸 자리 없음, no 까닭 쓰고 둠, next 다음 의견이 볼 것. 오늘 쓰는 글은 window.DASH_AUDIT({ stance, body })로 점검한다' }; });
       put('check', () => (CK ? { title: CK.title, at: CK.at, bad: CK.probs.map(p => ({ name: p.name, st: p.st, now: p.now, why: p.why, where: p.where })), note: 'st stop = 멈춘 자료(그 값은 옛날 것이라 근거에서 뺀다), wrong = 화면끼리 어긋남(그 문구를 근거로 쓰지 않는다), part = 일부만 받음(전체 평균은 쓰지 않는다), try = 다시 받는 중' } : null));
       put('indices', () => (VIEW.IX ? { ...VIEW.IX, note: '3번 탭 2층 차트의 두 지수. 코스닥은 중소형 성장주와 테마(보안, 바이오, 로봇 등)가 많다. 코스피 판정만으로 중소형 테마로 간 돈을 놓치지 않게 함께 본다. vs20, vs60 = 20, 60일선 대비 %, fromHi60 = 60일 최고 종가 대비 %, newHigh20 = 직전 20거래일 종가를 모두 넘음' } : null));
       put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));
