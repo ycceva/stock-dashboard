@@ -1021,11 +1021,17 @@
     .op8-fl { flex: 1; display: flex; flex-direction: column; justify-content: space-around; } .op8-fl > div { display: grid; grid-template-columns: 116px minmax(0, 1fr) 74px; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid #1a2640; }
     .op8-fl > .hd { border-top: 0; padding: 0 0 4px; font-size: 11.5px; color: var(--tx3); } .op8-fl .hd > :last-child { text-align: right; } .op8-fl .lg { white-space: nowrap; } .op8-fl .lg i { display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 2px; background: #22c55e; } .op8-fl .lg i.dn { background: #ef5350; margin-left: 6px; }
     .op8-fl svg { display: block; width: 100%; height: 34px; } .op8-fl .nm span { display: block; font-size: 12px; color: var(--tx3); } .op8-fl .nm b { font-size: 12.5px; line-height: 1.3; } .op8-fl .vl { text-align: right; } .op8-fl .vl b { font-size: 14px; white-space: nowrap; } .op8-fl .vl small { display: block; font-size: 11px; color: var(--tx3); white-space: nowrap; }
-    /* 점검 신호등(머리 줄) */
-    .hc-wrap { position: relative; display: inline-block; } .hc-btn { cursor: pointer; font-family: inherit; }
-    .hc-pop { display: none; position: absolute; right: 0; top: calc(100% + 6px); z-index: 50; width: min(420px, 90vw); background: #0f1830; border: 1px solid var(--line2); border-radius: 10px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,.4); }
-    .hc-pop.on { display: block; } .hc-at { font-size: 12px; color: var(--tx3); margin-bottom: 6px; }
-    .hc-it { display: flex; gap: 6px; align-items: baseline; font-size: 12.5px; padding: 3px 0; flex-wrap: wrap; } .hc-it b { white-space: nowrap; }
+    /* 자료 점검(12/26): 머리 줄 칩과, 칩 바로 아래에 꼬리로 이어 붙는 레이어 */
+    .ck-btn { cursor: pointer; font-family: inherit; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .ck { position: absolute; z-index: 60; display: none; width: min(560px, calc(100vw - 24px)); } .ck.on { display: block; }
+    .ck::before { content: ''; position: absolute; top: -7px; left: var(--ck-tail, 50%); width: 12px; height: 12px; margin-left: -6px; background: var(--card); border: 1px solid var(--line2); border-right: 0; border-bottom: 0; transform: rotate(45deg); }
+    .ck-box { background: var(--card); border: 1px solid var(--line2); border-radius: 14px; padding: 16px 18px; box-shadow: 0 12px 40px rgba(0,0,0,.55); }
+    .ck-h { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; } .ck-h h2 { font-size: 17px; font-weight: 800; line-height: 1.4; } .ck-h small { font-size: 12.5px; color: var(--tx3); }
+    .ck-x { flex: none; width: 36px; height: 36px; margin: -6px -8px 0 0; font-size: 15px; color: var(--tx2); background: none; border: 0; border-radius: 8px; cursor: pointer; } .ck-x:hover { background: var(--tile); color: var(--tx); }
+    .ck-ps { list-style: none; margin: 12px 0 0; display: grid; gap: 8px; } .ck-ps li { background: var(--tile); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); }
+    .ck-n { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ck-n b { font-size: 14.5px; color: var(--tx); } .ck-n small { margin-left: auto; font-size: 12px; color: var(--tx3); } .ck-ps p { margin-top: 4px; }
+    .ck-do { color: var(--tx); } .ck-do span { color: #f2c94c; font-weight: 700; margin-right: 8px; } .ck-copy { font: inherit; font-size: 12.5px; font-weight: 700; color: #93c5fd; background: none; border: 1px solid rgba(96,165,250,.35); border-radius: 7px; padding: 2px 9px; margin-left: 4px; cursor: pointer; }
+    .ck-ok { margin-top: 12px; font-size: 12.5px; color: var(--tx2); } .ck-ok b { color: #6ee7b7; } .ck-ok div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 4px; } .ck-ok i { font-style: normal; color: var(--tx3); }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1159,7 +1165,7 @@
         <button class="backup-btn" onclick="backupAll(this)">⬇ 백업</button>
         <button class="backup-btn" id="runAllBtn" onclick="runAll(this)" style="display:none" title="자료 다섯 가지(외국인 당일, 공매도, 코스피 PER, 증권사 리포트, 골든크로스)를 새로 받습니다. 채널 정리와 투자의견은 앱의 예약에서 지금 실행">🔄 전부 다시 돌리기</button>
         <span class="save-status" id="runAllStat"></span>
-        <span class="hc-wrap"><button class="vchip ph hc-btn" id="healthBtn" onclick="document.getElementById('healthPop').classList.toggle('on')" title="예약이 제대로 돌았는지(09:10, 19:20 점검)">점검 불러오는 중</button><div class="hc-pop" id="healthPop"></div></span>
+        <button type="button" class="vchip ph ck-btn" id="ckBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="ckLayer" title="자료마다 마지막 날짜를 확인한 결과">자료 확인 중</button>
         <button class="backup-btn" id="logoutBtn" onclick="logout()" style="display:none">로그아웃</button>
         <span class="save-status" id="saveStatus">● 로딩 중...</span>
       </div>
@@ -1317,6 +1323,7 @@
   </div>
 
   <!-- 캘린더 일정 추가/수정 창 -->
+  <div class="ck" id="ckLayer"></div>
   <div class="auth-overlay cal-modal" id="calModal">
     <div class="auth-box" style="max-width:340px;">
       <div class="auth-title" id="calModalTitle">일정 추가</div>
@@ -1381,7 +1388,8 @@
   <script src="share-core.js?v=20261223"></script>
   <script src="op-core.js?v=20261224g"></script>
   <script src="op-view.js?v=20261225"></script>
-  <script src="watch-core.js?v=20261224"></script>
+  <script src="check-core.js?v=20261226"></script>
+  <script src="check-view.js?v=20261226"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
 
@@ -3523,6 +3531,7 @@
         VIEW.ch = null; VIEW.chErr = e.message || String(e);
       }
       VIEW.chLoaded = true;
+      drawCheck();
       renderChannels(); renderChTop(); renderMenu(); renderHead();
     }
     // 요약 글: 첫 줄은 머리, 나머지 줄은 한 줄씩 띄운 목록. '권고:', '결론:'처럼 앞말이 있으면 그 말만 굵게(12/6 사용자: 긴 요약은 줄바꿈해서 읽기 쉽게)
@@ -3611,23 +3620,52 @@
         VIEW.opsErr = e.message || String(e);
       }
       VIEW.opsLoaded = true;
+      drawCheck();
       renderOpinions();
       if (VIEW.P) safe('물가금리정책', renderPriceTop);  // 물가 발표의 시장 예상은 투자의견 일정에서 읽는다
       safe('종목과 섹터', () => { if (SK.F) renderStock(); });  // 좋은 종목 리포트는 매일 의견(body.reps)에서 읽는다
     }
-    // ── 점검 신호등 (계산 watch-core.js. health_runs는 함수 health-check가 씀) ──
-    async function loadWatch() {
-      VIEW.watchAt = Date.now();
-      const h = await db.from('health_runs').select('run_at,slot,status,items,summary').order('run_at', { ascending: false }).limit(1).then(r => r, e => ({ error: e }));
-      const btn = document.getElementById('healthBtn'), pop = document.getElementById('healthPop');
-      if (h.error) { btn.className = 'vchip ph hc-btn'; btn.textContent = '점검 읽기 실패'; pop.innerHTML = `<div class="t3">${esc(h.error.message || String(h.error))}</div>`; }
-      else {
-        const H = WatchCore.health(h.data?.[0]);
-        btn.className = `vchip ${H.cls} hc-btn`; btn.textContent = H.label;
-        pop.innerHTML = `<div class="hc-at">${H.at ? `${hm(H.at)} ${H.slot === 'evening' ? '저녁' : H.slot === 'manual' ? '수동' : '아침'} 점검` : '점검 기록 없음'}</div>` +
-          (H.items.length ? H.items.map(i => `<div class="hc-it"><span class="vchip sm ${i.st === 'ok' ? 'up' : i.st === 'fail' ? 'dn' : 'mid'}">${i.st === 'ok' ? '정상' : i.st === 'fail' ? '문제' : '주의'}</span><b>${esc(i.name)}</b><span class="t3">${esc(i.why || '')}</span></div>`).join('') : '');
-      }
+    // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
+    async function loadCheck() {
+      VIEW.checkAt = Date.now();
+      for (const s of [8, 25, 50]) setTimeout(drawCheck, s * 1e3);  // 여는 순간 받는 자료(금리, 수급)의 성공 여부는 조금 뒤에 정해진다
+      try {
+        const r = await fetch('data/check.json', { cache: 'no-cache' });
+        if (!r.ok) throw new Error(r.status);
+        VIEW.check = await r.json(); VIEW.checkErr = null;
+      } catch (e) { VIEW.checkErr = e.message || String(e); }
+      drawCheck();
     }
+    let CK = null;
+    function drawCheck() {
+      CK = CheckCore.model({ check: VIEW.check, checkErr: VIEW.checkErr, parts: snapParts(),
+        loaded: { ch: VIEW.chLoaded && !VIEW.chErr, op: VIEW.opsLoaded && !VIEW.opsErr }, chAt: VIEW.chRuns[0]?.run_at,
+        opDate: VIEW.ops.filter(o => o.kind === 'daily').reduce((m, o) => (o.for_date > m ? o.for_date : m), '') });
+      const b = document.getElementById('ckBtn'), L = document.getElementById('ckLayer');
+      b.className = `vchip ${CK.cls} ck-btn`; b.textContent = CK.label;
+      if (L.classList.contains('on')) placeCheck(); else L.innerHTML = CheckView.layer(CK);
+    }
+    // 칩 바로 아래, 오른쪽 끝을 칩에 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
+    function placeCheck() {
+      const L = document.getElementById('ckLayer'), b = document.getElementById('ckBtn').getBoundingClientRect(), w = L.offsetWidth, W = document.documentElement.clientWidth;
+      const x = Math.max(12, Math.min(b.right - w, W - w - 12));
+      L.style.left = `${x + scrollX}px`; L.style.top = `${b.bottom + scrollY + 10}px`;
+      L.style.setProperty('--ck-tail', `${Math.max(20, Math.min(b.left + b.width / 2 - x, w - 20))}px`);
+    }
+    function closeCheck() { const L = document.getElementById('ckLayer'); if (!L.classList.contains('on')) return; L.classList.remove('on'); const b = document.getElementById('ckBtn'); b.setAttribute('aria-expanded', 'false'); b.focus({ preventScroll: true }); }
+    document.getElementById('ckBtn').addEventListener('click', e => {
+      const L = document.getElementById('ckLayer');
+      if (L.classList.contains('on')) return closeCheck();
+      drawCheck(); L.classList.add('on'); e.currentTarget.setAttribute('aria-expanded', 'true'); placeCheck();
+    });
+    window.addEventListener('resize', () => { if (document.getElementById('ckLayer').classList.contains('on')) placeCheck(); });
+    document.getElementById('ckLayer').addEventListener('click', async e => {
+      const c = e.target.closest('.ck-copy');
+      if (c) { try { await navigator.clipboard.writeText(CheckCore.askText(CK.probs[+c.dataset.ck])); c.textContent = '복사함. Claude에 붙여 넣기'; } catch { c.textContent = '복사 못 함'; } return; }
+      if (e.target.closest('.ck-x')) closeCheck();
+    });
+    document.addEventListener('click', e => { if (!e.target.closest('#ckLayer, #ckBtn')) closeCheck(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCheck(); });
     // 의견 뒤 코스피 변화와 주목 종목 주가에 쓰는 자료 (실패해도 의견은 그린다)
     function loadKospi() {
       fetchOnce('kr-rates', 'kospi', { kospi: true })
@@ -3806,7 +3844,7 @@
       if (!appStarted) return;
       const old = t => Date.now() - (t || 0) > 30e3;
       if (old(VIEW.opsAt)) loadOpinions();
-      if (old(VIEW.watchAt)) loadWatch();
+      if (old(VIEW.checkAt)) loadCheck(); else drawCheck();
       if (old(VIEW.chAt)) loadChannels();
       if (Date.now() - dataAt > 30 * 60e3) reloadData();
     }
@@ -3827,8 +3865,6 @@
       if (localStorage.getItem(k) === 'open') d.open = true;
       d.addEventListener('toggle', () => localStorage.setItem(k, d.open ? 'open' : 'closed'));
     });
-    // 점검 목록은 바깥을 누르면 닫는다
-    document.addEventListener('click', e => { if (!e.target.closest('.hc-wrap')) document.getElementById('healthPop')?.classList.remove('on'); });
 
     // ── 4 종목과 섹터 (계산 stock-core.js, 그리기 stock-view.js, 시안 4판) ──
     // 재료: 관심 목록 study_notes 'follow'(골든크로스 찜과 하나), sector_weekly(일요일 주간 인사이트), stock_extra(미국 주봉, 국내 목표가),
@@ -4383,9 +4419,8 @@
       const el = document.getElementById('runAllStat');
       const c = await fetch('data/collect.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
       if (!c) { el.textContent = ''; return null; }
-      const bad = Object.entries(c.steps || {}).filter(([, v]) => v !== 'success').map(([k]) => COLLECT_NAMES[k] || k);
-      el.textContent = `자료 수집 ${kstShort(c.at)}` + (bad.length ? ` · ⚠ 실패: ${bad.join(', ')}` : '');
-      el.className = 'save-status' + (bad.length ? ' error' : '');
+      el.textContent = `자료 수집 ${kstShort(c.at)}`;  // 실패는 옆의 자료 칩(ckBtn)이 말한다
+      el.className = 'save-status';
       el.title = Object.entries(c.steps || {}).map(([k, v]) => `${COLLECT_NAMES[k] || k}: ${v === 'success' ? '성공' : v === 'skipped' ? '건너뜀' : '실패'}`).join('\n');
       return c;
     }
@@ -4407,7 +4442,7 @@
           const last = s?.last;
           if (last && last.status === 'completed' && Date.parse(last.created_at) >= t0 - 5 * 60_000) {
             el.textContent = `수집 끝 (${last.conclusion === 'success' ? '성공' : '확인 필요'}) · 사이트 반영 기다리는 중`;
-            setTimeout(async () => { btn.disabled = false; await showCollect(); el.textContent += ' · 새로고침하면 반영 · 앱에서 채널 정리, 투자의견 지금 실행'; }, 120_000);
+            setTimeout(async () => { btn.disabled = false; await showCollect(); loadCheck(); el.textContent += ' · 새로고침하면 반영 · 앱에서 채널 정리, 투자의견 지금 실행'; }, 120_000);
             return;
           }
           setTimeout(poll, 30_000);

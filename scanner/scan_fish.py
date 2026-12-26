@@ -26,13 +26,14 @@
 장중(15:50 전)에 돌리면 국내 오늘 일봉과 수급은 잠정이라 쓰지 않는다.
 .github/workflows/collect.yml에서 돈다. 파이썬 기본 기능만 쓴다.
 
-실행: python3 scanner/scan_fish.py
+실행: python3 scanner/scan_fish.py (이익 컨센서스를 못 받은 국내 종목만 다시: --cons)
 """
 import html
 import http.cookiejar
 import json
 import math
 import re
+import sys
 import time
 import threading
 import urllib.request
@@ -55,6 +56,8 @@ STALE_DAYS = 7
 
 WORKERS = 6   # 국내 종목을 동시에 받는 수(12/10 깃허브 서버에서 한 종목 20초, 166종목 58분이 걸려서)
 T0 = time.time()
+CONS_BREAK = 12   # 와이즈리포트가 이만큼 잇따라 답이 없으면 나머지는 건너뛴다(12/26 한 번에 18분 걸림). 빠진 종목은 수집 끝에 --cons로 다시 받는다
+CONS_BAD = [0]
 STAT, STAT_LOCK = {}, threading.Lock()   # 주소별 걸린 시간과 실패 수(느린 곳 찾기)
 jar = http.cookiejar.CookieJar()
 op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
@@ -213,6 +216,49 @@ def num(s):
     return int(str(s).replace(",", "").replace("+", "") or 0)
 
 
+def cons_raw(c, today, cyear):
+    """(답을 받았나, 이익 추정 추이). 답은 왔는데 추정이 없는 종목은 (True, None)"""
+    if CONS_BAD[0] >= CONS_BREAK:
+        return False, None
+    j = get(f"https://navercomp.wisereport.co.kr/company/ajax/cF5001.aspx?cmp_cd={c}&dt={today}&yymm={cyear + 1}12&frq=Y&acc_cd=121500&fingubun=MAIN&chartType=svg",
+            ref="https://navercomp.wisereport.co.kr/", tries=1, timeout=8)
+    with STAT_LOCK:
+        CONS_BAD[0] = CONS_BAD[0] + 1 if j is None else 0
+    if j is None:
+        return False, None
+    try:
+        c2 = json.loads(j["chart2"])
+        return True, {"d": c2["categories"], "v": c2["select_item"]}
+    except Exception:
+        return True, None
+
+
+def cons_rec(cons, d5):
+    m1, m3 = cons_kr(cons)
+    p1, p3 = cons_kr(cons, datetime.strptime(d5, "%Y%m%d"))
+    return {"m1": m1, "m3": m3, "p1": p1, "p3": p3}
+
+
+def refill_cons():
+    """오늘 답을 못 받은 국내 종목의 이익 컨센서스만 다시 받는다. 하나도 못 받으면 실패로 끝낸다"""
+    now = datetime.now(KST)
+    today = now.strftime("%Y%m%d")
+    data = json.loads(OUT.read_text())
+    todo = [f for f in data["kr"]["fish"] if f.get("consAt") != today]
+    with ThreadPoolExecutor(3) as ex:
+        got = list(ex.map(lambda f: cons_raw(f["c"], today, now.year), todo))
+    n = 0
+    for f, (ok, cons) in zip(todo, got):
+        if ok:
+            f["cons"], f["consAt"] = cons_rec(cons, f["d5"]), today
+            n += 1
+    print(f"이익 컨센서스 다시 받기: {len(todo)}종목 중 {n}종목 받음")
+    if n:
+        OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
+    if n < len(todo):
+        raise SystemExit("timed out: 와이즈리포트가 일부 종목에 답하지 않음")
+
+
 def kr_raw(s, today, intraday, cyear):
     day = fchart(s["c"], "day", 80)
     week = fchart(s["c"], "week", 60)
@@ -221,15 +267,7 @@ def kr_raw(s, today, intraday, cyear):
     if intraday:
         day = [d for d in day if d[0] != today]
         flow = [x for x in flow if x["d"] != today]
-    cons = None
-    j = get(f"https://navercomp.wisereport.co.kr/company/ajax/cF5001.aspx?cmp_cd={s['c']}&dt={today}&yymm={cyear + 1}12&frq=Y&acc_cd=121500&fingubun=MAIN&chartType=svg",
-            ref="https://navercomp.wisereport.co.kr/", tries=2, timeout=12)
-    try:
-        c2 = json.loads(j["chart2"])
-        cons = {"d": c2["categories"], "v": c2["select_item"]}
-    except Exception:
-        pass
-    return day, week, flow, cons
+    return day, week, flow, cons_raw(s["c"], today, cyear)
 
 
 def mend_us(day, dates, vols, b):
@@ -395,15 +433,15 @@ def main():
         try:
             if err:
                 raise err
-            cap, day, week, flow, cons = r
+            cap, day, week, flow, (cons_ok, cons) = r
             wk = [w[4] for w in week]
             lab = f"상장 뒤 {len(day)}거래일" if len(day) < NEW_FULL else "최근 20거래일"
             sc = score(day, wk, lambda k: flow_kr(flow[:len(flow) - k] if k else flow, cap, lab), cap, cons)
-            m1, m3 = cons_kr(cons)
-            p1, p3 = cons_kr(cons, datetime.strptime(sc["d5"], "%Y%m%d"))
+            # 답을 못 받으면 지난 값과 그 날짜를 그대로 둔다(미국과 같음)
+            c, c_at = (cons_rec(cons, sc["d5"]), today) if cons_ok else ((p or {}).get("cons") or cons_rec(None, sc["d5"]), (p or {}).get("consAt"))
             ok, low = member(p, cap, now, sc)
             rec = {"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc,
-                   "cons": {"m1": m1, "m3": m3, "p1": p1, "p3": p3}, "news": None, "at": today}
+                   "cons": c, "consAt": c_at, "news": None, "at": today}
             fish.append(rec); later.append((s, rec, p))
             wkout["kr"][s["c"]] = candles(week, True)
             asof = max(asof, day[-1][0]); asof_flow = max(asof_flow, flow[-1]["d"]); d5 = max(d5, sc["d5"])
@@ -475,4 +513,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    refill_cons() if "--cons" in sys.argv else main()
