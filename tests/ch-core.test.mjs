@@ -62,3 +62,12 @@ test('짧은 요약: 결론, 근거, 볼 것을 나누고 투자 내용 없는 �
   assert.match(h, /투자 내용 없는 글 1개: &lt;인사&gt;/); assert.ok(!h.includes('긴 글'));
   assert.match(CV.items([{ ...vids[0], brief: null }], '효친클럽'), /긴 글/);
 });
+
+test('최근 2일: 2일 전 날짜까지. 자정이 지나도, 정리가 멈춘 날도, 자료가 없어도 맞다', () => {
+  const v = t => ({ uploaded_at: new Date(Date.parse(t + '+09:00')).toISOString() });
+  const L = [v('2026-12-26T07:00:00'), v('2026-12-25T09:00:00'), v('2026-12-24T00:00:00'), v('2026-12-23T23:59:00'), { uploaded_at: null }];
+  assert.equal(CC.recent(L, '2026-12-26').length, 3);  // 12/24 0시까지, 12/23과 날짜 없는 줄은 밖
+  assert.equal(CC.recent(L, '2026-12-27').length, 2);  // 자정이 지나도 어제 아침에 정리한 12/25 9시 영상은 남는다
+  assert.equal(CC.recent(L, '2026-12-29').length, 0);  // 정리가 멈춰 새것이 없으면 빈칸(화면은 마지막 영상을 적는다)
+  assert.deepEqual(CC.recent(undefined, '2026-12-26'), []);
+});

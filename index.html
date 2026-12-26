@@ -1299,7 +1299,7 @@
     <!-- ───────── 5. 채널과 인물 ───────── -->
     <section class="d-page" id="p-ch">
       <div id="chTop"></div>
-      <div class="f-sec">2층 원문<span>채널마다 최근 24시간 영상과 글, 추적 인물은 최근 2일 출연의 요약과 방향</span></div>
+      <div class="f-sec">2층 원문<span>채널 3곳과 추적 인물의 최근 2일 영상과 글, 요약과 방향</span></div>
       <div class="d-card d-mb" id="chStatus"><div class="rates-msg" style="height:60px">채널 요약 불러오는 중...</div></div>
       <div class="ch5-cards" id="chCards"></div>
     </section>
@@ -1374,9 +1374,9 @@
   <script src="fish-core.js?v=20261226d"></script>
   <script src="ev-core.js?v=20261225"></script>
   <script src="ev-view.js?v=20261225"></script>
-  <script src="ch-core.js?v=20261226k"></script>
+  <script src="ch-core.js?v=20261226m"></script>
   <script src="ch-view.js?v=20261226k"></script>
-  <script src="people-core.js?v=20261226l"></script>
+  <script src="people-core.js?v=20261226m"></script>
   <script src="cal-core.js?v=20261226d"></script>
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
@@ -3550,16 +3550,16 @@
         st.innerHTML = `<div class="d-ch"><div><div class="d-ct">아직 저장된 정리가 없습니다</div><div class="d-cs">예약 '채널 정리'가 매일 08:10에 정리하면 여기 쌓입니다. 노트북이 오래 꺼져 있었으면 최근 48시간만 정리되고, 그 앞 기간은 '요약 없는 기간'으로 표시합니다.</div></div><span class="vchip ph">첫 정리 대기</span></div>`;
       } else {
         const gaps = V.gaps.slice(-3).reverse();
-        st.innerHTML = `<div class="d-cs"><b style="color:var(--tx)">마지막 정리 ${esc(L.slot || hm(L.run_at))}</b>${L.window_start && L.window_end ? `, 구간 ${hm(L.window_start)} ~ ${hm(L.window_end)}` : ''}${L.missed_hours ? `, 꺼져 있던 시간 약 ${Math.round(L.missed_hours)}시간` : ''}. 아래는 최근 24시간 영상과 글, 채널마다 최근 것부터. 지난 것은 DB에 쌓여 투자의견이 읽는다</div>` +
+        st.innerHTML = `<div class="d-cs"><b style="color:var(--tx)">마지막 정리 ${esc(L.slot || hm(L.run_at))}</b>${L.window_start && L.window_end ? `, 구간 ${hm(L.window_start)} ~ ${hm(L.window_end)}` : ''}${L.missed_hours ? `, 꺼져 있던 시간 약 ${Math.round(L.missed_hours)}시간` : ''}. 아래는 최근 2일 영상과 글, 채널마다 최근 것부터. 지난 것은 DB에 쌓여 투자의견이 읽는다</div>` +
           (gaps.length ? `<div class="d-now">요약 없는 기간 (노트북 꺼짐): ${gaps.map(g => `${hm(g.from)} ~ ${hm(g.to)} (약 ${g.hours}시간)`).join(', ')}</div>` : '');
       }
       const html = ChCore.ORDER.map((c, i) => {
-        // 2층은 최근 24시간만(12/8 사용자: 지난 것은 화면에 끝없이 쌓지 말고 DB에 쌓아 의견에 녹인다)
-        const all = V?.byCh?.[c] || [], cut = Date.now() - 24 * 3600e3;
-        const items = all.filter(v => v.uploaded_at && Date.parse(v.uploaded_at) >= cut);
+        // 2층은 최근 2일만(12/26 사용자: 24시간에서 2일로. 12/8 사용자: 지난 것은 화면에 끝없이 쌓지 말고 DB에 쌓아 의견에 녹인다)
+        const all = V?.byCh?.[c] || [];
+        const items = ChCore.recent(all, todayKey());
         const prev = all[0] && !items.length ? all[0] : null;
         const body = items.length ? ChView.items(items, c)
-          : L ? `<div class="d-cs" style="margin-top:8px">최근 24시간 새 ${c === '효친클럽' ? '영상이나 글' : '영상'} 없음${prev ? `. 마지막: ${esc(hm(prev.uploaded_at))} ${esc(prev.title)}` : ''}</div>`
+          : L ? `<div class="d-cs" style="margin-top:8px">최근 2일 새 ${c === '효친클럽' ? '영상이나 글' : '영상'} 없음${prev ? `. 마지막: ${esc(hm(prev.uploaded_at))} ${esc(prev.title)}` : ''}</div>`
           : '<div class="d-bars"><span style="width:88%"></span><span style="width:64%"></span></div>';
         return `<div class="d-card d-chc${c === '효친클럽' ? ' hyo' : ''}" style="order:${i}"><div class="d-ch"><div class="d-ct">${c === '효친클럽' ? '★ ' : ''}${c}</div></div>${body}</div>`;
       });
@@ -4115,7 +4115,7 @@
       '5 채널과 인물': {
         '1층 채널 3곳의 최근 방송과 요지': 'db:yt_videos',
         '1층과 2층 추적 인물(최근 2일 출연 요약, 그 밖의 사람은 마지막 출연)': 'channels.people',
-        '2층 채널별 최근 24시간 영상과 글(효친클럽 먼저)': 'db:yt_videos, channels.latestRun, channels.gaps',
+        '2층 채널별 최근 2일 영상과 글(효친클럽 먼저)': 'db:yt_videos, channels.latestRun, channels.gaps',
         '화면 밖 재료: 흐름 변화, 갈리는 곳': 'channels.top, channels.shifts',
       },
       '6 경제 일정': {

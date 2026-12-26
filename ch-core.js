@@ -11,6 +11,8 @@
   // 한국 날짜 'YYYY-MM-DD'
   const kday = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
   const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
+  // 2층에 보일 최근 2일: 2일 전 날짜에 올라온 것까지. 채널 칸과 추적 인물이 같이 쓴다(12/26: 24시간으로 세면 아침에 정리한 것이 낮에 사라졌다)
+  const recent = (items, today) => (items || []).filter(v => v.uploaded_at && kday(v.uploaded_at) >= addDays(today, -2));
   const norm = s => String(s || '').replace(/\(.*?\)/g, '').replace(/\s/g, '').toLowerCase();
 
   // 여러 곳이 말한 흐름 변화와 한 곳만 말한 것. 시장 반응은 코스피와 국내 종목만 숫자로
@@ -101,7 +103,7 @@
     };
   }
 
-  const api = { CHANNELS, ORDER, SHORT, shifts, splits, brief, oneOf, build, snapshot, kday, addDays };
+  const api = { CHANNELS, ORDER, SHORT, shifts, splits, brief, oneOf, build, snapshot, kday, addDays, recent };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChCore = api;
 })(this);
