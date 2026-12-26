@@ -88,7 +88,7 @@
   // 1차 글의 숫자를 자료와 맞댄다. bad 자료와 다른 것(같은 숫자가 여러 칸이면 하나로), ask 자료에 없어 다른 Claude가 볼 것
   function numbers(body, snap) {
     const L = N.scan(body, snap), by = new Map(), v = x => String(+(+x).toFixed(2)).replace('-', '−');
-    for (const x of L.filter(x => x.st === 'bad')) if (!by.has(x.n)) by.set(x.n, { id: `n${by.size + 1}`, kind: '오류', n: x.n, no: `${x.name} ${x.n}이라 적었는데 자료는 ${v(x.is)}이다`, t: '자료의 숫자로 고친다' });
+    for (const x of L.filter(x => x.st === 'bad')) if (!by.has(x.n)) by.set(x.n, { id: `n${by.size + 1}`, kind: '오류', n: x.n, no: `${x.name} 숫자가 다르다. 글 ${x.n}, 자료 ${v(x.is)}${(x.n.match(/[^\d.,]+$/) || [''])[0]}`, t: '자료의 숫자로 고친다' });
     return { bad: [...by.values()], ask: L.filter(x => x.st === 'ask').map(x => ({ where: x.where, n: x.n, near: x.near })), count: { all: L.length, met: L.filter(x => x.st !== 'ask').length } };
   }
   // 다른 Claude가 찾은 것: 모순은 많아야 다섯, 어긋나는 두 가지(a, b)를 댄 것만. 밖에서 온 숫자가 틀렸으면 오류

@@ -35,7 +35,7 @@ test('오류, 모순, 지난 의견으로 나눈다. 글 쓰는 규칙은 화면
 const found = { list: [{ id: 'c1', no: '줄임 조건이 켜졌다면서 할 일에 없다', t: '할 일에 넣는다', a: '글', b: '자료' }, { no: '근거를 못 댄 것', t: '뺀다', a: '글' }], out: [{ n: '목표가 149달러', v: '다름', is: '139달러', src: '가 12/26' }, { n: '수출', v: '확인 못 함' }, { n: '반격 예고', v: '다름', is: '12/22', in: 'c1' }] };
 const L1 = ['n1', 'c1', 'o1', 'chase', 'x'], go = (b, more = {}) => draft(b, { found, ...more }), day27 = (b, r) => run([...base, op('2026-12-27', '비중 유지', b)], r);
 test('1차 → 점검 → 다시 쓰기: 볼 것을 받아 답하고 고쳐야 남은 것이 없다', () => {
-  const one = go(D1); assert.deepEqual(ids(one.seen.list), L1); assert.match(one.seen.list[0].no, /20일선 5,400이라 적었는데 자료는 5\d{3}이다/);
+  const one = go(D1); assert.deepEqual(ids(one.seen.list), L1); assert.match(one.seen.list[0].no, /20일선 숫자가 다르다\. 글 5,400, 자료 5\d{3}/);
   assert.deepEqual([one.seen.nums.all > 0, one.seen.out, one.seen.alone], [true, [3, 2], undefined]); assert.ok(ids(one.left).includes('price-gap'));
   assert.deepEqual(ids(go({ ...D2, seen: one.seen }).left), ['answers']);                                                    // 고쳤어도 답이 없으면 남는다
   assert.ok(ids(go({ ...D1, seen: one.seen, fixes: ans(L1) }).left).includes('n1'));                                         // 답만 하고 숫자를 안 고치면 남는다
