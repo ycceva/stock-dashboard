@@ -256,3 +256,10 @@ test('수급 요약 낱말: 오래 팔다 하루 거의 안 사면 멈춤, ETF�
   const etf = w([], { EWY_SH: sh, IEMG_SH: days.map(() => 1e9) }).rows.find(r => r.key === 'FUND');
   assert.deepEqual([etf.word, etf.tone], ['들어오다 멈춤', 'mid']);
 });
+
+test('맨 위 결론: 신호가 늘어도 외국인이 이번 주 팔았으면 돌아온다고 쓰지 않는다', () => {
+  const r = FC.build(base({ FNB: days.map(() => -10000) }));
+  assert.equal(r.state, 'turn');
+  assert.match(r.summary.head, /외국인은 이번 주에도 5\.0조를 팔았어요/); assert.doesNotMatch(r.summary.head + r.summary.action, /돌아오기 시작|나눠서 비중을 늘리고/);
+  assert.match(FC.build(base()).summary.head, /돌아오기 시작/);
+});

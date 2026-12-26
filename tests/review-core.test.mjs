@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const R = require('../review-core.js'), V = require('../review-view.js');
+const R = require('../review-core.js');
 
 // 12/1부터 평일 종가. 지수는 100에서 하루 1씩
 const days = []; for (let d = '2026-12-01'; d <= '2026-12-25'; d = R.addDays(d, 1)) if (new Date(d + 'T00:00:00Z').getUTCDay() % 6) days.push(d);
@@ -44,13 +44,10 @@ test('바뀌는 조건: 다 맞았는데 안 바꾼 날, 바꾼 날의 전날 �
   assert.deepEqual([S.moved, S.res], [['2026-12-11'], '안 지킴']);
   assert.equal(R.build([op('2026-12-07', '관망')], src, '2026-12-26').conds.res, '자료 없음');
 });
-test('고칠 점: 산 것 셋까지, 날마다 남긴 답을 센다, 화면은 반박과 고칠 점만', () => {
+test('고칠 점: 산 것 셋까지, 날마다 남긴 답을 센다', () => {
   const f = (id, state = 'live') => ({ id, no: '<b>' + id + ' 반박', t: id + ' 고치기', how: '세는 법', state, from: '2026-12-26', until: '2027-01-23' });
   const row = R.latest([{ for_date: '2026-12-19', body: {} }, { for_date: '2026-12-26', body: { headline: 'h', rebut: [{ said: '<b>말', but: '반박' }], fixes: [f('a'), f('b', 'bad'), f('c'), f('d'), f('e')] } }]);
   assert.deepEqual(R.liveFixes(row).map(x => x.id), ['a', 'c', 'd']);
   const ops = [op('2026-12-26', '관망'), op('2026-12-27', '관망', { fixes: [{ id: 'a', did: '반영', t: '가격을 적었다' }], skip: [{ k: '공매도 잔고', why: '자료가 멈춤' }] }), op('2026-12-28', '관망')];
   const a = R.answers('a', ops, '2026-12-26'); assert.deepEqual([a.days, a.did, a.silent], [2, 1, 1]);
-  const s = V.layer(row, R.liveFixes(row));
-  assert.match(s, /12\/26 토요일/); assert.equal((s.match(/<li>/g) || []).length, 3); assert.match(s, /&lt;b&gt;a 반박.*a 고치기/); assert.doesNotMatch(s, /b 고치기|세는 법|undefined|NaN/);
-  assert.equal(V.layer(null, []) + V.layer(row, []), '');
 });

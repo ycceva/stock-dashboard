@@ -1032,7 +1032,8 @@
     .ck-n { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; } .ck-n b { font-size: 14.5px; color: var(--tx); } .ck-n small { margin-left: auto; font-size: 12px; color: var(--tx3); } .ck-ps p { margin-top: 4px; }
     .ck-do { color: var(--tx); } .ck-do span { color: #f2c94c; font-weight: 700; margin-right: 8px; } .ck-copy { font: inherit; font-size: 12.5px; font-weight: 700; color: #93c5fd; background: none; border: 1px solid rgba(96,165,250,.35); border-radius: 7px; padding: 2px 9px; margin-left: 4px; cursor: pointer; }
     .ck-ok { margin-top: 12px; font-size: 12.5px; color: var(--tx2); } .ck-ok b { color: #6ee7b7; } .ck-ok div { display: flex; flex-wrap: wrap; gap: 3px 14px; margin-top: 4px; } .ck-ok i { font-style: normal; color: var(--tx3); }
-    .rv8 li b { display: block; margin-top: 2px; font-size: 14.5px; color: var(--tx); } .rv8 li b::before { content: '→ '; color: #f2c94c; } #rvBtn { vertical-align: middle; margin-left: 8px; }
+    #rvBtn { vertical-align: middle; margin-left: 8px; } .au h2 small { margin-left: 6px; font-weight: 400; } .au section { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); } .au h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 15px; font-weight: 800; } .au h3 .vchip { flex: none; }
+    .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; } .au-l.done li::before { content: '✓ '; color: #6ee7b7; }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1354,7 +1355,7 @@
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
-  <script src="flow-core.js?v=20261224"></script>
+  <script src="flow-core.js?v=20261226f"></script>
   <script src="chart-core.js?v=20261226d"></script>
   <script src="price-core.js?v=20261226d"></script>
   <script src="dash-core.js?v=20261226d"></script>
@@ -1376,7 +1377,8 @@
   <script src="cal-core.js?v=20261226d"></script>
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
-  <script src="review-view.js?v=20261226d"></script>
+  <script src="audit-core.js?v=20261226f"></script>
+  <script src="review-view.js?v=20261226f"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261226d"></script>
   <script src="op-view.js?v=20261226d"></script>
@@ -1965,7 +1967,9 @@
     ['2026-10-02','2026-11-06','2026-12-04','2027-01-08','2027-02-05','2027-03-05','2027-04-02','2027-05-07',
      '2027-06-04','2027-07-02','2027-08-06','2027-09-03','2027-10-08','2027-11-05','2027-12-03']
       .forEach(d => addFx(d, '美 고용보고서', 'm'));
-    ['2026-10-29','2026-11-25','2026-12-23'].forEach(d => addFx(d, '美 PCE', 'm')); // 2027 PCE는 규칙(예상)으로 계산
+    ['2026-10-29','2026-11-25','2026-12-23','2027-01-28','2027-02-25','2027-03-31','2027-04-29','2027-05-27','2027-06-25',
+     '2027-07-29','2027-08-25','2027-09-30','2027-10-28','2027-11-24','2027-12-22']
+      .forEach(d => addFx(d, '美 PCE', 'm')); // 2028년부터는 규칙(예상)으로 계산
 
     // FOMC (시작일~결정일, SEP=점도표 회의). 2027년 일정은 연준이 "잠정"으로 공시
     [['2026-10-27','2026-10-28',0], ['2026-12-08','2026-12-09',1],
@@ -2046,8 +2050,8 @@
       }
       if (m === 10) add(nthWeekday(y, 10, 4, 4), '美 추수감사절 휴장(익일 조기폐장)', 'f');
 
-      // 2027 PCE·2028년 이후 고용보고서는 공식 일정 전이라 규칙으로 예상
-      if (y >= 2027) add(lastWeekday(y, m, 5), '美 PCE', 'm', { a: 1 });
+      // 2028년 이후 PCE와 고용보고서는 공식 일정 전이라 규칙으로 예상
+      if (y >= 2028) add(lastWeekday(y, m, 5), '美 PCE', 'm', { a: 1 });
       if (y >= 2028) add(nthWeekday(y, m, 5, 1), '美 고용보고서', 'm', { a: 1 });
       return ev;
     }
@@ -2994,6 +2998,8 @@
           if (b.status === 'rejected') console.error('매크로 자료 로드 실패:', b.reason);
           if (c.status === 'rejected') console.error('한국 기준금리와 물가 로드 실패:', c.reason);
           if (d.status === 'rejected') console.error('원/달러 로드 실패:', d.reason);
+          // FRED가 새해 발표일을 늦게 올려 비는 동안은 확정 일정(CAL_FIXED, 미국 노동통계국과 상무부)으로 채운다. 예상 날짜는 쓰지 않는다
+          if (a.value?.releases) for (const [k, t] of [['CPI', '美 CPI'], ['JOBS', '美 고용보고서'], ['PCE', '美 PCE']]) if (!(a.value.releases[k] >= todayKey())) a.value.releases[k] = CAL_FIXED.filter(e => e.t === t && !e.a && e.d >= todayKey()).map(e => e.d).sort()[0] || null;
           VIEW.P = PriceCore.build(a.value || null, b.value || null, todayKey(), c.value || null, d.value || null);
           VIEW.priceErr = null;
           VIEW.priceFail = [a.status === 'rejected' && '미국 물가', b.status === 'rejected' && '미국 금리와 환율', c.status === 'rejected' && '한국 기준금리와 물가'].filter(Boolean);
@@ -3115,7 +3121,7 @@
       if (!el) return;
       const P = PAGES[curPage], chip = pageChip(curPage);
       // 반박 칩은 투자의견 제목 옆에만(산 고칠 점이 있을 때)
-      const rv = curPage === 'op' && ReviewCore.liveFixes(VIEW.rvRow).length ? ` <button type="button" class="vchip info ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer">반박</button>` : '';
+      const rv = curPage === 'op' && (AU = opAudit()) ? ` <button type="button" class="vchip ${/^(no|none)$/.test(AU.read.st) ? 'dn' : AU.n ? 'mid' : 'up'} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer">${AU.read.st === 'no' ? '채점 안 읽고 씀' : AU.read.st === 'none' ? '오늘 의견 없음' : AU.n ? `고칠 점 ${AU.n}` : '채점 이상 없음'}</button>` : '';
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 6개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
       el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
@@ -3635,6 +3641,15 @@
     function opScore() {
       try { return VIEW.IXS ? ReviewCore.build(VIEW.ops, { ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish }, todayKey()) : null; } catch (e) { console.error('채점 실패:', e); return null; }
     }
+    // 채점(audit-core.js): 의견 글을 자료와 맞대어 오류와 모순을 찾고, 지난 판정과 토요일 반박을 고칠 점으로 잇는다
+    let AU = null;
+    const auditSrc = () => ({ ix: VIEW.IXS, day: VIEW.dayPx, fish: SK.fish, alerts: snapAlerts()?.on, flow: VIEW.F && { head: VIEW.F.summary?.head, week: VIEW.F.rows.find(r => r.key === 'FOREIGN')?.week }, rel: VIEW.P?.relOf });
+    function opAudit() {
+      if (!VIEW.IXS || !VIEW.dayPx || !VIEW.opsLoaded || !VIEW.rvLoaded) return null;
+      try { return AuditCore.build({ ops: VIEW.ops, row: VIEW.rvRow, src: auditSrc(), S: opScore(), today: todayKey(), late: kstStamp().slice(11, 16) >= '09:10' }); } catch (e) { console.error('의견 채점 실패:', e); return null; }
+    }
+    // 투자의견 예약이 저장하기 전에 초안 { stance, body }를 넣는다. 돌려준 줄이 없어야 저장한다
+    window.DASH_AUDIT = d => { try { return AuditCore.draft(d, VIEW.ops, auditSrc(), todayKey(), VIEW.rvRow).map(f => ({ id: f.id, no: f.no, t: f.t })); } catch (e) { return { error: String(e.message || e) }; } };
     // ── 자료 점검 (계산 check-core.js, 그리기 check-view.js. data/check.json은 수집 끝에 scanner/check_data.mjs가 씀) ──
     async function loadCheck() {
       VIEW.checkAt = Date.now();
@@ -3655,6 +3670,7 @@
       const b = document.getElementById('ckBtn'), L = document.getElementById('ckLayer');
       b.className = `vchip ${CK.cls} ck-btn`; b.textContent = CK.label;
       if (popOn('ck')) placePop('ck'); else L.innerHTML = CheckView.layer(CK);
+      if (curPage === 'op') renderHead();  // 늦게 온 자료(수급, 물가)로 채점이 달라지면 칩 숫자도 맞춘다
     }
     // 칩을 누르면 그 바로 아래에 붙는 레이어 둘: 자료 점검(ck)과 반박(rv). 오른쪽 끝을 칩에 맞추고, 왼쪽이 모자라면 왼쪽 끝을 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
     const POPS = { ck: drawCheck, rv: drawReview }, popOn = k => document.getElementById(k + 'Layer').classList.contains('on');
@@ -3667,7 +3683,7 @@
       L.style.setProperty('--ck-tail', `${Math.max(20, Math.min(b.left + b.width / 2 - x, w - 20))}px`);
     }
     function closePop(k) { if (!popOn(k)) return; document.getElementById(k + 'Layer').classList.remove('on'); const b = document.getElementById(k + 'Btn'); b?.setAttribute('aria-expanded', 'false'); b?.focus({ preventScroll: true }); }
-    function drawReview() { document.getElementById('rvLayer').innerHTML = ReviewView.layer(VIEW.rvRow, ReviewCore.liveFixes(VIEW.rvRow)); }
+    function drawReview() { document.getElementById('rvLayer').innerHTML = ReviewView.layer(AU = opAudit(), CK); }
     document.addEventListener('click', async e => {
       for (const k in POPS) {
         const hit = e.target.closest(`#${k}Btn`);
@@ -4023,6 +4039,8 @@
       // 채점과 산 고칠 점(투자의견이 답할 것), 멈춘 자료(투자의견이 근거에서 뺄 것)
       put('review', () => ({ score: opScore(), fixes: ReviewCore.liveFixes(VIEW.rvRow).map(f => ({ id: f.id, t: f.t, why: f.why, how: f.how, until: f.until })), rebutAt: VIEW.rvRow?.for_date || null, error: VIEW.rvErr || undefined,
         note: '코드 채점(Claude가 고칠 수 없는 가격 계산. 정의는 review-core.js)과 반박 담당이 남긴 고칠 점. score.now = 지금 판정이 시작된 아침부터 코스피, 코스닥 등락(days일째). fixes = 지금 살아 있는 고칠 점, 의견이 날마다 답해야 함' }));
+      put('audit', () => { const a = opAudit(); return a && { of: a.d, ask: a.ask, bad: a.bad.map(f => ({ id: f.id, who: f.who, no: f.no, t: f.t })), past: a.past?.text || null, judged: a.judged.map(f => ({ id: f.id, no: f.no, t: f.t })),
+        note: '직전 의견을 코드로 채점한 것. who 의견 = 오늘 의견에서 고칠 것, 화면 = 대시보드 쪽 잘못이라 그 문구를 근거로 쓰지 않는다. judged = 지난 판정과 토요일 반박에서 나온 고칠 점. ask = 오늘 의견이 body.fixes에 id마다 답할 목록(of 날짜는 body.audited에). 초안은 window.DASH_AUDIT({ stance, body })로 저장 전에 채점한다' }; });
       put('check', () => (CK ? { title: CK.title, at: CK.at, bad: CK.probs.map(p => ({ name: p.name, st: p.st, now: p.now, why: p.why, where: p.where })), note: 'st stop = 멈춘 자료(그 값은 옛날 것이라 근거에서 뺀다), part = 일부만 받음(전체 평균은 쓰지 않는다), try = 다시 받는 중' } : null));
       put('indices', () => (VIEW.IX ? { ...VIEW.IX, note: '3번 탭 2층 차트의 두 지수. 코스닥은 중소형 성장주와 테마(보안, 바이오, 로봇 등)가 많다. 코스피 판정만으로 중소형 테마로 간 돈을 놓치지 않게 함께 본다. vs20, vs60 = 20, 60일선 대비 %, fromHi60 = 60일 최고 종가 대비 %, newHigh20 = 직전 20거래일 종가를 모두 넘음' } : null));
       put('triggers', () => (VIEW.F ? DashCore.flowTriggers(VIEW.F, VIEW.prev, FlowCore.STATES).map(x => ({ chip: x.chip, t: x.t, s: x.s })) : null));

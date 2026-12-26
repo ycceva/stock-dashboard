@@ -288,6 +288,10 @@
         ? { tone: 'dn', text: '외국인은 사는데 해외 ETF로는 돈이 빠졌어요. 지수 자금은 아직 안 들어와요.' }
         : { tone: 'dn', text: '해외 ETF로는 들어오는데 외국인 전체는 팔았어요. 큰손 매도가 더 커요.' });
     }
+    // 신호는 절반 넘게 켜졌는데 외국인은 이번 주에도 팔았으면, 돌아온다거나 들어온다고 쓰지 않는다(12/26 채점에서 걸린 모순)
+    const w = by.FOREIGN?.week;
+    if ((state === 'turn' || state === 'in') && w < 0) return { head: `돈을 받치는 신호는 늘었지만, 외국인은 이번 주에도 ${f1(-w).replace('+', '')}조를 팔았어요. 돌아왔다고 보기엔 일러요.`,
+      action: '비중 늘리기는 외국인이 한 주 합계로 사기 시작하는지 확인한 뒤에 하세요.', notes };
     return { head: state ? HEAD[state] : null, action: state ? ACT[state] : null, notes };
   }
 
