@@ -3,12 +3,12 @@
 KRX 정보데이터시스템 [11009] 'PER/PBR/배당수익률(개별지수)' dbms/MDC/STAT/standard/MDCSTAT00702,
 코스피 지수(indTpCd=1, indTpCd2=001. 지수 시세의 indIdx와 칸 이름이 다르다, pykrx와 같음)를 날짜별로 받아 data/kospi_val.json에 저장한다.
   - PER: 지난 실적(최근 4분기 순이익) 기준, PBR: 최근 순자산 기준, 선행 PER: 앞으로 12개월 예상 이익 기준(KRX가 주는 날만)
-로그인은 scan_short.py와 같다(저장소 비밀값 KRX_ID, KRX_PW). 아이디·비밀번호·쿠키는 출력하지 않는다.
+로그인 없이 받는다(scan_short.py의 open_site).
 처음 실행 때는 2000년부터 1년씩 나눠 몰아 받고, 그다음부터는 최근 40일만 다시 받아 합친다.
 칸 이름이 예상과 다르면 틀린 숫자를 저장하지 않고 받은 칸 이름을 출력한 뒤 멈춘다.
 .github/workflows/collect.yml(매일 자료 수집)에서 공매도 수집 다음 단계로 돈다.
 
-실행: KRX_ID=... KRX_PW=... python3 scanner/scan_kospi_val.py
+실행: python3 scanner/scan_kospi_val.py
 """
 import json
 import sys
@@ -16,7 +16,7 @@ import time
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from scan_short import JSON_URL, KST, REFERER, login, req
+from scan_short import JSON_URL, KST, REFERER, open_site, req
 
 OUT = Path(__file__).resolve().parent.parent / "data" / "kospi_val.json"
 BLD = "dbms/MDC/STAT/standard/MDCSTAT00702"
@@ -103,7 +103,7 @@ def main():
     full = not rec or min(rec) > "2000-01-31"
     start = START if full else today - timedelta(days=REFRESH_DAYS)
 
-    login()
+    open_site()
     s, n = start, 0
     while s <= today:
         e = min(today, s + timedelta(days=364))
@@ -112,9 +112,9 @@ def main():
         n += len(got)
         s = e + timedelta(days=1)
         time.sleep(1)
+    if not n:
+        sys.exit("KRX에서 받은 자료가 없습니다. 지난 파일을 그대로 둡니다")
     dates = save(rec)
-    if not dates:
-        sys.exit("받은 자료가 없습니다")
     last = dates[-1]
     r = rec[last]
     fwd_days = sum(1 for d in dates if rec[d].get("fwdPer"))

@@ -58,16 +58,11 @@ jobs:
         run: python scanner/scan_short.py
         continue-on-error: true
         env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
       - name: 코스피 PER, PBR (KRX)
         id: kospi_val
         run: python scanner/scan_kospi_val.py
         continue-on-error: true
-        env:
-          KRX_ID: ${{ secrets.KRX_ID }}
-          KRX_PW: ${{ secrets.KRX_PW }}
       - name: 증권사 리포트 (네이버 리서치)
         id: research
         run: python scanner/scan_research.py
