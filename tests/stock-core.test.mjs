@@ -193,3 +193,22 @@ test('섹터 방향: 매일 투자의견이 주간 기록보다 새로우면 그
   const old = SC.build(GC, { ...o, daily: day('2026-12-20') });
   assert.deepEqual([old.sectors[0].word, old.sectors[0].one, old.secOf], ['갈림', '주간', '20261221']);
 });
+
+test('미국 공시: 주가를 바꿀 것만 고르고, 최근 30일 안 마지막 날 것만 한 줄로', async () => {
+  const { pick, CIK, url } = await import('../supabase/functions/stock-extra/sec.js');
+  const R = [['2026-12-22', '424B7', '', 'a.htm'], ['2026-12-22', '8-K', '3.02,9.01', 'b.htm'], ['2026-12-20', '4', '', 'x.xml'], ['2026-12-01', '8-K', '2.02,9.01', 'e.htm'],
+    ['2026-11-13', '8-K', '3.02,5.02', 'c.htm'], ['2026-08-01', '8-K', '1.01', 'old.htm']];
+  const sub = { cik: '0001824920', filings: { recent: { filingDate: R.map(r => r[0]), form: R.map(r => r[1]), items: R.map(r => r[2]), primaryDocument: R.map(r => r[3]), accessionNumber: R.map((_, i) => `0001824920-26-00000${i}`) } } };
+  const list = pick(sub, '2026-12-26');
+  assert.deepEqual(list.map(x => x.d + x.f), ['2026-12-22424B7', '2026-12-228-K', '2026-11-138-K']);
+  assert.equal(list[1].u, 'https://www.sec.gov/Archives/edgar/data/1824920/000182492026000001/b.htm');
+  assert.throws(() => pick({}, '2026-12-26'), /모양이 바뀜/);
+  assert.equal(url('IONQ'), 'https://data.sec.gov/submissions/CIK0001824920.json'); assert.ok(CIK.PLTR);
+  const sec = { at: '2026-12-26T00:00:00Z', list }, f = SC.filings(sec, '2026-12-26');
+  assert.deepEqual(f.items.map(x => x.t), ['주식 발행', '기존 주주가 주식을 팔 수 있게 하는 서류']);
+  assert.equal(f.issue, 2); assert.equal(f.week, true); assert.equal(f.stale, null);
+  assert.equal(SC.filings(sec, '2026-12-30').week, false);
+  assert.equal(SC.filings({ at: '2027-02-20T00:00:00Z', list }, '2027-02-20'), null);  // 30일이 지나면 안 보인다
+  assert.equal(SC.filings(sec, '2027-02-20').stale, '20261226');  // 확인이 멈추면 알린다
+  assert.deepEqual(SC.filings({ no: true }, '2026-12-26'), { no: true });
+});

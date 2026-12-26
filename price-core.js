@@ -315,6 +315,12 @@
         (dir === '↑' ? '나빠지는 중' : dir === '↓' ? '좋아지는 중' : '제자리');
     }
 
+    // ── VIX(투자의견 제목 칸 계기판, 12/26) ──
+    // 20과 30은 1990년부터 센 결과로 정했다. 석 달 안에 S&P 500이 10% 넘게 빠진 비율이 16 아래 5%, 20~30은 21%.
+    // 30을 넘은 뒤 석 달 평균은 +6.8%(전체 평균 +2.4%)라 높은 값을 팔라는 신호로 쓰지 않는다
+    const vx = daily(macro, 'VIX');
+    out.vix = vx && { ...vx, ago: atOrBefore(macro.dates, ser(macro, 'VIX'), addDays(vx.d, -30)), ...vixZone(vx.v) };
+
     // ── 한국은행: 기준금리, 소비자물가, 실질정책금리 ──
     let bok = null;
     if (kr?.dates?.length) {
@@ -642,7 +648,13 @@
     return out;
   }
 
-  const api = { addMonths, yoySeries, annualized, inflLine, daily, releases, releaseTable, build, withFomc,
+  function vixZone(v) {
+    return v >= 30 ? { word: '공포', tone: 'dn', note: '이미 겁을 먹은 자리다. 급하게 팔기엔 늦었을 수 있으니 하이일드도 벌어지는지 함께 본다' }
+      : v >= 20 ? { word: '흔들림', tone: 'mid', note: '크게 흔들릴 위험이 커진 구간. 새로 살 때 나눠서 산다' }
+      : { word: '평소', tone: 'up', note: '평소 수준. 사도 좋다는 뜻은 아니다' };
+  }
+
+  const api = { vixZone, addMonths, yoySeries, annualized, inflLine, daily, releases, releaseTable, build, withFomc,
     verdictInfl, verdictExp, verdictWage, verdictOil, verdictPath, verdictDollar, verdictYen };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PriceCore = api;

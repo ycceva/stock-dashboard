@@ -39,12 +39,12 @@
   function stockRow(GC, x, ctx) {
     // story: 담은 이유(12/18 사용자: 채팅에서 묻고 합의한 내러티브를 붙여 두면 주간 기록이 이어지는지 본다). {d, why, on: [이어지는 신호], off: [깨지는 신호]}
     const story = x.story?.why || x.story?.ask ? { ...x.story, now: ctx.storyNow?.get(x.n) || null } : null;
-    const row = { mk: x.mk, c: x.c, n: x.n, s: x.s || '', memo: x.memo || '', at: x.at || null, story, tg: ctx.extra?.['KR:' + x.c]?.tg ?? null };
+    const row = { mk: x.mk, c: x.c, n: x.n, s: x.s || '', memo: x.memo || '', at: x.at || null, story, tg: ctx.extra?.['KR:' + x.c]?.tg ?? null, sec: x.mk === 'US' ? filings(ctx.extra?.['US:' + x.c]?.sec, ctx.today) : null };
     const S = series(x.mk, x.c, ctx.weekly, ctx.extra);
     if (!S) return { ...row, missing: true, sig: [], hasSig: false, news: ctx.news.get(x.n) || '' };
     if (S.young) {
       const p = S.st.p, L = p.length - 1, chg = L ? pct(p[L - 1], p[L]) : null, news = ctx.news.get(x.n) || '';
-      const sig = [...(chg != null && Math.abs(chg) >= BIG ? ['큰 등락'] : []), ...(news ? ['소식'] : [])];
+      const sig = [...(chg != null && Math.abs(chg) >= BIG ? ['큰 등락'] : []), ...(news ? ['소식'] : []), ...(row.sec?.week ? ['공시'] : [])];
       return { ...row, young: p.length, closes: p, px: p[L], chg, week: S.dates[L], partial: S.partial, ev: [], reps: [], news, sig, hasSig: sig.length > 0 };
     }
     const a = GC.analyze(S.st), L = a.last, D = S.dates;
@@ -63,10 +63,30 @@
     if (gap20 != null && gap20 < 0 && gap20 >= -NEAR) sig.push('20주선 바로 아래');
     if (reps.length) sig.push('리포트');
     if (news) sig.push('소식');
+    if (row.sec?.week) sig.push('공시');
     return { ...row, a, from, px, chg, gap20, above: a.above, weeks: t.weeks, thisWeek: t.thisWeek,
       vr: lastEv && lastEv.i === L ? lastEv.vr : null, ev: t.ev.map(e => ({ d: D[e.i], up: e.up, vol: e.vol, vr: e.vr })),
       week: D[L], partial: S.partial, reps, news, sig, hasSig: sig.length > 0 };
   }
+  // 미국 공시(stock_extra US 행의 sec, 고르기는 supabase/functions/stock-extra/sec.js). 최근 30일 안 가장 새 날의 것만 한 줄로
+  const SEC8 = { '1.01': '중요 계약', '1.02': '중요 계약 끝남', '2.01': '인수나 매각 완료', '2.03': '새 빚', '3.02': '주식 발행', '4.02': '재무제표 정정' };
+  const SECF = { '424B5': '증권 발행 서류', '424B7': '기존 주주가 주식을 팔 수 있게 하는 서류', 'S-3': '증권 발행 사전등록, 아직 발행한 것은 아님', 'S-3ASR': '증권 발행 사전등록, 아직 발행한 것은 아님' };
+  function filings(sec, today) {
+    if (!sec) return null;
+    if (sec.no) return { no: true };
+    const t = ymd(today), stale = sec.at && ymd(sec.at) < addDays(t, -4) ? ymd(sec.at) : null, L = (sec.list || []).filter(x => ymd(x.d) >= addDays(t, -90));
+    const d = L.length ? L.reduce((m, x) => (x.d > m ? x.d : m), '') : null;
+    if (!d || ymd(d) < addDays(t, -30)) return stale ? { stale, items: [] } : null;
+    const seen = new Set(), items = [];
+    for (const x of L.filter(x => x.d === d).sort((a, b) => (b.i?.length ? 1 : 0) - (a.i?.length ? 1 : 0))) {  // 무슨 일인지 말하는 8-K가 앞
+      const w = (x.i?.length ? x.i.map(k => SEC8[k]) : [SECF[x.f]]).filter(k => k && !seen.has(k));
+      w.forEach(k => seen.add(k));
+      if (w.length) items.push({ t: w.join(', '), u: x.u });
+    }
+    const issue = new Set(L.filter(x => x.i?.includes('3.02')).map(x => x.d)).size;
+    return { d: ymd(d), items, issue: issue > 1 ? issue : 0, week: ymd(d) >= addDays(t, -6), stale };
+  }
+  const filingText = f => (f?.items?.length ? `${md(f.d)} ${f.items.map(x => x.t).join(', ')}${f.issue ? ` (최근 90일 주식 발행 공시 ${f.issue}번)` : ''}` : undefined);
   // 상태 칩 글: 위 3주째, 아래 2주째
   function stateText(r) {
     if (r.missing) return '주가 자료 없음';
@@ -109,7 +129,7 @@
     const news = new Map((W?.stock_news || []).filter(n => n?.name).map(n => [n.name, String(n.news || '').trim()]));
     // 주간 기록의 내러티브 판정(stock_news의 story: 이어짐, 그대로, 흔들림, 깨짐 / sw: 한 줄)
     const storyNow = new Map((W?.stock_news || []).filter(n => n?.name && n.story).map(n => [n.name, { word: String(n.story), one: String(n.sw || '').trim(), d: W.for_date }]));
-    const ctx = { weekly: o.weekly, extra: o.extra || {}, reports: o.reports || [], news, storyNow };
+    const ctx = { weekly: o.weekly, extra: o.extra || {}, reports: o.reports || [], news, storyNow, today: o.today || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) };
     const followed = new Set((F.stocks || []).map(x => `${x.mk}:${x.c}`));
 
     // 관심종목: 신호 있는 것(큰 등락 순)과 조용한 것
@@ -195,7 +215,7 @@
       : { goal: r.tg.goal || null, broker: r.tg.broker || null, d: r.tg.d ? md(ymd(r.tg.d)) : null });
     const st = r => ({ name: r.n, mk: r.mk, code: r.c, sector: r.s || null, state: stateText(r), thisWeek: r.thisWeek || null,
       price: r.px ?? null, chgWeekPct: r.chg ?? null, gap20Pct: r.gap20 ?? null, volX: r.vr ?? null, partial: r.partial || undefined, signals: r.sig, week: r.week || null,
-      news: r.news || undefined,
+      news: r.news || undefined, filing: filingText(r.sec),
       story: r.story ? { since: r.story.d ? md(ymd(r.story.d)) : null, why: r.story.why, on: r.story.on || undefined, off: r.story.off || undefined, lastWeek: r.story.now ? `${r.story.now.word}${r.story.now.one ? ': ' + r.story.now.one : ''}` : undefined } : undefined,
       reports: r.reps?.length ? r.reps.map(x => `${x.broker} ${md(ymd(x.d))} ${x.title}`) : undefined, target: tg(r),
       crosses: r.ev?.length ? r.ev.map(e => `${md(e.d)} ${e.up ? '돌파' + (e.vr != null ? ` 거래량 ${e.vr.toFixed(1)}배` : '') : '이탈'}`) : undefined });
@@ -237,7 +257,7 @@
     };
   }
 
-  const api = { DIRS, ORDER, BIG, NEAR, build, snapshot, lensOf, stockRow, stateText, history, monday, md, ymd, pct };
+  const api = { DIRS, ORDER, BIG, NEAR, build, snapshot, lensOf, stockRow, filings, stateText, history, monday, md, ymd, pct };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.StockCore = api;
 })(this);

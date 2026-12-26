@@ -31,12 +31,44 @@
     return `<div class="ch5-wt ppl"><span><b>추적 인물</b><br><span class="t3">${seen.length}/${P.list.length}명 출연</span></span><span>${who}${side ? `<br>${side}` : ''}</span></div>`;
   }
   // o = { people: PeopleCore.build 결과 }
+  // ── 2층 영상과 글 하나: 올린 때와 종류 → 제목 → 결론, 근거, 볼 것(12/26 사용자: 긴 요약은 안 읽게 된다) → 보고서 표 ──
+  const hm = iso => { const k = new Date(Date.parse(iso) + 9 * 3600e3).toISOString(); return `${+k.slice(5, 7)}/${+k.slice(8, 10)} ${k.slice(11, 16)}`; };
+  const link = v => (v.url ? `<a href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title));
+  function brief(v) {
+    const b = CC.brief(v), row = (k, h) => (h ? `<span>${k}</span><div>${h}</div>` : '');
+    const dir = v.direction ? row('방향', esc(v.direction)) : '';
+    if (!b) return (v.summary ? long(v.summary) : '') + (dir ? `<div class="d-bf">${dir}</div>` : '');
+    return `<div class="d-bf"><span>결론</span><div class="one">${esc(b.one)}</div>${row('근거', b.why.length ? `<ul>${b.why.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '')}${row('볼 것', esc(b.see))}${dir}</div>`;
+  }
+  // 짧은 요약이 없는 줄: 자세한 요약 그대로. 첫 줄은 머리, 나머지는 줄마다 목록
+  function long(t) {
+    const L = String(t).split(/\n+/).map(x => x.trim().replace(/^[-•]\s*/, '')).filter(Boolean);
+    return `<div class="d-sum"><div class="d-sl">${esc(L[0] || '')}</div>${L.length > 1 ? `<ul>${L.slice(1).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}</div>`;
+  }
+  // 보고서 표: 증권사, 종목이나 제목, 한 줄 요약, 목표가(12/8 사용자: 제목만 늘어놓으면 알 수 없다)
+  function repTable(reps) {
+    const rows = (reps || []).filter(r => r && (r.title || r.stock));
+    if (!rows.length) return '';
+    return `<table class="ch5-rep"><tr><th>증권사</th><th>종목·제목</th><th>한 줄 요약</th><th>목표가</th></tr>` +
+      rows.map(r => `<tr><td>${esc(String(r.broker || '').replace('투자증권', '').replace('증권', ''))}</td>` +
+        `<td>${r.stock ? `<b>${esc(r.stock)}</b><br>` : ''}<span class="t3">${esc(r.title || '')}</span></td>` +
+        `<td>${esc(r.claim || '')}${r.opinion ? ` <span class="t3">(${esc(r.opinion)})</span>` : ''}</td><td>${esc(r.target || '–')}</td></tr>`).join('') + `</table>`;
+  }
+  // 카드 하나의 목록. 투자 내용 없는 글(인사, 링크 안내)은 맨 아래 한 줄로 모은다. 보고서가 붙은 댓글창은 늘 펼친다
+  function items(L, c) {
+    const idle = v => CC.brief(v)?.none && !(v.reports || []).length, off = L.filter(idle);
+    return `<div class="items">${L.filter(v => !idle(v)).map(v => {
+      const kind = v.kind === 'post' ? (/^tgc:/.test(v.video_id || '') ? '운영진 댓글' : '텔레그램 글') : '';
+      return `<div class="d-it"><div class="meta">${[v.uploaded_at ? hm(v.uploaded_at) : '', kind, v.guests ? esc(v.guests) : ''].filter(Boolean).join(' · ')}</div>` +
+        `<div class="tt">${link(v)}</div>${brief(v)}${c === '효친클럽' ? repTable(v.reports) : ''}</div>`;
+    }).join('')}${off.length ? `<div class="d-it none">투자 내용 없는 글 ${off.length}개: ${off.map(link).join(', ')}</div>` : ''}</div>`;
+  }
   function render(M, o = {}) {
     return F.sec('1층 채널별', '채널 3곳의 최근 방송과 추적 인물') +
       `<div class="d-card ch5-list">${list(M)}${people(o.people)}</div>`;
   }
 
-  const api = { render, people };
+  const api = { render, people, items };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChView = api;
 })(this);

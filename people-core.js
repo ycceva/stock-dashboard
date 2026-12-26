@@ -8,6 +8,7 @@
   const kday = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString().slice(0, 10);
   const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 86400e3).toISOString().slice(0, 10);
   const daysBetween = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+  const CC = root.ChCore || (typeof require !== 'undefined' ? require('./ch-core.js') : null);
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
 
   // 목록 읽기: study_notes content(JSON 글) → { people: [...] }. 깨졌으면 빈 목록
@@ -29,7 +30,7 @@
       const change = ch && ch.first && daysBetween(ch.first, today) <= 30 ? { from: log[log.length - 2].org, to: ch.org, d: ch.first, title: ch.title || '' } : null;
       return {
         name: p.name, org: p.org || '', field: p.field || '', pending: p.pending || null, change,
-        last: last ? { d: kday(last.uploaded_at), ch: last.channel || '', title: last.title || '', url: last.url || '', one: String(last.summary || '').split(/\n+/)[0].trim() } : null,
+        last: last ? { d: kday(last.uploaded_at), ch: last.channel || '', title: last.title || '', url: last.url || '', one: CC.oneOf(last) } : null,
         recent: items.filter(v => kday(v.uploaded_at) >= from),
         n30: items.filter(v => kday(v.uploaded_at) >= addDays(today, -29)).length,
       };

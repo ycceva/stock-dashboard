@@ -1,12 +1,14 @@
 // 4 종목과 섹터의 재료 중 저장소 수집에 없는 둘을 받아 public.stock_extra에 둔다(2026-12-06).
 //  - 미국 종목 주봉: Yahoo 차트 주소(비공식, 2년 주봉 종가와 거래량). 막히면 Stooq 주봉 CSV.
 //    거래량 배수 r = 그 주 거래량 / 직전 20주 평균(국내 data/weekly.json의 r과 같은 뜻, 골든크로스 거래량 조건용).
+//  - 미국 관심종목 공시: SEC 회사별 목록에서 주가를 바꿀 것만(sec.js, 12/26). 못 받으면 지난번 것을 그대로 둔다.
 //  - 국내 종목 리포트 목표가: 여섯 증권사의 1년 안 가장 최근 리포트에서 목표가가 있는 첫 건(사용자 12/5: 목표가는 리포트에 있는 것만).
 //    목록 m.stock.naver.com/api/research/stock/<코드>, 목표가는 상세 stock.naver.com/api/stockSecurity/researches/v2/company/<nid>.
 //  - 대상: study_notes 'follow'의 stocks(관심종목)와 reps(섹터 대표 종목).
 //    body {only:[{mk,c}]}면 그 종목만(화면에서 별을 새로 눌렀을 때).
 //  - 부르는 곳: 자료 수집 예약(collect-morning, collect-evening)의 call_run_all()이 call_stock_extra()로(x-cron-key), 또는 로그인한 사용자.
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { CIK, pick, url as secUrl } from "./sec.js";
 
 const SIX = new Set(["신한투자증권", "KB증권", "삼성증권", "메리츠증권", "대신증권", "미래에셋증권"]);
 const NH = {
@@ -65,6 +67,14 @@ async function usWeekly(t: string) {
   return { src: w.src, name: w.name, dates, p, r: ratios(v), partial: partialOf(dates.at(-1)) };
 }
 
+// 공시: { at 받은 때, list }. 회사 번호를 모르는 종목은 { no: true }(화면에 "공시 연결 전")
+async function filings(t: string) {
+  if (!(t in CIK)) return { no: true };
+  const r = await fetch(secUrl(t), { headers: { "User-Agent": "filing-reader/1.0", "Accept": "application/json" } });
+  if (!r.ok) throw new Error("SEC " + r.status);
+  return { at: new Date().toISOString(), list: pick(await r.json(), new Date().toISOString().slice(0, 10)) };
+}
+
 async function nget(url: string) {
   for (let i = 0; i < 3; i++) {
     const r = await fetch(url, { headers: NH }).catch(() => null);
@@ -119,7 +129,11 @@ Deno.serve(async (req) => {
     for (const k of keys) {
       const [mk, c] = k.split(":");
       try {
-        out[k] = mk === "US" ? await usWeekly(c) : { tg: await target(c, (prev.get(k) as any)?.tg) };
+        if (mk === "US") {
+          const w = await usWeekly(c);
+          const sec = await filings(c).catch((e) => { fail.push(`${k} 공시 ${String((e as Error).message ?? e)}`); return (prev.get(k) as any)?.sec; });
+          out[k] = { ...w, sec };
+        } else out[k] = { tg: await target(c, (prev.get(k) as any)?.tg) };
       } catch (e) { fail.push(`${k} ${String((e as Error).message ?? e)}`); }
       await sleep(250);
     }

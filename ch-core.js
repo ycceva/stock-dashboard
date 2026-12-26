@@ -60,14 +60,25 @@
     }).filter(x => x.cross).sort((a, b) => b.n - a.n || b.pos.length + b.neg.length - a.pos.length - a.neg.length).slice(0, 6);
   }
 
+  // 화면용 짧은 요약(yt_videos.brief, 12/26 사용자: 핵심 결론과 근거만 한눈에). 첫 줄 결론, '- ' 줄은 근거, '볼 것:' 줄.
+  // 자세한 요약(summary)은 투자의견이 읽는다. brief가 없는 옛 줄은 null
+  function brief(v) {
+    const L = String(v?.brief || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
+    if (!L.length) return null;
+    const see = L.find(x => /^볼 것[:：]/.test(x));
+    return { one: L[0], why: L.filter(x => /^[-•]\s/.test(x)).map(x => x.replace(/^[-•]\s+/, '')), see: see ? see.replace(/^볼 것[:：]\s*/, '') : '', none: /^투자 내용 없음/.test(L[0]) };
+  }
+  // 요지 한 줄: 짧은 요약의 결론, 없으면 자세한 요약의 첫 줄
+  const oneOf = v => brief(v)?.one || String(v?.summary || '').split(/\n+/)[0].trim();
+
   function build(o) {
     const today = o.today;
     const sh = shifts(o.shiftView, o.kospi);
     const sp = splits(o.videos, today, o.kospi, o.weekly);
-    // 채널마다 가장 최근에 올라온 영상이나 글. one = 요약 첫 줄(그 방송의 요지), 길면 자른다
+    // 채널마다 가장 최근에 올라온 영상이나 글(투자 내용 없는 글은 건너뜀). one = 그 방송의 요지, 길면 자른다
     const latest = Object.fromEntries(CHANNELS.map(c => {
-      const v = (o.videos || []).filter(x => x.channel === c && x.uploaded_at).reduce((a, b) => (!a || b.uploaded_at > a.uploaded_at ? b : a), null);
-      const one = String(v?.summary || '').split(/\n+/)[0].trim();
+      const all = (o.videos || []).filter(x => x.channel === c && x.uploaded_at).sort((a, b) => (b.uploaded_at > a.uploaded_at ? 1 : -1));
+      const v = all.find(x => !brief(x)?.none) || all[0] || null, one = oneOf(v);
       return [c, v ? { d: kday(v.uploaded_at), title: v.title || '', one: one.length > 140 ? one.slice(0, 139) + '…' : one } : null];
     }));
     const ups = sh.multi.filter(x => x.dir === 'up').length, dns = sh.multi.length - ups;
@@ -90,7 +101,7 @@
     };
   }
 
-  const api = { CHANNELS, ORDER, SHORT, shifts, splits, build, snapshot, kday, addDays };
+  const api = { CHANNELS, ORDER, SHORT, shifts, splits, brief, oneOf, build, snapshot, kday, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ChCore = api;
 })(this);

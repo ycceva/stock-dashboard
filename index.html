@@ -469,6 +469,9 @@
     .d-ph-note { font-size: 12px; color: var(--tx3); margin-top: 3px; }
     .d-ph-r { text-align: right; flex: none; }
     .d-ph-r .vchip { font-size: 13px; padding: 5px 12px; }
+    .d-ph-op { display: inline-flex; align-items: center; gap: 8px; margin-left: 4px; vertical-align: middle; } .d-ph-op .vchip { font-size: 13px; padding: 4px 12px; } .d-ph-op .sm2 { font-size: 12px; font-weight: 400; color: var(--tx3); }
+    .vx { display: flex; align-items: center; gap: 14px; text-align: left; } .vx svg { flex: none; width: 200px; height: 106px; } .vx text { font-size: 11.5px; fill: var(--tx3); }
+    .vx-t { display: grid; gap: 3px; } .vx-n { font-size: 12.5px; color: var(--tx2); } .vx-v { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 800; line-height: 1.15; } .vx .vchip { font-size: 12.5px; padding: 3px 9px; } .vx-d { font-size: 12px; color: var(--tx3); white-space: nowrap; }
     .d-ph-r .sm2 { display: block; font-size: 11.5px; color: var(--tx3); margin-top: 6px; }
 
     /* 판정 칩 (메모의 .chip과 따로) */
@@ -610,7 +613,6 @@
     .d-sum { margin-top: 6px; font-size: 13.5px; line-height: 1.65; color: var(--tx2); }
     .d-sum .d-sl { color: var(--tx); font-weight: 500; margin-bottom: 4px; }
     .d-sum ul { margin: 0; padding-left: 16px; } .d-sum li { margin: 3px 0; } .d-sum li::marker { color: var(--tx3); }
-    .d-sum b { color: var(--tx); font-weight: 700; }
 
     .d-pre { white-space: pre-wrap; font-size: 13px; line-height: 1.7; color: var(--tx2); }
 
@@ -824,6 +826,7 @@
     .sk-why { font-size: 13px; line-height: 1.55; } .sk-why > .sk-chg { margin-right: 6px; }
     .sk-add input.sk-addwhy { flex: 1 1 260px; width: auto; } .sk-add .sk-addask input { width: auto; padding: 0; } .sk-addask { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--tx2); white-space: nowrap; }
     .sk-bl { font-size: 13px; line-height: 1.55; } .sk-bl + .sk-bl { margin-top: 1px; }
+    .sk-sec { font-size: 12.5px; line-height: 1.55; color: var(--tx2); } .sk-sec a { color: #93c5fd; }
     .sk-story { margin-top: 2px; font-size: 12px; color: var(--tx2); line-height: 1.5; } .sk-story.off { color: var(--tx3); }
     .sk-tg { font-size: 12.5px; text-align: right; } .sk-tg .t3 { display: block; font-size: 11px; }
     .sk-chip { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px; white-space: nowrap; }
@@ -924,9 +927,9 @@
     .d-it .meta { font-size: 12px; color: var(--tx3); }
     .d-it .tt { font-size: 15px; font-weight: 700; color: var(--tx); line-height: 1.45; margin-top: 2px; }
     .d-it .tt a { color: var(--tx); text-decoration: none; } .d-it .tt a:hover { text-decoration: underline; }
-    .d-it .dm { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; padding: 7px 10px; background: #0f1726; border-radius: 8px; font-size: 12.5px; color: var(--tx2); }
-    .d-it .dm b { color: var(--tx3); font-weight: 700; margin-right: 4px; }
-    .d-it .rep { margin-top: 6px; padding-left: 10px; border-left: 2px solid var(--line2); font-size: 12.5px; }
+    .d-bf { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 7px 8px; margin-top: 8px; line-height: 1.6; } .d-bf > span { font-size: 12px; line-height: 22px; color: var(--tx3); }
+    .d-bf .one { font-size: 14.5px; line-height: 1.55; color: var(--tx); } .d-bf ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .d-bf li { padding-left: 11px; position: relative; } .d-bf li::before { content: ''; position: absolute; left: 0; top: 9px; width: 4px; height: 4px; border-radius: 50%; background: var(--tx3); }
+    .d-it.none { font-size: 12.5px; color: var(--tx3); } .d-it.none a { color: var(--tx2); }
     .ch5-rep { width: 100%; border-collapse: collapse; margin: 8px 0 4px; font-size: 13px; } .ch5-rep th { text-align: left; color: var(--tx3); font-weight: 600; padding: 4px 6px; border-bottom: 1px solid var(--line); }
     .ch5-rep td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: top; } .ch5-rep td:first-child { white-space: nowrap; } .ch5-rep td:last-child { white-space: nowrap; text-align: right; }
     @media (max-width: 860px) { .ch5-cards { display: flex; flex-direction: column; } .ch5-col { display: contents; } }
@@ -1357,23 +1360,23 @@
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261226f"></script>
   <script src="chart-core.js?v=20261226d"></script>
-  <script src="price-core.js?v=20261226d"></script>
+  <script src="price-core.js?v=20261226k"></script>
   <script src="dash-core.js?v=20261226d"></script>
   <script src="frame.js?v=20261226d"></script>
-  <script src="price-view.js?v=20261223b"></script>
+  <script src="price-view.js?v=20261226k"></script>
   <script src="cycle-core.js?v=20261226d"></script>
   <script src="cycle-view.js?v=20261223b"></script>
   <script src="ai-tracker.js?v=20261207"></script>
   <script src="kchart.js?v=20261223"></script>
   <script src="flow-view.js?v=20261224"></script>
-  <script src="stock-core.js?v=20261226d"></script>
-  <script src="stock-view.js?v=20261226d"></script>
+  <script src="stock-core.js?v=20261226k"></script>
+  <script src="stock-view.js?v=20261226k"></script>
   <script src="fish-core.js?v=20261226d"></script>
   <script src="ev-core.js?v=20261225"></script>
   <script src="ev-view.js?v=20261225"></script>
-  <script src="ch-core.js?v=20261223b"></script>
-  <script src="ch-view.js?v=20261223b"></script>
-  <script src="people-core.js?v=20261223b"></script>
+  <script src="ch-core.js?v=20261226k"></script>
+  <script src="ch-view.js?v=20261226k"></script>
+  <script src="people-core.js?v=20261226k"></script>
   <script src="cal-core.js?v=20261226d"></script>
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
@@ -3012,6 +3015,7 @@
           priceOnce = null;
           VIEW.priceErr = e.message || String(e);
           console.error('물가금리정책 로드 실패:', e);
+          safe('머리', renderHead);
           document.getElementById('priceTop').innerHTML =
             `<div class="d-card"><div class="rates-msg" style="height:140px">물가금리정책 자료를 불러오지 못했어요 (${esc(e.message || e)})</div></div>`;
         });
@@ -3051,7 +3055,6 @@
     const dDg = v => { const a = Math.abs(v); return a >= 100 ? 0 : a >= 1 ? 1 : 2; };
     const dSgn = (v, unit, d) => (v > 0 ? '+' : v < 0 ? '−' : '') + dFmt(Math.abs(v), d ?? dDg(v)) + unit;
     const dTone = (v, good) => (v == null || v === 0 ? '' : v * good > 0 ? 'up' : 'dn');
-    const escAttr = s => esc(s).replace(/"/g, '&quot;');
     // 칩 색 이름은 정해진 것만 (DB에서 온 값이 class에 그대로 들어가지 않게)
     const toneCls = t => (['up', 'dn', 'mid', 'info', 'ph'].includes(t) ? t : 'mid');
     const todayKey = () => { const n = new Date(); return calKey(n.getFullYear(), n.getMonth(), n.getDate()); };
@@ -3122,11 +3125,13 @@
       if (!el) return;
       const P = PAGES[curPage], chip = pageChip(curPage);
       // 투자의견 점검 칩은 투자의견 제목 옆에만. 이름은 늘 같고 색이 상태를 말한다: 초록 보고 다 고침, 노랑 남은 것 있음, 빨강 안 보고 씀
-      const rv = curPage === 'op' && (AU = opAudit()) ? ` <button type="button" class="vchip ${AU.cls} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer" title="${{ up: '점검을 보고 다 고침', mid: '고칠 것이 남음', dn: '점검을 안 보고 씀' }[AU.cls]}">투자의견 점검</button>` : '';
+      // 판정 칩은 그 옆, 오른쪽은 VIX 계기판(12/26 사용자)
+      const op = curPage === 'op', ck = chip ? `<span class="vchip ${toneCls(chip[1])}">${esc(chip[0])}</span>` : '', when = chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : '';
+      const rv = op && (AU = opAudit()) ? ` <button type="button" class="vchip ${AU.cls} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer" title="${{ up: '점검을 보고 다 고침', mid: '고칠 것이 남음', dn: '점검을 안 보고 씀' }[AU.cls]}">투자의견 점검</button>` : '';
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 6개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
-      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}</div>` +
+      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}${op ? ` <span class="d-ph-op">${ck}${when}</span>` : ''}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
-        `<div class="d-ph-r">${chip ? `<span class="vchip ${toneCls(chip[1])}">${esc(chip[0])}</span>` : ''}${chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : ''}</div>`;
+        `<div class="d-ph-r">${op ? PriceView.vixGauge(VIEW.P?.vix, VIEW.P || VIEW.priceErr) : ck + when}</div>`;
     }
     function showPage(id) {
       if (!PAGES[id]) id = 'op';
@@ -3510,10 +3515,10 @@
         const since60 = new Date(Date.now() - 60 * 86400e3).toISOString();
         const [r1, r2, r4, r5] = await Promise.all([
           db.from('yt_runs').select('id,run_at,slot,window_start,window_end,missed_hours,common_flow,channel_moods,video_count,report').order('run_at', { ascending: false }).limit(60),
-          db.from('yt_videos').select('video_id,run_id,kind,channel,title,url,uploaded_at,guests,summary,direction,stocks,reports,short_form,created_at')
+          db.from('yt_videos').select('video_id,run_id,kind,channel,title,url,uploaded_at,guests,brief,summary,direction,stocks,reports,short_form,created_at')
             .gte('created_at', since).order('uploaded_at', { ascending: false, nullsFirst: false }).limit(400),
           // 추적 인물(12/9): 사람마다 최근 출연이 드물어 60일치. 목록은 study_notes 'people'
-          db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,org,summary,direction,stocks').eq('kind', 'person').gte('uploaded_at', since60).order('uploaded_at', { ascending: false }).limit(500),
+          db.from('yt_videos').select('video_id,kind,channel,title,url,uploaded_at,guests,org,brief,summary,direction,stocks').eq('kind', 'person').gte('uploaded_at', since60).order('uploaded_at', { ascending: false }).limit(500),
           db.from('study_notes').select('content').eq('id', 'people').maybeSingle(),
         ]);
         if (r1.error) throw r1.error;
@@ -3535,32 +3540,6 @@
       drawCheck();
       renderChannels(); renderChTop(); renderMenu(); renderHead();
     }
-    // 요약 글: 첫 줄은 머리, 나머지 줄은 한 줄씩 띄운 목록. '권고:', '결론:'처럼 앞말이 있으면 그 말만 굵게(12/6 사용자: 긴 요약은 줄바꿈해서 읽기 쉽게)
-    // 접지 않고 다 보인다(12/8 사용자: 더 보기로 접지 말고 다 보여 줘)
-    function sumHtml(t) {
-      const L = String(t).split(/\n+/).map(x => x.trim()).filter(Boolean);
-      const one = x => { const m = x.replace(/^[-•]\s*/, '').match(/^([^:：]{1,8})[:：]\s*(.+)$/); return m ? `<b>${esc(m[1])}</b> ${esc(m[2])}` : esc(x.replace(/^[-•]\s*/, '')); };
-      const lead = L[0] && !/^[-•]/.test(L[0]) ? `<div class="d-sl">${esc(L.shift())}</div>` : '';
-      return `<div class="d-sum">${lead}${L.length ? `<ul>${L.map(x => `<li>${one(x)}</li>`).join('')}</ul>` : ''}</div>`;
-    }
-    // 보고서 표: 증권사, 종목이나 제목, 한 줄 요약, 목표가(12/8 사용자: 제목만 늘어놓으면 알 수 없다)
-    function repTable(reps) {
-      const rows = (reps || []).filter(r => r && (r.title || r.stock));
-      if (!rows.length) return '';
-      return `<table class="ch5-rep"><tr><th>증권사</th><th>종목·제목</th><th>한 줄 요약</th><th>목표가</th></tr>` +
-        rows.map(r => `<tr><td>${esc(String(r.broker || '').replace('투자증권', '').replace('증권', ''))}</td>` +
-          `<td>${r.stock ? `<b>${esc(r.stock)}</b><br>` : ''}<span class="t3">${esc(r.title || '')}</span></td>` +
-          `<td>${esc(r.claim || '')}${r.opinion ? ` <span class="t3">(${esc(r.opinion)})</span>` : ''}</td><td>${esc(r.target || '–')}</td></tr>`).join('') + `</table>`;
-    }
-    // 영상과 글 하나: 올린 때와 종류 → 제목 → 요약 → 방향과 분위기(12/7 사용자: 요약 밑 방향, 분위기는 좋음)
-    function itemHtml(v, c) {
-      const kind = v.kind === 'post' ? '텔레그램 글' : v.kind === 'comment' ? '운영진 댓글' : '';
-      return `<div class="d-it"><div class="meta">${[v.uploaded_at ? hm(v.uploaded_at) : '', kind, v.guests ? esc(v.guests) : ''].filter(Boolean).join(' · ')}</div>` +
-        `<div class="tt">${v.url ? `<a href="${escAttr(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>` : esc(v.title)}</div>` +
-        (v.summary ? sumHtml(v.summary) : '') +
-        (c === '효친클럽' ? repTable(v.reports) : '') +
-        (v.direction ? `<div class="dm"><span><b>방향</b> ${esc(v.direction)}</span></div>` : '') + '</div>';
-    }
     function renderChannels() {
       const st = document.getElementById('chStatus'), cards = document.getElementById('chCards');
       if (!st) return;
@@ -3579,7 +3558,7 @@
         const all = V?.byCh?.[c] || [], cut = Date.now() - 24 * 3600e3;
         const items = all.filter(v => v.uploaded_at && Date.parse(v.uploaded_at) >= cut);
         const prev = all[0] && !items.length ? all[0] : null;
-        const body = items.length ? `<div class="items">${items.map(v => itemHtml(v, c)).join('')}</div>`
+        const body = items.length ? ChView.items(items, c)
           : L ? `<div class="d-cs" style="margin-top:8px">최근 24시간 새 ${c === '효친클럽' ? '영상이나 글' : '영상'} 없음${prev ? `. 마지막: ${esc(hm(prev.uploaded_at))} ${esc(prev.title)}` : ''}</div>`
           : '<div class="d-bars"><span style="width:88%"></span><span style="width:64%"></span></div>';
         return `<div class="d-card d-chc${c === '효친클럽' ? ' hyo' : ''}" style="order:${i}"><div class="d-ch"><div class="d-ct">${c === '효친클럽' ? '★ ' : ''}${c}</div></div>${body}</div>`;
@@ -3588,7 +3567,7 @@
       const P = VIEW.PPL;
       if (P) {
         const seen = P.list.filter(x => x.recent.length);
-        const body = seen.length ? `<div class="items">${seen.map(x => x.recent.map(v => itemHtml({ ...v, guests: [x.name, v.org, v.channel].filter(Boolean).join(' · ') }, '인물')).join('')).join('')}</div>`
+        const body = seen.length ? ChView.items(seen.flatMap(x => x.recent.map(v => ({ ...v, guests: [x.name, v.org, v.channel].filter(Boolean).join(' · ') }))), '인물')
           : '<div class="d-cs" style="margin-top:8px">최근 2일 출연 없음</div>';
         html.push(`<div class="d-card d-chc ppl" style="order:${html.length}"><div class="d-ch"><div class="d-ct">추적 인물 최근 2일</div><span class="vchip sm ph">${seen.length}/${P.list.length}명</span></div>${body}</div>`);
       }
@@ -4102,6 +4081,7 @@
       '1 물가금리정책': {
         '1층 판정 한 줄, 다음 물가 발표(날짜, 시장 예상, 연은 예측), 금리 성적표(기준금리, 연준 예고, 2년물, 10년물, 금리차, CPI, PCE, 실질정책금리, DXY, 엔, 원/달러, 하이일드, 한국은행)': 'price.verdict, price.scorecard, price.releases, price.inflationNowcast',
         '2층 지표별 차트 아홉 장과 칩, 지난, 다음 발표': 'price.verdicts, price.breakeven5y5y, price.breakeven10y, price.michigan1y, price.wti, rates, price.ratePath, price.dollarIndex, price.usdjpy',
+        '투자의견 제목 칸의 VIX 계기판(값, 구간, 한 달 전)': 'price.vix',
         '2층 이 탭 보는 법': 'skip:계산법과 칩 규칙 설명. 규칙은 price.note에 있음',
       },
       '2 경기와 밸류': {
@@ -4124,7 +4104,7 @@
       '4 종목과 섹터': {
         '1층 내 종목 일정(보호예수, 전환, 대주주 매도, 증자, 실적)': 'stock.events',
         '화면 밖 재료: 어장(국내와 미국: 차트, 수급, 핫이슈, 팔딱)': 'stock.fish',
-        '1층 내 관심종목(신호, 소식, 목표가)': 'stock.stocks',
+        '1층 내 관심종목(신호, 소식, 목표가, 미국 공시 filing)': 'stock.stocks',
         '2층 섹터 상세(판단, 다음 확인, 대표 종목, 근거 표, 주간 기록)': 'stock.sectors',
         '3층 주봉 골든크로스 새 돌파': 'stock.freshAll, gc',
         '3층 좋은 종목 리포트(투자의견 한 줄)': 'stock.reportPicks, db:research_reports(nid로 요약)',
@@ -4282,6 +4262,7 @@
         market: mkt && { us2y: r2(mkt.y2), asOf: mkt.d, gapVsFedMid: r2(mkt.gap), gapVsDots: r2(mkt.vsDots), vsDots: mkt.vsWord, chg1m: r2(mkt.m1), chip: mkt.chip?.[0], meaning: mkt.meaning },
         long10y: long && { ...pick(long, ['d', 'v', 'since', 's3', 's2', 's3lab', 's2lab', 'zone', 'meaning']), chg1m: r2(long.m1.abs), chg3m: r2(long.m3.abs), chip: long.chip[0] },
         fxRead: fx && { chip: fx.chip[0], dollarPosIn1yPct: fx.pos, text: fx.small, meaning: fx.meaning },
+        vix: P.vix && { asOf: P.vix.d, v: r2(P.vix.v), monthAgo: r2(P.vix.ago), lo1y: r2(P.vix.lo), hi1y: r2(P.vix.hi), zone: P.vix.word, meaning: P.vix.note },
         credit: credit && { asOf: credit.d, highYield: r2(credit.v), chg3m: r2(credit.m3.abs), lo1y: r2(credit.lo), hi1y: r2(credit.hi), chip: credit.chip[0], meaning: credit.meaning },
         korea: bok && { baseRate: bok.rate, baseRateMonth: bok.rYm, moves12m: bok.moves, cpiYoy: r2(bok.cpi), cpiMonth: bok.cpiYm, realPolicyRate: r2(bok.real), signFlip: bok.flip, chip: bok.chip[0], meaning: bok.meaning },
         inflation: infl && { chip: infl.short, speeds: infl.rows.map(r => ({ name: r.name, yoy: r2(r.yoy), ann3m: r2(r.ann3), ...(r.est ? { estimated: true } : {}) })), forces: infl.forces.map(f => ({ name: f.name, v: f.val, what: f.what, tone: f.tone, note: f.note })), meaning: infl.meaning },

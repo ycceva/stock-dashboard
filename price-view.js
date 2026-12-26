@@ -88,7 +88,21 @@
     return h;
   }
 
-  const api = { render, scorecard, expOf, nextLine };
+  // ── VIX 계기판(투자의견 제목 칸 오른쪽, 12/26 사용자: 자동차 계기판처럼). 눈금 10~50, 초록 20 아래, 노랑 20~30, 빨강 30 위 ──
+  function vixGauge(x, failed) {
+    if (!x) return failed ? '<div class="vx t3">VIX를 받지 못했습니다</div>' : '';
+    const cx = 100, cy = 96, R = 72, ang = v => Math.PI * (1 - (Math.min(50, Math.max(10, v)) - 10) / 40);
+    const at = (v, r) => `${(cx + r * Math.cos(ang(v))).toFixed(1)},${(cy - r * Math.sin(ang(v))).toFixed(1)}`;
+    const arc = (a, b, c) => `<path d="M${at(a, R)} A${R},${R} 0 0 1 ${at(b, R)}" fill="none" stroke="${c}" stroke-width="15"/>`;
+    const lab = v => { const [X, Y] = at(v, R + 18).split(','); return `<text x="${X}" y="${(+Y + 4).toFixed(1)}" text-anchor="middle">${v}</text>`; };
+    const a = ang(x.v), nx = cx + 58 * Math.cos(a), ny = cy - 58 * Math.sin(a), px = 5 * Math.sin(a), py = 5 * Math.cos(a);
+    const svg = `<svg viewBox="0 0 200 106" role="img" aria-label="VIX ${f1(x.v)}, ${esc(x.word)}">` + arc(10, 19.7, K.up) + arc(20.3, 29.7, K.mid) + arc(30.3, 50, K.dn) + [10, 20, 30, 40, 50].map(lab).join('') +
+      `<polygon points="${(cx + px).toFixed(1)},${(cy + py).toFixed(1)} ${(cx - px).toFixed(1)},${(cy - py).toFixed(1)} ${nx.toFixed(1)},${ny.toFixed(1)}" fill="${K.tx}"/><circle cx="${cx}" cy="${cy}" r="8" fill="${K.tx}"/></svg>`;
+    return `<div class="vx" title="${esc(`20 아래 평소, 20~30 흔들림, 30 위 공포. ${x.note}`)}">${svg}<div class="vx-t"><span class="vx-n">VIX 공포지수</span><span class="vx-v">${f1(x.v)}<span class="vchip sm ${x.tone}">${esc(x.word)}</span></span>` +
+      `<span class="vx-d">${md(x.d)} 종가${x.ago == null ? '' : `, 한 달 전 ${f1(x.ago)}`}</span></div></div>`;
+  }
+
+  const api = { render, vixGauge, scorecard, expOf, nextLine };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PriceView = api;
 })(this);

@@ -57,6 +57,14 @@
     return now + `<div class="sk-story" title="${esc(tip)}">${esc(s.why)}</div>` +
       (s.off?.length ? `<div class="sk-story off">깨지면: ${esc(s.off.join(', '))}</div>` : '');
   }
+  // 미국 공시 한 줄(12/26). 종류와 날짜까지만이고 금액은 원문에서 본다. 굵게 하지 않는다(사용자)
+  function filing(f) {
+    if (!f) return '';
+    if (f.no) return '<div class="sk-sec t3">공시 연결 전. Claude에게 회사 번호를 넣어 달라고 하면 이어진다</div>';
+    const one = x => `${esc(x.t)} <a href="${esc(x.u)}" target="_blank" rel="noopener">원문</a>`;
+    return (f.items.length ? `<div class="sk-sec">공시 ${md(f.d)} ${f.items.map(one).join(', ')}${f.issue ? ` <span class="t3">최근 90일에 주식 발행 공시 ${f.issue}번</span>` : ''}</div>` : '') +
+      (f.stale ? `<div class="sk-sec t3">공시 확인이 ${md(f.stale)}에 멈춤</div>` : '');
+  }
   function sigRows(GC, rows) {
     return rows.map(r => {
       // 소식이나 리포트가 없으면 비우고 아래 담은 이유로(12/18 사용자: 주봉 자리 설명은 칩과 차트로 보인다)
@@ -64,7 +72,7 @@
       // 이름 아래는 사용자 메모(12/12 요청: 섹터, 국내 표시 대신). 고치면 바로 follow에 저장
       return `<div class="sk-row"><div class="sk-rn"><b>${esc(r.n)}</b><input class="sk-memo" data-memo="${esc(r.mk)}:${esc(r.c)}" value="${esc(r.memo || '')}" placeholder="메모" maxlength="60" title="${esc(r.memo || '짧은 메모. 쓰고 Enter나 다른 곳을 누르면 저장')}"></div>` +
         `<div class="sk-rc">${r.a ? GC.mini(r.a, { from: r.from, h: 44 }) : r.young ? youngChart(r, 44) : ''}</div><div class="sk-rs">${state(r)}</div>` +
-        `<div class="sk-why"><span class="sk-chg ${cls(r.chg)}" title="${wkLabel(r)} 등락">${sg(r.chg)}</span> ${why}${story(r)}</div>` +
+        `<div class="sk-why"><span class="sk-chg ${cls(r.chg)}" title="${wkLabel(r)} 등락">${sg(r.chg)}</span> ${why}${filing(r.sec)}${story(r)}</div>` +
         `<div class="sk-tg">${tgt(r)}</div>${star({ ...r, on: true })}</div>`;
     }).join('');
   }

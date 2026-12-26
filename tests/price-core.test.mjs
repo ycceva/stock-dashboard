@@ -199,3 +199,12 @@ test('한국은행: 1년 안 변경, 소비자물가 전년비, 실질정책금�
   assert.equal(B.flip, '2026-08');
   assert.ok(B.real > 0 && B.chip[0] === '인상 중');
 });
+
+test('VIX 계기판: 20 아래 평소, 20부터 흔들림, 30부터 공포. 바늘은 눈금 밖으로 나가지 않는다', () => {
+  assert.deepEqual([15.7, 19.9, 20, 29.9, 30, 80].map(v => PC.vixZone(v).word), ['평소', '평소', '흔들림', '흔들림', '공포', '공포']);
+  const o = PC.build(null, { dates: ['2026-11-20', '2026-12-22', '2026-12-23'], series: { VIX: [35.89, 17.35, 15.68] } }, '2026-12-26');
+  assert.equal(o.vix.v, 15.68); assert.equal(o.vix.ago, 35.89); assert.equal(o.vix.d, '2026-12-23');
+  const PV = require('../price-view.js'), at = v => PV.vixGauge({ ...o.vix, v }, false).match(/<polygon points="[^"]* ([\d.]+),([\d.]+)"/).slice(1).map(Number);
+  assert.deepEqual(at(80), at(50)); assert.ok(at(15.68)[0] < 100 && at(40)[0] > 100);
+  assert.match(PV.vixGauge(null, true), /받지 못했습니다/); assert.equal(PV.vixGauge(null, false), '');
+});
