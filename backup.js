@@ -23,6 +23,8 @@ const BackupCore = (() => {
     { t: 'study_notes',      name: '노트와 관심 목록',      key: ['id'], date: 'updated_at', title: r => NOTE_NAMES[r.id] || r.id },
     { t: 'entries',          name: '월별 분석',             key: ['id'], title: r => r.month },
     { t: 'timeline',         name: '연간 타임라인(예전)',   key: ['month'], title: r => r.month + '월' },
+    { t: 'ai_topics',        name: 'AI 토의 주제',          key: ['id'], date: 'opened_at', title: r => join(kst(r.opened_at), r.title) },
+    { t: 'ai_letters',       name: 'AI 토의 글',            key: ['id'], date: 'at', title: r => join(kst(r.at), r.who === 'muse' ? '뮤즈' : '클로드', r.step) },
     { t: 'share_page',       name: '공유 쪽 숫자 사본',     key: ['id'], date: 'at', title: r => join(kst(r.at), r.id) },
   ];
   const NOTE_NAMES = { freenote: '자유노트 1', freenote2: '자유노트 2', follow: '팔로업 종목', gc_watch: '골든크로스 관심 종목', lens: '공부 리포트', people: '추적 인물' };
