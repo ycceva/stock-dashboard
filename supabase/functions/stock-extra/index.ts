@@ -2,6 +2,7 @@
 //  - 미국 종목 주봉: Yahoo 차트 주소(비공식, 2년 주봉 종가와 거래량). 막히면 Stooq 주봉 CSV.
 //    거래량 배수 r = 그 주 거래량 / 직전 20주 평균(국내 data/weekly.json의 r과 같은 뜻, 골든크로스 거래량 조건용).
 //  - 미국 관심종목 공시: SEC 회사별 목록에서 주가를 바꿀 것만(sec.js, 12/26). 못 받으면 지난번 것을 그대로 둔다.
+//  - 국내 종목 주봉: data/weekly.json(시총 1000억 이상)에 없는 종목만 네이버에서 받아 wk에 둔다(wk.js, 12/28). 있는 종목은 화면이 weekly.json을 쓴다.
 //  - 국내 종목 리포트 목표가: 여섯 증권사의 1년 안 가장 최근 리포트에서 목표가가 있는 첫 건(사용자 12/5: 목표가는 리포트에 있는 것만).
 //    목록 m.stock.naver.com/api/research/stock/<코드>, 목표가는 상세 stock.naver.com/api/stockSecurity/researches/v2/company/<nid>.
 //  - 대상: study_notes 'follow'의 stocks(관심종목)와 reps(섹터 대표 종목).
@@ -9,6 +10,7 @@
 //  - 부르는 곳: 자료 수집 예약(collect-morning, collect-evening)의 call_run_all()이 call_stock_extra()로(x-cron-key), 또는 로그인한 사용자.
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { CIK, pick, url as secUrl } from "./sec.js";
+import { parse as wkParse, url as wkUrl, WEEKLY } from "./wk.js";
 
 const SIX = new Set(["신한투자증권", "KB증권", "삼성증권", "메리츠증권", "대신증권", "미래에셋증권"]);
 const NH = {
@@ -102,6 +104,20 @@ async function target(code: string, prev: any) {
   return { ...got, top: String(list[0].researchId) };
 }
 
+// weekly.json에 있는 종목 코드. 못 받으면 null(주봉은 지난번 것을 그대로 둔다)
+async function weeklyCodes(): Promise<Set<string> | null> {
+  const r = await fetch(WEEKLY).catch(() => null);
+  const d = r?.ok ? await r.json().catch(() => null) : null;
+  return d?.stocks?.length ? new Set(d.stocks.map((x: any) => x.c)) : null;
+}
+async function krWeekly(c: string) {
+  const r = await fetch(wkUrl(c), { headers: NH });
+  if (!r.ok) throw new Error("네이버 주봉 " + r.status);
+  const w = wkParse(new TextDecoder("euc-kr").decode(await r.arrayBuffer()));
+  if (!w) throw new Error("네이버 주봉 빈 응답");
+  return w;
+}
+
 async function allowed(req: Request, admin: any) {
   const k = req.headers.get("x-cron-key");
   if (k) { const { data } = await admin.rpc("check_run_all_key", { k }); return data === true; }
@@ -126,6 +142,8 @@ Deno.serve(async (req) => {
     const { data: old } = keys.length ? await admin.from("stock_extra").select("k, data").in("k", keys) : { data: [] };
     const prev = new Map((old ?? []).map((r: any) => [r.k, r.data]));
     const out: Record<string, unknown> = {}, fail: string[] = [];
+    const codes = keys.some((k) => k.startsWith("KR:")) ? await weeklyCodes() : null;
+    if (!codes && keys.some((k) => k.startsWith("KR:"))) fail.push("국내 주봉 목록(weekly.json)을 못 받음");
     for (const k of keys) {
       const [mk, c] = k.split(":");
       try {
@@ -133,7 +151,13 @@ Deno.serve(async (req) => {
           const w = await usWeekly(c);
           const sec = await filings(c).catch((e) => { fail.push(`${k} 공시 ${String((e as Error).message ?? e)}`); return (prev.get(k) as any)?.sec; });
           out[k] = { ...w, sec };
-        } else out[k] = { tg: await target(c, (prev.get(k) as any)?.tg) };
+        } else {
+          const old = prev.get(k) as any;
+          const keep = (what: string, v: unknown) => (e: unknown) => { fail.push(`${k} ${what} ${String((e as Error).message ?? e)}`); return v; };
+          const tg = await target(c, old?.tg).catch(keep("목표가", old?.tg));
+          const wk = !codes ? old?.wk : codes.has(c) ? undefined : await krWeekly(c).catch(keep("주봉", old?.wk));
+          if (tg !== undefined || wk) out[k] = { tg, wk };
+        }
       } catch (e) { fail.push(`${k} ${String((e as Error).message ?? e)}`); }
       await sleep(250);
     }

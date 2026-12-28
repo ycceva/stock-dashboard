@@ -98,6 +98,33 @@ const GC = (() => {
   }
 
   // ── 찜 목록 [{c, n, at:'YYYYMMDD'}] = follow.stocks의 국내 종목. 저장할 때 미국 종목과 섹터, 대표 종목은 그대로 둔다 ──
+  // 시총 1000억 아래라 weekly.json에 없는 관심종목의 주봉(stock_extra 'KR:코드'의 wk)을 byCode에만 끼운다(12/28).
+  // 돌파 목록과 어장이 쓰는 stocks에는 넣지 않는다. 주차, 빈 주 채우기, 거래량 배수는 scan_golden_cross.py와 같게.
+  const weekOf = d => Math.floor((Date.UTC(+d.slice(0, 4), +d.slice(4, 6) - 1, +d.slice(6, 8)) / 864e5 + 3) / 7);
+  function join(D, extra) {
+    if (!D?.byCode || !D.dates?.length) return D;
+    for (const [k, x] of Object.entries(extra || {})) {
+      const c = k.slice(3), w = x?.wk, cur = D.byCode.get(c);
+      if (!k.startsWith('KR:') || !w?.d?.length || (cur && !cur.out)) continue;
+      const at = new Map(w.d.map((d, i) => [weekOf(d), i])), idx = D.dates.map(d => at.get(weekOf(d)));
+      if (idx[idx.length - 1] == null) { D.byCode.delete(c); continue; }  // 이번 주 봉이 아직 없으면 지난 값을 이번 주처럼 보이지 않는다
+      const p = idx.map(i => (i == null ? null : w.p[i])), v = idx.map(i => (i == null ? null : w.v[i]));
+      for (let i = 1; i < p.length; i++) if (p[i] == null && p[i - 1] != null) { p[i] = p[i - 1]; v[i] = 0; }
+      const scale = D.partialWeek && D.weekDays ? 5 / D.weekDays : 1;
+      const r = v.map((x, i) => {
+        const pv = v.slice(Math.max(0, i - 20), i).filter(y => y != null), sum = pv.reduce((a, b) => a + b, 0);
+        return x == null || pv.length < 20 || !sum ? null : Math.round(x * (i === v.length - 1 ? scale : 1) / (sum / 20) * 10) / 10;
+      });
+      D.byCode.set(c, { c, n: w.n, out: true, p, r });
+    }
+    return D;
+  }
+  // 골든크로스 화면용: 국내 종목의 추가 자료를 읽어 끼운다. 못 읽어도 나머지는 그대로 보인다
+  async function joinFrom(db, D) {
+    const { data, error } = await db.from('stock_extra').select('k,data').like('k', 'KR:%');
+    if (error) { console.warn('작은 종목 주봉 로드 실패', error); return D; }
+    return join(D, Object.fromEntries((data || []).map(r => [r.k, r.data])));
+  }
   async function loadFollow(db) {
     const { data, error } = await db.from('study_notes').select('content').eq('id', FOLLOW_ID).maybeSingle();
     if (error) throw error;
@@ -173,6 +200,6 @@ const GC = (() => {
     } catch (e) { console.warn('골든크로스 표시 실패', e); }
   }
 
-  return { RECENT, VOL_X, REBOUND, analyze, track, recentStory, stateLabel, loadData, loadWatch, saveWatch, loadFollow, saveFollow, indexOf, mini, badge,
+  return { RECENT, VOL_X, REBOUND, analyze, track, recentStory, stateLabel, loadData, loadWatch, saveWatch, loadFollow, saveFollow, join, joinFrom, indexOf, mini, badge,
     isPartial: () => PARTIAL };
 })();

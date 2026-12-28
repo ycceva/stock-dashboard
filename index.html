@@ -1367,13 +1367,13 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 백업 -->
   <script src="backup.js?v=20261228"></script>
-  <script src="gc-core.js?v=20261218"></script>
+  <script src="gc-core.js?v=20261228k"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
   <script src="flow-core.js?v=20261226f"></script>
   <script src="chart-core.js?v=20261226d"></script>
   <script src="price-core.js?v=20261226k"></script>
-  <script src="dash-core.js?v=20261226d"></script>
+  <script src="dash-core.js?v=20261228k"></script>
   <script src="frame.js?v=20261226d"></script>
   <script src="price-view.js?v=20261226k"></script>
   <script src="cycle-core.js?v=20261226d"></script>
@@ -1381,7 +1381,7 @@
   <script src="ai-tracker.js?v=20261228c"></script>
   <script src="kchart.js?v=20261223"></script>
   <script src="flow-view.js?v=20261224"></script>
-  <script src="stock-core.js?v=20261226k"></script>
+  <script src="stock-core.js?v=20261228k"></script>
   <script src="stock-view.js?v=20261228a"></script>
   <script src="fish-core.js?v=20261226d"></script>
   <script src="ev-core.js?v=20261225"></script>
@@ -4329,7 +4329,7 @@
     function snapGc() {
       if (!VIEW.gcData) return VIEW.gcErr ? { error: VIEW.gcErr } : null;
       const names = (VIEW.ch?.stocks || []).slice(0, 30).map(s => s.name);
-      const key = `${VIEW.gcData.updated}|${names.join(',')}|${VIEW.gcWatch.map(w => w.c).join(',')}`;
+      const key = `${VIEW.gcData.updated}|${names.join(',')}|${VIEW.gcWatch.map(w => w.c).join(',')}|${VIEW.gcData.byCode.size}`;
       if (SNAP.gcKey !== key) {
         SNAP.gc = { ...DashCore.gcSummary(GC, VIEW.gcData, VIEW.gcWatch, names),
           note: '주봉 5주선이 20주선을 거래량 1.5배 이상과 함께 돌파한 종목. partial이 true면 이번 주는 잠정이고 금요일 마감에 확정. mentioned는 최근 7일 채널 언급 종목의 주봉 상태' };

@@ -212,3 +212,48 @@ test('미국 공시: 주가를 바꿀 것만 고르고, 최근 30일 안 마지�
   assert.equal(SC.filings(sec, '2027-02-20').stale, '20261226');  // 확인이 멈추면 알린다
   assert.deepEqual(SC.filings({ no: true }, '2026-12-26'), { no: true });
 });
+
+// ── 시총 1000억 아래 관심종목: weekly.json에 없어 stock_extra의 wk를 끼운다(12/28) ──
+const wkOf = (n, p, d = dates, v = p.map(() => 100)) => ({ 'KR:900001': { tg: null, wk: { n, d, p, v } } });
+const freshWeekly = o => { const w = { ...weekly, ...o, stocks: weekly.stocks.slice() }; w.byCode = new Map(w.stocks.map(s => [s.c, s])); return w; };
+const small = { stocks: [{ mk: 'KR', c: '900001', n: '작은' }] };
+
+test('작은 종목: 끼우면 다른 종목과 같은 주봉 신호가 나오고, 전 종목 목록에는 안 들어간다', () => {
+  const w = freshWeekly(), p = pFlat.slice(); p[39] = p[38] * 1.2;
+  const r = SC.build(GC, { weekly: w, extra: wkOf('작은', p), follow: small, weeks: [], reports: [] }).stocks[0];
+  assert.ok(!r.missing);
+  assert.ok(r.sig.includes('큰 등락'));
+  assert.equal(r.week, dates[39]);
+  assert.equal(w.stocks.length, 2);
+});
+
+test('작은 종목: 주 안의 날짜가 달라도 같은 주로 맞추고, 빈 주는 앞 종가로 채운다', () => {
+  const w = freshWeekly(), d = dates.slice(); d[39] = String(+d[39] - 1);
+  const keep = d.map((_, i) => i).filter(i => i !== 20);
+  GC.join(w, wkOf('작은', keep.map(i => pFlat[i]), keep.map(i => d[i])));
+  const st = w.byCode.get('900001');
+  assert.equal(st.p[39], pFlat[39]);
+  assert.equal(st.p[20], pFlat[19]);
+});
+
+test('작은 종목: 이번 주 봉이 아직 없으면 지난 값을 이번 주처럼 보이지 않는다', () => {
+  const w = freshWeekly();
+  GC.join(w, wkOf('작은', pFlat.slice(0, 39), dates.slice(0, 39)));
+  assert.equal(SC.build(GC, { weekly: w, extra: {}, follow: small, weeks: [], reports: [] }).stocks[0].missing, true);
+});
+
+test('작은 종목: 진행 중인 주의 거래량은 한 주 치로 늘리고, weekly.json에 있는 종목은 덮지 않는다', () => {
+  const w = freshWeekly({ partialWeek: true, weekDays: 2 }), v = pFlat.map(() => 100), was = w.byCode.get('000001');
+  GC.join(w, { ...wkOf('작은', pFlat, dates, v), 'KR:000001': { wk: { n: 'x', d: dates, p: pTurn, v } } });
+  assert.equal(w.byCode.get('900001').r[39], 2.5);
+  assert.equal(w.byCode.get('900001').r[38], 1);
+  assert.equal(w.byCode.get('900001').r[19], null);
+  assert.equal(w.byCode.get('000001'), was);
+});
+
+test('네이버 주봉 읽기: 이름, 날짜, 종가, 거래량. 비어 있으면 null', async () => {
+  const { parse } = await import('../supabase/functions/stock-extra/wk.js');
+  assert.deepEqual(parse('<chartdata symbol="900001" name="작은" count="2"><item data="20261218|1|2|3|100|7" /><item data="20261224|1|2|3|110|0" /></chartdata>'),
+    { n: '작은', d: ['20261218', '20261224'], p: [100, 110], v: [7, 0] });
+  assert.equal(parse('<chartdata name="x"></chartdata>'), null);
+});

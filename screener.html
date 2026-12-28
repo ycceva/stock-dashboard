@@ -187,7 +187,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="gc-core.js"></script>
+  <script src="gc-core.js?v=20261228k"></script>
   <script>
     const $ = id => document.getElementById(id);
     const SUPABASE_URL = 'https://mwpyzhshhrzpmdmmuhzb.supabase.co';
@@ -219,7 +219,7 @@
       const a = an(st);
       const now = t.thisWeek ? ' now' : '';
       return `<div class="row${opt.alert && t.thisWeek ? ' alert' : ''}${t.expiredAt != null ? ' dim' : ''}">
-        <a class="r-name" href="${naver(st.c)}" target="_blank" rel="noopener"><b>${esc(st.n)}</b><span>${mkt(st)} · ${capLabel(st.cap)} · ${fmt(st.p[a.last])}원</span></a>
+        <a class="r-name" href="${naver(st.c)}" target="_blank" rel="noopener"><b>${esc(st.n)}</b><span>${st.out ? '시총 1000억 아래' : `${mkt(st)} · ${capLabel(st.cap)}`} · ${fmt(st.p[a.last])}원</span></a>
         <div class="r-chart">${GC.mini(a, { from: t.from, h: 44 })}</div>
         <div class="r-state"><span class="chip ${t.expiredAt != null ? '' : t.kind}${now}">${GC.stateLabel(t)}</span><div class="hist">${hist(t)}</div></div>
         <div class="r-ret ${cls(t.ret)}">${signed(t.ret)}<small>${opt.retLabel || ''} ${md(D.dates[t.from])}</small></div>
@@ -240,7 +240,7 @@
       const changed = items.filter(x => x.t?.thisWeek && x.t.expiredAt == null).length;
       $('watchCount').textContent = WATCH.length ? `${WATCH.length}종목${changed ? ` · 이번 주 ${D.partialWeek ? '잠정 ' : ''}변화 ${changed}` : ''}` : '';
       $('watchRows').innerHTML = items.length ? items.map(x => x.missing
-        ? `<div class="row"><div class="r-name"><b>${esc(x.w.n)}</b><span>${x.w.c}</span></div><div class="r-chart"></div><div class="r-state"><span class="chip">데이터 없음</span><div class="hist">시총 1000억 아래로 내려갔거나 거래정지</div></div><div></div><button class="star on" data-c="${x.w.c}">★</button></div>`
+        ? `<div class="row"><div class="r-name"><b>${esc(x.w.n)}</b><span>${x.w.c}</span></div><div class="r-chart"></div><div class="r-state"><span class="chip">데이터 없음</span><div class="hist">이번 주 주봉을 아직 못 받았거나 거래정지</div></div><div></div><button class="star on" data-c="${x.w.c}">★</button></div>`
         : row(x.st, x.t, { alert: true, retLabel: '기준' })).join('')
         : '<div class="empty">아직 없어요. 아래 목록에서 ☆를 누르거나 위 칸에 종목 이름을 넣으세요.</div>';
     }
@@ -350,7 +350,7 @@
     async function loadAll() {
       try {
         const [d, watch] = await Promise.all([GC.loadData(), GC.loadWatch(db)]);
-        D = d; WATCH = watch;
+        D = await GC.joinFrom(db, d); WATCH = watch;
         const lastDate = D.dates[D.dates.length - 1];
         const partial = D.partialWeek ? ` · <span class="warn">이번 주는 ${dow(lastDate)}요일까지 잠정, 금요일 마감 뒤 확정</span>` : '';
         $('info').innerHTML = `<b>${esc(D.criteria)}</b><br>기준 주봉 ${ymd(lastDate)}${D.partialWeek ? `(${dow(lastDate)})` : ' 마감'} · 살펴본 종목 ${fmt(D.stocks.length)}개 · 갱신 ${D.updated}${partial}<br>

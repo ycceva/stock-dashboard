@@ -234,7 +234,7 @@
     }
     fresh.sort((x, y) => y.st.cap - x.st.cap);
     const byName = new Map(D.stocks.map(st => [normName(st.n), st]));
-    const byCode = new Map(D.stocks.map(st => [st.c, st]));
+    const byCode = D.byCode || new Map(D.stocks.map(st => [st.c, st]));  // GC.join이 끼운 작은 종목까지
     const stateOf = st => {
       const a = an(st), t = GC.recentStory(a, a.last - GC.RECENT + 1);
       return t ? clean(GC.stateLabel(t)) : a.above ? '20주선 위, 12주 안 거래량 동반 돌파 없음' : '20주선 아래';

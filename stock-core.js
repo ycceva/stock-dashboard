@@ -124,6 +124,7 @@
   }
 
   function build(GC, o) {
+    GC.join(o.weekly, o.extra);  // 시총 1000억 아래 관심종목의 주봉
     const F = o.follow || {}, weeks = (o.weeks || []).slice().sort((x, y) => (ymd(y.for_date) > ymd(x.for_date) ? 1 : -1));
     const W = weeks[0] || null;
     const news = new Map((W?.stock_news || []).filter(n => n?.name).map(n => [n.name, String(n.news || '').trim()]));
