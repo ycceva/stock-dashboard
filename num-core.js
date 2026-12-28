@@ -24,19 +24,18 @@
   }
   // 자리가 하나로 정해진 말: [대상, 대상과 숫자 사이의 글, 단위, 그 값]. 값이 다르면 오류다
   const day = (Z, row, d) => { const G = Z.flow?.dailyGrid, i = arr(G?.days).findIndex(x => `${+x.slice(5, 7)}/${+x.slice(8)}` === d), v = arr(G?.rows).find(x => x.name === row)?.values[i]; return typeof v === 'number' ? v : null; };
-  const gpu = (Z, n) => arr(Z.cycle?.aiTracker?.cards).flatMap(c => arr(c.labs)).find(l => l.name === n);
+  const lab = (Z, n) => arr(Z.cycle?.aiTracker?.cards).flatMap(c => arr(c.labs)).find(l => l.name === n);
   const RULES = [
     [/^외국인/, /(\d+\/\d+)(에도?|에는)? ?$/, '조', (Z, m) => day(Z, '외국인 순매수', m[1])], [/^외국인/, /이번 주( 현물)? ?$/, '조', Z => Z.flow?.foreignWeeks?.thisWeek?.[1]], [/^외국인/, /5일( 합계)? ?$/, '조', Z => Z.flow?.foreign?.week],
     [/^기관/, /(\d+\/\d+)(에도?|에는)? ?$/, '조', (Z, m) => (Z.flow?.chart?.asOf || '').slice(5).split('-').map(Number).join('/') === m[1] ? Z.flow.chart.investors?.inst : null], [/^기관/, /5일( 합계)? ?$/, '조', Z => Z.flow?.chart?.investors?.inst5d],
     [/^선물/, /(3일|이번 주)( 합계)? ?$/, '조', Z => Z.flow?.futures?.thisWeek], [/^공매도/, /^공매도(는|가)?( 상환| 잔고)?( 5일| 1주)? ?$/, '조', Z => Z.flow?.shortBalance?.week, 1], [/^대차/, /^대차(는|가)?( 상환| 잔고)?( 5일| 1주)? ?$/, '조', Z => Z.flow?.lending?.week, 1],
-    [/^B300/, /(은|는|임대료는?|지수는?) ?$/, '달러', Z => num((gpu(Z, 'B300')?.now || '').replace('$', ''))], [/^H100/, /(은|는|임대료는?|지수는?) ?$/, '달러', Z => num((gpu(Z, 'H100')?.now || '').replace('$', ''))], [/^(앤트로픽|Anthropic)/, /ARR(은|이)? ?$/, '억 달러', Z => num((gpu(Z, 'Anthropic')?.now || '').replace(/[$B]/g, '')) * 10],
-    [/^(B300|H100)/, /4주 ?$/, '%', (Z, m, e) => gpu(Z, e.n)?.chg4wPct]];
+    [/^(앤트로픽|Anthropic)/, /ARR(은|이)? ?$/, '억 달러', Z => num((lab(Z, 'Anthropic')?.now || '').replace(/[$B]/g, '')) * 10]];
   const SEC = [[/ ?$/, '개', 'n', /^ ?개 중/], [/개 중 ?$/, '개', 'upTrend', /^개(만)? 상승/], [/20주선( 대비)? ?$/, '%', 'vs20w'], [/수급 ?$/, '', 'flow']];
   // 글의 말 → 자료의 자리. hard는 말 바로 뒤에 오는 숫자가 틀리면 오류로 치는 것: [말, 단위, 값이 있는 자리]
   const ENT = [[/10년물/, /10y|10년물/i], [/2년물/, /2y|2년물/i], [/엔(?![가-힣])|엔\/달러/, /yen|엔\/달러|fxRead/], [/원\/달러|원화/, /usdkrw|원\/달러|USDKRW/i], [/달러지수|달러인덱스|DXY/, /달러인덱스|fxRead/], [/하이일드/, /highyield|하이일드|credit|\.hy/i],
     [/유가|WTI/, /oil|wti|유가|inflation/i], [/금리차/, /spread|금리차/i], [/점도표/, /dots|연준|gapVsDots|2년물/], [/연준|기준금리/, /fed|기준금리/i], [/PCE/, /pce/i], [/CPI|나우캐스트/, /cpi|nowcast/i], [/실질정책금리/, /realPolicy|실질/i], [/기대인플레|미시간/, /mich|기대인플레/i],
     [/코스닥/, /kosdaq|\.lead\./], [/코스피|지수|20일선|60일선|거래량|20일은/, /^kospi|indices\.(kospi|lead)|flow\.chart|fairKospi|cycle\.(price|meaning)/], [/외국인/, /foreign|외국인/i], [/기관/, /inst|기관/], [/선물/, /futures|선물/], [/공매도/, /short|공매도/i], [/대차/, /lend|대차/i], [/신용|반대매매/, /credit/], [/ETF/, /etf/i], [/수급 신호/, /signals/],
-    [/경고|침체|급락/, /phase/], [/삼의 법칙/, /노동시장/], [/GDP/, /crashChecks\.성장/], [/CAPE/, /CAPE|장기 밸류에이션/i], [/PER|잣대/, /fairKospi|cycle\.(price|meaning)/], [/선행지수/, /Leading|선행/i], [/수출/, /export/i], [/앤트로픽|Anthropic/, /Anthropic|앤트로픽|\.ANT\./], [/OpenAI/, /OpenAI/], [/B300/, /B300/], [/H100/, /H100/], [/코드 채점/, /score/]];
+    [/경고|침체|급락/, /phase/], [/삼의 법칙/, /노동시장/], [/GDP/, /crashChecks\.성장/], [/CAPE/, /CAPE|장기 밸류에이션/i], [/PER|잣대/, /fairKospi|cycle\.(price|meaning)/], [/선행지수/, /Leading|선행/i], [/수출/, /export/i], [/앤트로픽|Anthropic/, /Anthropic|앤트로픽|\.ANT\./], [/OpenAI/, /OpenAI/], [/코드 채점/, /score/]];
   const near = [['미? ?10년물', '%', /long10y\.v$|us10y$|미 10년물/], ['2년물', '%', /market\.us2y|2년물/], ['엔', '엔', /엔\/달러|alerts.*yen|엔$/], ['원/달러', '원', /usdkrw\.now|scorecard\.원\/달러/], ['하이일드', '%p', /usHighYieldSpread|credit\.highYield|alerts.*hy|scorecard\.하이일드/], ['달러지수', '', /scorecard\.달러인덱스/],
     ['20일선', '', /indices\.\w+\.ma20|trend\.ma20/], ['60일선', '', /indices\.\w+\.ma60|trend\.ma60/], ['코스닥', '', /indices\.kosdaq/], ['코스피', '', /indices\.kospi|fairKospi/], ['PER', '배', /fairKospi/], ['CAPE', '', /장기 밸류에이션\.now/]];
   // 글: 칸마다 [칸, 글]. 조건의 기준과 일정의 예상, 기준은 사실이 아니라 뺀다

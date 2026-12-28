@@ -1,5 +1,5 @@
 // 2 경기와 밸류 탭 1층 맨 위 'AI 트래커'. 06.ai 트래커 목록의 차트 두 개를 그대로 옮긴다(사용자 12/5):
-//  왼쪽 'Anthropic & OpenAI ARR'(큰 숫자는 발표되거나 보도된 마지막 값, 추정과 예측은 점선. 12/28 사용자: 추정이 확정된 값처럼 보이지 않게. 2025년부터 2026년 말까지, 보통 눈금), 오른쪽 GPU 임대 지수(06.ai 'GPU Compute Price Index' on-demand, B300과 H100, 로그 눈금. 12/28 사용자: Nebius 한 회사 스팟 대신)
+//  왼쪽 'Anthropic & OpenAI ARR'(큰 숫자는 발표되거나 보도된 마지막 값, 추정과 예측은 점선. 12/28 사용자: 추정이 확정된 값처럼 보이지 않게. 2025년부터 2026년 말까지, 보통 눈금), 오른쪽 GPU 임대료 사이트 버튼
 // 자료는 data/ai_tracker.json(scanner/scan_ai06.py가 매일 06.ai CSV에서 뽑음). 숫자는 나온 그대로.
 (function (root) {
   const F = root.Frame || (typeof require !== 'undefined' ? require('./frame.js') : null);
@@ -7,7 +7,7 @@
   const back = (s, days) => { if (!s?.length) return null; const t = Date.parse(s.at(-1)[0]) - days * DAY; for (let i = s.length - 1; i >= 0; i--) if (Date.parse(s[i][0]) <= t) return s[i]; return null; };
   const pct = (a, b) => (a != null && b ? (a / b - 1) * 100 : null);
   const dirOf = p => (p == null ? null : p > 3 ? 'up' : p < -3 ? 'dn' : 'flat');
-  const LAB = { Anthropic: '#f2994a', OpenAI: '#60a5fa', B300: '#f2994a', H100: '#60a5fa' };   // 06.ai처럼 두 색
+  const LAB = { Anthropic: '#f2994a', OpenAI: '#60a5fa' };   // 06.ai처럼 두 색
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`;
   const bn = v => `$${Math.round(v)}B`, bn5 = v => `$${Math.round(v / 5) * 5}B`;   // 06.ai 표기: 지금은 정수, 예측은 5 단위
   const one = (key, name, s, big, unit, sub) => { const [d, v] = s.at(-1), p = pct(v, back(s, 28)?.[1]); return { key, name, big: big(v), unit, sub, chg: p, dir: dirOf(p), asOf: d, series: s }; };
@@ -23,6 +23,10 @@
     return { d: r[0], v: r[1], by: r[2] === 'co' ? '회사 발표' : '보도', src: r[3], url: r[4], now, prev, from: p?.[0] || null, word, tone, was: y ? { d: y[0], v: y[1] } : null };
   }
 
+  // GPU 임대료는 값도 글도 싣지 않고 사이트 버튼만 둔다(12/28 사용자: 궁금하면 눌러 본다). Silicon Data는 링크를 막아 주소를 글자로만 적는다
+  const SITES = [['Compute Desk', 'https://www.computedesk.com/indexes-overview', '1년 약정'], ['Ornn', 'https://data.ornn.com/markets', '실제 임대가'], ['06.ai', 'https://06.ai/trackers/gpu-compute-price-index/', '업체 정가와 스팟'],
+    ['GetDeploying', 'https://getdeploying.com/gpus', '업체별 가격'], ['United Compute', 'https://unitedcompute.ai/gpu-price-index', '바로 빌릴 최저가']];
+
   function build(j) {
     if (!j) return null;
     const cards = [];
@@ -32,10 +36,6 @@
       .filter(([, r]) => r?.est?.length && r?.fc?.length)
       .map(([nm, r, col]) => { const o = one('lab', nm, r.est, bn), rep = reported(r.rep, o.asOf); return { ...o, big: rep ? bn(rep.v) : o.big, est: o.big, range: r.range || null, rep, dots: r.rep || [], col, fc: r.fc, e26: yEnd(r.fc, 2026), e27: yEnd(r.fc, 2027) }; });
     if (labs.length) cards.push({ key: 'revenue', name: 'AI 회사 매출', unit: 'ARR, 최근 한 달을 1년 치로 늘린 값', labs, asOf: labs.map(l => l.asOf).sort().at(-1) });
-    // GPU 임대 지수(여러 업체가 내건 on-demand 가격의 평균): 범례는 확정된 마지막 날 값, 4주 변화, 업체 수
-    const gpus = ['B300', 'H100'].map(g => [g, j.rent?.[g]]).filter(([, r]) => r?.day?.length)
-      .map(([g, r]) => ({ ...one('gpu', g, r.day, v => `$${v.toFixed(2)}`), col: LAB[g], firms: r.providers }));
-    if (gpus.length) cards.push({ key: 'rent', name: 'GPU 임대 지수', unit: '여러 업체의 게시 가격 평균', labs: gpus, asOf: gpus.map(l => l.asOf).sort().at(-1) });
     return { cards, updated: j.updated };
   }
 
@@ -68,33 +68,16 @@
         now.map(p => `<text x="${(p.x - 8).toFixed(1)}" y="${p.y.toFixed(1)}" text-anchor="end" class="ai-val" style="fill:${p.c}">추정 ${p.t}</text>`).join('') +
         end.map(p => `<text x="${p.x.toFixed(1)}" y="${p.y.toFixed(1)}" class="ai-val" style="fill:${p.c}">${p.t}</text>`).join('') + `</svg>`;
     };
-    // GPU 임대 지수: 10/26부터 날마다, 로그 눈금, 두 선
-    const rentSvg = L => {
-      const W = 360, H = 240, l0 = 40, r0 = W - 8, t0p = 10, b0 = H - 22;
-      const all = L.flatMap(l => l.series), v = all.map(x => x[1]), lg = Math.log10;
-      const t = all.map(x => Date.parse(x[0])), t0 = Math.min(...t), t1 = Math.max(...t);
-      const lo = lg(Math.min(...v) * 0.85), hi = lg(Math.max(...v) * 1.15);
-      const ticks = [0.5, 1, 2, 3, 5, 7, 10, 15, 20].filter(y => lg(y) >= lo && lg(y) <= hi);
-      const X = d => F.sc(Date.parse(d), t0, t1, l0, r0), Y = y => F.sc(lg(y), lo, hi, b0, t0p);
-      let g = ticks.map(y => `<line x1="${l0}" x2="${r0}" y1="${Y(y).toFixed(1)}" y2="${Y(y).toFixed(1)}" class="ai-gl"/><text x="${l0 - 5}" y="${(Y(y) + 4).toFixed(1)}" text-anchor="end">$${y}</text>`).join('');
-      const months = [...new Set(all.map(x => x[0].slice(0, 7)))].map(m => m + '-01').filter(d => Date.parse(d) >= t0);
-      g += [all.map(x => x[0]).sort()[0], ...months].filter((d, i, a) => a.indexOf(d) === i && (i === 0 || X(d) - X(a[0]) > 45))
-        .map(d => `<text x="${X(d).toFixed(1)}" y="${H - 6}">${md(d)}</text>`).join('');
-      return `<svg viewBox="0 0 ${W} ${H}" class="f-svg ai-duo">` + g + L.map(l => `<path d="${F.path(l.series.map(x => X(x[0])), l.series.map(x => Y(x[1])))}" fill="none" stroke="${l.col}" stroke-width="2.2"/>` +
-        F.dot(X(l.series.at(-1)[0]), Y(l.series.at(-1)[1]), 4, l.col)).join('') + `</svg>`;
-    };
-    // 매출은 왼쪽 큰 칸, GPU 임대 지수는 오른쪽(범례 위, 차트, 아래에 거래가 지수 링크)
-    const rev = A.cards.find(c => c.key === 'revenue'), sp = A.cards.find(c => c.key === 'rent');
-    const rent = sp ? `<div class="ai-c"><div class="ai-ct">${esc(sp.name)} <small>${esc(sp.unit)}</small></div>` +
-      `<div class="ai-legend ai-col">${sp.labs.map(l => `<span class="ai-lab"><i style="background:${l.col}"></i><b>${esc(l.name)}</b> <span class="ai-lv">${esc(l.big)}</span> <small class="t3">GPU 1시간${l.chg != null ? ` · 4주 ${l.chg < 0 ? '−' : '+'}${Math.abs(l.chg).toFixed(1)}%` : ''}${l.firms ? ` · ${l.firms}곳` : ''}</small></span>`).join('')}</div>` +
-      `<div class="ai-chart">${rentSvg(sp.labs)}</div>` +
-      `<div class="ai-sub t3">${sp.labs.map(l => `<span class="ai-ln" style="background:${l.col}"></span>${esc(l.name)}`).join(' ')} · ${md(sp.asOf)}까지, 로그 눈금</div>` +
-      `<div class="ai-sub t3">내건 가격이라 실제 거래가가 내려도 늦게 보일 수 있음. 실제 임대가 쪽은 <a href="https://data.ornn.com/markets/b300" target="_blank" rel="noopener">Ornn</a>에서 확인</div></div>` : '';
+    // 매출은 왼쪽 큰 칸, GPU 임대료 사이트 버튼은 오른쪽
+    const rev = A.cards.find(c => c.key === 'revenue');
+    const gpu = `<div class="ai-c ai-gpu"><div class="ai-ct">GPU 임대료 <small>눌러서 보기</small></div>` +
+      SITES.map(([n, u, t]) => `<a class="ai-btn" href="${u}" target="_blank" rel="noopener"><b>${n}</b><span>${t}</span></a>`).join('') +
+      `<div class="ai-url"><b>Silicon Data</b> <span class="t3">표준 시세, 주소를 복사해 열기</span><code>silicondata.com/products/silicon-index/b300</code><span class="t3">끝을 b200, h100으로 바꾸면 다른 GPU</span></div></div>`;
     const big = rev ? `<div class="ai-c ai-wide"><div class="ai-ct">${esc(rev.name)} <small>${esc(rev.unit)}</small></div>` +
       `<div class="ai-legend">${rev.labs.map(l => `<span class="ai-lab"><i style="background:${l.col}"></i><b>${esc(l.name)}</b> <span class="ai-lv">${esc(l.big)}</span> <small class="t3">${l.rep ? `${md(l.rep.d)} ${l.rep.url ? `<a href="${esc(l.rep.url)}" target="_blank" rel="noopener">${esc(l.rep.by)}</a>` : esc(l.rep.by)} · ` : ''}지금 추정 ${esc(l.est)}${l.range ? ` (${bn(l.range[0])}~${bn(l.range[1])})` : ''}</small></span>`).join('')}</div>` +
       `<div class="ai-chart">${duo(rev.labs)}</div><div class="ai-sub t3">점은 발표되거나 보도된 값, 점선은 마지막 발표 뒤의 06.ai 추정과 예측. 연말 예측: ${rev.labs.map(l => `${esc(l.name)} 2026년 ${bn(l.e26)}, 2027년 ${bn5(l.e27)}`).join(' · ')}</div></div>` : '';
     return `<div class="ai-box"><div class="ai-h"><b>AI 트래커</b><span class="t3">출처 <a href="https://06.ai/trackers/" target="_blank" rel="noopener">06.ai</a></span></div>` +
-      `<div class="ai-cards${rev && sp ? '' : ' no-rev'}">${big}${rent}</div></div>`;
+      `<div class="ai-cards${rev ? '' : ' no-rev'}">${big}${gpu}</div></div>`;
   }
 
   const api = { build, render, reported };

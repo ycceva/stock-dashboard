@@ -10,24 +10,20 @@ const wk = (a, b, n = 8) => Array.from({ length: n }, (_, i) => [new Date(Date.U
 const J = {
   revenue: { anthropic: { range: [80, 110], rep: [['2025-11-20', 8, 'in', 'A', 'https://a.com'], ['2026-09-30', 71, 'co', 'S', 'https://s.com'], ['2026-10-31', 81, 'co', 'S', 'https://s.com']], est: wk(80, 93.55), fc: [['2026-12-31', 101.8], ['2027-12-31', 250.22]] },
     openai: { range: [44, 61], rep: [['2026-08-12', 40, 'in', 'B', 'https://b.com'], ['2026-09-30', 50, 'in', 'R', 'https://r.com'], ['2026-11-30', 50, 'in', 'W', 'https://w.com']], est: wk(60, 51.4), fc: [['2026-12-31', 55.46], ['2027-12-31', 124.62]] } },
-  rent: { B300: { day: wk(10, 11.4), providers: 11 }, H100: { day: wk(4.4, 4.265), providers: 21 } },
 };
 
-test('06.ai 차트 둘: ARR과 GPU 임대 지수', () => {
+test('AI 회사 매출 차트와 GPU 임대료 사이트 버튼', () => {
   const r = A.build(J);
-  assert.deepEqual(r.cards.map(c => c.name), ['AI 회사 매출', 'GPU 임대 지수']);
-  const [rev, sp] = r.cards;
+  assert.deepEqual(r.cards.map(c => c.name), ['AI 회사 매출']);
+  const [rev] = r.cards;
   assert.deepEqual(rev.labs.map(l => [l.name, l.big, l.est, l.rep.by, l.rep.word]), [['Anthropic', '$81B', '$94B', '회사 발표', '늘지만 느려지는 중'], ['OpenAI', '$50B', '$51B', '보도', '멈춤']]);
-  assert.deepEqual(sp.labs.map(l => [l.name, l.big, l.dir, l.firms]), [['B300', '$11.40', 'up', 11], ['H100', '$4.26', 'dn', 21]]);
   const h = A.render(r);
   assert.match(h, /\$81B<\/span> <small class="t3">10\/31 <a href="https:\/\/s\.com"[^>]*>회사 발표<\/a> · 지금 추정 \$94B \(\$80B~\$110B\)/);
   assert.match(h, /Anthropic 2026년 \$102B, 2027년 \$250B · OpenAI 2026년 \$55B, 2027년 \$125B/);
-  assert.doesNotMatch(h, /지금 \$94B|silicondata/);
-  assert.match(h, /GPU 1시간 · 4주 \+14\.0% · 11곳/);
-  assert.match(h, /GPU 1시간 · 4주 −3\.1% · 21곳/);
-  assert.doesNotMatch(h, /Nebius|스팟/);
-  assert.equal((h.match(/<svg/g) || []).length, 2);
-  assert.equal((h.match(/<path d=/g) || []).length, 6);   // 매출: 회사마다 실선과 예측 점선, 임대 지수: 두 선
+  for (const u of ['getdeploying.com', 'unitedcompute.ai', '06.ai/trackers/gpu', 'computedesk.com', 'data.ornn.com']) assert.match(h, new RegExp(`class="ai-btn" href="https://[^"]*${u}`), u);
+  assert.match(h, /<code>silicondata\.com\/products\/silicon-index\/b300<\/code>/); assert.doesNotMatch(h, /href="[^"]*silicondata/);
+  assert.doesNotMatch(h, /지금 \$94B/);
+  assert.equal((h.match(/<svg/g) || []).length, 1);
 });
 
 test('매출 판정은 발표값끼리만: 가까운 값은 건너뛰고, 45일 넘게 새 값이 없으면 판정하지 않는다', () => {
