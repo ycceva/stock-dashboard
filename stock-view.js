@@ -116,7 +116,7 @@
       (f.s ? ` · <span class="sk-mine">관심섹터 ${esc(f.s)}</span>` : '') + `</div>${GC.mini(f.a, { h: 70 })}</div>`).join('') + `</div>`;
   }
   const naver = (kind, nid) => `<a class="sk-src" href="https://stock.naver.com/research/${kind}/${esc(nid)}" target="_blank" rel="noopener">원문(PDF) ↗</a>`;
-  // 리포트 요약은 짧게(12/18 사용자: 원문 PDF가 있으니 한눈에 들어오는 요약만). 종목은 투자의견이 쓴 한 줄(one), 산업은 brief 세 줄
+  // 리포트 요약은 짧게(12/18 사용자: 원문 PDF가 있으니 한눈에 들어오는 요약만). 종목은 투자의견이 쓴 한 줄(one), 산업은 brief(첫 줄 주장, 다음 줄부터 근거)
   const lines = t => String(t || '').split('\n').map(x => x.trim()).filter(Boolean).map(x => `<div class="sk-bl">${esc(x)}</div>`).join('');
   function picks(M) {
     if (!M.picks.length) return '<div class="t3 sk-note">고른 종목 리포트 없음. 매일 아침 투자의견이 전날과 그날 리포트에서 고른다</div>';
@@ -131,7 +131,7 @@
     if (!rows.length) return '<div class="t3 sk-note">없음</div>';
     return `<table class="f-t sk-rt"><tr><th style="width:52px">날짜</th><th style="width:64px">증권사</th><th style="width:300px">제목</th><th>요약 (더 보려면 원문)</th></tr>` +
       rows.map(r => `<tr><td class="t3">${md(ymd(r.d))}</td><td>${esc(brk(r.broker))}</td><td><b>${esc(r.title)}</b></td>` +
-        `<td>${r.brief ? lines(r.brief) : '<span class="t3">요약 전, 다음 아침 투자의견이 쓴다</span>'}${naver('industry', r.nid)}</td></tr>`).join('') + `</table>`;
+        `<td>${r.brief ? lines(r.brief) : '<span class="t3">요약 전, 다음 아침 채널 정리가 쓴다</span>'}${naver('industry', r.nid)}</td></tr>`).join('') + `</table>`;
   }
 
   // 공부 리포트(12/13): 산업 리포트 카드 맨 위에 늘 고정. 정답이 아닌 한 관점. 접힌 줄에 강연의 한 줄 요지와 강연이 본 지금 단계, 펼치면 강연 내용 → Claude가 맞대 본 것 순서

@@ -29,8 +29,8 @@
     [/^외국인/, /(\d+\/\d+)(에도?|에는)? ?$/, '조', (Z, m) => day(Z, '외국인 순매수', m[1])], [/^외국인/, /이번 주( 현물)? ?$/, '조', Z => Z.flow?.foreignWeeks?.thisWeek?.[1]], [/^외국인/, /5일( 합계)? ?$/, '조', Z => Z.flow?.foreign?.week],
     [/^기관/, /(\d+\/\d+)(에도?|에는)? ?$/, '조', (Z, m) => (Z.flow?.chart?.asOf || '').slice(5).split('-').map(Number).join('/') === m[1] ? Z.flow.chart.investors?.inst : null], [/^기관/, /5일( 합계)? ?$/, '조', Z => Z.flow?.chart?.investors?.inst5d],
     [/^선물/, /(3일|이번 주)( 합계)? ?$/, '조', Z => Z.flow?.futures?.thisWeek], [/^공매도/, /^공매도(는|가)?( 상환| 잔고)?( 5일| 1주)? ?$/, '조', Z => Z.flow?.shortBalance?.week, 1], [/^대차/, /^대차(는|가)?( 상환| 잔고)?( 5일| 1주)? ?$/, '조', Z => Z.flow?.lending?.week, 1],
-    [/^B300/, /(은|는|스팟|평균은?) ?$/, '달러', Z => num((gpu(Z, 'B300')?.now || '').replace('$', ''))], [/^H100/, /(은|는|스팟) ?$/, '달러', Z => num((gpu(Z, 'H100')?.now || '').replace('$', ''))], [/^(앤트로픽|Anthropic)/, /ARR(은|이)? ?$/, '억 달러', Z => num((gpu(Z, 'Anthropic')?.now || '').replace(/[$B]/g, '')) * 10],
-    [/^(B300|H100|OpenAI|앤트로픽)/, /4주 ?$/, '%', (Z, m, e) => gpu(Z, e.n === '앤트로픽' ? 'Anthropic' : e.n)?.chg4wPct]];
+    [/^B300/, /(은|는|임대료는?|지수는?) ?$/, '달러', Z => num((gpu(Z, 'B300')?.now || '').replace('$', ''))], [/^H100/, /(은|는|임대료는?|지수는?) ?$/, '달러', Z => num((gpu(Z, 'H100')?.now || '').replace('$', ''))], [/^(앤트로픽|Anthropic)/, /ARR(은|이)? ?$/, '억 달러', Z => num((gpu(Z, 'Anthropic')?.now || '').replace(/[$B]/g, '')) * 10],
+    [/^(B300|H100)/, /4주 ?$/, '%', (Z, m, e) => gpu(Z, e.n)?.chg4wPct]];
   const SEC = [[/ ?$/, '개', 'n', /^ ?개 중/], [/개 중 ?$/, '개', 'upTrend', /^개(만)? 상승/], [/20주선( 대비)? ?$/, '%', 'vs20w'], [/수급 ?$/, '', 'flow']];
   // 글의 말 → 자료의 자리. hard는 말 바로 뒤에 오는 숫자가 틀리면 오류로 치는 것: [말, 단위, 값이 있는 자리]
   const ENT = [[/10년물/, /10y|10년물/i], [/2년물/, /2y|2년물/i], [/엔(?![가-힣])|엔\/달러/, /yen|엔\/달러|fxRead/], [/원\/달러|원화/, /usdkrw|원\/달러|USDKRW/i], [/달러지수|달러인덱스|DXY/, /달러인덱스|fxRead/], [/하이일드/, /highyield|하이일드|credit|\.hy/i],

@@ -103,18 +103,16 @@
     const at = k => String(rows.find(n => n.key === k)?.asOf || '').replace(/^%p, /, '');
     return rows.length ? { asOf: [at('y10') && `금리 ${at('y10')}`, at('dxy') && `달러 ${at('dxy')}`, at('pce') && `물가 ${at('pce')}`].filter(Boolean).join(', '), rows: rows.map(n => ({ k: n.name, v: n.big, note: n.sub || '', tone: TONE(n.tone), spark: arr(n.spark), ref: n.ref ?? null })) } : null;
   };
-  // 2 경기와 밸류(12/24 사용자: 탭과 같은 내용, 한눈에): 앤트로픽 ARR(2번 탭 AI 트래커와 같은 값. 12/24 사용자: 급락 경고 대신 AI 산업이 계속 크는지), 방향 셋의 흐름 선, 코스피 자리 그림은 탭의 kospiLine 그대로. C = CycleCore.build 결과
+  // 2 경기와 밸류(12/24 사용자: 탭과 같은 내용, 한눈에): 앤트로픽 ARR(2번 탭 AI 트래커와 같은 발표값. 12/24 사용자: 급락 경고 대신 AI 산업이 계속 크는지), 방향 셋의 흐름 선, 코스피 자리 그림은 탭의 kospiLine 그대로. C = CycleCore.build 결과
   const mdOf = d => (d ? `${+d.slice(5, 7)}/${+d.slice(8, 10)}` : '');
   const monOf = d => (d ? `${+d.slice(5, 7)}월` : '');
   const comma = n => Math.round(n).toLocaleString('en-US');
-  // 빨라지나: 최근 4주 증가율을 그 앞 4주와 견준다(1%p 안이면 비슷). ai = AiTracker.build 결과
+  // 앤트로픽 ARR: 숫자와 판정은 발표되거나 보도된 값만(ai-tracker.js reported). 06.ai 추정은 곁에 적기만 한다(12/28 사용자). ai = AiTracker.build 결과
   function figArr(ai) {
-    const L = arr(arr(ai?.cards).find(c => c.key === 'revenue')?.labs).find(l => l.name === 'Anthropic'), s = arr(L?.series);
-    if (s.length < 9 || L.chg == null) return null;
-    const at = n => { const t = Date.parse(s.at(-1)[0]) - n * 864e5; return s.filter(p => Date.parse(p[0]) <= t).at(-1)?.[1]; };
-    const a = at(28), b = at(56), prev = a && b ? (a / b - 1) * 100 : null, y = at(364);
-    const [word, tone] = L.chg < -3 ? ['줄어드는 중', 'dn'] : L.chg <= 3 ? ['멈춤', 'mid'] : prev == null || Math.abs(L.chg - prev) <= 1 ? ['계속 느는 중', 'up'] : L.chg > prev ? ['점점 빨리 느는 중', 'up'] : ['늘지만 느려지는 중', 'mid'];
-    return { big: L.big, word, tone, chg: L.chg, prev, asOf: mdOf(L.asOf), was: y ? { v: `$${Math.round(y)}B`, x: s.at(-1)[1] / y } : null, vals: s.slice(-53).map(p => p[1]) };
+    const L = arr(arr(ai?.cards).find(c => c.key === 'revenue')?.labs).find(l => l.name === 'Anthropic'), R = L?.rep;
+    if (!R) return null;
+    return { big: L.big, word: R.word, tone: R.tone, chg: R.now, by: R.by, asOf: mdOf(R.d), est: L.est, range: L.range ? `$${Math.round(L.range[0])}~${Math.round(L.range[1])}B` : '',
+      was: R.was ? { v: `$${Math.round(R.was.v)}B`, x: R.v / R.was.v } : null, vals: arr(L.series).filter(p => p[0] <= R.d).slice(-53).map(p => p[1]) };
   }
   function figCycle(C, ai) {
     const D = C?.direction || {}, ph = C?.phase, L = D.krLead, X = D.exports, U = D.usLead;

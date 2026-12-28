@@ -95,8 +95,9 @@
       if (x.err) return errBox(x.err);
       const CV = root.CycleView, A = x.arr;
       return (x.line ? `<p class="op8-sum">${esc(x.line)}</p>` : '') +
-        (A ? `<div class="op8-arr" title="06.ai 추정, ${esc(A.asOf)}까지"><div><span class="k">앤트로픽 연 매출(ARR)</span><b>${esc(A.big)}</b><em class="${T(A.tone)}">${esc(A.word)}</em></div><div>${flowSvg(A.vals, true, '#f2994a')}` +
-          `<small><span>${A.was ? `1년 전 ${esc(A.was.v)}, ${A.was.x.toFixed(A.was.x >= 10 ? 0 : 1)}배` : ''}</span><span>4주 ${A.chg > 0 ? '+' : '−'}${Math.abs(Math.round(A.chg))}%</span></small></div></div>` : '') +
+        (A ? `<div class="op8-arr" title="${esc(A.asOf)} ${esc(A.by)}. 추정은 06.ai"><div><span class="k">앤트로픽 연 매출(ARR)</span><b>${esc(A.big)}</b><em class="${T(A.tone)}">${esc(A.word)}</em></div><div>${flowSvg(A.vals, true, '#f2994a')}` +
+          `<small><span>${A.was ? `1년 전 ${esc(A.was.v)}, ${A.was.x.toFixed(A.was.x >= 10 ? 0 : 1)}배` : ''}</span><span>${A.chg == null ? '' : `그때 한 달 ${A.chg < 0 ? '−' : '+'}${Math.abs(Math.round(A.chg))}%`}</span></small></div>` +
+          `<small class="src"><span>${esc(A.asOf)} ${esc(A.by)}</span><span>지금 추정 ${esc(A.est)}${A.range ? ` (${esc(A.range)})` : ''}</span></small></div>` : '') +
         (x.rows.length ? lines(x.rows) : '') + (x.yard && CV ? `<div class="op8-val">${CV.kospiLine(x.yard)}<p>${esc(x.price)}</p></div>` : '') + asof(x.asOf);
     },
     // 3 수급과 차트: 한 줄 결론 → 코스피 선과 수급 막대 네 줄(같은 날짜 축)

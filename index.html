@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>주식 대시보드</title>
+  <title>투자전략시스템</title>
 
   <!-- PWA / 홈 화면 앱 설정 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="내주식관리">
+  <meta name="apple-mobile-web-app-title" content="투자전략시스템">
   <meta name="theme-color" content="#141414">
   <link rel="apple-touch-icon" href="icon.png">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.min.css">
@@ -728,7 +728,7 @@
     /* 문남중 미국 6줄: 줄 사이와 글자를 넉넉하게 (사용자 12/5 가독성) */
     /* 문남중 미국 6줄: 김영익 칸과 아래 끝을 맞춘다. 칸을 옆 높이까지 늘리고 남는 높이는 줄마다 고르게 나눔 */
     .ai-box { border: 1px solid var(--line2); border-radius: 12px; padding: 10px 14px 12px; margin: 14px 0; background: var(--tile); }
-    .ai-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; } .ai-h > b { font-size: 15px; } .ai-h .t3 { font-size: 11.5px; } .ai-h a { color: var(--tx2); }
+    .ai-h { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; } .ai-h > b { font-size: 15px; } .ai-h .t3 { font-size: 11.5px; } .ai-h a, .ai-sub a, .ai-lab a { color: var(--tx2); }
     .ai-cards { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; } .ai-cards.no-rev { grid-template-columns: 1fr; }
     .ai-legend.ai-col { flex-direction: column; } .ai-ln { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin: 0 4px 0 6px; }
     .ai-legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 4px 0 2px; } .ai-chart svg { width: 100%; height: auto; display: block; }
@@ -736,7 +736,7 @@
     .ai-duo .ai-proj { fill: var(--tx3); opacity: .08; } .ai-duo .ai-w4t { fill: var(--tx2); } .ai-duo .ai-val { font-size: 14px; font-weight: 800; }
     .ai-c { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; min-width: 0; }
     .ai-ct { font-size: 12.5px; font-weight: 800; color: var(--tx2); } .ai-ct small { font-weight: 500; color: var(--tx3); font-size: 11px; }
-    .ai-lab { font-size: 13px; line-height: 1.6; white-space: nowrap; } .ai-lab i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
+    .ai-lab { font-size: 13px; line-height: 1.6; white-space: nowrap; } .ai-wide .ai-lab { white-space: normal; } .ai-lab i { display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 5px; }
     .ai-lv { font-size: 15px; font-weight: 800; }
     .ai-sub { font-size: 11.5px; }
     @media (max-width: 900px) { .ai-cards { grid-template-columns: 1fr; } }
@@ -1018,7 +1018,7 @@
     .op8-ni p { margin: 0; color: var(--tx2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .op8-ni .dn { font-size: 12px; color: #ef8a88; } .op8-ni .k { color: var(--tx); font-weight: 600; margin-right: 5px; }
     .op8-sum { margin: 0 0 6px; font-size: 13.5px; font-weight: 700; color: var(--tx); line-height: 1.45; }
     .op8-arr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: end; padding: 0 0 7px; border-bottom: 1px solid #1a2640; } .op8-arr .k { display: block; font-size: 12px; color: var(--tx3); } .op8-arr b { font-size: 21px; font-weight: 800; color: #f2994a; line-height: 1.25; } .op8-arr em { display: block; font-style: normal; font-size: 12.5px; font-weight: 700; } .op8-arr em.up { color: #4ade80; } .op8-arr em.mid { color: #fbbf24; } .op8-arr em.dn { color: #f87171; }
-    .op8-arr svg { display: block; width: 100%; height: 38px; } .op8-arr small { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--tx3); white-space: nowrap; }
+    .op8-arr .src { grid-column: 1 / -1; } .op8-arr svg { display: block; width: 100%; height: 38px; } .op8-arr small { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; color: var(--tx3); white-space: nowrap; }
     .op8-val { margin-top: 6px; padding-top: 6px; border-top: 1px solid #1a2640; } .op8-val p { margin: 0; font-size: 12px; color: var(--tx2); text-align: center; line-height: 1.4; }
     /* 수급: 이름과 상태, 20거래일 막대, 5일 합 */
     .op8-fl { flex: 1; display: flex; flex-direction: column; justify-content: space-around; } .op8-fl > div { display: grid; grid-template-columns: 116px minmax(0, 1fr) 74px; gap: 10px; align-items: center; padding: 5px 0; border-top: 1px solid #1a2640; }
@@ -1153,8 +1153,8 @@
       <div class="d-brand">
         <div class="d-logo">KR</div>
         <div>
-          <div class="d-bn">주식 대시보드 <span class="d-pill" id="topPill">자료 불러오는 중</span></div>
-          <div class="d-bs">채널 3곳과 추적 인물, 종목 신호, 외국인 수급, 매크로, 연간 캘린더를 합쳐 시장 흐름과 주목 종목을 판단합니다</div>
+          <div class="d-bn">투자전략시스템 <span class="d-pill" id="topPill">자료 불러오는 중</span></div>
+          <div class="d-bs">쓸수록 투자 판단이 정확해지게 훈련하는 시스템. 매일 아침 장 전에 시장이 어디서 어디로 가는지와 오늘 할 일을 판단합니다</div>
         </div>
       </div>
       <div class="d-tbr">
@@ -1315,7 +1315,7 @@
       <div id="calGrid"></div>
     </section>
 
-    <footer class="d-gfoot"><span id="footLeft">주식 대시보드</span><span id="footRight"></span></footer>
+    <footer class="d-gfoot"><span id="footLeft">투자전략시스템</span><span id="footRight"></span></footer>
   </div>
 
   <!-- 캘린더 일정 추가/수정 창 -->
@@ -1356,7 +1356,7 @@
   <!-- Supabase SDK -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <!-- 백업 -->
-  <script src="backup.js?v=20261226d"></script>
+  <script src="backup.js?v=20261228"></script>
   <script src="gc-core.js?v=20261218"></script>
   <script src="exports-core.js?v=20261203"></script>
   <script src="valuation-core.js?v=20261203"></script>
@@ -1368,11 +1368,11 @@
   <script src="price-view.js?v=20261226k"></script>
   <script src="cycle-core.js?v=20261226d"></script>
   <script src="cycle-view.js?v=20261223b"></script>
-  <script src="ai-tracker.js?v=20261207"></script>
+  <script src="ai-tracker.js?v=20261228"></script>
   <script src="kchart.js?v=20261223"></script>
   <script src="flow-view.js?v=20261224"></script>
   <script src="stock-core.js?v=20261226k"></script>
-  <script src="stock-view.js?v=20261226k"></script>
+  <script src="stock-view.js?v=20261228a"></script>
   <script src="fish-core.js?v=20261226d"></script>
   <script src="ev-core.js?v=20261225"></script>
   <script src="ev-view.js?v=20261225"></script>
@@ -1382,14 +1382,14 @@
   <script src="cal-core.js?v=20261226d"></script>
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20261226d"></script>
-  <script src="num-core.js?v=20261226h"></script>
+  <script src="num-core.js?v=20261228"></script>
   <script src="read-core.js?v=20261226n"></script>
   <script src="audit-core.js?v=20261226n"></script>
   <script src="review-view.js?v=20261226n"></script>
   <script src="share-core.js?v=20261226d"></script>
-  <script src="op-core.js?v=20261226d"></script>
-  <script src="op-view.js?v=20261226d"></script>
-  <script src="check-core.js?v=20261226g"></script>
+  <script src="op-core.js?v=20261228"></script>
+  <script src="op-view.js?v=20261228"></script>
+  <script src="check-core.js?v=20261228"></script>
   <script src="check-view.js?v=20261226g"></script>
   <!-- 금리 차트 -->
   <script src="https://cdn.jsdelivr.net/npm/uplot@1.6.30/dist/uPlot.iife.min.js"></script>
@@ -3160,7 +3160,7 @@
       const parts = [VIEW.F ? `● ${md(VIEW.F.asOf)} 기준 자료` : '● 자료 불러오는 중'];
       if (VIEW.fomc) parts.push(`FOMC ${VIEW.fomc.days ? 'D-' + VIEW.fomc.days : 'D-DAY'}`);
       el.textContent = parts.join(' | ');
-      const fl = document.getElementById('footLeft'); if (fl) fl.textContent = `주식 대시보드 | ${VIEW.F ? md(VIEW.F.asOf) + ' 기준 자료' : '자료 불러오는 중'}`;
+      const fl = document.getElementById('footLeft'); if (fl) fl.textContent = `투자전략시스템 | ${VIEW.F ? md(VIEW.F.asOf) + ' 기준 자료' : '자료 불러오는 중'}`;
     }
 
     // ── 일정: FOMC까지 남은 날, 다음 일정 (2주 목록은 투자의견 탭이 6번 세 칸에서 고름) ──
@@ -4281,10 +4281,10 @@
         fairKospi: Y && { asOf: Y.asOf, kospi: Y.kospi, chip: Y.chip, bodyRange: Y.body, earnRange: Y.earn, bodySide: Y.bodySide, earnSide: Y.earnSide, medians: Y.medians,
           yardsticks: Y.rows.map(r => ({ group: r.groupName, name: r.name, how: r.how, now: r.now, std: r.std, fairKospi: r.fair, kospiVsFairPct: r.gapPct, note: r.note })),
           hist24m: (Y.hist || []).slice(-24).map(h => ({ d: h.d, kospi: fr(h.k), fair: Object.fromEntries(Object.entries(h.f).map(([k, v]) => [k, fr(v)])) })) },
-        aiTracker: V.ai && { updated: V.ai.updated, cards: V.ai.cards.map(c => c.labs ? { name: c.name, unit: c.unit, asOf: c.asOf, labs: c.labs.map(l => ({ name: l.name, now: l.big, chg4wPct: l.chg == null ? null : r2(l.chg), end2026: l.e26 == null ? undefined : r2(l.e26), end2027: l.e27 == null ? undefined : r2(l.e27), pctOfOnDemand: l.ofOd == null ? undefined : r2(l.ofOd) })) }
+        aiTracker: V.ai && { updated: V.ai.updated, cards: V.ai.cards.map(c => c.labs ? { name: c.name, unit: c.unit, asOf: c.asOf, labs: c.labs.map(l => ({ name: l.name, now: l.big, ...(l.rep ? { asOf: l.rep.d, by: l.rep.by, monthlyPct: r2(l.rep.now), prevMonthlyPct: r2(l.rep.prev), verdict: l.rep.word, estimateNow: l.est, estimateRange: l.range } : { chg4wPct: l.chg == null ? null : r2(l.chg) }), end2026: l.e26 == null ? undefined : r2(l.e26), end2027: l.e27 == null ? undefined : r2(l.e27), providers: l.firms })) }
           : { name: c.name, now: c.big, unit: c.unit, sub: c.sub, chg4wPct: c.chg == null ? null : r2(c.chg), asOf: c.asOf }) },
         failed: V.fail.length ? V.fail : undefined,
-        note: 'aiTracker는 06.ai 차트 둘(AI 회사 매출은 Anthropic과 OpenAI 각각의 ARR로 06.ai 추정, end2026과 end2027은 06.ai의 연말 ARR 예측(10억 달러). GPU 스팟 가격은 Nebius 스팟의 지역 전체 7일 평균(달러/GPU 1시간), pctOfOnDemand는 on-demand 값 대비 %), chg4wPct는 4주 전 대비. 국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 8줄(영상 표 9줄 중 선행 PER은 무료 자료가 없어 뺌): 긴축과 밸류 쪽 넷(긴축, 장기금리, 인플레이션, CAPE)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
+        note: 'aiTracker는 06.ai 차트 둘(AI 회사 매출은 Anthropic과 OpenAI의 ARR(최근 한 달을 1년 치로 늘린 값, 실제 번 돈이 아님). now는 회사가 발표했거나 보도된 마지막 값이고 asOf가 그 기준일, by가 출처 종류. monthlyPct와 prevMonthlyPct는 발표값끼리 견준 30일 증가율, verdict는 그 판정(45일 넘게 새 값이 없으면 새 발표 없음). estimateNow와 estimateRange(80% 범위), end2026, end2027은 06.ai의 추정과 예측(10억 달러)이라 사실처럼 쓰지 않고 쓸 때는 추정이라고 밝힌다. 두 회사는 계산 방식이 달라 크기를 그대로 견주지 않는다. GPU 임대 지수는 여러 업체가 내건 on-demand 가격의 평균(달러/GPU 1시간, 업체마다 한 표), providers는 업체 수. 거래가가 아니라 게시 가격이라 실제 임대료가 내려도 늦게 보일 수 있고 업체가 바뀌면 값도 움직이니, 이것 하나로 임대료 방향을 단정하지 않는다), chg4wPct는 GPU 지수의 4주 전 대비. 국면은 문남중(대신증권 2026년 11월 영상) 미국 증시 급락 조건 점검 8줄(영상 표 9줄 중 선행 PER은 무료 자료가 없어 뺌): 긴축과 밸류 쪽 넷(긴축, 장기금리, 인플레이션, CAPE)과 침체 쪽 넷(신용, 금리차, 노동, 성장). 경고가 침체 쪽에 둘 이상이면 침체와 신용위기형(과거 −45~−86%), 긴축과 밸류 쪽에 몰리면 조정형(과거 −20~−36%, 1~2년). now와 recent(최근 6개 값)는 나온 그대로. 한국은 direction으로 본다. 방향은 한국 선행지수 순환변동치(김영익: 오르면 늘리고 꺾이면 줄임, 구성지표에 코스피가 들어 있음), 수출, 미국 선행지수, 뉴스심리(선행지수보다 약 3개월 앞섬). 가격은 잣대 다섯 개 기준대로면 코스피(몸집: GDP, M2, PBR / 버는 돈: 수출, PER). kospiVsFairPct는 지금 코스피가 그 기준보다 몇 % 위(+)인지. 긴축이 겹쳤는지는 price와 rates에서 본다',
       };
     }
     function snapCal() {

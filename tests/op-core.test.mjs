@@ -61,11 +61,11 @@ test('탭별 그림 재료', () => {
   assert.equal(c.line, '미국은 침체 신호 없음, 한국 경기는 느려지는 중');
   assert.deepEqual(c.rows.map(r => [r.k, r.v, r.note, r.spark]), [['한국 선행지수', '꺾임', '10월 103.7', [[104, 103.7]]], ['일평균 수출', '강함', '10월 +85%', [[40]]]]);
   assert.equal(c.arr, null);
-  // 앤트로픽 ARR: 최근 4주 증가율을 그 앞 4주와 견준다
-  const wkly = g => { let v = 10; return Array.from({ length: 60 }, (_, i) => [new Date(Date.UTC(2026, 0, 5 + 7 * i)).toISOString().slice(0, 10), (v *= 1 + g(i))]); };
-  const ar = g => { const s = wkly(g), chg = (s.at(-1)[1] / s.at(-5)[1] - 1) * 100; return OC.figCycle({ direction: {} }, { cards: [{ key: 'revenue', labs: [{ name: 'OpenAI' }, { name: 'Anthropic', big: '$108B', chg, asOf: s.at(-1)[0], series: s }] }] }).arr; };
-  assert.deepEqual([ar(() => .03).word, ar(i => (i > 55 ? .05 : .02)).word, ar(i => (i > 55 ? .02 : .05)).word, ar(() => 0).word, ar(i => (i > 55 ? -.03 : .02)).word], ['계속 느는 중', '점점 빨리 느는 중', '늘지만 느려지는 중', '멈춤', '줄어드는 중']);
-  assert.deepEqual([ar(() => .03).big, ar(() => .03).vals.length, ar(() => .03).was.x.toFixed(2)], ['$108B', 53, (1.03 ** 52).toFixed(2)]);
+  // 앤트로픽 ARR: 숫자와 판정은 발표값, 추정은 곁에만. 선도 마지막 발표까지만
+  const arrOf = rep => OC.figCycle({ direction: {} }, { cards: [{ key: 'revenue', labs: [{ name: 'OpenAI' }, { name: 'Anthropic', big: '$81B', est: '$111B', range: [91.2, 135.8], rep, series: [['2026-10-26', 79], ['2026-11-02', 82], ['2026-12-27', 111]] }] }] })?.arr;
+  const a = arrOf({ d: '2026-10-31', v: 81, by: '회사 발표', word: '새 발표 없음', tone: 'mid', now: 13.6, was: { d: '2025-10-15', v: 7 } });
+  assert.deepEqual([a.big, a.word, a.asOf, a.by, a.est, a.range, a.was.v, a.was.x.toFixed(1), a.vals], ['$81B', '새 발표 없음', '10/31', '회사 발표', '$111B', '$91~136B', '$7B', '11.6', [79]]);
+  assert.equal(arrOf(null), undefined);
   assert.equal(OC.figCycle({ direction: {}, checks: [] }), null);
   // 수급: 3번 탭 요약(flow-core digest)의 말과 숫자를 바꾸지 않고, 코스피를 같은 날짜에 맞춘다
   const dig = { days: ['2026-12-22', '2026-12-23'], line: '외국인은 13일 팔다 하루 멈춤', rows: [{ key: 'FOREIGN', name: '외국인', word: '13일 팔다 하루 멈춤', tone: 'mid', s5: -2.28, txt: '−2.3조', asOf: '2026-12-23', vals: [-1.1, 0.02] }] };

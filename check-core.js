@@ -151,7 +151,7 @@
     return { cls, label, title, at: C ? `${md(kst(Date.parse(C.at)).slice(0, 10))} ${kst(Date.parse(C.at)).slice(11, 16)} 수집 기준` : '', probs: [...stop, ...wrong, ...part, ...tr], good };
   }
   // Claude에게 붙여 넣을 글
-  const askText = p => `주식 대시보드 자료 점검: "${p.name}"이 ${p.st === 'wrong' ? `어긋나. ${p.now}. 고칠 방향: ${p.why}.` : `멈췄어. ${p.now}. 까닭: ${p.why}.`}${p.tries ? ` 저절로 ${p.tries}번 다시 받았지만 안 됐어.` : ''} 원인을 찾아 고치고 시험한 뒤, 올리기 전에 보여 줘.`;
+  const askText = p => `투자전략시스템 자료 점검: "${p.name}"이 ${p.st === 'wrong' ? `어긋나. ${p.now}. 고칠 방향: ${p.why}.` : `멈췄어. ${p.now}. 까닭: ${p.why}.`}${p.tries ? ` 저절로 ${p.tries}번 다시 받았지만 안 됐어.` : ''} 원인을 찾아 고치고 시험한 뒤, 올리기 전에 보여 줘.`;
 
   const api = { SRC, FILES, judge, retryList, tradingDays, cons, whyOf, dueCollect, dueDart, dueReview, model, askText, md };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

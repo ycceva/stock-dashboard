@@ -1,4 +1,4 @@
-// 주식 대시보드 백업 (index.html에서 쓴다). 페이지의 전역 db, SUPABASE_URL, SUPABASE_KEY를 그대로 쓴다.
+// 투자전략시스템 백업 (index.html에서 쓴다). 페이지의 전역 db, SUPABASE_URL, SUPABASE_KEY를 그대로 쓴다.
 // Supabase의 모든 표를 한 파일에 담는다. 새 표를 만들면 TABLES에 한 줄 넣는다(빠지면 tests/backup.test.mjs가 실패한다).
 const BackupCore = (() => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -180,7 +180,7 @@ ${rows.map(r => `<details class="row"><summary>${esc(T.title(r))}</summary><div 
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>주식 대시보드 백업 — ${B.kst(data.exported_at).slice(0,10)}</title>
+<title>투자전략시스템 백업 — ${B.kst(data.exported_at).slice(0,10)}</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: -apple-system, sans-serif; font-size: 14px; line-height: 1.6; background: #141414; color: #e2e2e2; padding: 24px; max-width: 1080px; margin: 0 auto; }
@@ -216,7 +216,7 @@ ${rows.map(r => `<details class="row"><summary>${esc(T.title(r))}</summary><div 
 </style>
 </head>
 <body>
-<h1>주식 대시보드 백업</h1>
+<h1>투자전략시스템 백업</h1>
 <div class="meta">백업 일시 ${B.kst(data.exported_at)} · 자료 ${B.TABLES.length}가지, 모두 ${total.toLocaleString('ko-KR')}건</div>
 
 <table>
@@ -256,7 +256,7 @@ async function doRestore() {
     if (error) throw error;
     const bad = await restoreAll(db, BACKUP, PLAN, say);
     if (bad.length) throw new Error('다음은 복원하지 못했습니다. 나머지는 복원했습니다.\\n' + bad.join('\\n'));
-    say('✓ 복원 완료! 대시보드를 새로고침하면 반영됩니다.', '#6fd37f');
+    say('✓ 복원 완료! 투자전략시스템을 새로고침하면 반영됩니다.', '#6fd37f');
   } catch(e) {
     say('오류: ' + e.message, '#e88b8b');
     btn.disabled = false;
@@ -266,7 +266,7 @@ async function doRestore() {
 </body>
 </html>`;
 
-    const filename = '주식대시보드_백업_' + B.kst(data.exported_at).slice(0,10) + '.html';
+    const filename = '투자전략시스템_백업_' + B.kst(data.exported_at).slice(0,10) + '.html';
     const blob = new Blob([html], { type: 'text/html' });
 
     // Chrome/Edge: 저장 위치 선택. 버튼을 누른 지 오래되면 브라우저가 창을 막으므로 그때는 다운로드 폴더로 받는다.
