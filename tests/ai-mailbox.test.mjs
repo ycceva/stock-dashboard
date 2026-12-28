@@ -133,10 +133,10 @@ test('합격선: 빈 칸은 돌려보내고, 없으면 "자료 부족"이라고 
   assert.deepEqual(bad('verdict', verdict({ stocks: [], bar: { ...BAR, story: undefined } }), o), []);  // 닿는 종목이 없는 주제
 });
 
-test('최종의 열 가지 답은 60자까지, 결론은 80자까지, 확신은 셋 중 하나', () => {
+test('최종에는 열 가지 답이 다 있어야 한다. 길이로는 돌려보내지 않고, 확신은 셋 중 하나', () => {
   const o = { codes: new Set(['011070']) };
-  assert.deepEqual(bad('final', final({ answers: { ...TEN('ㄱ'), 3: 'ㄱ'.repeat(61), 7: '' } }), o), ['answers.3(60자까지, 지금 61자)', 'answers.7']);
-  assert.deepEqual(bad('final', final({ answers: TEN('ㄱ'.repeat(60)), conclusion: 'ㄱ'.repeat(80) }), o), []);
+  assert.deepEqual(bad('final', final({ answers: { ...TEN('ㄱ'), 7: '' } }), o), ['answers.7']);
+  assert.deepEqual(bad('final', final({ answers: TEN('ㄱ'.repeat(300)), conclusion: 'ㄱ'.repeat(300) }), o), []);
   assert.match(bad('final', final({ conf: '중간. 발표문을 직접 열어 확인했다' }), o)[0], /conf/);
 });
 

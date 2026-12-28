@@ -63,9 +63,6 @@ export const tooManyFails = (closed, since) => {
 const str = (v) => typeof v === "string" && v.trim().length > 0;
 const url = (v) => typeof v === "string" && /^https?:\/\/[^\s]+\.[^\s]+/.test(v.trim());
 const arr = (v) => (Array.isArray(v) ? v : []);
-// 알림에 그대로 실리는 칸은 길이를 막는다. 비었거나 넘치면 까닭을 붙여 돌려준다
-const line = (v, max, name) => (!str(v) ? name : [...v.trim()].length > max ? `${name}(${max}자까지, 지금 ${[...v.trim()].length}자)` : null);
-export const MAX = { what: 150, conclusion: 80, answer: 60, claim: 80, why: 100, decide: 60 };
 const NONE = "없음";
 const CONF = ["낮음", "보통", "높음"], HOW = ["받아침", "받아들임", "주장을 다듬음", "보류"], BASIS = ["원문 확인", "논리만", "못 엶"];
 export const ASK = ["무엇이 바뀌었나", "공식인가", "누가 이익이고 손해인가", "어떤 경로로", "이미 반영됐나", "얼마나 갈 일인가", "내 관심종목은", "전에도 있었나", "틀렸다면 무엇을 보나", "지금 어떻게 보나"];
@@ -89,13 +86,13 @@ export const FORMS = {
   rebut: { points: "[{t: 상대 핵심 주장의 약한 곳, why: 까닭, src: 있으면 주소}] 1~3개. 첫 결론이 같으면 그 같은 결론이 틀렸을 까닭", checked: "상대의 결정적 근거를 원문에서 열어 본 결과. 못 열었으면 그렇다고 쓴다", side: "곁가지의 틀린 숫자(없으면 뺀다)" },
   reply: { replies: "[{to: 상대 반박 번호(1부터), how: 받아침/받아들임/주장을 다듬음/보류, basis: 상대 근거를 어떻게 봤나(원문 확인/논리만/못 엶), src: 원문 확인이면 그 주소, why: 근거, fixed: 다듬었으면 고친 문장}]. 반박마다 하나씩. 못 열었으면 받아들이거나 다듬지 못한다. 받아치지도 못하면 보류" },
   final: {
-    conclusion: `내 결론 한 줄(${MAX.conclusion}자까지). 둘을 합치지 않는다`, stance: STANCE_HELP, conf: CONF.join(" / "),
-    answers: `토의 뒤에 고친 열 가지 답. 하나에 한 줄, ${MAX.answer}자까지. 사용자가 가장 먼저 읽는다. {${ASK.map((q, i) => `"${i + 1}": ${q}`).join(", ")}}`,
+    conclusion: "내 결론 한 문장. 둘을 합치지 않는다", stance: STANCE_HELP, conf: CONF.join(" / "),
+    answers: `토의 뒤에 고친 열 가지 답. 사용자가 휴대폰에서 가장 먼저 읽는다. 질문에 바로 답하는 짧은 한두 문장으로 쓰고, 출처와 설명은 뺀다. {${ASK.map((q, i) => `"${i + 1}": ${q}`).join(", ")}}`,
     bar: BAR_HELP + `conclusion을 "${LACK}"으로 시작한다`, evidence: "{text, src}", predict: PREDICT,
-    claims: '[{claim: 처음 주장(80자까지), how: 지킴/바꿈, why: 까닭(100자까지), cause: 바꿈이면 "새 사실"이나 "내 잘못", src와 opened: 새 사실이면 원문 주소와 직접 열어 봤으면 true, wrong과 basis: 내 잘못이면 틀린 내 문장과 "원문 확인"(src도)이나 "논리만"}]',
-    held: '끝까지 지킨 의견 하나와 까닭. 종목의 이익이나 주가에 대한 것. 정말 없으면 "없음"', decide: "[{what: 판가름 날 숫자(60자까지), date: 날짜나 때}] 1~3개", sources: "새로 찾은 것이 있으면 [{url, used, note}]",
+    claims: '[{claim: 처음 주장, how: 지킴/바꿈, why: 까닭 한 문장, cause: 바꿈이면 "새 사실"이나 "내 잘못", src와 opened: 새 사실이면 원문 주소와 직접 열어 봤으면 true, wrong과 basis: 내 잘못이면 틀린 내 문장과 "원문 확인"(src도)이나 "논리만"}]',
+    held: '끝까지 지킨 의견 하나와 까닭. 종목의 이익이나 주가에 대한 것. 정말 없으면 "없음"', decide: "[{what: 판가름 날 숫자, date: 날짜나 때}]. 중요한 것부터 셋쯤", sources: "새로 찾은 것이 있으면 [{url, used, note}]",
   },
-  open: { title: "주제 한 줄(80자까지)", what: "무슨 일인지 한두 문장(150자까지). 사실만 쓰고 의견은 쓰지 않는다", when: "언제", links: "[원문 주소]", stocks: "[닿는 관심종목 코드]. 없으면 []", asked: "사용자가 시킨 토의면 true", big: "큰일이면 true" },
+  open: { title: "주제 한 줄", what: "무슨 일인지 짧은 한두 문장. 사실만 쓰고 의견은 쓰지 않는다", when: "언제", links: "[원문 주소]", stocks: "[닿는 관심종목 코드]. 없으면 []", asked: "사용자가 시킨 토의면 true", big: "큰일이면 true" },
 };
 
 function predictBad(p, codes) {
@@ -142,23 +139,23 @@ export function bad(step, b, { codes, mine = [], at }) {
   if (step === "final") {
     const c = arr(b.claims), d = arr(b.decide);
     const v = mine.find((l) => l.step === "verdict")?.body;
-    out.push(line(b.conclusion, MAX.conclusion, "conclusion"), ...ASK.map((_, i) => line(b.answers?.[i + 1], MAX.answer, `answers.${i + 1}`)), ...barBad(b, b.conclusion, "conclusion", v && !arr(v.stocks).length));
+    out.push(!str(b.conclusion) && "conclusion", ...ASK.map((_, i) => !str(b.answers?.[i + 1]) && `answers.${i + 1}`), ...barBad(b, b.conclusion, "conclusion", v && !arr(v.stocks).length));
     out.push(...stanceBad(b), ...evidenceBad(b), ...predictBad(b.predict, codes), !str(b.held) && 'held(없으면 "없음")');
     out.push(!c.length && "claims", ...c.flatMap((x, i) => {
-      const k = `claims[${i}]`, e = [line(x?.claim, MAX.claim, `${k}.claim`), !["지킴", "바꿈"].includes(x?.how) && `${k}.how`, line(x?.why, MAX.why, `${k}.why`)];
+      const k = `claims[${i}]`, e = [!str(x?.claim) && `${k}.claim`, !["지킴", "바꿈"].includes(x?.how) && `${k}.how`, !str(x?.why) && `${k}.why`];
       if (x?.how !== "바꿈") return e;
       if (x.cause === "새 사실") return [...e, !url(x.src) && `${k}.src`, x.opened !== true && `${k}.opened(원문을 직접 열어 확인한 것만 까닭이 된다)`];
       if (x.cause !== "내 잘못") return [...e, `${k}.cause(새 사실이나 내 잘못이 아니면 바꾸지 못한다)`];
       return [...e, !str(x.wrong) && `${k}.wrong`, !["원문 확인", "논리만"].includes(x.basis) && `${k}.basis(원문 확인이나 논리만. 확인하지 못했으면 바꾸지 못한다)`, x.basis === "원문 확인" && !url(x.src) && `${k}.src`];
     }));
-    out.push((!d.length || d.length > 3) && "decide(1~3개)", ...d.flatMap((x, i) => [line(x?.what, MAX.decide, `decide[${i}].what`), !str(x?.date) && `decide[${i}].date`]), ...sourcesBad(b.sources));
+    out.push(!d.length && "decide", ...d.flatMap((x, i) => [!str(x?.what) && `decide[${i}].what`, !str(x?.date) && `decide[${i}].date`]), ...sourcesBad(b.sources));
     if (v && moved(v, b).length && !c.some((x) => x?.how === "바꿈")) out.push(`claims(첫 판정에서 ${moved(v, b).join(", ")}이 바뀌었는데 "바꿈"이 없다)`);
   }
   return out.filter(Boolean);
 }
 export function badOpen(b, codes) {
   const L = arr(b.links);
-  return [(!str(b.title) || b.title.length > 80) && "title(80자까지)", line(b.what, MAX.what, "what"), !str(b.when) && "when", (!L.length || !L.every(url)) && "links",
+  return [!str(b.title) && "title", !str(b.what) && "what", !str(b.when) && "when", (!L.length || !L.every(url)) && "links",
     (!Array.isArray(b.stocks) || !b.stocks.every((c) => codes.has(c))) && "stocks(관심종목 코드)"].filter(Boolean);
 }
 // 주가가 기운 쪽. 갈렸는지는 판정의 이름이 아니라 이것으로 본다

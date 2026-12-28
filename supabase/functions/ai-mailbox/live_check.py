@@ -69,7 +69,7 @@ check("클로드 반박은 뮤즈가 내기 전에 안 보인다", ("클로드",
 send("muse", "rebut", rebut)
 send("muse", "reply", reply)
 send("claude", "reply", reply)
-check("60자가 넘는 답은 돌려보낸다", "answers.3" in send("claude", "final", {**final, "answers": {**ten, "3": "가" * 61}}, 422)["bad"][0])
+check("열 가지 답이 하나라도 비면 돌려보낸다", send("claude", "final", {**final, "answers": {**ten, "3": ""}}, 422)["bad"] == ["answers.3"])
 send("claude", "final", final)
 check("클로드 최종은 뮤즈가 내기 전에 안 보인다", ("클로드", "final") not in seen("muse"))
 check("최종이 다 들어오면 토의가 닫힌다", send("muse", "final", final)["status"] == "done")
