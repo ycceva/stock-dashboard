@@ -5,13 +5,15 @@ import { alertReady, bad, expired, overLimit } from '../supabase/functions/ai-ma
 import { pack, parse, quote, snapshot } from '../supabase/functions/ai-mailbox/quotes.js';
 
 const FOLLOW = [{ mk: 'KR', c: '011070', n: 'LG이노텍', story: { why: '기판', on: ['계약'], off: ['적자'] } }, { mk: 'US', c: 'PLTR', n: '팔란티어', story: null }];
+const TEN = v => Object.fromEntries([...Array(10)].map((_, i) => [i + 1, v]));
+const BAR = { source: 'ㄱ', path: '10억 원', vsIndex: '+3%p', story: 'ㄴ', wrong: '1월' };
 const p = (side, c = '011070', pct = 55) => ({ c, side, pct });
 const verdict = (o = {}) => ({ claim: '기판은 먼 이야기다', evidence: { text: '비중 19%', src: 'https://dart.fss.or.kr/a' }, predict: { best: '없음', worst: p('아래') }, breaks: '계약 공시', official: '여러 곳 보도',
-  stance: '지켜봄', lean: '아래', until: '4분기 실적', conf: '낮음', answers: Object.fromEntries([...Array(10)].map((_, i) => [i + 1, '답'])),
+  stance: '지켜봄', lean: '아래', until: '4분기 실적', conf: '낮음', answers: TEN('긴 답'.repeat(40)), quotes_at: 'x', bar: BAR,
   stocks: [{ c: '011070', rel: '직접', why: 'ㄱ', when: 'ㄴ', risk: 'ㄷ' }], sources: [{ url: 'https://a.kr/1', used: true }], ...o });
 const rebut = { points: [{ t: '근거', why: '합계만 읽었다' }, { t: '기간', why: '기간이 다르다' }], checked: '원문을 열어 맞음' };
-const reply = (...n) => ({ replies: n.map(to => ({ to, how: '받아침', why: '까닭' })) });
-const final = (o = {}) => ({ conclusion: '아래로 기움', stance: '지켜봄', lean: '아래', until: '실적', conf: '보통', evidence: { text: '이익 증가분', src: 'https://a.kr/2' }, predict: { best: '없음', worst: p('아래') },
+const reply = (...n) => ({ replies: n.map(to => ({ to, how: '받아침', basis: '논리만', why: '까닭' })) });
+const final = (o = {}) => ({ conclusion: '아래로 기움', answers: TEN('한 줄 답'), bar: BAR, stance: '지켜봄', lean: '아래', until: '실적', conf: '보통', evidence: { text: '이익 증가분', src: 'https://a.kr/2' }, predict: { best: '없음', worst: p('아래') },
   claims: [{ claim: '기판은 먼 이야기다', how: '지킴', why: '그대로' }], held: '전망에 들어 있다', decide: [{ what: '영업이익 1,900억', date: '1월 말' }], ...o });
 
 // 지어낸 DB. 진짜(index.ts makeStore)와 같은 약속: 겹치면 null, 조건에 안 맞으면 false
@@ -84,34 +86,74 @@ test('같은 편지가 두 번 오면 버리고, 저장한 뒤 끊긴 벨은 다
 });
 
 test('빈 칸이 있으면 받지 않고 어느 칸인지 알린다', async () => {
-  const codes = new Set(['011070', 'PLTR']);
-  assert.deepEqual(bad('verdict', verdict(), { codes }), []);
-  assert.deepEqual(bad('verdict', verdict({ claim: ' ', until: '', evidence: { text: 'ㄱ', src: '기사에서 봄' }, predict: { best: p('위', '005930'), worst: p('아래', 'PLTR', 0.55) } }), { codes }),
+  const codes = new Set(['011070', 'PLTR']), at = 'x';
+  assert.deepEqual(bad('verdict', verdict(), { codes, at }), []);
+  assert.deepEqual(bad('verdict', verdict({ claim: ' ', until: '', evidence: { text: 'ㄱ', src: '기사에서 봄' }, predict: { best: p('위', '005930'), worst: p('아래', 'PLTR', 0.55) } }), { codes, at }),
     ['claim', 'evidence.src', 'predict.best.c(관심종목 코드 또는 "없음")', 'predict.worst.pct(1~99)', 'until']);
-  assert.deepEqual(bad('reply', { replies: [{ to: 1, how: '주장을 다듬음', why: 'ㄱ' }] }, { codes }), ['replies[0].fixed']);
-  for (const v of [null, [], 'x', {}]) for (const s of ['verdict', 'rebut', 'reply', 'final']) assert.ok(bad(s, v, { codes }).length);
+  assert.deepEqual(bad('reply', { replies: [{ to: 1, how: '주장을 다듬음', basis: '논리만', why: 'ㄱ' }] }, { codes, at }), ['replies[0].fixed']);
+  for (const v of [null, [], 'x', {}]) for (const s of ['verdict', 'rebut', 'reply', 'final']) assert.ok(bad(s, v, { codes, at }).length);
   const w = world(); await w.open(); const r = await w.send('muse', 'verdict', { claim: 'ㄱ' }, 422);
   assert.ok(r.bad.includes('answers.10') && r.form.answers); assert.equal(w.letters.length, 0);
 });
 
 test('까닭 없이 의견을 바꾸면 받지 않는다', () => {
-  const o = { codes: new Set(['011070']), mine: [{ step: 'verdict', body: verdict() }] }, c = x => ({ claims: [{ claim: 'ㄱ', how: '바꿈', why: 'ㄴ', ...x }] });
+  const o = { codes: new Set(['011070']), mine: [{ step: 'verdict', body: verdict() }] }, own = { cause: '내 잘못', wrong: 'ㄷ' }, c = x => ({ claims: [{ claim: 'ㄱ', how: '바꿈', why: 'ㄴ', ...x }] });
   assert.match(bad('final', final({ stance: '나쁨' }), o)[0], /판정이 바뀌었는데/);
   assert.match(bad('final', final({ predict: { best: p('위'), worst: '없음' } }), o)[0], /예측이 바뀌었는데/);
   assert.match(bad('final', final(c({})), o)[0], /cause/);
   assert.match(bad('final', final(c({ cause: '새 사실', src: 'https://a.kr/3' })), o)[0], /opened/);
   assert.deepEqual(bad('final', final({ stance: '나쁨', ...c({ cause: '새 사실', src: 'https://a.kr/3', opened: true }) }), o), []);
-  assert.deepEqual(bad('final', final(c({ cause: '내 잘못' })), o), ['claims[0].wrong']);
+  assert.deepEqual(bad('final', final(c({ cause: '내 잘못', basis: '논리만' })), o), ['claims[0].wrong']);
+  assert.match(bad('final', final(c(own)), o)[0], /basis/);
+  assert.match(bad('final', final(c({ ...own, basis: '못 엶' })), o)[0], /확인하지 못했으면/);
+  assert.deepEqual(bad('final', final(c({ ...own, basis: '원문 확인' })), o), ['claims[0].src']);
+});
+
+test('확인하지 못한 반박은 받아들이지 못하고 보류한다', async () => {
+  const one = o => ({ replies: [{ to: 1, how: '받아들임', basis: '못 엶', why: 'ㄱ', ...o }] }), x = { codes: new Set() };
+  assert.match(bad('reply', one(), x)[0], /받아들이거나 다듬지 못한다/);
+  assert.deepEqual(bad('reply', one({ basis: '원문 확인' }), x), ['replies[0].src']);
+  for (const o of [{ how: '보류' }, { how: '받아침' }, { basis: '논리만' }, { basis: '원문 확인', src: 'https://a.kr/1' }]) assert.deepEqual(bad('reply', one(o), x), []);
+  const w = world(); await w.run({ cr: { replies: [{ to: 1, how: '보류', basis: '못 엶', why: 'ㄱ' }, { to: 2, how: '받아침', basis: '논리만', why: 'ㄴ' }] } });
+  assert.match(w.topics[0].alert, /클로드: 반박 1번은 확인하지 못해 보류/);
+});
+
+test('우체통 시세를 읽지 않으면 판정을 받지 않는다', () => {
+  const o = { codes: new Set(['011070']), at: '2026-12-28T13:58:39Z' };
+  assert.match(bad('verdict', verdict(), o)[0], /quotes_at/);
+  assert.deepEqual(bad('verdict', verdict({ quotes_at: o.at }), o), []);
+});
+
+test('합격선: 빈 칸은 돌려보내고, 없으면 "자료 부족"이라고 써야 한다', () => {
+  const o = { codes: new Set(['011070']), at: 'x' }, no = { ...BAR, path: '없음' };
+  assert.match(bad('verdict', verdict({ bar: { ...BAR, vsIndex: '' } }), o)[0], /bar.vsIndex/);
+  assert.match(bad('verdict', verdict({ bar: no }), o)[0], /claim\(합격선 path/);
+  assert.deepEqual(bad('verdict', verdict({ bar: no, claim: '자료 부족. 방향은 맞다' }), o), []);
+  assert.match(bad('final', final({ bar: no }), o)[0], /conclusion\(합격선 path/);
+  assert.deepEqual(bad('verdict', verdict({ stocks: [], bar: { ...BAR, story: undefined } }), o), []);  // 닿는 종목이 없는 주제
+});
+
+test('최종의 열 가지 답은 60자까지, 결론은 80자까지, 확신은 셋 중 하나', () => {
+  const o = { codes: new Set(['011070']) };
+  assert.deepEqual(bad('final', final({ answers: { ...TEN('ㄱ'), 3: 'ㄱ'.repeat(61), 7: '' } }), o), ['answers.3(60자까지, 지금 61자)', 'answers.7']);
+  assert.deepEqual(bad('final', final({ answers: TEN('ㄱ'.repeat(60)), conclusion: 'ㄱ'.repeat(80) }), o), []);
+  assert.match(bad('final', final({ conf: '중간. 발표문을 직접 열어 확인했다' }), o)[0], /conf/);
 });
 
 test('알림 글: 두 최종을 원문 그대로, 갈리거나 바꾸거나 직접 닿으면 바로', async () => {
   const w = world(), changed = { claim: '기판은 먼 이야기다', how: '바꿈', why: '내년 증가분이 기판이다', cause: '새 사실', src: 'https://a.kr/3', opened: true };
-  await w.run({ cf: final({ stance: '나쁨', conclusion: '클로드 결론 문장', claims: [changed] }), mf: final({ conclusion: '뮤즈 결론 문장' }), cr: reply(1) });
+  await w.run({ cf: final({ stance: '나쁨', answers: { ...TEN('한 줄 답'), 5: '상당히 반영됐다' }, conclusion: '클로드 결론 문장', claims: [changed] }), mf: final({ conclusion: '뮤즈 결론 문장' }), cr: reply(1) });
   const { alerts: [a] } = await w.do('muse', 'alert');
-  for (const x of ['뮤즈 결론 문장', '클로드 결론 문장', '■ 클로드: 나쁨, 확신 보통', '■ 뮤즈: 지켜봄(아래로 기움)', '다칠 것 LG이노텍: 지수보다 아래 55%', '새 사실. 내년 증가분이 기판이다', '클로드: 반박 2번에 답하지 않음', '영업이익 1,900억 (1월 말)', 'https://x.test']) assert.ok(a.text.includes(x), x + '\n' + a.text);
+  for (const x of ['뮤즈 결론 문장', '클로드 결론 문장', '(나쁨. 확신 보통)', '(지켜봄, 아래로 기움. 확신 보통)', '5. 이미 반영됐나\n뮤즈: 한 줄 답\n클로드: 상당히 반영됐다', '10. 지금 어떻게 보나', '다칠 것 LG이노텍, 지수보다 아래 55%', '"기판은 먼 이야기다" → 내년 증가분이 기판이다', '클로드: 반박 2번에 답하지 않음', '영업이익 1,900억 (1월 말)', 'https://x.test']) assert.ok(a.text.includes(x), x + '\n' + a.text);
   assert.equal((await w.do('muse', 'alert')).alerts.length, 0);      // 한 번만 준다
   await w.do('claude', 'alert', {}, 403);
   await w.do('muse', 'mark', { topic: 1, pick: '클로드', note: '근거가 분명' }); assert.equal(w.topics[0].pick, '클로드');
+});
+
+test('판정 이름만 다르고 기운 쪽이 같으면 갈린 것이 아니다', async () => {
+  const far = (o = {}) => verdict({ stocks: [{ c: '011070', rel: '간접', why: 'ㄱ', when: 'ㄴ', risk: 'ㄷ' }], ...o }), early = { stance: '방향은 맞지만 이르다', until: undefined };
+  const a = world(); await a.run({ mv: far(), cv: far(early), cf: final(early) }); assert.equal(a.topics[0].alert_when, 'evening');
+  const b = world(), up = { ...early, lean: '위' }; await b.run({ mv: far(), cv: far(up), cf: final(up) }); assert.equal(b.topics[0].alert_when, 'now');
 });
 
 test('알림 때: 급하지 않은 것은 저녁에 모으고, 밤 12시부터 아침 7시에는 보내지 않는다', async () => {
