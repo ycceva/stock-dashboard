@@ -756,6 +756,15 @@
     .cy-dch { display: flex; justify-content: space-between; align-items: center; font-size: 14px; margin-bottom: 2px; } .cy-dcl { font-size: 13px; color: var(--tx2); margin-top: 2px; }
     .cy-std { font-size: 12.5px; color: var(--tx2); background: var(--tile); border-radius: 8px; padding: 8px 12px; margin-bottom: 10px; line-height: 1.6; } .cy-std b { color: var(--tx); }
     .cy-yt .cy-fair { font-weight: 800; font-size: 14px; } .cy-gtag { font-size: 11px; font-weight: 800; border: 1px solid; border-radius: 5px; padding: 1px 6px; white-space: nowrap; }
+    @media (max-width: 900px) { .cy-two { grid-template-columns: minmax(0, 1fr); } }
+    /* 폰: 방향 카드는 한 줄에 하나, 점검표는 위에 지표와 판정, 아래에 흐름과 지금 값 */
+    @media (max-width: 560px) {
+      .cy-d4 { grid-template-columns: minmax(0, 1fr); }
+      .cy-roomy .f-ck.hd { display: none; }
+      .cy-roomy .f-ck.viz { grid-template-columns: 150px minmax(0, 1fr); gap: 4px 12px; padding: 10px 0; }
+      .cy-roomy .f-ck.viz > :nth-child(1) { order: 1; } .cy-roomy .f-ck.viz > :nth-child(4) { order: 2; justify-self: end; }
+      .cy-roomy .f-ck.viz > :nth-child(2) { order: 3; } .cy-roomy .f-ck.viz > :nth-child(3) { order: 4; }
+    }
 
     @media (max-width: 1180px) { .d-g-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .d-mi .l { display: none; } .d-mi.main .l { display: block; } }
     @media (max-width: 900px) {
