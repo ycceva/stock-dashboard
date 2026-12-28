@@ -1,1 +1,1 @@
-{"at":"2026-12-28T19:00:42+09:00","by":"cron","steps":{"foreign_today":"success","futures":"success","credit":"success","short":"success","kospi_val":"failure","research":"success","weekly":"success","cape":"success","ai06":"success","kchart":"success","fish":"success"}}
+{"at":"2026-12-29T08:08:56+09:00","by":"cron","steps":{"foreign_today":"success","futures":"success","credit":"failure","short":"failure","kospi_val":"success","research":"success","weekly":"success","cape":"success","ai06":"success","kchart":"success","fish":"success"}}
