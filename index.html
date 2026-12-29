@@ -1049,18 +1049,11 @@
     .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; }
     .rd { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 9px; } .rd span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); font-size: 11.5px; line-height: 1.3; text-align: center; word-break: keep-all; color: var(--tx3); }
     .rd b { font-size: 13px; color: var(--tx2); } .rd .up { color: #6ee7b7; } .rd .mid { color: #fcd34d; border-color: rgba(251,191,36,.35); }
-    /* AI토의 진행결과 창(12/29, debate-view.js). 뮤즈와 클로드의 글자색은 판정 색(초록, 빨강, 노랑)과 겹치지 않게 보라와 살구 */
-    #aiBtn { vertical-align: middle; margin-left: 6px; } #aiLayer { width: min(940px, calc(100vw - 24px)); } .ai .mu { color: #c4b5fd; } .ai .cl { color: #f0ab86; } .ai a { color: #8fb6ff; overflow-wrap: anywhere; }
-    .ai-ls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; } .ai-ls button, .ai-ls select { font: inherit; font-size: 13px; line-height: 1.4; text-align: left; color: var(--tx2); background: var(--tile); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; min-height: 36px; max-width: 100%; cursor: pointer; } .ai-ls button.on { color: var(--tx); border-color: var(--blue); background: #16233f; } .ai-ls button:disabled { cursor: default; opacity: .55; } .ai-ls small { color: var(--tx3); margin-right: 7px; }
-    .ai h3 { font-size: 18px; font-weight: 800; line-height: 1.4; margin-top: 16px; } .ai-what { font-size: 14px; line-height: 1.6; color: var(--tx2); margin-top: 4px; } .ai-at { font-size: 12.5px; color: var(--tx3); margin-top: 4px; } .ai-note { font-size: 12.5px; line-height: 1.5; color: var(--tx3); margin-top: 12px; }
-    .ai-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .ai-c, .ai-rb { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; } .ai-c b { font-size: 13.5px; } .ai-c p { font-size: 15px; line-height: 1.6; margin-top: 5px; }
-    .ai-cmp { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .ai-r { display: grid; grid-template-columns: 190px 1fr 1fr 58px; gap: 4px 14px; padding: 10px 15px; align-items: start; font-size: 14px; line-height: 1.5; } .ai-r + .ai-r { border-top: 1px solid var(--line); } .ai-r.h { background: var(--tile); font-size: 13.5px; font-weight: 800; } .ai-r .k { font-size: 13.5px; color: var(--tx2); } .ai-r .was { display: block; font-size: 12.5px; color: #fcd34d; } .ai-r .vchip { justify-self: end; }
-    .ai-tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; } .ai-tabs button { flex: none; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--tx3); background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 13px; min-height: 42px; cursor: pointer; } .ai-tabs button.on { color: var(--tx); border-color: var(--blue); }
-    .ai-q { padding: 13px 0; border-bottom: 1px solid var(--line); } .ai-q:last-child { border: 0; } .ai-q > b { display: block; font-size: 14.5px; margin-bottom: 6px; } .ai-l { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 14px; line-height: 1.6; color: #cdd6e4; } .ai-l + .ai-l { margin-top: 4px; } .ai-l > span { font-size: 13px; font-weight: 700; line-height: 1.7; } .ai-l small { display: block; font-size: 13px; color: var(--tx3); }
-    .ai-h { font-size: 14.5px; font-weight: 800; margin: 18px 0 8px; } .ai-rb { margin-top: 10px; } .ai-rb > b { display: block; font-size: 14.5px; line-height: 1.5; } .ai-rb p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin-top: 5px; } .ai-rb .fx { color: var(--tx); } .ai-an { margin-top: 11px; padding-top: 11px; border-top: 1px dashed var(--line2); } .ai-an div { font-size: 13.5px; font-weight: 700; } .ai-an .vchip { margin-left: 6px; }
-    .ai-src { list-style: none; } .ai-src li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .ai-src li:last-child { border: 0; }
-    .ai-pick { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; } .ai-pick b { font-size: 14.5px; margin-right: 4px; } .ai-pick button { font: inherit; font-size: 14px; color: var(--tx2); background: var(--tile); border: 1px solid var(--line2); border-radius: 9px; padding: 7px 14px; min-height: 38px; cursor: pointer; } .ai-pick button.on { color: #1a1a1a; background: #f2c94c; border-color: #f2c94c; font-weight: 700; }
-    @media (max-width: 700px) { .ck-box.ai { padding: 14px 13px; } .ai-2 { grid-template-columns: 1fr; } .ai-r { grid-template-columns: 1fr 1fr; padding: 10px 12px; } .ai-r.h { display: none; } .ai-r .k { order: -2; font-weight: 700; } .ai-r .vchip { order: -1; } .ai-r .v::before { display: block; font-size: 12px; font-weight: 700; } .ai-r .mu2::before { content: '뮤즈'; color: #c4b5fd; } .ai-r .cl2::before { content: '클로드'; color: #f0ab86; } .ai-l { grid-template-columns: 1fr; gap: 0; } .ai-l + .ai-l { margin-top: 7px; } .ai-tabs button { padding: 9px 10px; font-size: 14px; } }
+    /* AI토의 진행결과 창(debate-view.js). 목록은 위에 붙어 있고 글만 창 안에서 내려간다. 뮤즈와 클로드의 글자색은 판정 색(초록, 빨강, 노랑)과 겹치지 않게 보라와 살구. 이름은 tk-(AI 트래커가 ai-를 쓴다) */
+    #aiBtn { vertical-align: middle; margin-left: 6px; } .tk { display: flex; flex-direction: column; max-height: clamp(380px, var(--ck-room, 680px), 680px); } .tk .mu { color: #c4b5fd; } .tk .cl { color: #f0ab86; }
+    .tk-ls { display: grid; gap: 2px; margin-top: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); } .tk-ls button, .tk-ls select { display: flex; gap: 9px; align-items: baseline; width: 100%; min-height: 34px; padding: 6px 9px; font: inherit; font-size: 13.5px; line-height: 1.45; text-align: left; color: var(--tx2); background: none; border: 0; border-radius: 8px; cursor: pointer; } .tk-ls button.on { color: var(--tx); font-weight: 700; background: #16233f; } .tk-ls button:disabled { cursor: default; opacity: .6; } .tk-ls small { flex: none; font-size: 12px; font-weight: 400; color: var(--tx3); } .tk-ls span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .tk-ls select { color: var(--tx3); }
+    .tk-b { overflow-y: auto; overscroll-behavior: contain; margin-right: -10px; padding-right: 10px; } .tk-note { font-size: 13px; color: var(--tx3); margin-top: 12px; } .tk-c { margin-top: 12px; } .tk-c b { font-size: 13.5px; } .tk-c p { font-size: 14.5px; line-height: 1.6; margin-top: 2px; }
+    .tk h3 { font-size: 14.5px; font-weight: 800; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); } .tk h3 small { font-size: 12px; font-weight: 400; color: var(--tx3); margin-left: 4px; } .tk-q { margin-top: 13px; } .tk-q b { font-size: 13.5px; } .tk-q p { display: grid; grid-template-columns: 44px 1fr; gap: 8px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); margin-top: 3px; } .tk-q p span { font-size: 12.5px; font-weight: 700; line-height: 1.7; }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1409,8 +1402,8 @@
   <script src="read-core.js?v=20261226n"></script>
   <script src="audit-core.js?v=20261226n"></script>
   <script src="review-view.js?v=20261226n"></script>
-  <script src="debate-core.js?v=20261229"></script>
-  <script src="debate-view.js?v=20261229"></script>
+  <script src="debate-core.js?v=20261229b"></script>
+  <script src="debate-view.js?v=20261229c"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261228"></script>
   <script src="op-view.js?v=20261228"></script>
@@ -3688,12 +3681,12 @@
     }
     // 칩을 누르면 그 바로 아래에 붙는 레이어 셋: 자료 점검(ck), 투자의견 점검(rv), AI토의 진행결과(ai). 오른쪽 끝을 칩에 맞추고, 왼쪽이 모자라면 왼쪽 끝을 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
     // ── AI토의 진행결과 (계산 debate-core.js, 그리기 debate-view.js). 글은 창을 열 때 그 주제 것만 받는다. 투자의견이 먼저 읽고 따라가지 않게 스냅숏에는 넣지 않는다
-    const AI = { rows: null, err: null, at: 0, cur: null, tab: 'ans', letters: {}, saveErr: null, want: null,
+    const AI = { rows: null, err: null, at: 0, cur: null, letters: {}, want: null,
       seen() { try { return +localStorage.getItem('aiSeen') || 0; } catch { return 0; } },
       fresh() { return (DebateCore.newest(AI.rows) || 0) > AI.seen(); },
       async load() {
         AI.at = Date.now();
-        const { data, error } = await db.from('ai_topics').select('id,title,body,status,opened_at,closed_at,pick').order('id', { ascending: false }).limit(60);
+        const { data, error } = await db.from('ai_topics').select('id,title,status,opened_at').order('id', { ascending: false }).limit(60);
         AI.err = error ? error.message : null; if (!error) AI.rows = data;
         // 알림의 주소(#ai-번호)로 들어왔으면 그 토의를 연다
         if (AI.want && AI.rows) { const id = AI.want; AI.want = null; if (curPage === 'op') { renderHead(); if (AI.rows.some(t => t.id === id && t.status === 'done')) AI.cur = id; if (!popOn('ai')) openPop('ai'); return; } }
@@ -3701,32 +3694,24 @@
         if (popOn('ai')) drawAi();
       },
       async read(id) {
-        const { data, error } = await db.from('ai_letters').select('who,step,body').eq('topic_id', id);
+        const { data, error } = await db.from('ai_letters').select('who,step,body').eq('topic_id', id).in('step', ['verdict', 'final']);
         AI.err = error ? error.message : null; if (!error) AI.letters[id] = data;
         if (popOn('ai') && AI.cur === id) drawAi();
       },
-      async pick(id, v) {
-        const T = AI.rows.find(t => t.id === id), was = T.pick; T.pick = v; AI.saveErr = null; drawAi();
-        const { data, error } = await db.from('ai_topics').update({ pick: v, picked_at: v ? new Date().toISOString() : null }).eq('id', id).select('id');
-        if (error || !data?.length) { T.pick = was; AI.saveErr = error?.message || '바뀐 줄이 없음'; if (popOn('ai')) drawAi(); }
-      } };
+    };
     function drawAi() {
       const T = DebateCore.topics(AI.rows); AI.cur ??= DebateCore.newest(AI.rows);
-      const L = AI.letters[AI.cur], t = T.find(x => x.id === AI.cur), names = Object.fromEntries((SK.F?.stocks || []).map(s => [s.c, s.n]));
+      const L = AI.letters[AI.cur];
       if (AI.cur && !L && !AI.err) AI.read(AI.cur);
-      let model = null, err = AI.err; if (t && L) try { model = DebateCore.build(t, L, names); if (!model) err = '빠진 글이 있음'; } catch (e) { console.error('AI 토의 그리기 실패:', e); err = e.message; }
+      const model = L ? DebateCore.build(L) : null, err = AI.err || (L && !model ? '빠진 글이 있음' : null);
       if (model && AI.cur > AI.seen()) { try { localStorage.setItem('aiSeen', AI.cur); } catch {} const b = document.getElementById('aiBtn'); if (b && !AI.fresh()) b.className = 'vchip ph ck-btn'; }
-      document.getElementById('aiLayer').innerHTML = DebateView.layer({ topics: T, cur: AI.cur, model, tab: AI.tab, err, saveErr: AI.saveErr });
+      document.getElementById('aiLayer').innerHTML = DebateView.layer({ topics: T, cur: AI.cur, model, err });
       if (popOn('ai')) placePop('ai');
     }
-    document.getElementById('aiLayer').addEventListener('click', e => {
-      const b = e.target.closest('button'), d = b?.dataset || {};
-      if (d.aiT) { AI.cur = +d.aiT; AI.tab = 'ans'; AI.err = AI.saveErr = null; drawAi(); }
-      else if (d.aiTab) { AI.tab = d.aiTab; drawAi(); }
-      else if (d.aiPick) AI.pick(AI.cur, AI.rows.find(t => t.id === AI.cur).pick === d.aiPick ? null : d.aiPick);
-    });
+    const pickAi = id => { AI.cur = +id; AI.err = null; drawAi(); };
+    document.getElementById('aiLayer').addEventListener('click', e => { const b = e.target.closest('[data-ai-t]'); if (b) pickAi(b.dataset.aiT); });
     window.addEventListener('hashchange', () => { const id = +(location.hash.match(/^#ai-(\d+)$/)?.[1] || 0); if (id && appStarted) { AI.want = id; showPage('op'); AI.load(); } });
-    document.getElementById('aiLayer').addEventListener('change', e => { if (e.target.matches('[data-ai-old]') && e.target.value) { AI.cur = +e.target.value; AI.tab = 'ans'; AI.err = AI.saveErr = null; drawAi(); } });
+    document.getElementById('aiLayer').addEventListener('change', e => { if (e.target.matches('[data-ai-old]') && e.target.value) pickAi(e.target.value); });
     const POPS = { ck: drawCheck, rv: drawReview, ai: () => { if (AI.rows) AI.err = null; drawAi(); } }, popOn = k => document.getElementById(k + 'Layer').classList.contains('on');
     function placePop(k) {
       const L = document.getElementById(k + 'Layer'), B = document.getElementById(k + 'Btn');
@@ -3734,6 +3719,7 @@
       const b = B.getBoundingClientRect(), w = L.offsetWidth, W = document.documentElement.clientWidth;
       const x = Math.max(12, Math.min(b.right - w >= 12 ? b.right - w : b.left, W - w - 12));
       L.style.left = `${x + scrollX}px`; L.style.top = `${b.bottom + scrollY + 10}px`;
+      L.style.setProperty('--ck-room', `${Math.round(innerHeight - b.bottom - 26)}px`);  // 칩 아래로 화면에 남은 높이
       L.style.setProperty('--ck-tail', `${Math.max(20, Math.min(b.left + b.width / 2 - x, w - 20))}px`);
     }
     function openPop(k) { POPS[k](); document.getElementById(k + 'Layer').classList.add('on'); document.getElementById(k + 'Btn')?.setAttribute('aria-expanded', 'true'); placePop(k); }
