@@ -144,7 +144,7 @@ test('알림 글: 두 최종을 원문 그대로, 갈리거나 바꾸거나 직�
   const w = world(), changed = { claim: '기판은 먼 이야기다', how: '바꿈', why: '내년 증가분이 기판이다', cause: '새 사실', src: 'https://a.kr/3', opened: true };
   await w.run({ cf: final({ stance: '나쁨', answers: { ...TEN('한 줄 답'), 5: '상당히 반영됐다' }, conclusion: '클로드 결론 문장', claims: [changed] }), mf: final({ conclusion: '뮤즈 결론 문장' }), cr: reply(1) });
   const { alerts: [a] } = await w.do('muse', 'alert');
-  for (const x of ['뮤즈 결론 문장', '클로드 결론 문장', '판정: 나쁨. 이 판단의 확신: 보통', '판정: 지켜봄. 관련 관심종목의 20거래일 수익률은 지수보다 낮을 것으로 봄. 이 판단의 확신: 보통', '5. 이미 주가에 반영됐나\n뮤즈: 한 줄 답\n클로드: 상당히 반영됐다', '10. 그래서 지금 어떻게 보나', '가장 다칠 종목: LG이노텍. 수익률이 지수보다 낮을 확률 55%', '클로드가 거둔 처음 주장: "기판은 먼 이야기다"\n  까닭: 내년 증가분이 기판이다', '클로드가 답하지 않은 뮤즈의 반박: "기간"', '영업이익 1,900억 (1월 말)', 'https://x.test']) assert.ok(a.text.includes(x), x + '\n' + a.text);
+  for (const x of ['뮤즈 결론 문장', '클로드 결론 문장', '판정: 나쁨. 이 판단의 확신: 보통', '판정: 지켜봄. 관련 관심종목의 20거래일 수익률은 지수보다 낮을 것으로 봄. 이 판단의 확신: 보통', '5. 이미 주가에 반영됐나\n뮤즈: 한 줄 답\n클로드: 상당히 반영됐다', '10. 그래서 지금 어떻게 보나', '가장 다칠 종목: LG이노텍. 수익률이 지수보다 낮을 확률 55%', '클로드가 거둔 처음 주장: "기판은 먼 이야기다"\n  까닭: 내년 증가분이 기판이다', '클로드가 답하지 않은 뮤즈의 반박: "기간"', '영업이익 1,900억 (1월 말)', 'https://x.test#ai-1']) assert.ok(a.text.includes(x), x + '\n' + a.text);
   assert.equal((await w.do('muse', 'alert')).alerts.length, 0);      // 한 번만 준다
   await w.do('claude', 'alert', {}, 403);
   await w.do('muse', 'mark', { topic: 1, pick: '클로드', note: '근거가 분명' }); assert.equal(w.topics[0].pick, '클로드');

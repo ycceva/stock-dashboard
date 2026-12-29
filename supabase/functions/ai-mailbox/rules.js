@@ -183,7 +183,8 @@ const predictLines = (p, name) => { const t = [["best", "가장 득 볼 종목"]
 
 // 사용자가 가장 궁금한 것은 열 가지 답이다(12/28). 맨 위에 결론 한 줄씩, 그다음 질문마다 둘의 답을 붙인다. 긴 근거와 반박, 출처는 화면에서 본다.
 // 두 최종의 칸을 그대로 옮긴다. AI를 부르지 않고, 합친 결론도 누가 이겼다는 말도 붙이지 않는다
-export function alertOf(T, L, name, link) {
+export function alertOf(T, L, name, home) {
+  const link = `${home}#ai-${T.id}`;  // 누르면 대시보드에서 이 토의가 바로 열린다(index.html AI.want)
   const g = (w, s) => L.find((l) => l.who === w && l.step === s), V = WHO.map((w) => g(w, "verdict").body), F = WHO.map((w) => g(w, "final").body);
   const direct = V.some((v) => v.stocks.some((s) => s.rel === "직접")), split = lean(F[0]) !== lean(F[1]), change = WHO.some((_, i) => moved(V[i], F[i]).length);
   const when = direct || split || change ? "now" : "evening";

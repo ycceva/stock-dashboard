@@ -1049,6 +1049,18 @@
     .au p { margin-top: 6px; font-size: 13.5px; line-height: 1.55; color: var(--tx2); } .au-l { list-style: none; margin: 0; } .au-l li { margin-top: 9px; font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .au-l b { display: block; font-size: 14px; color: var(--tx); } .au-l b::before { content: '→ '; color: #f2c94c; }
     .rd { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 9px; } .rd span { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--tile); font-size: 11.5px; line-height: 1.3; text-align: center; word-break: keep-all; color: var(--tx3); }
     .rd b { font-size: 13px; color: var(--tx2); } .rd .up { color: #6ee7b7; } .rd .mid { color: #fcd34d; border-color: rgba(251,191,36,.35); }
+    /* AI토의 진행결과 창(12/29, debate-view.js). 뮤즈와 클로드의 글자색은 판정 색(초록, 빨강, 노랑)과 겹치지 않게 보라와 살구 */
+    #aiBtn { vertical-align: middle; margin-left: 6px; } #aiLayer { width: min(940px, calc(100vw - 24px)); } .ai .mu { color: #c4b5fd; } .ai .cl { color: #f0ab86; } .ai a { color: #8fb6ff; overflow-wrap: anywhere; }
+    .ai-ls { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; } .ai-ls button, .ai-ls select { font: inherit; font-size: 13px; line-height: 1.4; text-align: left; color: var(--tx2); background: var(--tile); border: 1px solid var(--line); border-radius: 9px; padding: 7px 12px; min-height: 36px; max-width: 100%; cursor: pointer; } .ai-ls button.on { color: var(--tx); border-color: var(--blue); background: #16233f; } .ai-ls button:disabled { cursor: default; opacity: .55; } .ai-ls small { color: var(--tx3); margin-right: 7px; }
+    .ai h3 { font-size: 18px; font-weight: 800; line-height: 1.4; margin-top: 16px; } .ai-what { font-size: 14px; line-height: 1.6; color: var(--tx2); margin-top: 4px; } .ai-at { font-size: 12.5px; color: var(--tx3); margin-top: 4px; } .ai-note { font-size: 12.5px; line-height: 1.5; color: var(--tx3); margin-top: 12px; }
+    .ai-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; } .ai-c, .ai-rb { background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; } .ai-c b { font-size: 13.5px; } .ai-c p { font-size: 15px; line-height: 1.6; margin-top: 5px; }
+    .ai-cmp { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; } .ai-r { display: grid; grid-template-columns: 190px 1fr 1fr 58px; gap: 4px 14px; padding: 10px 15px; align-items: start; font-size: 14px; line-height: 1.5; } .ai-r + .ai-r { border-top: 1px solid var(--line); } .ai-r.h { background: var(--tile); font-size: 13.5px; font-weight: 800; } .ai-r .k { font-size: 13.5px; color: var(--tx2); } .ai-r .was { display: block; font-size: 12.5px; color: #fcd34d; } .ai-r .vchip { justify-self: end; }
+    .ai-tabs { display: flex; gap: 4px; margin-top: 18px; border-bottom: 1px solid var(--line); overflow-x: auto; } .ai-tabs button { flex: none; font: inherit; font-size: 14.5px; font-weight: 700; color: var(--tx3); background: none; border: 0; border-bottom: 2px solid transparent; padding: 9px 13px; min-height: 42px; cursor: pointer; } .ai-tabs button.on { color: var(--tx); border-color: var(--blue); }
+    .ai-q { padding: 13px 0; border-bottom: 1px solid var(--line); } .ai-q:last-child { border: 0; } .ai-q > b { display: block; font-size: 14.5px; margin-bottom: 6px; } .ai-l { display: grid; grid-template-columns: 52px 1fr; gap: 10px; font-size: 14px; line-height: 1.6; color: #cdd6e4; } .ai-l + .ai-l { margin-top: 4px; } .ai-l > span { font-size: 13px; font-weight: 700; line-height: 1.7; } .ai-l small { display: block; font-size: 13px; color: var(--tx3); }
+    .ai-h { font-size: 14.5px; font-weight: 800; margin: 18px 0 8px; } .ai-rb { margin-top: 10px; } .ai-rb > b { display: block; font-size: 14.5px; line-height: 1.5; } .ai-rb p { font-size: 13.5px; line-height: 1.65; color: var(--tx2); margin-top: 5px; } .ai-rb .fx { color: var(--tx); } .ai-an { margin-top: 11px; padding-top: 11px; border-top: 1px dashed var(--line2); } .ai-an div { font-size: 13.5px; font-weight: 700; } .ai-an .vchip { margin-left: 6px; }
+    .ai-src { list-style: none; } .ai-src li { padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; line-height: 1.5; color: var(--tx2); } .ai-src li:last-child { border: 0; }
+    .ai-pick { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 13px; } .ai-pick b { font-size: 14.5px; margin-right: 4px; } .ai-pick button { font: inherit; font-size: 14px; color: var(--tx2); background: var(--tile); border: 1px solid var(--line2); border-radius: 9px; padding: 7px 14px; min-height: 38px; cursor: pointer; } .ai-pick button.on { color: #1a1a1a; background: #f2c94c; border-color: #f2c94c; font-weight: 700; }
+    @media (max-width: 700px) { .ck-box.ai { padding: 14px 13px; } .ai-2 { grid-template-columns: 1fr; } .ai-r { grid-template-columns: 1fr 1fr; padding: 10px 12px; } .ai-r.h { display: none; } .ai-r .k { order: -2; font-weight: 700; } .ai-r .vchip { order: -1; } .ai-r .v::before { display: block; font-size: 12px; font-weight: 700; } .ai-r .mu2::before { content: '뮤즈'; color: #c4b5fd; } .ai-r .cl2::before { content: '클로드'; color: #f0ab86; } .ai-l { grid-template-columns: 1fr; gap: 0; } .ai-l + .ai-l { margin-top: 7px; } .ai-tabs button { padding: 9px 10px; font-size: 14px; } }
     .op8-why { font-size: 13px; color: var(--tx2); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
     .op8-nofig.dn { color: #ef8a88; padding-top: 50px; }
     .op8-sgrid { display: flex; flex-direction: column; gap: 8px; }
@@ -1186,7 +1198,7 @@
 
     <!-- ───────── 투자의견 (종합) ───────── -->
     <section class="d-page" id="p-op">
-      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드)(제목 옆 투자의견 점검 칩: audit-core.js, review-core.js, review-view.js) → 특이점 → 원문과 기록 -->
+      <!-- ★ 투자의견 (계산 op-core.js, 그리기 op-view.js, 시안 2판 12/6). 오늘 의견 → 6개 탭 종합(일정은 6번 카드)(제목 옆 투자의견 점검 칩: audit-core.js, review-core.js, review-view.js. 그 옆 AI토의 진행결과 칩: debate-core.js, debate-view.js) → 특이점 → 원문과 기록 -->
       <div id="opTop"><div class="d-card"><div class="d-bars"><span style="width:92%"></span><span style="width:64%"></span></div></div></div>
       <details class="d-card d-fold" id="opHistCard" data-fold="opHist">
         <summary class="d-ch">
@@ -1331,6 +1343,7 @@
   <!-- 캘린더 일정 추가/수정 창 -->
   <div class="ck" id="ckLayer"></div>
   <div class="ck" id="rvLayer"></div>
+  <div class="ck" id="aiLayer"></div>
   <div class="auth-overlay cal-modal" id="calModal">
     <div class="auth-box" style="max-width:340px;">
       <div class="auth-title" id="calModalTitle">일정 추가</div>
@@ -1396,6 +1409,8 @@
   <script src="read-core.js?v=20261226n"></script>
   <script src="audit-core.js?v=20261226n"></script>
   <script src="review-view.js?v=20261226n"></script>
+  <script src="debate-core.js?v=20261229"></script>
+  <script src="debate-view.js?v=20261229"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261228"></script>
   <script src="op-view.js?v=20261228"></script>
@@ -3141,8 +3156,9 @@
       // 판정 칩은 그 옆, 오른쪽은 VIX 계기판(12/26 사용자)
       const op = curPage === 'op', ck = chip ? `<span class="vchip ${toneCls(chip[1])}">${esc(chip[0])}</span>` : '', when = chip?.[2] ? `<span class="sm2">${esc(chip[2])}</span>` : '';
       const rv = op && (AU = opAudit()) ? ` <button type="button" class="vchip ${AU.cls} ck-btn" id="rvBtn" aria-haspopup="dialog" aria-expanded="${popOn('rv')}" aria-controls="rvLayer" title="${{ up: '자료를 다 읽고, 점검을 보고 다 고침', mid: '못 읽은 칸이나 고칠 것이 남음', dn: '점검을 안 보고 썼거나 읽은 기록이 없음' }[AU.cls]}">투자의견 점검</button>` : '';
+      const ai = op ? ` <button type="button" class="vchip ${AI.fresh() ? 'info' : 'ph'} ck-btn" id="aiBtn" aria-haspopup="dialog" aria-expanded="${popOn('ai')}" aria-controls="aiLayer" title="${AI.fresh() ? '아직 안 본 토의 결과가 있음' : '뮤즈와 클로드의 토의 결과'}">AI토의 진행결과</button>` : '';
       const crumb = P.grp === '종합' ? '<b>종합</b> 근거 6개를 합친 의견' : P.grp === '근거' ? `<b>근거 ${P.no}</b> 이 판정은 투자의견에 들어갑니다` : '<b>일정</b> 투자의견의 다음 확인 일정이 여기서 나옵니다';
-      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}${op ? ` <span class="d-ph-op">${ck}${when}</span>` : ''}</div>` +
+      el.innerHTML = `<div><div class="d-ph-crumb">${crumb}</div><div class="d-ph-title">${P.no ? P.no + '. ' : ''}${P.title}${rv}${ai}${op ? ` <span class="d-ph-op">${ck}${when}</span>` : ''}</div>` +
         `<div class="d-ph-q">질문: ${esc(P.q)}</div>${P.note ? `<div class="d-ph-note">${esc(P.note)}</div>` : ''}</div>` +
         `<div class="d-ph-r">${op ? PriceView.vixGauge(VIEW.P?.vix, VIEW.P || VIEW.priceErr) : ck + when}</div>`;
     }
@@ -3670,8 +3686,48 @@
       if (popOn('ck')) placePop('ck'); else L.innerHTML = CheckView.layer(CK);
       if (curPage === 'op') renderHead();  // 늦게 온 자료(수급, 물가)로 채점이 달라지면 칩 숫자도 맞춘다
     }
-    // 칩을 누르면 그 바로 아래에 붙는 레이어 둘: 자료 점검(ck)과 반박(rv). 오른쪽 끝을 칩에 맞추고, 왼쪽이 모자라면 왼쪽 끝을 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
-    const POPS = { ck: drawCheck, rv: drawReview }, popOn = k => document.getElementById(k + 'Layer').classList.contains('on');
+    // 칩을 누르면 그 바로 아래에 붙는 레이어 셋: 자료 점검(ck), 투자의견 점검(rv), AI토의 진행결과(ai). 오른쪽 끝을 칩에 맞추고, 왼쪽이 모자라면 왼쪽 끝을 맞춘다. 좁은 화면에서는 화면 안으로 밀고 꼬리만 칩 가운데를 가리킨다
+    // ── AI토의 진행결과 (계산 debate-core.js, 그리기 debate-view.js). 글은 창을 열 때 그 주제 것만 받는다. 투자의견이 먼저 읽고 따라가지 않게 스냅숏에는 넣지 않는다
+    const AI = { rows: null, err: null, at: 0, cur: null, tab: 'ans', letters: {}, saveErr: null, want: null,
+      seen() { try { return +localStorage.getItem('aiSeen') || 0; } catch { return 0; } },
+      fresh() { return (DebateCore.newest(AI.rows) || 0) > AI.seen(); },
+      async load() {
+        AI.at = Date.now();
+        const { data, error } = await db.from('ai_topics').select('id,title,body,status,opened_at,closed_at,pick').order('id', { ascending: false }).limit(60);
+        AI.err = error ? error.message : null; if (!error) AI.rows = data;
+        // 알림의 주소(#ai-번호)로 들어왔으면 그 토의를 연다
+        if (AI.want && AI.rows) { const id = AI.want; AI.want = null; if (curPage === 'op') { renderHead(); if (AI.rows.some(t => t.id === id && t.status === 'done')) AI.cur = id; if (!popOn('ai')) openPop('ai'); return; } }
+        if (curPage === 'op') renderHead();
+        if (popOn('ai')) drawAi();
+      },
+      async read(id) {
+        const { data, error } = await db.from('ai_letters').select('who,step,body').eq('topic_id', id);
+        AI.err = error ? error.message : null; if (!error) AI.letters[id] = data;
+        if (popOn('ai') && AI.cur === id) drawAi();
+      },
+      async pick(id, v) {
+        const T = AI.rows.find(t => t.id === id), was = T.pick; T.pick = v; AI.saveErr = null; drawAi();
+        const { data, error } = await db.from('ai_topics').update({ pick: v, picked_at: v ? new Date().toISOString() : null }).eq('id', id).select('id');
+        if (error || !data?.length) { T.pick = was; AI.saveErr = error?.message || '바뀐 줄이 없음'; if (popOn('ai')) drawAi(); }
+      } };
+    function drawAi() {
+      const T = DebateCore.topics(AI.rows); AI.cur ??= DebateCore.newest(AI.rows);
+      const L = AI.letters[AI.cur], t = T.find(x => x.id === AI.cur), names = Object.fromEntries((SK.F?.stocks || []).map(s => [s.c, s.n]));
+      if (AI.cur && !L && !AI.err) AI.read(AI.cur);
+      let model = null, err = AI.err; if (t && L) try { model = DebateCore.build(t, L, names); if (!model) err = '빠진 글이 있음'; } catch (e) { console.error('AI 토의 그리기 실패:', e); err = e.message; }
+      if (model && AI.cur > AI.seen()) { try { localStorage.setItem('aiSeen', AI.cur); } catch {} const b = document.getElementById('aiBtn'); if (b && !AI.fresh()) b.className = 'vchip ph ck-btn'; }
+      document.getElementById('aiLayer').innerHTML = DebateView.layer({ topics: T, cur: AI.cur, model, tab: AI.tab, err, saveErr: AI.saveErr });
+      if (popOn('ai')) placePop('ai');
+    }
+    document.getElementById('aiLayer').addEventListener('click', e => {
+      const b = e.target.closest('button'), d = b?.dataset || {};
+      if (d.aiT) { AI.cur = +d.aiT; AI.tab = 'ans'; AI.err = AI.saveErr = null; drawAi(); }
+      else if (d.aiTab) { AI.tab = d.aiTab; drawAi(); }
+      else if (d.aiPick) AI.pick(AI.cur, AI.rows.find(t => t.id === AI.cur).pick === d.aiPick ? null : d.aiPick);
+    });
+    window.addEventListener('hashchange', () => { const id = +(location.hash.match(/^#ai-(\d+)$/)?.[1] || 0); if (id && appStarted) { AI.want = id; showPage('op'); AI.load(); } });
+    document.getElementById('aiLayer').addEventListener('change', e => { if (e.target.matches('[data-ai-old]') && e.target.value) { AI.cur = +e.target.value; AI.tab = 'ans'; AI.err = AI.saveErr = null; drawAi(); } });
+    const POPS = { ck: drawCheck, rv: drawReview, ai: () => { if (AI.rows) AI.err = null; drawAi(); } }, popOn = k => document.getElementById(k + 'Layer').classList.contains('on');
     function placePop(k) {
       const L = document.getElementById(k + 'Layer'), B = document.getElementById(k + 'Btn');
       if (!B) return L.classList.remove('on');
@@ -3680,13 +3736,15 @@
       L.style.left = `${x + scrollX}px`; L.style.top = `${b.bottom + scrollY + 10}px`;
       L.style.setProperty('--ck-tail', `${Math.max(20, Math.min(b.left + b.width / 2 - x, w - 20))}px`);
     }
+    function openPop(k) { POPS[k](); document.getElementById(k + 'Layer').classList.add('on'); document.getElementById(k + 'Btn')?.setAttribute('aria-expanded', 'true'); placePop(k); }
     function closePop(k) { if (!popOn(k)) return; document.getElementById(k + 'Layer').classList.remove('on'); const b = document.getElementById(k + 'Btn'); b?.setAttribute('aria-expanded', 'false'); b?.focus({ preventScroll: true }); }
     function drawReview() { document.getElementById('rvLayer').innerHTML = ReviewView.layer(AU = opAudit()); }
     document.addEventListener('click', async e => {
       for (const k in POPS) {
         const hit = e.target.closest(`#${k}Btn`);
-        if (hit && !popOn(k)) { POPS[k](); document.getElementById(k + 'Layer').classList.add('on'); hit.setAttribute('aria-expanded', 'true'); placePop(k); }
-        else if (hit || e.target.closest('.ck-x') || !e.target.closest(`#${k}Layer`)) closePop(k);
+        if (hit && !popOn(k)) openPop(k);
+        // 창 안을 눌러 다시 그리면 누른 단추가 문서에서 빠진다. 그때는 바깥을 누른 것이 아니다
+        else if (hit || e.target.closest('.ck-x') || (e.target.isConnected && !e.target.closest(`#${k}Layer`))) closePop(k);
       }
       const c = e.target.closest('.ck-copy');
       if (c) try { await navigator.clipboard.writeText(CheckCore.askText(CK.probs[+c.dataset.ck])); c.textContent = '복사함. Claude에 붙여 넣기'; } catch { c.textContent = '복사 못 함'; }
@@ -3860,6 +3918,7 @@
       if (old(VIEW.opsAt)) loadOpinions();
       if (old(VIEW.checkAt)) loadCheck(); else drawCheck();
       if (old(VIEW.rvAt)) loadReview();
+      if (old(AI.at)) AI.load();
       if (old(VIEW.chAt)) loadChannels();
       if (Date.now() - dataAt > 30 * 60e3) reloadData();
     }
@@ -4345,7 +4404,8 @@
     // ════════════════════════════════════════════════════════
     function startApp() {
       SNAP.t0 = Date.now();
-      showPage((location.hash || '#op').slice(1));
+      AI.want = +(location.hash.match(/^#ai-(\d+)$/)?.[1] || 0) || null;  // 뮤즈 알림의 주소
+      showPage(AI.want ? 'op' : (location.hash || '#op').slice(1));
       renderUpcoming(); // 내장 일정으로 먼저, DB 일정이 오면 다시
       Promise.all([loadCalendarDb(), loadCalView()]).finally(() => { renderCalendar(); renderUpcoming(); renderPriceTop(); });
       loadRates();
