@@ -65,14 +65,16 @@ const url = (v) => typeof v === "string" && /^https?:\/\/[^\s]+\.[^\s]+/.test(v.
 const arr = (v) => (Array.isArray(v) ? v : []);
 const NONE = "없음";
 const CONF = ["낮음", "보통", "높음"], HOW = ["받아침", "받아들임", "주장을 다듬음", "보류"], BASIS = ["원문 확인", "논리만", "못 엶"];
-export const ASK = ["무엇이 바뀌었나", "공식인가", "누가 이익이고 손해인가", "어떤 경로로", "이미 반영됐나", "얼마나 갈 일인가", "내 관심종목은", "전에도 있었나", "틀렸다면 무엇을 보나", "지금 어떻게 보나"];
+export const ASK = ["무엇이 바뀌었나", "공식 발표인가", "누가 이익이고 누가 손해인가", "어떤 경로로 영향을 주나", "이미 주가에 반영됐나", "얼마나 갈 일인가", "내 관심종목에 어떤 영향이 있나", "비슷한 일이 전에 있었나", "틀렸다면 무엇을 보고 아나", "그래서 지금 어떻게 보나"];
+// 사용자가 "블룸이 가장 크다", "아래로 기울었다"가 무슨 뜻인지 되물었다(12/29). 두 AI에게 부탁만 하고 검사하지는 않는다
+const PLAIN = '문장마다 주어와 대상을 쓴다. 무엇이(주가, 매출, 이익, 위험, CDS 보험료) 어떻게 되는지 적는다. "블룸이 가장 크다", "약하다", "아래로 기울었다"처럼 무엇이 그런지 빠진 말은 쓰지 않는다. 예: "블룸에너지는 납품이 밀려 매출이 줄 위험이 관심종목 가운데 가장 크다"';
 // 합격선(설계서 5장). 하나라도 "없음"이면 결론 앞에 "자료 부족"을 붙여야 한다
 const BAR = { source: "원문이나 서로 다른 두 곳의 출처", path: "경로에 든 숫자(금액, 비중, 물량, 세율)", vsIndex: "발표 전후 주가와 지수 대비", story: "관심종목을 담은 이유와의 이어짐", wrong: "틀렸다고 인정할 숫자나 날짜" };
 const LACK = "자료 부족";
 const OFFICIAL = ["공식", "여러 곳 보도", "한 곳 보도", "소문"], STANCE = ["좋음", "방향은 맞지만 이르다", "지켜봄", "나쁨"], SIDE = ["위", "아래"];
 
-const PREDICT = '{best: 가장 득 볼 관심종목, worst: 가장 다칠 관심종목}. 저마다 {c: 종목코드, side: "위"나 "아래"(20거래일 뒤 지수보다), pct: 확률 1~99} 또는 "없음"';
-const STANCE_HELP = `${STANCE.join(" / ")}. "지켜봄"과 "방향은 맞지만 이르다"면 lean(20거래일 주가가 기운 쪽, "위"나 "아래")도, "지켜봄"이면 until(무엇이 나오면 정하는지)도 쓴다`;
+const PREDICT = '{best: 가장 득 볼 관심종목, worst: 가장 다칠 관심종목}. 저마다 {c: 종목코드, side: 20거래일 뒤 그 종목의 수익률이 지수(미국 종목은 S&P500, 한국 종목은 코스피)보다 높으면 "위", 낮으면 "아래", pct: side대로 될 확률 1~99} 또는 "없음"';
+const STANCE_HELP = `${STANCE.join(" / ")}. "지켜봄"과 "방향은 맞지만 이르다"면 lean(이 일에 닿는 관심종목의 20거래일 수익률이 지수보다 높을 것 같으면 "위", 낮을 것 같으면 "아래")도, "지켜봄"이면 until(무엇이 나오면 정하는지)도 쓴다`;
 const BAR_HELP = `{${Object.entries(BAR).map(([k, v]) => `${k}: ${v}`).join(", ")}}. 없는 것은 "없음"이라고 쓴다. 하나라도 "없음"이면 `;
 export const FORMS = {
   verdict: {
@@ -86,9 +88,9 @@ export const FORMS = {
   rebut: { points: "[{t: 상대 핵심 주장의 약한 곳, why: 까닭, src: 있으면 주소}] 1~3개. 첫 결론이 같으면 그 같은 결론이 틀렸을 까닭", checked: "상대의 결정적 근거를 원문에서 열어 본 결과. 못 열었으면 그렇다고 쓴다", side: "곁가지의 틀린 숫자(없으면 뺀다)" },
   reply: { replies: "[{to: 상대 반박 번호(1부터), how: 받아침/받아들임/주장을 다듬음/보류, basis: 상대 근거를 어떻게 봤나(원문 확인/논리만/못 엶), src: 원문 확인이면 그 주소, why: 근거, fixed: 다듬었으면 고친 문장}]. 반박마다 하나씩. 못 열었으면 받아들이거나 다듬지 못한다. 받아치지도 못하면 보류" },
   final: {
-    conclusion: "내 결론 한 문장. 둘을 합치지 않는다", stance: STANCE_HELP, conf: CONF.join(" / "),
-    answers: `토의 뒤에 고친 열 가지 답. 사용자가 휴대폰에서 가장 먼저 읽는다. 질문에 바로 답하는 짧은 한두 문장으로 쓰고, 출처와 설명은 뺀다. {${ASK.map((q, i) => `"${i + 1}": ${q}`).join(", ")}}`,
-    bar: BAR_HELP + `conclusion을 "${LACK}"으로 시작한다`, evidence: "{text, src}", predict: PREDICT,
+    conclusion: "내 결론 한 문장. 둘을 합치지 않는다. 답(reply)에서 보류한 내용은 쓰지 않는다", stance: STANCE_HELP, conf: CONF.join(" / "),
+    answers: `토의 뒤에 고친 열 가지 답. 사용자가 휴대폰에서 가장 먼저 읽는다. 질문에 바로 답하는 짧은 한두 문장으로 쓰고, 출처와 설명은 뺀다. ${PLAIN}. 핵심 숫자에 모르는 점이 있으면(예: 그 고객이 누구인지) 그것도 짧게 적는다. {${ASK.map((q, i) => `"${i + 1}": ${q}`).join(", ")}}`,
+    bar: BAR_HELP + `conclusion을 "${LACK}"으로 시작한다`, evidence: "{text, src}", predict: PREDICT + ". 첫 판정과 다른 종목으로 옮기려면 내가 직접 확인한 근거가 있어야 한다. 상대의 근거뿐이면 \"없음\"",
     claims: '[{claim: 처음 주장, how: 지킴/바꿈, why: 까닭 한 문장, cause: 바꿈이면 "새 사실"이나 "내 잘못", src와 opened: 새 사실이면 원문 주소와 직접 열어 봤으면 true, wrong과 basis: 내 잘못이면 틀린 내 문장과 "원문 확인"(src도)이나 "논리만"}]',
     held: '끝까지 지킨 의견 하나와 까닭. 종목의 이익이나 주가에 대한 것. 정말 없으면 "없음"', decide: "[{what: 판가름 날 숫자, date: 날짜나 때}]. 중요한 것부터 셋쯤", sources: "새로 찾은 것이 있으면 [{url, used, note}]",
   },
@@ -174,8 +176,10 @@ export const held = (reply) => arr(reply?.replies).filter((r) => r.how === "보�
 export const missed = (reply, rebut) => arr(rebut?.points).map((_, i) => i + 1).filter((n) => !arr(reply?.replies).some((r) => r.to === n));
 
 // ---------- 알림 ----------
-const stanceText = (b) => b.stance + (LEANS.includes(b.stance) ? `, ${b.lean}로 기움` : "") + `. 확신 ${b.conf}`;
-const predictText = (p, name) => { const t = [["best", "득 볼 것"], ["worst", "다칠 것"]].filter(([k]) => p[k] !== NONE).map(([k, w]) => `${w} ${name(p[k].c)}, 지수보다 ${p[k].side} ${p[k].pct}%`); return t.length ? t.join(" / ") : "없음"; };
+// 무엇이 어느 쪽이라는 것인지 주어를 다 쓴다. "아래로 기움", "지수보다 위 53%"는 뜻이 여러 가지로 읽혔다(12/29 사용자)
+const HILO = { "위": "높을", "아래": "낮을" };
+const stanceText = (b) => `판정: ${b.stance}. ` + (LEANS.includes(b.stance) ? `관련 관심종목의 20거래일 수익률은 지수보다 ${HILO[b.lean]} 것으로 봄. ` : "") + `이 판단의 확신: ${b.conf}`;
+const predictLines = (p, name) => { const t = [["best", "가장 득 볼 종목"], ["worst", "가장 다칠 종목"]].filter(([k]) => p[k] !== NONE).map(([k, w]) => `- ${w}: ${name(p[k].c)}. 수익률이 지수보다 ${HILO[p[k].side]} 확률 ${p[k].pct}%`); return t.length ? t : ["- 없음"]; };
 
 // 사용자가 가장 궁금한 것은 열 가지 답이다(12/28). 맨 위에 결론 한 줄씩, 그다음 질문마다 둘의 답을 붙인다. 긴 근거와 반박, 출처는 화면에서 본다.
 // 두 최종의 칸을 그대로 옮긴다. AI를 부르지 않고, 합친 결론도 누가 이겼다는 말도 붙이지 않는다
@@ -185,12 +189,15 @@ export function alertOf(T, L, name, link) {
   const when = direct || split || change ? "now" : "evening";
   if (when === "evening") return { when, text: [T.title, ...WHO.map((w, i) => `${NAME[w]}: ${F[i].conclusion}`), link].join("\n") };
   const two = (f) => WHO.map((w, i) => `${NAME[w]}: ${f(F[i], w)}`);
-  const changed = WHO.flatMap((w, i) => [...F[i].claims.filter((c) => c.how === "바꿈").map((c) => `- ${NAME[w]}: "${c.claim}" → ${c.why}`), ...arr(g(w, "reply").flags).map((f) => `- ${NAME[w]}: ${f}`)]);
+  const changed = WHO.flatMap((w, i) => {
+    const o = WHO[1 - i], R = g(w, "reply").body, P = g(o, "rebut").body, t = (n, how) => `- ${NAME[w]}가 ${how} ${NAME[o]}의 반박: "${arr(P.points)[n - 1]?.t ?? n + "번"}"`;
+    return [...F[i].claims.filter((c) => c.how === "바꿈").map((c) => `- ${NAME[w]}가 거둔 처음 주장: "${c.claim}"\n  까닭: ${c.why}`), ...held(R).map((n) => t(n, "확인하지 못해 보류한")), ...missed(R, P).map((n) => t(n, "답하지 않은"))];
+  });
   const text = [
     `[${T.title}]`, T.body.what, "",
-    "■ 결론", ...WHO.flatMap((w, i) => [`${NAME[w]}: ${F[i].conclusion}`, `(${stanceText(F[i])})`]), "",
+    "■ 결론", ...WHO.flatMap((w, i) => [`${NAME[w]}: ${F[i].conclusion}`, stanceText(F[i])]), "",
     "■ 열 가지 답", ...ASK.flatMap((q, n) => ["", `${n + 1}. ${q}`, ...two((f) => f.answers[n + 1])]), "",
-    "■ 20거래일 뒤 예측", ...two((f) => predictText(f.predict, name)), "",
+    "■ 20거래일 뒤 예측", "(종목의 수익률을 미국은 S&P500, 한국은 코스피와 비교. 확률 50%는 반반)", ...WHO.flatMap((w, i) => [NAME[w], ...predictLines(F[i].predict, name)]), "",
     "■ 토의하며 바꾼 것", ...(changed.length ? changed : ["- 없음"]), "",
     "■ 판가름 날 것", ...WHO.flatMap((w, i) => F[i].decide.map((d) => `- ${NAME[w]}: ${d.what} (${d.date})`)), "",
     link].join("\n");
