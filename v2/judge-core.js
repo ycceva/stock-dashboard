@@ -3,7 +3,7 @@
 //  값은 참·거짓·모름(null) 셋이다. 빠지거나 낡은 값은 모름이고, 모름은 좋음도 나쁨도 아니다. 숫자 문턱은 모두 시험하지 않은 시작값이다.
 (function (root) {
   'use strict';   // 서버에서는 ES 모듈이라 늘 엄격하다. 시험도 같게 돌린다
-  const RULES = '2027-01-02.3';   // 판정 규칙의 판. 문턱이나 순서를 바꾸면 올린다
+  const RULES = '2027-01-02.4';   // 판정 규칙의 판. 문턱이나 순서를 바꾸면 올린다
   const DAY = 86400e3, ts = d => Date.parse(d + 'T00:00:00Z'), iso = t => new Date(t).toISOString().slice(0, 10), addDays = (d, n) => iso(ts(d) + n * DAY);
   const kst = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString(), sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length, near = (a, b) => Math.abs(a - b) < 1e-9;
 
@@ -66,21 +66,6 @@
     const sep = Math.floor(hist / n); return { days: n, hit, off, N, sep, pct: sep >= 10 };   // 겹치지 않는 횟수가 10번이 안 되면 비율로 말하지 않는다
   }
 
-  // ── 돈줄 위험. 켜진 날 넘은 고점을 기억해야 하므로 처음부터 날마다 다시 잇는다 ──
-  //  켜짐: 하이일드 4.5 초과 또는 10년물이 앞 1년 고점을 넘음(하나만 확인돼도). 꺼짐: 그날 두 값을 모두 확인했고, 하이일드 4.5 이하이며 10년물이 켜진 날 넘은 그 고점 아래로 마감
-  //  하이일드 자료가 시작되기 전의 날은 10년물만으로 본다
-  function money(y, hy) {
-    const H = new Map(hy.map(x => [x[0], x[1]])), Y = new Map(y.map(x => [x[0], x[1]])), D = [...new Set([...Y.keys(), ...H.keys()])].sort(), h0 = hy[0]?.[0] || '9999', past = []; let on = false, since = null, level = null, why = null, freed = null;
-    for (const d of D) {
-      const yv = Y.get(d), h = H.get(d), from = addDays(d, -365); while (past.length && past[0][0] < addDays(from, -10)) past.shift();
-      const full = y[0] && y[0][0] <= addDays(from, 7), peak = full ? Math.max(...past.filter(x => x[0] >= from).map(x => x[1])) : null, over = yv != null && Number.isFinite(peak) && yv > peak, wide = h != null && h > 4.5;
-      if (!on && (over || wide)) { on = true; since = d; level = over ? peak : null; why = over ? '10년물이 1년 고점을 넘음' : '하이일드가 4.5%p를 넘음'; freed = null; } else if (on && over && level == null) level = peak;
-      else if (on && yv != null && (h != null ? h <= 4.5 : d < h0) && (level == null || yv < level)) { on = false; freed = d; since = level = why = null; }
-      if (yv != null) past.push([d, yv]);
-    }
-    const end = y.at(-1)?.[0], yr = y.filter(x => x[0] >= addDays(end || '2000-01-01', -365)); return { on, since, level, why, freed, start: D[0] || null, peak: y.length && y[0][0] <= addDays(end, -358) ? Math.max(...yr.map(x => x[1])) : null };
-  }
-
   // ── 진입 상태(4.3의 다섯 줄). stops의 on, conds의 ok는 참·거짓·모름 ──
   function entry(stops, conds) {
     const on = stops.filter(s => s.on === true), un = stops.filter(s => s.on == null), no = conds.filter(c => c.ok === false), q = conds.filter(c => c.ok == null);
@@ -128,7 +113,7 @@
     const last = (k, name, f) => { const x = L(k).at(-1); if (x) fact(name, x[1], f(x[1]), [x], { old: !!bad[k] }); };   // 낡은 값은 보이되 낡았다고 적는다. 판정에는 쓰지 않는다
     last('kr.kospi', 'kospi', num); last('us.y10', 'y10', v => `${v.toFixed(2)}%`); last('us.hy', 'hy', v => `${v.toFixed(2)}%p`); last('us.credit20', 'credit20', v => pc(v));
     // 사도 됨의 세 조건
-    const ks = W('kr.kospi', 60), fo = W('kr.foreign', 20), vo = W('kr.vol', 20), cap = bad['kr.cap'] ? null : L('kr.cap').at(-1), y = L('us.y10'), hy = L('us.hy'); let c1 = null, c2 = null, c3 = null, must = null, f20 = null;
+    const ks = W('kr.kospi', 60), fo = W('kr.foreign', 20), vo = W('kr.vol', 20), cap = bad['kr.cap'] ? null : L('kr.cap').at(-1), y = L('us.y10'); let c1 = null, c2 = null, c3 = null, must = null, f20 = null;
     if (ks) { const v = ks.map(x => x[1]), m = mean(v), hi = Math.max(...v), c = v.at(-1); c1 = c > m && !near(c, m); must = Math.round(c * 100) * 10 <= Math.round(hi * 100) * 9; fact('kospi60', r2(m), num(Math.round(m)), ks); fact('drawdown', r2((c / hi - 1) * 100), pc((c / hi - 1) * 100), ks); }   // 꼭 −10%도 10% 빠진 것이다. 반올림하지 않고 종가끼리 견준다
     if (fo) { f20 = sum(fo.map(x => x[1])); c2 = f20 > 0; fact('foreign20', f20, jo(f20), fo); }
     if (vo) fact('volume', r2(vo.at(-1)[1] / mean(vo.map(x => x[1]))), `20거래일 평균의 ${(vo.at(-1)[1] / mean(vo.map(x => x[1]))).toFixed(1)}배`, vo);
@@ -146,26 +131,23 @@
       const need = CRASH.foreign / 100 * C - sum(fo.slice(1).map(x => x[1])), f120 = windowOf('kr.foreign', O, t, 120).L; crash.next = { drop: fo[0].slice(0, 2), need }; fact('crashNeed', Math.round(need), jo(need), [], { of: ['foreignCap'], d: fo.at(-1)[0] });
       if (f120) { crash.in2 = ahead(f120.map(x => x[1]), C, [s2, s3], 2); crash.in8 = ahead(f120.map(x => x[1]), C, [s2, s3], 8); crash.from = [f120[0][2], f120.at(-1)[2]]; }
     }
-    // 멈춤 사유. 켜진 것은 풀린 것을 확인할 때까지 켜진 채다. 꺼졌다고 말하려면 두 값이 모두 제때 와 있어야 한다
-    const M = money(y, hy), okM = !bad['us.y10'] && !bad['us.hy'] && M.peak != null; if (M.peak != null) fact('y10peak', M.peak, `${M.peak.toFixed(2)}%`, y.filter(x => x[0] >= addDays(y.at(-1)[0], -365)));
-    for (const [k, v, tx] of [['y10line', 5, '5%'], ['hyline', 4.5, '4.5%p']]) fact(k, v, tx, [], { of: [], d: today });   // 규칙의 기준값도 이름으로 쓴다. 외워서 적으면 규칙이 바뀐 날 글이 틀린다
-    if (M.on && M.level != null) fact('moneyLevel', M.level, `${M.level.toFixed(2)}%`, y.filter(x => x[0] >= addDays(M.since, -365) && x[0] <= M.since));
+    // 멈춤 사유 셋. 하이일드와 10년물의 1년 고점으로는 멈추지 않는다(1/2 사용자가 ‘돈줄 위험’을 지움). 하이일드는 보여 주기만 한다
+    fact('y10line', 5, '5%', [], { of: [], d: today });   // 규칙의 기준값도 이름으로 쓴다. 외워서 적으면 규칙이 바뀐 날 글이 틀린다
     const p0 = prev?.kr?.name || null, name = NAMES.includes(ai.crash) ? ai.crash : null, weight = WEIGHTS.includes(ai.weight) ? ai.weight : null, sid = (k, on, since) => { const o = prev?.kr?.stops?.find(x => x.k === k); return on === true ? since || (o?.on === true ? o.since : today) : null; };
     const falling = name ? name === '무너지는 중' : p0 === '무너지는 중' ? true : must === false ? false : null;   // 이름을 안 적은 것은 풀린 것이 아니다
     const stops = [
-      { k: 'money', n: '돈줄 위험', on: M.on ? true : okM ? false : null, since: sid('money', M.on, M.since), why: M.why, free: M.on ? `하이일드 4.5%p 이하${M.level ? `이고 10년물이 ${M.level.toFixed(2)}% 아래로 마감` : ''}` : '' },
       { k: 'warn', n: '한국 급락 경고', on: warn, since: sid('warn', warn), free: warn ? '켜진 신호가 하나 이하' : '' },
       { k: 'falling', n: '무너지는 중', on: falling, since: sid('falling', falling), free: falling ? '급락 판단의 이름이 바뀜' : '' },
       { k: 'cut', n: '비중 축소', on: weight ? weight === '축소' : null, since: sid('cut', weight === '축소'), free: weight === '축소' ? '비중이 유지나 확대로 돌아옴' : '' },
     ].map(s => ({ ...s, id: s.on ? `${s.k}|${s.since}` : null }));
-    const was = (prev?.kr?.stops || []).filter(o => o.on === true && !stops.find(s => s.k === o.k)?.on).map(o => ({ id: o.id, n: o.n, now: stops.find(s => s.k === o.k)?.on == null ? '모름' : o.k === 'money' && !(M.freed >= o.since) ? '정정으로 켜진 근거가 사라짐' : '풀림', at: today }));   // 지난 값이 고쳐져 처음부터 켜지지 않은 것이 된 때는 풀린 것과 나눠 적는다
+    const was = (prev?.kr?.stops || []).filter(o => o.on === true && !stops.find(s => s.k === o.k)?.on).map(o => ({ id: o.id, n: o.n, now: stops.find(s => s.k === o.k)?.on == null ? '모름' : '풀림', at: today }));
     const en = entry(stops, conds), mx = weight ? mix(weight, en.st) : null, mem = memory(O, bad);
     for (const [k, id] of [['semiVol', 'kr.exvol.semi'], ['elecStock', 'kr.stock.elec']]) { const v = yoy3(L(id)); if (v != null) fact(k, r2(v), pc(v, 0), L(id).slice(-15), { old: !!bad[id] }); }
     last('kr.opm.hynix', 'hynixOpm', v => `${v.toFixed(1)}%`); if (mem.eDiff != null) fact('hynixOpmDiff', r2(mem.eDiff), pc(mem.eDiff).replace('%', '%p'), L('kr.opm.hynix').slice(-5));
     const val = k => F[k] && !F[k].old ? F[k].v : null;
     return { rules: RULES, at: t, kr: { entry: mx?.entry || en.st, raw: en, weight: mx?.weight || null, moved: mx?.moved || null, conds, stops, freed: was, must, name: name || (falling ? p0 : null), prevName: p0, mats: { '빠진 정도': val('drawdown'), 거래량: val('volume'), 수급: val('foreign20') }, prevMats: prev?.kr?.mats || null },
-      crash, memory: mem, money: { start: M.start, freed: M.freed }, facts: F, late: Object.entries(bad).filter(([k]) => !/^mem\./.test(k)).map(([k, why]) => ({ k, n: SRC[k].n, why })), missing: Object.keys(bad).filter(k => /^mem\./.test(k)).map(k => SRC[k].n) };
+      crash, memory: mem, facts: F, late: Object.entries(bad).filter(([k]) => !/^mem\./.test(k)).map(([k, why]) => ({ k, n: SRC[k].n, why })), missing: Object.keys(bad).filter(k => /^mem\./.test(k)).map(k => SRC[k].n) };
   }
-  const api = { RULES, SRC, OFF, CRASH, WEIGHTS, NAMES, MATS, kst, series, windowOf, due, lastSession, nextOpen, opensFor, warnOf, ahead, money, entry, mix, phase, open, local, CLOSE, dir, yoy3, profitAt, memory, judge, addDays };
+  const api = { RULES, SRC, OFF, CRASH, WEIGHTS, NAMES, MATS, kst, series, windowOf, due, lastSession, nextOpen, opensFor, warnOf, ahead, entry, mix, phase, open, local, CLOSE, dir, yoy3, profitAt, memory, judge, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JudgeCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

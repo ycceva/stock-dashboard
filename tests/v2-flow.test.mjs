@@ -20,7 +20,7 @@ function make(o = {}) {
     } };
   return { DB, go: flow(store, J, K, () => t), set: x => { t = x; } };
 }
-const body = { weight: '유지', act: '산다', cond: '조건이 깨지면 멈춘다', why: '{foreign20}로 돌아섰다', market: '{kospi}이 기준선 위다', next: '1/7 실적을 본다', weightWhy: '세 조건이 모두 맞는다', risk: '외국인이 돌아서면 틀린다', issue: { q: '외국인이 계속 살까?', answer: '그렇다고 본다', go: ['{foreign20}이다'], stop: ['{y10}이 부담이다'], where: '1/13 미국 물가' }, ext: [] }, prompt = '2027-01-02.3';
+const body = { weight: '유지', act: '산다', cond: '조건이 깨지면 멈춘다', why: '{foreign20}로 돌아섰다', market: '{kospi}이 기준선 위다', next: '1/7 실적을 본다', weightWhy: '세 조건이 모두 맞는다', risk: '외국인이 돌아서면 틀린다', issue: { q: '외국인이 계속 살까?', answer: '그렇다고 본다', go: ['{foreign20}이다'], stop: ['{y10}이 부담이다'], where: '1/13 미국 물가' }, ext: [] }, prompt = '2027-01-02.4';
 const rebut = { verdict: '대체로 맞다', list: [{ said: '조건', flaw: '기준이 모호하다', fix: '분명히', weight: '큼' }] }, did = [{ did: '고침', note: '기준을 분명히 했다' }], b2 = { ...body, cond: '{y10line}을 넘으면 멈춘다' };
 const draft = async w => { const r = await w.go({ do: 'read' }); assert.equal(r.judge.kr.raw.unknown.join(), 'cut'); const d = await w.go({ do: 'draft', ref: r.ref, prompt, body }); assert.equal(d.bad, undefined); return d; };
 const send = async (w, id) => { const s = await w.go({ do: 'send', id }); assert.ok(s.text?.startsWith(K.HEADER)); return s.token; }, end = (w, id, token, o = {}) => w.go({ do: 'final', id, token, body: b2, rebut, did, ...o });

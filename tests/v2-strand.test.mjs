@@ -17,12 +17,12 @@ const at = (w, ai = { weight: '유지' }, prev = null) => J.judge(w, CUT, ai, pr
 
 test('진입 상태: 멈춤 사유와 세 조건의 모든 경우가 한 상태에만 들어가고, 켜졌거나 모르는 사유가 있으면 열리지 않는다', () => {
   let n = 0; const all = k => (k ? all(k - 1).flatMap(a => T3.map(x => [...a, x])) : [[]]);
-  for (const a of all(8)) {
-    const s = a.slice(0, 5), c = a.slice(5), e = J.entry(s.map((on, i) => ({ k: 's' + i, on })), c.map((ok, i) => ({ k: 'c' + i, ok }))); n++;
+  for (const a of all(7)) {
+    const s = a.slice(0, 4), c = a.slice(4), e = J.entry(s.map((on, i) => ({ k: 's' + i, on })), c.map((ok, i) => ({ k: 'c' + i, ok }))); n++;
     const want = s.includes(true) ? '중단' : s.includes(null) ? '미확정' : c.includes(false) ? '선별' : c.includes(null) ? '미확정' : '허용'; assert.equal(e.st, want);
     if (e.share != null) assert.ok(Math.abs(e.share * e.by.length - 1) < 1e-3); if (a.includes(null)) assert.equal(e.share, null);   // 모르는 값이 끼면 몫을 나누지 않는다
   }
-  assert.equal(n, 6561);
+  assert.equal(n, 2187);
 });
 test('비중×진입 16칸: 쓸 수 있는 칸 10, 나머지는 한 번에 쓸 수 있는 칸으로 간다', () => {
   let ok = 0; for (const w of J.WEIGHTS) for (const e of ['허용', '선별', '중단', '미확정']) { const m = J.mix(w, e); if (!m.moved) ok++; assert.equal(J.mix(m.weight, m.entry).moved, null, `${w}|${e}`); }
@@ -68,22 +68,14 @@ test('급락 경고는 셋 중 둘부터. 비율은 켜진 수의 표에서, 남
   assert.deepEqual([n.in2.sep, n.in8.sep, n.in8.N], [60, 15, 113]); const A = J.ahead([...Array(119).fill(0), -130000], 4e7, [true, false], 2); assert.deepEqual([A.N, A.hit, A.off], [119, 119, 0]); const B = J.ahead(Array(120).fill(0), 4e7, [true, false], 20); assert.deepEqual([B.hit, B.off, B.N, B.pct], [0, 101, 101, false]); assert.equal(J.ahead(Array(119).fill(0), 4e7, [true, false], 2), null);
   const C = J.ahead([...Array(118).fill(0), -130000, 0], 4e7, [true, false], 2); assert.deepEqual([C.N, C.hit, C.off], [119, 119, 0]);
 });
-test('돈줄 위험: 넘은 그 고점 아래로 마감해야 풀리고, 중간에 새 고점이 나와도 기준은 처음 것이다', () => {
-  const D = back('us', 420), y = f => D.map((d, i) => [d, f(i)]), hy = y(() => 3), n = D.length;
-  const a = J.money(y(i => (i < n - 10 ? 4 : i < n - 5 ? 4.3 : 4.05)), hy); assert.equal(a.on, true); assert.equal(a.level, 4); assert.equal(a.since, D[n - 10]);
-  assert.equal(J.money(y(i => (i < n - 10 ? 4 : i < n - 1 ? 4.3 : 3.99)), hy).on, false); assert.equal(J.money(y(i => (i < n - 10 ? 4 : i < n - 1 ? 4.3 : 4)), hy).on, true);   // 같으면 아래가 아니다
-  assert.equal(J.money(y(() => 4), y(i => (i > n - 4 ? 4.51 : 3))).on, true); assert.equal(J.money(y(() => 4), y(i => (i === n - 2 ? 4.6 : 4.5))).on, false); assert.equal(J.money(y(() => 4), y(() => 4.5)).on, false);
-  const s = at(world({ y: i => (i > lastU - 5 ? 4.9 : 4.5) })); assert.deepEqual([s.kr.raw.by[0], s.facts.moneyLevel.t, s.facts.y10line.t], ['money', '4.50%', '5%']); assert.ok(s.facts.moneyLevel.from.length > 200); assert.equal(s.kr.stops[0].id, `money|${us[lastU - 4]}`);
-  // 풀 수 있는 날 하이일드를 확인하지 못했으면 풀리지 않는다. 하나만 확인돼도 켜진다. 켜진 채로 자료가 끊겨도 켜진 채다
-  const up = i => (i < lastU - 5 ? 4 : i < lastU - 1 ? 4.5 : i === lastU - 1 ? 3.9 : 4.1); assert.equal(at(world({ y: up, hy: i => (i === lastU - 1 ? null : 3) })).kr.entry, '중단'); assert.equal(at(world({ y: up })).kr.stops[0].on, false);
-  assert.equal(at(world({ y: () => null, hy: () => 4.8 })).kr.entry, '중단'); assert.equal(at(world({ y: i => (i > lastU - 3 ? 4.9 : 4.5), hy: i => (i > lastU - 9 ? null : 3) })).kr.entry, '중단'); assert.equal(at(world({ hy: i => (i > lastU - 9 ? null : 3) })).kr.stops[0].on, null);
-  assert.equal(J.money(y(i => (i > 50 ? 5 : 4)), hy).peak, 5); assert.equal(J.money(y(() => 4).slice(-100), hy.slice(-100)).peak, null);   // 1년 치가 없으면 고점을 말하지 않는다
+test('10년물의 새 고점과 하이일드로는 멈추지 않는다. 하이일드는 늦거나 없어도 판정이 그대로다', () => {
+  for (const hy of [() => 3, () => 9, () => null, i => (i > lastU - 9 ? null : 3)]) { const s = at(world({ y: i => (i > lastU - 5 ? 4.9 : 4), hy })); assert.equal(s.kr.entry, '허용'); assert.deepEqual(s.kr.stops.map(x => x.k), ['warn', 'falling', 'cut']); }
+  const s = at(world({ y: () => 5.2, hy: () => 9 })); assert.equal(s.kr.entry, '선별'); assert.deepEqual(s.kr.raw.by, ['y10']); assert.equal(s.facts.hy.t, '9.00%p'); assert.equal(s.facts.y10line.t, '5%');   // 금리는 5% 조건으로만 본다
+  for (const k of ['moneyLevel', 'hyline', 'y10peak']) assert.equal(s.facts[k], undefined);
 });
 test('10% 넘게 빠졌으면 급락 판단이 있어야 열린다. 무너지는 중이면 멈춘다', () => {
   const w = world({ ks: i => (i === lastK - 50 ? 6000 : 5000 + i) }); assert.equal(at(w).kr.must, true); assert.equal(at(w).kr.entry, '미확정'); assert.equal(at(w, { weight: '유지', crash: '흔들림' }).kr.entry, '허용'); const bad = at(w, { weight: '유지', crash: '무너지는 중' }); assert.deepEqual(bad.kr.raw.by, ['falling']);
-  assert.equal(at(world(), { weight: '유지' }, bad).kr.entry, '중단'); assert.equal(at(world(), { weight: '유지' }, bad).kr.stops[2].since, '2027-03-11'); const ok = at(w, { weight: '유지', crash: '회복 시도' }, bad); assert.equal(ok.kr.entry, '허용'); assert.deepEqual(ok.kr.freed.map(x => [x.n, x.now]), [['무너지는 중', '풀림']]);   // 이름을 안 적은 것은 풀린 것이 아니다
-  // 켜진 근거가 정정으로 사라진 것은 풀린 것과 나눠 적는다
-  const y1 = v => world({ y: i => (i === lastU - 1 ? v : 4) }), on = at(y1(4.1)), fix = at(y1(4), { weight: '유지' }, on); assert.equal(on.kr.entry, '중단'); assert.deepEqual(fix.kr.freed.map(x => x.now), ['정정으로 켜진 근거가 사라짐']); const rel = at(world({ y: i => (i === lastU - 1 ? 4.1 : i === lastU ? 3.9 : 4) }), { weight: '유지' }, on); assert.deepEqual(rel.kr.freed.map(x => x.now), ['풀림']);
+  assert.equal(at(world(), { weight: '유지' }, bad).kr.entry, '중단'); assert.equal(at(world(), { weight: '유지' }, bad).kr.stops[1].since, '2027-03-11'); const ok = at(w, { weight: '유지', crash: '회복 시도' }, bad); assert.equal(ok.kr.entry, '허용'); assert.deepEqual(ok.kr.freed.map(x => [x.n, x.now]), [['무너지는 중', '풀림']]);   // 이름을 안 적은 것은 풀린 것이 아니다
   const ten = c => at(world({ ks: i => (i === lastK - 50 ? 6000 : i === lastK ? c : 5250) })).kr.must; assert.deepEqual([ten(5400), ten(5400.01)], [true, false]);   // 꼭 −10%부터
   const c = at(world(), { weight: '축소' }); assert.equal(c.kr.entry, '중단'); assert.deepEqual(c.kr.raw.by, ['cut']);
 });
