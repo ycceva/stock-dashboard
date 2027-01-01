@@ -46,8 +46,11 @@ Deno.serve(async (req) => {
       return credit(yahoo(h, now, true, "HYG"), yahoo(i, now, true, "IEF"), await start("us.credit20", 800), (d: string) => open("us", d));
     },
     "미국 10년물": async () => {
-      const from = await start("us.y10", 4400), L = fred("us.y10", await get(fredUrl("DGS10", from), "DGS10"), from, "%", "FRED"); let t: unknown[] = [];
-      try { t = treasury(await get(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${year}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${year}&page&_format=csv`, "재무부", true), L, from); } catch { /* 재무부를 못 받아도 FRED만으로 하루 늦게 간다 */ }
+      const from = await start("us.y10", 4400), L = fred("us.y10", await get(fredUrl("DGS10", from), "DGS10"), from, "%", "FRED"); // 재무부 표는 해마다 따로다. 1월 첫 열흘에는 지난해 표에서 마지막 날들을 잇는다. 한 해를 못 받아도 나머지로 간다(하루 늦게 갈 뿐이다)
+      // deno-lint-ignore no-explicit-any
+      const t: any[] = []; for (const y of today.slice(5) <= "01-10" ? [year - 1, year] : [year]) try {
+        t.push(...treasury(await get(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`, "재무부", true), L, from));
+      } catch (e) { console.error(`재무부 ${y}:`, hide(String((e as Error).message))); }
       return [...L, ...t];
     },
     "하이일드": async () => { const from = await start("us.hy", 1200); return fred("us.hy", await get(fredUrl("BAMLH0A0HYM2", from), "하이일드"), from, "%p", "FRED"); },
