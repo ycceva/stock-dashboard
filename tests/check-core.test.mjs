@@ -10,7 +10,7 @@ const files = () => ({
   foreign_today: { dates: DAYS }, futures: { dates: DAYS }, credit: { dates: DAYS, kospi: [1, 1, 1, 1, 1, null] },
   short: { dates: DAYS, bal: [1, 1, 1, 1, null, null], lend: { dates: DAYS } }, kospi_val: { dates: DAYS, per: [7, 7, 7, 7, 7, 7.25] },
   kospi_chart: { day: DAYS.map(d => [d]) }, weekly: { dates: ['20261218', '20261224'] },
-  fish: { updated: '2026-12-26T08:10:00+09:00', kr: { asof: { chart: '20261224' }, fish: fish('20261226') }, us: { asof: { chart: '20261224' } } },
+  fish: { updated: '2026-12-26T08:10:00+09:00', kr: { asof: { chart: '20261224' }, fish: fish('20261226') }, us: { asof: { chart: '20261224' } } }, fish_day: { kr: { krx: ['20261223', '20261224'] } }, risk: { asof: '2026-12-24' },
   research: { items: [{ d: '2026-12-24' }] }, ai_tracker: { revenue: { openai: { est: [['2026-12-24', 1]] } } }, cape: { dates: ['2026-12-01'] },
 });
 const run = (f, o = {}) => C.judge(f, { today: '2026-12-26', steps: {}, ...o }), get = (L, id) => L.find(i => i.id === id);
@@ -25,6 +25,10 @@ test('12/26의 KRX 고장: 단계가 성공이라 해도 공매도 잔고와 PER
 test('단계가 실패해도 있어야 할 날짜를 이미 가졌으면 알리지 않고 다시 받기만 한다', () => {
   const L = run(files(), { steps: { credit: 'failure' } });
   assert.equal(get(L, 'credit').st, 'ok'); assert.deepEqual(C.retryList(L).map(r => r.re), ['scan_credit.py']);
+});
+test('정규장 종가를 못 받은 날은 드러내되 다시 받지 않는다(다음 수집이 채움). 급락 위험은 다시 받는다', () => {
+  const f = files(); f.fish_day.kr.krx.pop(); f.risk = null; const L = run(f);
+  assert.deepEqual(L.filter(i => i.st === 'stop').map(i => i.id), ['krxClose', 'risk']); assert.deepEqual(C.retryList(L).map(r => r.re), ['scan_risk.py']);
 });
 test('코스피 차트가 멈춰도 다른 시세로 거래일을 알아 잡는다', () => { const f = files(); f.kospi_chart.day.pop(); assert.equal(get(run(f), 'kchart').st, 'stop'); });
 test('이익 전망: 조금 빠지면 다시 받기만, 열에 하나를 넘으면 일부 빠짐', () => {

@@ -23,7 +23,8 @@
   - 점수가 나쁘다고 빠지지 않는다(바닥으로 가라앉을 뿐). 상장폐지나 거래정지로 자료가 끊기면 지난 값을 7일까지만 쓴다.
 명단: scanner/fish_universe.json(섹터 분류는 Claude 판단, 매달 점검). 국내 시총은 data/weekly.json(이 작업 앞 단계).
 결과: data/fish.json(점수), data/fish_wk.json(주봉 60주 캔들, '주봉 차트 보기' 창에서만 읽음),
-     data/fish_day.json(하루 종가 45거래일과 SPY, 투자의견 채점 review-core.js가 읽음).
+     data/fish_day.json(하루 종가 130거래일까지와 SPY, 투자의견 채점 review-core.js가 읽음).
+국내 종가는 KRX 정규장 값이다(krx_close.py). 네이버 일봉 종가에는 저녁 8시까지의 시간외 거래가 들어 있다. fish_day.json의 kr.krx가 정규장 값인 날이다.
 장중(15:50 전)에 돌리면 국내 오늘 일봉과 수급은 잠정이라 쓰지 않는다.
 .github/workflows/collect.yml에서 돈다. 파이썬 기본 기능만 쓴다.
 
@@ -34,6 +35,7 @@ import http.cookiejar
 import json
 import math
 import re
+import statistics
 import sys
 import time
 import threading
@@ -43,12 +45,16 @@ from urllib.parse import urlparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import est_log
+import krx_close
+
 ROOT = Path(__file__).resolve().parent.parent
 UNI = ROOT / "scanner" / "fish_universe.json"
 WEEKLY = ROOT / "data" / "weekly.json"
 OUT = ROOT / "data" / "fish.json"
 OUT_WK = ROOT / "data" / "fish_wk.json"
 OUT_DAY = ROOT / "data" / "fish_day.json"
+TAB_N = 130   # 하루 종가 표에 남기는 길이. 20거래일 예측을 몇 달 늦게 열어도 채점할 수 있게 한다
 DAY_N = 45   # 채점은 최근 4주를 본다. 기준이 될 앞날과 휴장을 넉넉히 넣은 길이
 KST = timezone(timedelta(hours=9))
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -211,10 +217,17 @@ def cons_kr(c, upto=None):
 
 # ---------- 받기 ----------
 def day_table(px, prev, n=DAY_N):
-    """{종목: [[YYYYMMDD, 시, 고, 저, 종, 량]]} → {"d": [날짜], "c": {종목: [종가]}}. 이번에 못 받은 종목은 지난 표의 값을 쓴다"""
-    M = {c: dict(zip(prev.get("d", []), v)) for c, v in prev.get("c", {}).items()}
+    """{종목: [[YYYYMMDD, 시, 고, 저, 종, 량]]} → {"d": [날짜], "c": {종목: [종가]}}. 이번에 못 받은 종목과, 이번에 받은 것보다 앞선 날은 지난 표의 값을 쓴다.
+    그사이 분할이 있었으면(겹치는 날의 값이 한꺼번에 달라짐) 앞선 날도 그 배수로 고친다. 그러지 않으면 한 종목 안에서 앞뒤 값의 자가 달라진다.
+    겹치는 날이 셋이 안 되어 분할인지 알 수 없으면 앞선 날을 버린다(틀린 수익률보다 모르는 것이 낫다)"""
+    M = {c: {d: x for d, x in zip(prev.get("d", []), v) if x is not None} for c, v in prev.get("c", {}).items()}
     for c, day in px.items():
-        M[c] = {d[0]: round(d[4], 2) for d in day}
+        new = {d[0]: round(d[4], 2) for d in day}
+        old, first = M.get(c, {}), min(new, default="")
+        r = [new[d] / v for d, v in old.items() if new.get(d) and v]
+        f = statistics.median(r) if len(r) >= 3 else 1 if r and all(abs(x - 1) < krx_close.SPLIT for x in r) else None
+        f = 1 if f and abs(f - 1) < krx_close.SPLIT else f
+        M[c] = {**({d: round(v * f, 2) for d, v in old.items() if d < first} if f else {}), **new}
     dates = sorted({d for m in M.values() for d, v in m.items() if v is not None})[-n:]
     C = {c: [m.get(d) for d in dates] for c, m in M.items()}
     return {"d": dates, "c": {c: v for c, v in C.items() if any(x is not None for x in v)}}
@@ -225,8 +238,50 @@ def fchart(code, tf, n):
     return [[d[0]] + [float(v) for v in d[1:]] for d in (x.split("|") for x in re.findall(r'data="([^"]+)"', t))]
 
 
+def regular(got, prev, weekly, codes=()):
+    """국내 일봉과 주봉의 종가를 정규장 값으로 바꾼다. got은 (받은 것, 오류) 목록, prev는 지난 fish_day.json의 kr, codes는 명단의 종목.
+    정규장 값을 받은 날짜 krx와, 그 날짜인데도 정규장 값이 없는 종목 odd {종목: [날짜]}를 돌려준다. 값이 정규장 것인지는 둘을 함께 봐야 안다.
+    일봉은 새 날만 KRX에서 받고 지난 날은 쌓인 값을 쓴다. 최근 닷새 안에 빠진 종목이 있으면 그날을 다시 묻는다. 주봉은 앞 단계(scan_golden_cross.py)가 바꿔 둔 값을 쓴다"""
+    days = sorted({d[0] for r, _ in got if r for d in r[1]})   # 받은 날 모두. 일부만 고치면 나머지는 네이버 값으로 덮이는데 정규장 표시는 남는다
+    was_krx, odd = set(prev.get("krx", [])), {c: set(v) for c, v in prev.get("odd", {}).items()}
+    lack = [d for d in reversed(days[-DAY_N:]) if d not in was_krx]
+    again = [d for d in reversed(days[-5:]) if d in was_krx and any(d in v for v in odd.values())]
+    new = krx_close.fetch((lack + again)[:5])
+    krx = sorted(was_krx | set(new))
+    was = {c: {d: x for d, x in zip(prev.get("d", []), v) if x is not None and d in was_krx and d not in odd.get(c, ())} for c, v in prev.get("c", {}).items()}
+    wk = {s["c"]: {d: v for d, v in zip(weekly.get("dates", []), s["p"]) if d in weekly.get("krx", []) and v} for s in weekly.get("stocks", [])}
+    # 이번에 일봉을 못 받은 종목은 새 날의 값을 확인하지 못했다. 표에 남은 네이버 값이 정규장 값으로 읽히지 않게 먼저 모두 적어 두고, 받은 종목만 one이 지운다
+    for c in {*prev.get("c", {}), *codes}:
+        odd.setdefault(c, set()).update(d for d in new if d not in was_krx)
+
+    def put(rows, P):
+        for x in rows:
+            if x[0] in P:
+                x[4] = float(P[x[0]]); x[2] = max(x[2], x[4]); x[3] = min(x[3], x[4])
+
+    def one(code, r):
+        nv = {d[0]: d[4] for d in r[1]}
+        P = krx_close.regular(nv, was.get(code, {}), {d: m[code] for d, m in new.items() if code in m}, days[-1])
+        put(r[1], P)
+        odd[code] = {d for d in nv if d in krx and d not in P} | {d for d in odd.get(code, ()) if d not in nv}
+        W = krx_close.carry({w[0]: w[4] for w in r[2]}, wk.get(code, {}))
+        if r[2] and r[2][-1][0] in P:
+            W[r[2][-1][0]] = P[r[2][-1][0]]
+        put(r[2], W)
+    return krx, odd, one
+
+
 def num(s):
     return int(str(s).replace(",", "").replace("+", "") or 0)
+
+
+def as_num(x):
+    """숫자로. 비었거나 글자면 None"""
+    try:
+        v = float(str(x).replace(",", ""))
+    except ValueError:
+        return None
+    return v if math.isfinite(v) else None
 
 
 def cons_raw(c, today, cyear):
@@ -241,7 +296,7 @@ def cons_raw(c, today, cyear):
         return False, None
     try:
         c2 = json.loads(j["chart2"])
-        return True, {"d": c2["categories"], "v": c2["select_item"]}
+        return True, {"d": c2["categories"], "v": [as_num(x) for x in c2["select_item"]]}
     except Exception:
         return True, None
 
@@ -250,6 +305,20 @@ def cons_rec(cons, d5):
     m1, m3 = cons_kr(cons)
     p1, p3 = cons_kr(cons, datetime.strptime(d5, "%Y%m%d"))
     return {"m1": m1, "m3": m3, "p1": p1, "p3": p3}
+
+
+def est_kr(c, cons, year):
+    """쌓을 줄: (나라, 종목, 회계연도, 지금 전망)"""
+    v = (cons or {}).get("v") or [None]
+    return ("kr", c, year + 1, as_num(v[-1]) or None)   # 마지막 칸이 비었거나 0이면 오늘은 모르는 것이다. 지난달 값을 오늘 값으로 적지 않는다
+
+
+def save_est(rows, today):
+    """이익 전망 쌓기. 실패해도 어장 저장을 막지 않는다"""
+    try:
+        print("이익 전망 쌓음", est_log.save(rows, today), "줄 바뀜", flush=True)
+    except Exception as e:
+        print("이익 전망 쌓기 실패", type(e).__name__, e, flush=True)
 
 
 def refill_cons():
@@ -266,6 +335,7 @@ def refill_cons():
             f["cons"], f["consAt"] = cons_rec(cons, f["d5"]), today
             n += 1
     print(f"이익 컨센서스 다시 받기: {len(todo)}종목 중 {n}종목 받음")
+    save_est([est_kr(f["c"], cons, now.year) for f, (ok, cons) in zip(todo, got) if ok], today)
     if n:
         OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")))
     if n < len(todo):
@@ -319,6 +389,7 @@ def us_raw(s, crumb):
         try:
             tr = {x["period"]: x for x in t["quoteSummary"]["result"][0]["earningsTrend"]["trend"]}["+1y"]["epsTrend"]
             cons = {k: (tr.get(k) or {}).get("raw") for k in ("current", "7daysAgo", "30daysAgo", "90daysAgo")}
+            cons["fy"] = str({x["period"]: x for x in t["quoteSummary"]["result"][0]["earningsTrend"]["trend"]}["+1y"].get("endDate") or "")[:7]
             if cons["current"] is None:
                 cons = None
         except Exception:
@@ -424,6 +495,7 @@ def main():
     prevwk = json.loads(OUT_WK.read_text()) if OUT_WK.exists() else {}
     prevday = json.loads(OUT_DAY.read_text()) if OUT_DAY.exists() else {}
     px = {"kr": {}, "us": {}}
+    est = []
     pk = {m: {x["c"]: x for x in prev.get(m, {}).get("fish", [])} for m in ("kr", "us")}
     out = {"updated": now.isoformat(timespec="seconds"), "intraday": intraday}
     wkout = {"kr": {}, "us": {}}
@@ -446,6 +518,11 @@ def main():
             return None, e
     with ThreadPoolExecutor(WORKERS) as ex:
         got = list(ex.map(lambda s: safe(fetch_kr, s), uni["kr"]))
+    krx, odd, fix = regular(got, prevday.get("kr", {}), weekly, [s["c"] for s in uni["kr"]])
+    for s, (r, _) in zip(uni["kr"], got):
+        if r:   # 고친 값과 정규장 표시(odd)는 함께 바뀌어야 한다. 뒤의 점수 계산이 실패해도 종가 표에는 고친 값이 들어간다
+            fix(s["c"], r)
+            px["kr"][s["c"]] = r[1]
     fish, asof, asof_flow, d5 = [], "", "", ""
     later = []
     for s, (r, err) in zip(uni["kr"], got):
@@ -459,11 +536,13 @@ def main():
             sc = score(day, wk, lambda k: flow_kr(flow[:len(flow) - k] if k else flow, cap, lab), cap, cons)
             # 답을 못 받으면 지난 값과 그 날짜를 그대로 둔다(미국과 같음)
             c, c_at = (cons_rec(cons, sc["d5"]), today) if cons_ok else ((p or {}).get("cons") or cons_rec(None, sc["d5"]), (p or {}).get("consAt"))
+            if cons_ok:
+                est.append(est_kr(s["c"], cons, now.year))
             ok, low = member(p, cap, now, sc)
             rec = {"c": s["c"], "n": s["n"], "al": s.get("al"), "sec": s["sec"], "cap": cap, "in": ok, "low": low, **sc,
                    "cons": c, "consAt": c_at, "news": None, "at": today}
             fish.append(rec); later.append((s, rec, p))
-            wkout["kr"][s["c"]] = candles(week, True); px["kr"][s["c"]] = day
+            wkout["kr"][s["c"]] = candles(week, True)
             asof = max(asof, day[-1][0]); asof_flow = max(asof_flow, flow[-1]["d"]); d5 = max(d5, sc["d5"])
         except Exception as e:
             fails["kr"].append(f"{s['n']}({e})")
@@ -500,6 +579,8 @@ def main():
                 raise ValueError(f"자료 모자람 {len(day)}일")
             if not cap and p:
                 cap = p["cap"]
+            if cons:
+                est.append(("us", s["c"], cons.get("fy"), cons["current"]))
             if cons is None and p:  # Yahoo가 막히면 지난 컨센서스를 그대로
                 c = p.get("cons") or {}
             else:
@@ -530,11 +611,16 @@ def main():
         raise SystemExit("받은 종목이 너무 적어 저장하지 않는다")
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     OUT_WK.write_text(json.dumps(wkout, ensure_ascii=False, separators=(",", ":")))
+    save_est(est, today)
     try:   # 미국 테마와 종목을 견줄 지수(SPY). 못 받으면 지난 값
         px["us"]["SPY"] = us_rows(get("https://query1.finance.yahoo.com/v8/finance/chart/SPY?range=3mo&interval=1d")["chart"]["result"][0])
     except Exception as e:
         print("SPY 실패", type(e).__name__, flush=True)
-    OUT_DAY.write_text(json.dumps({"updated": out["updated"], **{m: day_table(px[m], prevday.get(m, {})) for m in ("kr", "us")}}, separators=(",", ":")))
+    tab = {m: day_table(px[m], prevday.get(m, {}), TAB_N) for m in ("kr", "us")}
+    tab["kr"]["krx"] = [d for d in krx if d in tab["kr"]["d"]]
+    tab["kr"]["odd"] = {c: L for c, v in odd.items() if c in tab["kr"]["c"] and (L := sorted(d for d in v if d in tab["kr"]["krx"]))}
+    OUT_DAY.write_text(json.dumps({"updated": out["updated"], **tab}, separators=(",", ":")))
+    print("국내 정규장 종가", len(krx), "일, 마지막", krx[-1] if krx else "없음", flush=True)
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 // ★ 투자의견 채점 (12/26, 옛 score-core.js를 대신함). 화면이 열릴 때마다 가격으로 새로 계산하고 어디에도 저장하지 않는다.
 //  그래서 투자의견을 쓰는 Claude도, 반박 담당 Claude도 성적을 고칠 수 없다. 반박 담당이 저장하는 것은 글뿐(표 op_reviews).
 //  넷을 본다: 지수 판정(판정이 이어진 구간마다), 돈이 가는 곳(테마를 고른 날부터), 주목 종목, 판단이 바뀌는 조건(다 맞았는데 언제 바꿨나).
-//  의견은 아침 08:30에 쓰므로 기준은 늘 그날 아침에 알 수 있던 마지막 종가다(고르기 전에 오른 것이 성적에 섞이지 않게 하루 종가를 쓴다).
+//  재는 값은 의견이 나온 뒤 처음 나오는 종가다. 그 전 종가로는 아무도 살 수 없다(12/30: 국내 보안이 살 수 있던 값으로는 +3.0%인데 전날 종가로는 +19.7%로 보였다).
+//  추천 하나가 한 건이고 크기는 모두 같다. 산 값에서 −15%로 마감하면 그 건은 끝나고, 그 뒤에 다시 고르면 새 건이다(12/30 사용자).
 // 재료: ops 매일 의견, ix { kospi, kosdaq } 일봉 [[YYYY-MM-DD, 종가]], day data/fish_day.json, fish data/fish.json(종목 이름과 섹터)
 (function (root) {
   const arr = x => (Array.isArray(x) ? x : []);
@@ -21,12 +22,11 @@
     for (const r of arr(ops).filter(r => r && r.kind === 'daily' && r.for_date && r.stance).sort((a, b) => a.for_date.localeCompare(b.for_date) || String(a.written_at || '').localeCompare(String(b.written_at || '')))) M.set(r.for_date, r);
     return [...M.values()];
   }
-  // from 아침 직전 종가 → end 아침 직전 종가(없으면 마지막). n은 그사이 거래일 수
+  // from 아침 뒤 첫 종가 → end 아침 뒤 첫 종가(없거나 아직 안 왔으면 마지막). n은 그사이 거래일 수
   function move(S, from, end) {
     if (!S?.length) return null;
-    const at = d => { for (let i = S.length - 1; i >= 0; i--) if (S[i][0] < d) return i; return -1; };
-    const a = at(from), b = end ? at(end) : S.length - 1;
-    return a >= 0 && b > a ? { pct: pct(S[a][1], S[b][1]), n: b - a } : null;
+    const at = d => S.findIndex(x => x[0] >= d), a = at(from), e = end ? at(end) : -1, b = e < 0 ? S.length - 1 : e;
+    return a >= 0 && b > a ? { pct: pct(S[a][1], S[b][1]), raw: (S[b][1] / S[a][1] - 1) * 100, n: b - a } : null;   // pct 보이는 값, raw 판정에 쓰는 값
   }
   // 지수: 국내는 코스피와 코스닥 평균, 미국은 S&P500(SPY)
   function bench(mk, src, from, end) {
@@ -39,7 +39,7 @@
     return v ? T.d.map((d, i) => [iso(d), v[i]]).filter(x => x[1] != null) : null;
   }
 
-  // 1) 지수 판정: 같은 판정이 이어진 구간마다. 경계(dn)는 −2% 이하 맞음, +3% 이상 빗나감. 사자(up)는 거꾸로. 유지(mid)는 ±4% 넘게 움직였으면 늦음
+  // 1) 지수 판정: 같은 판정이 이어진 구간마다. 경계(dn)는 −2% 이하 맞음, +2% 이상 빗나감(놓친 상승도 손실과 같은 크기로 잰다. 1/1 사용자). 사자(up)는 거꾸로. 유지(mid)는 ±4% 넘게 움직였으면 늦음
   function runs(D) {
     const out = [];
     for (const r of D) {
@@ -51,9 +51,9 @@
   function stances(D, ix, today) {
     const R = runs(D);
     return R.map((r, i) => {
-      const end = R[i + 1]?.from || null, a = move(ix?.kospi, r.from, end), b = move(ix?.kosdaq, r.from, end), m = a && b ? (a.pct + b.pct) / 2 : null;
+      const end = R[i + 1]?.from || null, a = move(ix?.kospi, r.from, end), b = move(ix?.kosdaq, r.from, end), m = a && b ? Math.round((a.raw + b.raw) / 2 * 1e6) / 1e6 : null;   // 정확히 2%가 소수 오차로 모자라 보이지 않게
       let v = '아직 이름';
-      if (m != null && (end || a.n >= EARLY)) v = r.tone === 'dn' ? (m <= -2 ? '맞음' : m >= 3 ? '빗나감' : '무난') : r.tone === 'up' ? (m >= 2 ? '맞음' : m <= -3 ? '빗나감' : '무난') : Math.abs(m) > 4 ? '늦음' : '무난';
+      if (m != null && (end || a.n >= EARLY)) v = r.tone === 'dn' ? (m <= -2 ? '맞음' : m >= 2 ? '빗나감' : '무난') : r.tone === 'up' ? (m >= 2 ? '맞음' : m <= -2 ? '빗나감' : '무난') : Math.abs(m) > 4 ? '늦음' : '무난';
       return { stance: r.stance, tone: r.tone, from: r.from, to: end ? addDays(end, -1) : null, days: span(r.from, end || addDays(today, 1)), n: a?.n || 0, ks: a?.pct ?? null, kq: b?.pct ?? null, v };
     }).filter(r => !r.to || r.to >= addDays(today, -WINDOW));
   }
@@ -86,7 +86,11 @@
     }).filter(Boolean).sort((a, b) => b.from.localeCompare(a.from) || (a.side === b.side ? 0 : a.side === 'up' ? -1 : 1));
   }
 
-  // 3) 주목 종목: 좋게 본 것만, 최근 4주 안에 처음 고른 날부터. 같은 종목을 여러 날 골라도 하나로 센다
+  // 산 값에서 −15%로 처음 마감한 날. 없으면 null
+  const STOP = -15;
+  function stopAt(S, from) { const a = (S || []).findIndex(x => x[0] >= from); if (a < 0) return null; for (let i = a + 1; i < S.length; i++) if (pct(S[a][1], S[i][1]) <= STOP) return S[i][0]; return null; }
+
+  // 3) 주목 종목: 좋게 본 것만, 최근 4주 안에 처음 고른 날부터. 같은 종목을 여러 날 골라도 하나로 센다(−15%로 끝난 뒤 다시 고른 것만 새 건)
   //  items [{mk, c, n}]가 없던 때(12/21까지)의 글은 이름에서 어장 종목을 찾는다. 한글에 붙은 영문(HD현대, SK하이닉스)과 낱말 AI는 미국 티커가 아니다
   function pickItems(p, fish) {
     const own = arr(p?.items).filter(x => x && (x.mk === 'KR' || x.mk === 'US') && x.c).map(x => ({ mk: x.mk, c: String(x.c), n: x.n || x.c }));
@@ -103,15 +107,18 @@
       if (p?.tone !== 'up') continue;
       const it = pickItems(p, src.fish);
       if (!it.length && r.for_date >= addDays(today, -WINDOW)) none.add(String(p.name || '').replace(/\s*\(.*$/, ''));
-      for (const x of it) { const k = `${x.mk}:${x.c}`; if (!first.has(k)) first.set(k, { ...x, d: r.for_date }); }
+      for (const x of it) {
+        const k = `${x.mk}:${x.c}`, L = first.get(k) || [], last = L.at(-1); if (!L.length) first.set(k, L);
+        if (!last || (last.stop && last.stop < r.for_date)) L.push({ ...x, d: r.for_date, stop: stopAt(series(src.day, x.mk, x.c), r.for_date) });
+      }
     }
-    const L = [...first.values()].filter(x => x.d >= addDays(today, -WINDOW)).map(x => {
-      const m = move(series(src.day, x.mk, x.c), x.d), idx = bench(x.mk, src, x.d);
+    const L = [...first.values()].flat().filter(x => x.d >= addDays(today, -WINDOW)).map(x => {
+      const m = move(series(src.day, x.mk, x.c), x.d, x.stop), idx = bench(x.mk, src, x.d, x.stop);
       if (!m || idx == null) return null;
       return { ...x, ret: m.pct, idx, diff: r1(m.pct - idx), days: m.n };
     }).filter(Boolean).sort((a, b) => b.diff - a.diff);
-    const old = L.filter(x => x.days >= EARLY), beat = old.filter(x => x.diff > 0).length;
-    return { n: L.length, old: old.length, beat, median: median(old.map(x => x.diff)), rows: L, none: [...none],
+    const old = L.filter(x => x.stop || x.days >= EARLY), beat = old.filter(x => x.diff > 0).length;
+    return { n: L.length, old: old.length, beat, stops: L.filter(x => x.stop).length, median: median(old.map(x => x.diff)), rows: L, none: [...none],
       res: old.length < 5 ? '아직 이름' : beat * 5 >= old.length * 3 ? '잘 고름' : beat * 5 <= old.length * 2 ? '못 고름' : '반반' };
   }
 
@@ -133,11 +140,36 @@
       res: !S.length ? '자료 없음' : late.length ? '안 지킴' : flips.some(f => f.all && f.done < f.all) ? '먼저 바꿈' : flips.length ? '지킴' : moved.length ? '기준이 바뀜' : '켜진 적 없음' };
   }
 
+  // 5) 확률: 의견이 적은 확률이 말한 만큼 맞았나. 지수 둘은 body.fc [{k, p, why}], 종목은 picks의 p(20거래일 뒤 지수보다 나을 확률 %)
+  //  지수는 날마다 거의 같은 말이라 한 주에 첫 의견 하나만 센다. 기한이 되기 전에는 세지 않는다(10% 하락은 닿은 날 바로 맞음).
+  //  brier는 (확률 − 결과)²의 평균으로 작을수록 좋고, base는 늘 과거 비율만 말했을 때의 값이다. 서른 건이 안 되면 "아직 이름"
+  const FC = { drop10: { days: 40, base: 16, t: '40거래일 안에 코스피가 10% 넘게 빠진다' }, up20: { days: 20, base: 62, t: '20거래일 뒤 코스피가 지금보다 높다' }, pick: { days: 20, base: 50, t: '20거래일 뒤 지수보다 낫다' } };
+  const okP = p => typeof p === 'number' && p >= 0 && p <= 100;
+  const weekOf = d => { const t = new Date(d + 'T00:00:00Z'); return addDays(d, -((t.getUTCDay() + 6) % 7)); };
+  function probs(D, src) {
+    const K = src.ix?.kospi || [], out = [], wk = new Set(), seen = new Set();
+    for (const r of D) {
+      for (const f of arr(r.body?.fc)) {
+        const c = FC[f?.k], id = `${f?.k}|${weekOf(r.for_date)}`; if (!c || f.k === 'pick' || !okP(f.p) || wk.has(id)) continue; wk.add(id);
+        const a = K.findIndex(x => x[0] >= r.for_date), W = a < 0 ? [] : K.slice(a + 1, a + 1 + c.days), full = W.length === c.days;
+        const hit = f.k === 'drop10' ? (W.some(x => pct(K[a][1], x[1]) <= -10) ? 1 : full ? 0 : null) : full ? +(W.at(-1)[1] > K[a][1]) : null;
+        out.push({ d: r.for_date, k: f.k, p: f.p, hit, base: c.base });
+      }
+      for (const p of arr(r.body?.picks)) if (p?.tone === 'up' && okP(p.p)) for (const x of pickItems(p, src.fish)) {
+        const id = `${x.mk}:${x.c}`; if (seen.has(id)) continue; seen.add(id);
+        const S = series(src.day, x.mk, x.c) || [], a = S.findIndex(y => y[0] >= r.for_date), e = a < 0 ? null : S[a + FC.pick.days], idx = e && bench(x.mk, src, r.for_date, e[0]);
+        out.push({ d: r.for_date, k: 'pick', n: x.n, p: p.p, hit: e && idx != null ? +(pct(S[a][1], e[1]) > idx) : null, base: FC.pick.base });
+      }
+    }
+    const done = out.filter(x => x.hit != null), avg = f => (done.length ? Math.round(done.reduce((s, x) => s + f(x), 0) / done.length * 1000) / 1000 : null), sq = k => x => (x[k] / 100 - x.hit) ** 2;
+    return { n: out.length, done: done.length, brier: avg(sq('p')), base: avg(sq('base')), rows: out, res: done.length < 30 ? '아직 이름' : avg(sq('p')) < avg(sq('base')) ? '과거 비율보다 나음' : '과거 비율보다 못함' };
+  }
+
   function build(ops, src, today) {
     const D = dailies(ops).filter(r => r.for_date <= today);
     if (!D.length || !src.ix?.kospi?.length) return null;
     const st = stances(D, src.ix, today), has = src.day && src.fish;
-    return { asOf: src.ix.kospi.at(-1)[0], stances: st, now: st.at(-1) || null, themes: has ? themes(D, src, today) : [], picks: has ? picks(D, src, today) : null, conds: conds(D, src, today) };
+    return { asOf: src.ix.kospi.at(-1)[0], stances: st, now: st.at(-1) || null, themes: has ? themes(D, src, today) : [], picks: has ? picks(D, src, today) : null, conds: conds(D, src, today), probs: probs(D, src) };
   }
 
   // ── 반박 담당이 저장한 글(op_reviews): body { headline, own {v, why}, rebut [{said, d, but, proof}], fixes [{id, no, t, why, how, from, until, state, result}] }
@@ -150,7 +182,7 @@
     return { days: L.length, did: n('반영'), na: n('해당 없음'), no: n('반영 안 함'), silent: L.filter(l => !l.x).length, last: L.filter(l => l.x).at(-1) || null };
   }
 
-  const api = { build, dailies, move, runs, stances, themes, picks, pickItems, conds, latest, liveFixes, answers, toneOf, addDays };
+  const api = { build, dailies, move, stopAt, probs, FC, runs, stances, themes, picks, pickItems, conds, latest, liveFixes, answers, toneOf, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ReviewCore = api;
 })(this);

@@ -10,10 +10,14 @@ const BackupCore = (() => {
   const join = (...a) => a.filter(Boolean).join(' · ');
 
   // 순서 = 파일에서 보이는 순서이자 복원 순서(yt_videos가 yt_runs를 가리키므로 yt_runs가 먼저).
+  // add: 덧붙이기만 하는 표. 화면에서 넣으면 쓴 때가 지금으로 바뀌므로 복원 단추는 건드리지 않고, 관리자가 SQL 편집기에서 돌릴 글(restoreSql)을 내준다
   // key: 기본 키(쪽 나눠 읽기와 복원에 쓴다), date: 최근 날짜로 보여 줄 칸, title: 한 건의 제목
   const TABLES = [
     { t: 'market_opinions',  name: '투자의견',              key: ['id'], date: 'for_date', title: r => join(r.for_date, r.stance, r.headline) },
     { t: 'op_reviews',       name: '투자의견 반박과 고칠 점', key: ['for_date'], date: 'for_date', title: r => join(r.for_date, r.body?.headline) },
+    { t: 'predictions',      name: '잠근 예측',             add: true, key: ['id'], date: 'for_date', title: r => join(r.id, r.p == null ? '' : r.p + '%') },
+    { t: 'prediction_results', name: '예측 채점',           add: true, key: ['id'], date: 'graded_at', title: r => join(r.id, r.hit ? '맞음' : '아님') },
+    { t: 'op_votes',         name: '결론에 대한 내 답',     add: true, key: ['id'], date: 'at', title: r => join(r.for_date, { yes: '동의', no: '비동의', dk: '모름' }[r.v]) },
     { t: 'yt_runs',          name: '채널 정리',             key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, `영상 ${r.video_count ?? 0}개`) },
     { t: 'yt_videos',        name: '채널과 인물 영상',      key: ['video_id'], date: 'uploaded_at', title: r => join(kst(r.uploaded_at), r.channel, r.guests, r.title) },
     { t: 'sector_weekly',    name: '섹터 주간 정리',        key: ['for_date'], date: 'for_date', title: r => r.for_date },
@@ -73,7 +77,8 @@ const BackupCore = (() => {
   // 복원: 백업 파일 안에서 돈다(이 함수의 글자를 그대로 파일에 넣으므로 바깥 이름을 쓰지 않는다)
   async function restoreAll(db, backup, plan, say) {
     const bad = [];
-    for (const { t, name, key } of plan) {
+    for (const { t, name, key, add } of plan) {
+      if (add) continue;
       const rows = backup[t] || [];
       for (let i = 0; i < rows.length; i += 200) {
         say(`${name} 복원 중... ${i}/${rows.length}`);
@@ -83,8 +88,18 @@ const BackupCore = (() => {
     }
     return bad;
   }
+  // 덧붙이기만 하는 표를 되돌리는 SQL. 쓴 때를 그대로 넣고, 이미 있는 줄은 두며, DB가 restored로 표시한다. 이것도 파일에 그대로 들어간다
+  //  같은 이름의 다른 예측이 이미 있으면 그 결과는 넣지 않는다(남의 결과가 붙는다). 마지막에 내용이 달라 넣지 않은 것을 표로 보여 준다
+  function restoreSql(backup, plan) {
+    const L = plan.filter(p => p.add && (backup[p.t] || []).length), esc = x => JSON.stringify(x).replace(/'/g, "''"); if (!L.length) return '';
+    const rows = t => `jsonb_populate_recordset(null::public.${t}, (select rows from _restore where t = '${t}'))`, body = (x, t) => `to_jsonb(${x}) - 'restored'${t === 'prediction_results' ? " - 'graded_at'" : ''}`;
+    const match = `exists (select 1 from ${rows('predictions')} b join public.predictions cur on cur.id = b.id where b.id = r.id and ${body('b')} = ${body('cur')})`;
+    return ['drop table if exists pg_temp._restore;', 'create temp table _restore (t text, rows jsonb);', ...L.map(({ t }) => `insert into _restore values ('${t}', '${esc(backup[t])}');`),
+      ...L.map(({ t, key }) => `insert into public.${t} select r.* from ${rows(t)} r${t === 'prediction_results' ? ` where ${match}` : ''} on conflict (${key.join(', ')}) do nothing;`),
+      L.map(({ t, name }) => `select '${name}' as "되돌리지 않은 것", b.id::text as id, case when h.id is null then '맞는 예측이 없다' else '이미 있는 것과 내용이 다르다' end as "까닭" from ${rows(t)} b left join public.${t} h on h.id = b.id where h.id is null or ${body('b', t)} <> ${body('h', t)}`).join(' union all ') + ';'].join('\n');
+  }
 
-  return { TABLES, NOTE_NAMES, esc, kst, show, latest, readAll, restoreAll };
+  return { TABLES, NOTE_NAMES, esc, kst, show, latest, readAll, restoreAll, restoreSql };
 })();
 
 // ── 백업 ── (btn: 누른 버튼. 글자를 "모으는 중"으로 바꿨다가 되돌린다)
@@ -234,15 +249,22 @@ ${sections}
   <strong>백업에 있는 기록은 지금 내용 대신 백업 때 내용으로 바뀝니다.</strong> 백업 뒤에 새로 생긴 기록은 지워지지 않습니다.</p>
   <button class="restore-btn" onclick="doRestore()">복원 시작</button>
   <div id="restoreLog"></div>
+  <div id="restoreSql" hidden>
+    <p>잠근 예측, 예측 채점, 내 답은 아무도 고칠 수 없는 기록이라 위 단추로 되돌리지 않습니다. 없어졌을 때만 아래 글을 Supabase의 SQL 편집기에 붙여 실행하세요. 이미 있는 것은 그대로 두고, 내용이 달라 되돌리지 않은 것은 결과 표에 나옵니다. 되돌린 예측은 성적에서 빠집니다.</p>
+    <textarea readonly rows="6" style="width:100%" onclick="this.select()"></textarea>
+  </div>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"><\/script>
 <script>
 const BACKUP = ${JSON.stringify(data).replace(/</g, '\\u003c')};
-const PLAN = ${JSON.stringify(B.TABLES.map(({ t, name, key }) => ({ t, name, key })))};
+const PLAN = ${JSON.stringify(B.TABLES.map(({ t, name, key, add }) => ({ t, name, key, add })))};
 const SUPA_URL = '${SUPABASE_URL}';
 const SUPA_KEY = '${SUPABASE_KEY}';
 ${B.restoreAll}
+${B.restoreSql}
+const SQL = restoreSql(BACKUP, PLAN);
+if (SQL && typeof document !== 'undefined') { const box = document.getElementById('restoreSql'); box.hidden = false; box.querySelector('textarea').value = SQL; }
 
 async function doRestore() {
   const btn = document.querySelector('.restore-btn');

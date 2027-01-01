@@ -4,7 +4,7 @@ KRX 정보데이터시스템 [11009] 'PER/PBR/배당수익률(개별지수)' dbm
 코스피 지수(indTpCd=1, indTpCd2=001. 지수 시세의 indIdx와 칸 이름이 다르다, pykrx와 같음)를 날짜별로 받아 data/kospi_val.json에 저장한다.
   - PER: 지난 실적(최근 4분기 순이익) 기준, PBR: 최근 순자산 기준, 선행 PER: 앞으로 12개월 예상 이익 기준(KRX가 주는 날만)
 로그인 없이 받는다(scan_short.py의 open_site).
-처음 실행 때는 2000년부터 1년씩 나눠 몰아 받고, 그다음부터는 최근 40일만 다시 받아 합친다.
+처음 실행 때는 2000년부터 1년씩 나눠 몰아 받고, 그다음부터는 최근 14일만 다시 받아 합친다.
 칸 이름이 예상과 다르면 틀린 숫자를 저장하지 않고 받은 칸 이름을 출력한 뒤 멈춘다.
 .github/workflows/collect.yml(매일 자료 수집)에서 공매도 수집 다음 단계로 돈다.
 
@@ -21,7 +21,7 @@ from scan_short import JSON_URL, KST, REFERER, open_site, req
 OUT = Path(__file__).resolve().parent.parent / "data" / "kospi_val.json"
 BLD = "dbms/MDC/STAT/standard/MDCSTAT00702"
 START = date(2000, 1, 1)
-REFRESH_DAYS = 40
+REFRESH_DAYS = 14   # 길게 물을수록 KRX가 늦게 답한다
 # 저장 이름: KRX 칸 이름 후보(앞의 것부터 찾는다)
 FIELDS = {
     "close": ["CLSPRC_IDX"],

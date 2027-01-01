@@ -50,7 +50,7 @@
       ['전체 일정', 'calendar.next14days calendar.top.bigNext7m calendar.fomc'],
     ]],
   };
-  const COMMON = { check: '자료 점검', alerts: '전환점 경보', review: '채점과 고칠 점', kospi: '코스피' };
+  const COMMON = { check: '자료 점검', alerts: '전환점 경보', risk: '급락 위험', review: '채점과 고칠 점', kospi: '코스피' };
   const HEAD = ['v', 'ready', 'auth', 'builtAt', 'parts', 'units', 'audit'];   // 머리글에 쓰거나(언제, 단위) 지난 의견의 것이라 싣지 않는다
   const SIZE = 28000, MIN = 4000, TRIES = 4;
   const at = (o, p) => p.split('.').reduce((v, k) => (v == null ? undefined : v[k]), o);

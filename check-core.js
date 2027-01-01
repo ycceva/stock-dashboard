@@ -25,13 +25,15 @@
     { id: 'kchart', step: 'kchart', name: '코스피 차트', where: '3번 탭 차트', re: 'scan_kospi_chart.py', lag: 0, have: f => end(f.kospi_chart?.day)?.[0] },
     { id: 'weekly', step: 'weekly', name: '전 종목 주봉', where: '4번 탭 종목 신호', re: 'scan_golden_cross.py', lag: 0, have: f => iso(end(f.weekly?.dates)) },
     { id: 'fishKr', step: 'fish', name: '국내 종목 시세', where: '4번 탭과 돈이 가는 곳', re: 'scan_fish.py', lag: 0, have: f => iso(f.fish?.kr?.asof?.chart) },
+    { id: 'krxClose', step: 'fish', name: '국내 정규장 종가', where: '4번 탭과 투자의견 채점', lag: 0, have: f => iso(end(f.fish_day?.kr?.krx)) },   // 못 받은 날은 다음 수집이 채운다. 그 사이에는 시간외 값
+    { id: 'risk', step: 'risk', name: '급락 위험', where: '투자의견 확률', re: 'scan_risk.py', lag: 0, have: f => f.risk?.asof || null },
     { id: 'cons', step: 'fish', name: '국내 이익 전망', where: '4번 탭과 돈이 가는 곳', re: 'scan_fish.py --cons' },
     { id: 'fishUs', step: 'fish', name: '미국 종목 시세', where: '4번 탭과 돈이 가는 곳', re: 'scan_fish.py', want: c => weekdayBefore(c.today, 2), have: f => iso(f.fish?.us?.asof?.chart) }, // 미국 휴장 하루는 봐준다
     { id: 'research', step: 'research', name: '증권사 리포트', where: '4번 탭 리포트', re: 'scan_research.py', lag: 2, have: f => (f.research?.items || []).reduce((m, x) => (x.d > m ? x.d : m), '') || null },
     { id: 'ai06', step: 'ai06', name: 'AI 회사 매출', where: '2번 탭 AI 추적', re: 'scan_ai06.py', want: c => addDays(c.today, -4), have: f => end(f.ai_tracker?.revenue?.openai?.est)?.[0] },
     { id: 'cape', step: 'cape', name: '미국 CAPE', where: '2번 탭 밸류', re: 'scan_cape.py', want: c => addDays(c.today.slice(0, 8) + '01', -40).slice(0, 8) + '01', have: f => end(f.cape?.dates) },
   ];
-  const FILES = ['foreign_today', 'futures', 'credit', 'short', 'kospi_val', 'kospi_chart', 'weekly', 'fish', 'research', 'ai_tracker', 'cape'];
+  const FILES = ['foreign_today', 'futures', 'credit', 'short', 'kospi_val', 'kospi_chart', 'weekly', 'fish', 'fish_day', 'risk', 'research', 'ai_tracker', 'cape'];
 
   // 오늘 앞의 거래일들(오래된 것부터). 한 자료가 멈춰도 다른 시세가 날짜를 알려 준다
   function tradingDays(f, today) {
@@ -66,7 +68,7 @@
         it = { ...base, st: c.bad ? 'part' : 'ok', have: `${c.fresh}종목`, want: `${c.n}종목`, again: c.now < c.n };
       } else {
         const want = s.want ? s.want(o) : T[T.length - 1 - s.lag] || null, have = s.have(f), late = !have || (want && have < want);
-        it = { ...base, st: late ? 'stop' : 'ok', have, want, again: failed || (late && !s.once) };
+        it = { ...base, st: late ? 'stop' : 'ok', have, want, again: !!s.re && (failed || (late && !s.once)) };
       }
       if (it.st !== 'ok') {
         it.why = o.whys?.[s.step] || (failed ? '까닭을 더 찾아봐야 함' : s.once ? '그날 저녁에만 받을 수 있는 자료인데 놓침' : s.id === 'cons' ? '사이트가 느려 일부 종목만 답함' : '받기는 됐는데 새 날짜가 없음');

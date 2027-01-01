@@ -1,5 +1,6 @@
 // ★ 수치 오류 찾기(12/26 사용자: 오류는 시장과 종목에 대한 수치와 현황의 오류다. 수치는 코드가 찾는다).
 //  의견 글의 숫자를 하나씩 뽑아, 그 문장이 말하는 대상(미 10년물, 외국인, 국내 사이버보안, 실스크 …)의 대시보드 값과 맞댄다. 자리수는 글에 적은 만큼만 본다.
+//  기다리는 가격(18,000원에 오면, 7달러를 되찾기 전엔, 90달러(지금 100달러보다 …))은 지금 값이 아니므로 맞대지 않는다. 괄호 안에 "…보다"로 댄 지금 값은 맞댄다
 //  ok 그 대상의 값과 같다 / bad 그 대상의 값이 따로 있는데 다르다 / ask 자료에 없거나 다른 대상의 값이다(투자의견이 어디서 왔는지 밝힌다) / 기준(5% 위, 1조 넘음)은 세지 않는다
 (function (root) {
   const arr = x => (Array.isArray(x) ? x : []), num = s => +String(s).replace(/,/g, '').replace(/[−–]/g, '-');
@@ -26,6 +27,7 @@
   const day = (Z, row, d) => { const G = Z.flow?.dailyGrid, i = arr(G?.days).findIndex(x => `${+x.slice(5, 7)}/${+x.slice(8)}` === d), v = arr(G?.rows).find(x => x.name === row)?.values[i]; return typeof v === 'number' ? v : null; };
   const lab = (Z, n) => arr(Z.cycle?.aiTracker?.cards).flatMap(c => arr(c.labs)).find(l => l.name === n);
   const RULES = [
+    [/^(외국인|기관)/, /합계 ?$/, '조', (Z, m, e, ctx, S) => { const f = Z.flow?.foreign?.week, g = Z.flow?.chart?.investors?.inst5d; return /외국인(과|, ?) ?기관/.test(S) && f != null && g != null ? Math.round((f + g) * 100) / 100 : null; }],
     [/^외국인/, /(\d+\/\d+)(에도?|에는)? ?$/, '조', (Z, m) => day(Z, '외국인 순매수', m[1])], [/^외국인/, /이번 주( 현물)? ?$/, '조', Z => Z.flow?.foreignWeeks?.thisWeek?.[1]], [/^외국인/, /5일( 합계)? ?$/, '조', Z => Z.flow?.foreign?.week],
     [/^기관/, /(\d+\/\d+)(에도?|에는)? ?$/, '조', (Z, m) => (Z.flow?.chart?.asOf || '').slice(5).split('-').map(Number).join('/') === m[1] ? Z.flow.chart.investors?.inst : null], [/^기관/, /5일( 합계)? ?$/, '조', Z => Z.flow?.chart?.investors?.inst5d],
     [/^선물/, /(3일|이번 주)( 합계)? ?$/, '조', Z => Z.flow?.futures?.thisWeek], [/^공매도/, /^공매도(는|가)?( 상환| 잔고)?( 5일| 1주)? ?$/, '조', Z => Z.flow?.shortBalance?.week, 1], [/^대차/, /^대차(는|가)?( 상환| 잔고)?( 5일| 1주)? ?$/, '조', Z => Z.flow?.lending?.week, 1],
@@ -38,6 +40,21 @@
     [/경고|침체|급락/, /phase/], [/삼의 법칙/, /노동시장/], [/GDP/, /crashChecks\.성장/], [/CAPE/, /CAPE|장기 밸류에이션/i], [/PER|잣대/, /fairKospi|cycle\.(price|meaning)/], [/선행지수/, /Leading|선행/i], [/수출/, /export/i], [/앤트로픽|Anthropic/, /Anthropic|앤트로픽|\.ANT\./], [/OpenAI/, /OpenAI/], [/코드 채점/, /score/]];
   const near = [['미? ?10년물', '%', /long10y\.v$|us10y$|미 10년물/], ['2년물', '%', /market\.us2y|2년물/], ['엔', '엔', /엔\/달러|alerts.*yen|엔$/], ['원/달러', '원', /usdkrw\.now|scorecard\.원\/달러/], ['하이일드', '%p', /usHighYieldSpread|credit\.highYield|alerts.*hy|scorecard\.하이일드/], ['달러지수', '', /scorecard\.달러인덱스/],
     ['20일선', '', /indices\.\w+\.ma20|trend\.ma20/], ['60일선', '', /indices\.\w+\.ma60|trend\.ma60/], ['코스닥', '', /indices\.kosdaq/], ['코스피', '', /indices\.kospi|fairKospi/], ['PER', '배', /fairKospi/], ['CAPE', '', /장기 밸류에이션\.now/]];
+  // 기다리는 가격인가. pre 숫자 앞의 글, tail 숫자 뒤의 글(단위부터)
+  const NOWPX = /(지금|현재|종가|장중|시간외|\d+\/\d+) ?$/;
+  const waiting = (where, pre, tail) => {
+    const t = tail.replace(/^\s?(원|달러)/, '');
+    if (/^\s?(에|까지|부터) ?[가-힣]+( [가-힣]+)? ?(면(?!서)|때(?!문)|전(에|까)|기를)/.test(t)) return true;   // …원까지 하락하면, …원에 거래될 때까지: 아직 오지 않은 값
+    const may = t.match(/^\s?(?:에|까지|부터) ?(?:[가-힣]+ )?[가-힣]*([가-힣]) ?경우/); if (may && (may[1].charCodeAt(0) - 0xac00) % 28 === 8) return true;   // ‘올 경우’처럼 ㄹ로 끝나야 아직 오지 않은 값이다. ‘드문 경우다’, ‘경우에 따라’는 아니다
+    if (/^\s?부터 ?(체결|거래)/.test(t)) return 'ask';                                           // 몇 원부터 체결된다: 지금 값과 같은지 글만으로 모른다
+    if (/(지금|현재) ?$/.test(pre)) return false;                                              // 지금 18,000원에 거래된다
+    if (/^\s?에 ?(거래|마감했|마쳤|끝났|닫)/.test(t)) return false;
+    if (/^보다/.test(t)) return false;                                                     // 견주는 지금 값
+    if (/^이고 (살|사는|기다리는) ?(값|가격)/.test(t)) return false;                          // 19,000원이고 살 값은 …
+    if (/^\s?(에|까지|부터|부근|근처|이 되면|이면|대에|대까지)(\s|$|서)|^\s?(위|아래)로|^\s?(위|아래) ?(마감|에서)|^\s?(을|를) ?(되찾|회복하|넘|지키|깨)(으면|기|을 때|면)|^\s?(이하|이상)/.test(t)) return true;
+    if (/^\([^)]*보다/.test(t)) return true;                                               // 90달러(100달러보다 −10%)
+    return where === 'picks.cond' && !NOWPX.test(pre);                                     // 살 조건 칸의 가격
+  };
   // 글: 칸마다 [칸, 글]. 조건의 기준과 일정의 예상, 기준은 사실이 아니라 뺀다
   function texts(b) {
     const T = [], add = (w, ...s) => { const t = s.filter(Boolean).join(' '); if (t) T.push([w, t]); }, mk = m => (m === 'US' ? '미국' : m === 'KR' ? '국내' : '');
@@ -48,7 +65,7 @@
     for (const c of arr(b.conds)) for (const i of arr(c.items)) add('conds', i.t.replace(/[\d.,]+(조|%p?|달러|원|엔)/g, ''), i.now);
     for (const k in b.grades || {}) add(`${k}번 탭`, b.grades[k]?.why);
     for (const i of arr(b.issues)) { add('issues', i.head); if (i.body) T.push(['issues', i.body, i.head]); }
-    for (const p of arr(b.picks)) { add('picks', p.name, p.reason); add('picks', p.cond); }
+    for (const p of arr(b.picks)) { add('picks', p.name, p.reason); add('picks.cond', p.cond); }
     for (const s of arr(b.sched)) add('sched', s.t, s.w);
     return T;
   }
@@ -83,17 +100,23 @@
         const e0 = E[0], row = { where, name: (e0?.n || '').trim(), n: raw + (u ? (tail[0] === ' ' ? ' ' : '') + u : ''), near: S.slice(Math.max(0, i - 24), i + raw.length + 10).trim() }, U = u.trim();
         const done = (v, p, abs) => out.push({ ...row, st: (abs || !sign || !v || Math.sign(v) === sign) && close(x, v, d) ? 'ok' : 'bad', is: v, p });
         const ctx = e0 ? S.slice(Math.max(0, e0.i), i) : '';
-        let v = null; const rule = e0 && RULES.find(([w, c, un, get]) => w.test(e0.n) && un === U && c.test(ctx) && (v = get(Z, ctx.match(c), e0)) != null && isFinite(v));
+        let v = null; const rule = e0 && RULES.find(([w, c, un, get]) => w.test(e0.n) && un === U && c.test(ctx) && (v = get(Z, ctx.match(c), e0, ctx, /외국인|기관/.test(S.slice(0, i)) ? S.slice(0, i) : `${head || ''} ${S.slice(0, i)}`)) != null && isFinite(v));
         if (rule) { done(v, e0.n, rule[4]); continue; }
-        const sb = e0 && /개 중 |20주선|수급 /.test(S.slice(0, i) + (u === '개' ? '개 중 ' : '')) ? E.find(e => secs.some(n => e.n.endsWith(n)) && e.i < i) : null, se = sb && secs.find(n => sb.n.endsWith(n)), sr = se && SEC.find(([c, un, , t]) => un === U && c.test(ctx) && (!t || t.test(tail)));
+        const named = e0 && names.includes(e0.n) && !secs.includes(e0.n);   // 종목 이름 뒤의 20주선, 수급은 산업 값이 아니다
+        const sb = e0 && !named && /개 중 |20주선|수급 /.test(S.slice(0, i) + (u === '개' ? '개 중 ' : '')) ? E.find(e => secs.some(n => e.n.endsWith(n)) && e.i < i) : null, se = sb && secs.find(n => sb.n.endsWith(n)), sr = se && SEC.find(([c, un, , t]) => un === U && c.test(ctx) && (!t || t.test(tail)));
         if (sr) {   // 나라를 바로 앞에 적었으면 그 나라, 아니면 두 나라 가운데 하나와 같으면 맞음
           const say = S.slice(Math.max(0, sb.i - 4), sb.i + 3), both = /미국/.test(S) && /국내/.test(S), mk = /미국/.test(say) && ctx.length < 32 ? ['us'] : /국내/.test(say) && ctx.length < 32 ? ['kr'] : ['kr', 'us'], L = F.filter(f => mk.some(k => f.p === `fish.${k}.${se}.${sr[2]}`)).sort((a, c) => Math.abs(a.v - x) - Math.abs(c.v - x));
           if (L[0]) { const o = both && F.find(f => new RegExp(`^fish\\.\\w+\\.${re(se)}\\.${sr[2]}$`).test(f.p) && close(x, f.v, d)); done((o || L[0]).v, (o || L[0]).p); continue; }
         }
-        const st = e0 && U && /^(원|달러)$/.test(U) && ctx.length < e0.n.length + 4 && F.find(f => f.p === `stock.${e0.n}.price`);
+        const wait = /^(원|달러)$/.test(U) && waiting(where, S.slice(0, i), tail); if (wait === 'ask') { out.push({ ...row, st: 'ask' }); continue; } if (wait) continue;
+        // 이름 바로 뒤의 값이거나, 괄호 안에서 "…보다"로 댄 지금 값
+        const cmp = /^(원|달러)$/.test(U) && /^\s?(원|달러)보다/.test(tail) && /\([^()]*$/.test(S.slice(0, i));
+        if (cmp && /\d{1,2}:\d\d ?$/.test(S.slice(0, i))) { out.push({ ...row, st: 'ask' }); continue; }   // 오늘 10:22 값은 자료(어제 종가)와 때가 다르다
+        const st = e0 && U && /^(원|달러)$/.test(U) && (ctx.length < e0.n.length + 4 || cmp || new RegExp(`^${re(e0.n)}(은|는|이|가)? ?(지금 |현재 |\\d+/\\d+ )?$`).test(ctx)) && F.find(f => f.p === `stock.${e0.n}.price`);
         if (st) { done(st.v, st.p); continue; }
         const hard = near.find(([w, uu, p]) => new RegExp(`${w}(은|는|이|가|도|을|를)?( 지금| \\d+/\\d+)? ?$`).test(S.slice(0, i)) && uu === U && F.some(f => p.test(f.p)));
-        if (hard && !/^\s?~/.test(tail) && !/000$/.test(raw)) { const L = F.filter(f => hard[2].test(f.p) && Math.abs(f.v / x - 1) < 0.25).sort((a, c) => Math.abs(a.v - x) - Math.abs(c.v - x)); if (L[0]) { done(L[0].v, L[0].p, 1); continue; } }
+        if (hard && !/^\s?~/.test(tail) && !/000$/.test(raw)) { const L = F.filter(f => hard[2].test(f.p) && Math.abs(f.v / x - 1) < 0.25).sort((a, c) => Math.abs(a.v - x) - Math.abs(c.v - x)); if (L[0] && /일선$/.test(hard[0]) && !close(x, L[0].v, d) && Math.abs(L[0].v / x - 1) < 0.004) { out.push({ ...row, st: 'ask' }); continue; }   // 이동평균은 하루에 0.3%쯤 움직인다. 오늘 선을 직접 센 값은 틀렸다고 하지 않는다
+          if (L[0]) { done(L[0].v, L[0].p, 1); continue; } }
         const at = E.filter(e => e.i === e0.i || S.slice(e.i, i).length < 40).slice(0, 2), near2 = at.filter(e => !/[,.] ?\S*$/.test(S.slice(e.i, e0.i)));
         let hit = null; for (const e of near2) { hit = F.find(f => (e.r.test(f.p) || (f.s && e.r.test(f.s))) && eq(f, x, d, sign, u)); if (hit) break; }
         if (hit) { out.push({ ...row, st: 'ok', p: hit.p }); continue; }

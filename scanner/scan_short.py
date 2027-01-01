@@ -45,7 +45,7 @@ jar = http.cookiejar.CookieJar()
 opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
 
 
-def req(url, data=None, referer=None, ajax=False, retries=3):
+def req(url, data=None, referer=None, ajax=False, retries=3, timeout=60):   # KRX가 작은 요청에도 10초를 넘길 때가 있다(12/30). 30초로는 모자랐다
     headers = {"User-Agent": UA}
     if referer:
         headers["Referer"] = referer
@@ -54,7 +54,7 @@ def req(url, data=None, referer=None, ajax=False, retries=3):
     body = urllib.parse.urlencode(data).encode() if data is not None else None
     for i in range(retries):
         try:
-            with opener.open(urllib.request.Request(url, data=body, headers=headers), timeout=30) as r:
+            with opener.open(urllib.request.Request(url, data=body, headers=headers), timeout=timeout) as r:
                 return r.read().decode("utf-8", "replace")
         except Exception:
             if i == retries - 1:
@@ -66,12 +66,14 @@ def open_site():
     """첫 화면을 한 번 열어 쿠키를 받는다. 통계 화면은 로그인이 필요 없다(2026-12-26 확인).
     KRX가 2026-12-25에 데이터 상품 구매 이력이 없는 회원 정보를 지우면서 로그인을 구매 고객용으로 바꿨다."""
     try:
-        req(REFERER)
+        req(REFERER, retries=1, timeout=15)
     except urllib.error.HTTPError as e:
         # 점검·장애 때는 /comm/error/503.html로 보낸다(2026-12-02 밤에 확인)
         if e.code in (302, 307, 503):
             sys.exit(f"KRX 정보데이터시스템이 점검 중이거나 응답하지 않습니다 (HTTP {e.code}). 다음 실행 때 다시 받습니다.")
-        raise
+        print(f"KRX 첫 화면을 못 열어 건너뜀(HTTP {e.code})")
+    except OSError as e:   # 첫 화면만 늦는 날이 있다. 자료 주소는 쿠키 없이도 답하므로 그대로 간다(2026-12-30 확인)
+        print(f"KRX 첫 화면이 늦어 건너뜀({type(e).__name__})")
 
 
 def krx(bld, **params):

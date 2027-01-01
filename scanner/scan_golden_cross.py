@@ -5,7 +5,7 @@
 5주선·20주선, 거래량 증가, 돌파·이탈·재돌파 판정은 화면(gc-core.js)이 계산한다.
 그래서 찜한 종목이 몇 주 뒤에 내려가거나 다시 올라가도 계속 따라갈 수 있다.
 
-데이터: 네이버 증권 공개 시세(시가총액 순위 목록, 주봉 차트). 파이썬 기본 기능만 쓴다.
+데이터: 네이버 증권 공개 시세(시가총액 순위 목록, 주봉 차트). 종가는 KRX 정규장 값으로 바꾼다(krx_close.py). 파이썬 기본 기능만 쓴다.
 한국 09:50 월~토, 18:50 월~금 자동 실행(.github/workflows/collect.yml). 월~목 결과는 진행 중인 주봉이라 '잠정'이고,
 그 주 거래량은 지난 거래일 수로 나눠 한 주 치로 늘려(×5/거래일 수) 비교한다. 금요일 결과가 확정.
 
@@ -20,6 +20,8 @@ from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
+
+import krx_close
 
 MIN_MCAP = 100_000_000_000  # 1000억 원
 WEEKS = 52                  # 저장할 주봉 개수 (20주선이 33주 동안 그려진다)
@@ -111,8 +113,30 @@ def week_status(last_bar, now):
     return partial, max(days, 1)
 
 
+CATCH_UP = 3   # 지난 주 가운데 정규장 값을 못 받은 주를 한 번에 이만큼까지 채운다
+
+
+def regular(fetched, dates, old, now):
+    """주봉 종가를 정규장 값으로 바꾼다. dates는 주마다 마지막 거래일, old는 지난 weekly.json. 정규장 값인 주의 날짜를 돌려준다"""
+    have = [d for d in old.get("krx", []) if d in dates and d != dates[-1]]
+    early = dates[-1] == now.strftime("%Y%m%d") and (now.hour, now.minute) < (15, 40)
+    want = ([] if early else [dates[-1]]) + [d for d in reversed(dates[:-1]) if d not in have][:CATCH_UP]
+    new = krx_close.fetch(want)
+    if dates[-1] not in new and dates[-1] in old.get("krx", []):
+        have.append(dates[-1])
+    was = {s["c"]: dict(zip(old.get("dates", []), s["p"])) for s in old.get("stocks", [])}
+    for s, rows, _ in fetched:
+        if rows:
+            kept = {d: v for d, v in was.get(s["code"], {}).items() if d in have and v}
+            p = krx_close.merge({d: c for d, (c, _v) in rows.items()}, kept, {d: m[s["code"]] for d, m in new.items() if s["code"] in m})
+            for d in rows:
+                rows[d] = (p[d], rows[d][1])
+    return sorted({*have, *new})
+
+
 def main():
     t0 = time.time()
+    old = json.loads(OUT.read_text()) if OUT.exists() else {}
     universe = list_market("KOSPI") + list_market("KOSDAQ")
     print(f"대상 {len(universe)}종목 (코스피·코스닥, 시총 1000억↑, ETF·스팩 제외)", flush=True)
 
@@ -127,6 +151,7 @@ def main():
 
     now = datetime.now(KST)
     partial, days = week_status(dates[-1], now)
+    krx = regular(fetched, dates, old, now)
     scale = 5 / days if partial else 1.0
 
     stocks = []
@@ -154,11 +179,12 @@ def main():
 
         "criteria": "주봉 5주선이 20주선을 아래에서 위로 돌파 · 돌파 주 거래량이 직전 20주 평균의 1.5배 이상 · 이탈 뒤 4주 안에 다시 돌파 못 하면 제외 · 코스피·코스닥 · 시총 1000억 이상 · ETF·ETN·스팩 제외",
         "dates": dates,
+        "krx": krx,              # 종가가 정규장 값인 주. 나머지는 네이버 값(시간외 포함)
         "stocks": stocks,
     }
     DATA_DIR.mkdir(exist_ok=True)
     OUT.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    print(f"저장 {len(stocks)}종목 · 마지막 주 {dates[-1]}{f' (잠정, 거래일 {days}일)' if partial else ' (확정)'} · 실패 {len(errors)} · "
+    print(f"저장 {len(stocks)}종목 · 마지막 주 {dates[-1]}{f' (잠정, 거래일 {days}일)' if partial else ' (확정)'} · 실패 {len(errors)} · 정규장 종가 {len(krx)}/{len(dates)}주 · "
           f"{OUT.stat().st_size / 1024:.0f}KB · {time.time() - t0:.0f}초")
     if errors:
         print("실패 예:", errors[:5], file=sys.stderr)

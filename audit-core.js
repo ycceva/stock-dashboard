@@ -8,7 +8,7 @@
   const arr = x => (Array.isArray(x) ? x : []), norm = s => String(s || '').replace(/\s/g, '');
   const num = s => +String(s).replace(/,/g, '');
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, iso = s => (s && s.length === 8 ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : s);
-  const BY_CODE = ['cond-late', 'price-gap', 'line-moved', 'alert-missed', 'chase'];
+  const BY_CODE = ['cond-late', 'early-flip', 'no-prob', 'price-gap', 'line-moved', 'alert-missed', 'chase'];
   const FAR = 8, BIG = 2.5;   // 20일선에서 8% 넘게 떨어져 있으면 눌림을 기다릴 거리가 아니다. 코스피가 하루 2.5% 넘게 움직이면 큰 날이다
   const before = (S, d) => arr(S).filter(x => x[0] < d && x[1] != null);
   const avg = (S, n) => (S.length >= n ? S.slice(-n).reduce((a, x) => a + x[1], 0) / n : null);
@@ -52,6 +52,20 @@
     return L ? { id: 'cond-late', kind: '규칙', no: `"${L.to}" 조건이 모두 켜졌는데 판정을 그대로 뒀다`, t: '조건대로 바꾸거나, 안 바꾸는 까닭을 숫자로 적는다' } : null;
   }
 
+  // 3-1) 조건이 켜지기 전에 판정을 바꿈(뒤따라 바꾸기). 밤사이 새로 켜졌거나 조건에 없던 일이 생겼으면 body.flip { why }에 확인한 사실을 적는다
+  function early(D, src, today) {
+    const r = D.at(-1), f = R.conds(D, src, today).flips.find(x => x.d === r.for_date); if (!f || (f.all && f.done === f.all) || String(r.body?.flip?.why || '').length >= 10) return null;
+    return { id: 'early-flip', kind: '규칙', no: `${f.from}에서 ${f.to}(으)로 바꿨는데 ${f.all ? `어제 적은 조건 ${f.all}개 가운데 ${f.done}개만 켜져 있었다` : '어제 의견에 그리로 가는 조건이 없었다'}`, t: '어제 판정으로 되돌리거나, 밤사이 새로 확인된 사실과 숫자를 body.flip.why에 적는다' };
+  }
+  // 3-2) 확률이 없음. 급락 위험 자료(data/risk.json)를 받은 날부터 본다
+  function noProb(D, src) {
+    if (!src.risk) return null;
+    const b = D.at(-1).body || {}, ok = p => typeof p === 'number' && p >= 0 && p <= 100, miss = [];
+    for (const k of ['drop10', 'up20']) if (!arr(b.fc).some(f => f?.k === k && ok(f.p) && f.why)) miss.push(k);
+    if (arr(b.picks).some(p => p?.tone === 'up' && !ok(p.p))) miss.push('picks의 p');
+    return miss.length ? { id: 'no-prob', kind: '규칙', no: `확률이 빠졌다(${miss.join(', ')})`, t: '과거 비율에서 시작해 올리거나 내린 까닭과 함께 적는다' } : null;
+  }
+
   // 4) 빠뜨린 경보: 켜진 전환점 경보가 글에 없다
   const WORD = { us10y: /10년물/, yen: /엔/, hy: /하이일드/, mich: /기대인플레|미시간/ };
   function alarms(D, src) {
@@ -80,16 +94,29 @@
   }
 
   // 글 쓰는 규칙에 걸린 것. src: { ix, day, fish, alerts: 켜진 경보, snap: window.DASH_SNAPSHOT, flow: { head: 3번 탭 결론, week: 외국인 이번 주 }, rel: 발표일 표 }
-  function find(D, src, today) { return D.length ? [condLate(D, src, today), price(D, src), moved(D), alarms(D, src)].filter(Boolean) : []; }
+  function find(D, src, today) { return D.length ? [condLate(D, src, today), early(D, src, today), noProb(D, src), price(D, src), moved(D), alarms(D, src)].filter(Boolean) : []; }
   // 지난 의견에서 나온 고칠 점: 끝난 판정이 틀린 까닭과 토요일 반박. 코드가 스스로 확인하는 것은 코드 판정만 쓴다
   const lessons = (D, row, src, S) => [past(D, src, S)?.fix, ...R.liveFixes(row).filter(f => !BY_CODE.includes(f.id)).map(f => ({ id: f.id, kind: '판단', no: f.no || f.why, t: f.t }))].filter(Boolean);
   const slim = ({ id, kind, no, t, n }) => ({ id, kind, no, t, ...(n ? { n } : {}) });
 
-  // 1차 글의 숫자를 자료와 맞댄다. bad 자료와 다른 것(같은 숫자가 여러 칸이면 하나로), ask 자료에 없어 다른 Claude가 볼 것
+  // 1차 글의 숫자를 자료와 맞댄다. bad 자료와 다른 것(같은 대상의 같은 숫자가 여러 칸이면 하나로), ask 자료에 없어 다른 Claude가 볼 것
   function numbers(body, snap) {
     const L = N.scan(body, snap), by = new Map(), v = x => String(+(+x).toFixed(2)).replace('-', '−');
-    for (const x of L.filter(x => x.st === 'bad')) if (!by.has(x.n)) by.set(x.n, { id: `n${by.size + 1}`, kind: '오류', n: x.n, no: `${x.name} 숫자가 다르다. 글 ${x.n}, 자료 ${v(x.is)}${(x.n.match(/[^\d.,]+$/) || [''])[0]}`, t: '자료의 숫자로 고친다' });
+    for (const x of L.filter(x => x.st === 'bad')) if (!by.has(`${x.name}|${x.n}`)) by.set(`${x.name}|${x.n}`, { id: `n${by.size + 1}`, kind: '오류', n: x.n, name: x.name, near: x.near, no: `${x.name} 숫자가 다르다. 글 ${x.n}, 자료 ${v(x.is)}${(x.n.match(/[^\d.,]+$/) || [''])[0]}`, t: '자료의 숫자로 고친다' });
     return { bad: [...by.values()], ask: L.filter(x => x.st === 'ask').map(x => ({ where: x.where, n: x.n, near: x.near })), count: { all: L.length, met: L.filter(x => x.st !== 'ask').length } };
+  }
+  // ── 헛경보(1/1 사용자) ── 12/27~1/1에 코드가 잡은 숫자 오류 20건이 모두 "해당 없음"으로 끝났고, 같은 살 가격을 닷새 내리 잡았다.
+  //  한 번 "해당 없음"으로 끝난 대상과 숫자(가나보안 290,000원)는 2주 동안 오류로 올리지 않고 다른 Claude가 볼 것(ask)으로 넘긴다. 없애는 것이 아니라 묻는 쪽으로 옮긴다
+  const QUIET = 14, errKey = x => (m => (m ? `${m[1]}|${norm(m[2]).replace(/,/g, '')}` : null))(String(x?.no || '').match(/^(.+?) 숫자가 다르다\. 글 (.+?), 자료 /));
+  const waived = (was, today) => new Set(was.filter(r => r.for_date >= R.addDays(today, -QUIET)).flatMap(r => arr(r.body?.seen?.list).filter(x => x?.kind === '오류' && arr(r.body.fixes).find(f => f?.id === x.id)?.did === '해당 없음').map(errKey)).filter(Boolean));
+  function numbersFor(body, snap, was, today) {
+    const M = numbers(body, snap), W = waived(was, today), hush = M.bad.filter(x => W.has(errKey(x)));
+    return { ...M, bad: M.bad.filter(x => !hush.includes(x)).map((x, i) => ({ ...x, id: `n${i + 1}` })), ask: [...M.ask, ...hush.map(x => ({ where: '전에 해당 없음', n: x.n, near: x.near }))], hush: hush.length };
+  }
+  // 경보가 얼마나 맞았나: 코드가 올린 숫자 오류 가운데 실제로 고친 것. from부터 센다(검사기를 고친 날부터 세어야 지난 헛경보와 섞이지 않는다)
+  function alarmScore(D, from) {
+    const L = D.filter(r => r.for_date >= from).flatMap(r => arr(r.body?.seen?.list).filter(x => x?.kind === '오류' && /^n\d/.test(x.id)).map(x => arr(r.body.fixes).find(f => f?.id === x.id)?.did || null));
+    return { from, n: L.length, real: L.filter(x => x === '반영').length, fake: L.filter(x => x === '해당 없음').length };
   }
   // 다른 Claude가 찾은 것: 모순은 많아야 다섯, 어긋나는 두 가지(a, b)를 댄 것만. 밖에서 온 숫자가 틀렸으면 오류
   const found = f => [...arr(f?.list).filter(x => x?.no && x.t && x.a && x.b).slice(0, 5).map((x, i) => ({ id: `c${i + 1}`, kind: '모순', no: x.no, t: x.t })),
@@ -108,13 +135,13 @@
     const was = R.dailies(ops).filter(r => r.for_date < today), body = d.body || {}, rules = find([...was, { kind: 'daily', for_date: today, written_at: new Date().toISOString(), stance: d.stance, body }], src, today).map(slim);
     let seen = seenOf(body, today), M = null;
     if (!seen) {
-      const S = { stances: R.stances(was, src.ix, today), conds: R.conds(was, src, today) }; M = numbers(body, src.snap || {});
+      const S = { stances: R.stances(was, src.ix, today), conds: R.conds(was, src, today) }; M = numbersFor(body, src.snap || {}, was, today);
       const list = [...M.bad, ...found(d.found), ...(was.length ? lessons(was, row, src, S) : [])].map(slim);
-      seen = { key: stamp(today, list), list, nums: M.count, ...(d.found ? { out: [arr(d.found.out).length, arr(d.found.out).filter(x => /^(맞음|다름)$/.test(x?.v)).length] } : { alone: true }) };
+      seen = { key: stamp(today, list), list, nums: M.count, ...(M.hush ? { hush: M.hush } : {}), ...(d.found ? { out: [arr(d.found.out).length, arr(d.found.out).filter(x => /^(맞음|다름)$/.test(x?.v)).length] } : { alone: true }) };
     }
     // 다시 쓴 글: 숫자는 코드가 처음부터 다시 맞대고(새로 들어간 틀린 숫자도 잡는다), 모순은 찾은 Claude의 답을 쓴다. 결과는 seen.again에 남긴다
-    const back = !M, now = back ? numbers(body, src.snap || {}).bad : [], fresh = now.filter(x => !seen.list.some(y => y.n === x.n)).map((x, i) => ({ ...slim(x), id: `new${i + 1}` }));
-    if (back) seen = { ...seen, again: { ...d.again, ...Object.fromEntries(seen.list.filter(x => x.n).map(x => [x.id, now.some(y => y.n === x.n) ? 'same' : 'ok'])) } };
+    const back = !M, now = back ? numbersFor(body, src.snap || {}, was, today).bad : [], fresh = now.filter(x => !seen.list.some(y => errKey(y) === errKey(x))).map((x, i) => ({ ...slim(x), id: `new${i + 1}` }));
+    if (back) seen = { ...seen, again: { ...d.again, ...Object.fromEntries(seen.list.filter(x => x.n).map(x => [x.id, now.some(y => errKey(y) === errKey(x)) ? 'same' : 'ok'])) } };
     // 읽은 기록은 늘 지금 것으로. 끝까지 읽고도 못 읽은 칸은 화면에 남기고, 안 읽었거나 읽다 만 것은 저장하기 전에 마저 읽게 한다
     const read = d.read || RD.valid(seen.read, today); if (read) seen = { ...seen, read };
     if (!read || read.open) rules.push({ id: 'read', kind: '규칙', no: read ? '1~6번 탭 자료를 읽다 말았다' : '1~6번 탭 자료를 읽은 기록이 없다', t: 'DASH_READ로 끝까지 읽고, 빠졌던 내용을 글에 반영한다' });
@@ -136,9 +163,9 @@
       return { name, items: L, off, seen: old || off ? null : !seen ? 'no' : bad ? 'part' : 'ok' };
     });
     const log = RD.valid(seen?.read, op.for_date), read = old && !log ? { st: null } : !log ? { st: 'no' } : { ...log, st: log.miss.length || log.none.length ? 'part' : 'ok' };
-    return { d: op.for_date, old, rows, read, nums: seen?.nums || null, out: seen?.out ?? null, past: P, cls: old ? (items.length ? 'mid' : 'up') : !seen || read.st === 'no' ? 'dn' : read.st === 'part' || rows.some(r => r.off || r.seen === 'part') ? 'mid' : 'up' };
+    return { d: op.for_date, old, rows, read, alarm: alarmScore(D, R.addDays(today, -28)), nums: seen?.nums || null, out: seen?.out ?? null, past: P, cls: old ? (items.length ? 'mid' : 'up') : !seen || read.st === 'no' ? 'dn' : read.st === 'part' || rows.some(r => r.off || r.seen === 'part') ? 'mid' : 'up' };
   }
-  const api = { build, draft, find, gap20, numbers, past, screens, stamp };
+  const api = { build, draft, find, gap20, numbers, numbersFor, alarmScore, past, screens, stamp };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.AuditCore = api;
 })(typeof window !== 'undefined' ? window : this);

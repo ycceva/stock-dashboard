@@ -32,7 +32,7 @@ test('오류, 모순, 지난 의견으로 나눈다. 글 쓰는 규칙은 화면
   const F = A.find(base, src, '2026-12-26'); assert.deepEqual(ids(F), ['price-gap', 'line-moved']); assert.ok(F.every(f => f.kind === '규칙'));
   assert.match(F[0].no, /LG씨엔에스는 그보다 1\d% 위다. 3일째/); assert.match(F[1].no, /54억 달러에서 51억 달러로/);
   assert.deepEqual(ids(A.screens(src)), ['flow-word', 'rel-blank']); assert.match(A.screens(src)[0].no, /2.2조를 팔았다/);
-  assert.equal(a.past.v, '빗나감'); assert.match(a.past.text, /12\/12~12\/21 "경계". 5.4% 떨어진 다음 날 바꿨는데, 그 뒤 코스피가 4.5% 올랐다/);
+  assert.equal(a.past.v, '무난'); assert.match(a.past.text, /12\/12~12\/21 "경계". 5.4% 떨어진 다음 날 바꿨는데, 그 뒤 코스피가 0.8% 올랐다/);   // 12/14 종가 5,131 → 12/22 종가 5,173
   assert.match(row3(a, '지난 의견').items[0].no, /최근 판정을 바꾼 2번 모두/);
 });
 // 1차: 20일선을 틀리게 적고 규칙 둘에 걸림. 다른 Claude가 모순 하나와 틀린 밖의 숫자 하나를 찾음
@@ -86,4 +86,29 @@ test('읽은 자료: 안 읽었으면 저장 전에 걸리고, 기록은 seen에
   // 자료가 빈 칸도 못 읽은 칸처럼 4/5로 세고 칩이 노랑이다
   const S = full(); S.cycle.aiTracker = null; const gap = at28(readAll('2026-12-28', 0, S)); assert.deepEqual([gap.read.st, gap.cls], ['part', 'mid']); assert.match(V.layer(gap), /<b>2<\/b>4\/5/); assert.match(V.layer(gap), /31칸 중 30칸/); assert.match(V.layer(gap), /2번 탭 AI 추적: 자료가 비어 있음/);
   assert.match(V.layer(run(base)), /다음 의견부터 확인/); assert.doesNotMatch(V.layer(part) + V.layer(ok) + V.layer(no), /undefined|NaN|null/);
+});
+test('조건이 덜 켜졌는데 판정을 바꾸면 막고, 확인한 사실을 적으면 통과한다. 확률은 급락 위험 자료를 받은 날부터 본다', () => {
+  const c = ok => ({ conds: [{ label: '경계로 복귀', items: [{ t: '20일선 아래', ok }, { t: '외국인 1조 매도', ok: true }] }] });
+  const two = (ok, b = {}, s = src) => ids(A.find([op('2026-12-23', '비중 유지', c(ok)), op('2026-12-24', '경계', { ...c(false), ...b })], s, '2026-12-24'));
+  assert.ok(two(false).includes('early-flip')); assert.ok(!two(true).includes('early-flip'));
+  assert.ok(two(false, { flip: { why: '짧다' } }).includes('early-flip')); assert.ok(!two(false, { flip: { why: '새벽 연준 긴급 인상 0.25%p, 10년물 5.4%' } }).includes('early-flip'));
+  const rk = { ...src, risk: { p: 27 } }, fc = [{ k: 'drop10', p: 30, why: '신호 둘' }, { k: 'up20', p: 55, why: '금리' }], pp = [{ ...pick('90,000원에')[0], p: 50 }];
+  assert.ok(!two(true).includes('no-prob')); assert.ok(two(true, {}, rk).includes('no-prob'));
+  assert.ok(two(true, { fc }, rk).includes('no-prob')); assert.ok(!two(true, { fc, picks: pp }, rk).includes('no-prob'));
+});
+// 1/1 사용자: 헛경보를 없앤다. 한 종목의 살 가격을 닷새 내리 오류로 올렸다
+test('한 번 해당 없음으로 끝난 숫자는 2주 동안 오류로 올리지 않고 물을 것으로 넘긴다', () => {
+  const snap = { stock: { stocks: [{ name: '가나보안', price: 300000 }] } }, body = { say: '가나보안 290,000원이다' };
+  const past = (d, did, no = '가나보안 숫자가 다르다. 글 290,000원, 자료 300000원') => ({ for_date: d, body: { seen: { list: [{ id: 'n1', kind: '오류', no, t: '고친다', n: '290,000원' }] }, fixes: [{ id: 'n1', did, t: '살 가격' }] } });
+  const n = (was, b = body) => { const M = A.numbersFor(b, snap, was, '2027-01-10'); return [M.bad.length, M.hush, M.ask.filter(x => x.where === '전에 해당 없음').length]; };
+  assert.deepEqual(n([]), [1, 0, 0]);
+  assert.deepEqual(n([past('2027-01-08', '해당 없음')]), [0, 1, 1]);
+  assert.deepEqual(n([past('2027-01-08', '반영')]), [1, 0, 0]);                                                            // 진짜 오류였던 것은 또 잡는다
+  assert.deepEqual(n([past('2026-12-20', '해당 없음')]), [1, 0, 0]);                                                       // 2주가 지나면 다시 본다
+  assert.deepEqual(n([past('2027-01-08', '해당 없음')], { say: '가나보안 280,000원이다' }), [1, 0, 0]);                     // 숫자가 다르면 새것이다
+  assert.deepEqual(n([past('2027-01-08', '해당 없음', '다른회사 숫자가 다르다. 글 290,000원, 자료 1원')]), [1, 0, 0]);      // 대상이 다르면 새것이다
+  // 같은 숫자라도 다른 종목의 오류는 숨기지 않고, 쉼표만 다른 같은 숫자는 같은 것으로 본다
+  const two = { stock: { stocks: [{ name: '가나보안', price: 300000 }, { name: '다라전자', price: 400000 }] } }, M2 = A.numbersFor({ say: '가나보안 290,000원이다. 다라전자 290,000원이다' }, two, [past('2027-01-08', '해당 없음')], '2027-01-10');
+  assert.deepEqual([M2.bad.length, M2.hush, /다라전자/.test(M2.bad[0]?.no)], [1, 1, true]); assert.deepEqual(n([past('2027-01-08', '해당 없음')], { say: '가나보안 290000원이다' }), [0, 1, 1]);
+  assert.deepEqual(A.alarmScore([past('2027-01-08', '해당 없음'), past('2027-01-09', '반영')], '2027-01-01'), { from: '2027-01-01', n: 2, real: 1, fake: 1 });
 });
