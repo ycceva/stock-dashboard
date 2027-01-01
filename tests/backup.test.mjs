@@ -38,10 +38,10 @@ test('대시보드가 쓰는 표와 만든 표가 모두 백업 목록에 있다
   const files = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f) && f !== 'backup.js');
   const used = files.flatMap(f => [...read(f).matchAll(/(storage\s*)?\.from\('([a-z_]+)'\)/g)].filter(m => !m[1]).map(m => m[2]));
   const made = fs.readdirSync(new URL('supabase/migrations/', root)).flatMap(f =>
-    [...read('supabase/migrations/' + f).matchAll(/create table (?:if not exists )?(?:public\.)?([a-z_]+)/gi)].map(m => m[1]));
+    [...read('supabase/migrations/' + f).matchAll(/create table (?:if not exists )?(?:public\.)?([a-z0-9_]+)/gi)].map(m => m[1]));
   // 뒤 마이그레이션에서 지운 표(drop table)는 뺀다
   const dropped = new Set(fs.readdirSync(new URL('supabase/migrations/', root)).flatMap(f =>
-    [...read('supabase/migrations/' + f).matchAll(/drop table (?:if exists )?(?:public\.)?([a-z_]+)/gi)].map(m => m[1])));
+    [...read('supabase/migrations/' + f).matchAll(/drop table (?:if exists )?(?:public\.)?([a-z0-9_]+)/gi)].map(m => m[1])));
   const have = new Set(B.TABLES.map(T => T.t));
   assert.ok(used.length > 10 && made.length > 5);
   assert.deepEqual([...new Set([...used, ...made])].filter(t => t !== 'stock_images' && !dropped.has(t) && !have.has(t)), []);
@@ -93,7 +93,7 @@ test('파일 속 복원 코드가 모든 표를 빠짐없이 되돌리고, 실�
   const ok = await go();
   for (const T of B.TABLES) assert.equal(JSON.stringify(ok.put[T.t]), T.add ? undefined : JSON.stringify(d[T.t]), T.t);   // 덧붙이기만 하는 표는 SQL로만 되돌린다
   const sql = ctx.restoreSql({ predictions: [{ id: 'a', why: "it's" }], op_votes: [] }, ctx.PLAN); assert.ok(sql.includes(`"it''s"`) && !sql.includes('op_votes')); assert.match(sql, /insert into public\.predictions .* on conflict \(id\) do nothing;/); assert.equal(ctx.restoreSql({}, ctx.PLAN), '');
-  assert.deepEqual(B.TABLES.filter(T => T.add).map(T => T.t).sort(), ['op_votes', 'prediction_results', 'predictions']);
+  assert.deepEqual(B.TABLES.filter(T => T.add).map(T => T.t).sort(), ['op_votes', 'prediction_results', 'predictions', 'v2_calls', 'v2_obs', 'v2_runs']);
   assert.equal(ok.keys.research_reports, 'kind,nid');
   assert.ok(ok.order.indexOf('yt_runs') < ok.order.indexOf('yt_videos'));
   const no = await go('calendar_events');

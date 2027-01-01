@@ -18,6 +18,9 @@ const BackupCore = (() => {
     { t: 'predictions',      name: '잠근 예측',             add: true, key: ['id'], date: 'for_date', title: r => join(r.id, r.p == null ? '' : r.p + '%') },
     { t: 'prediction_results', name: '예측 채점',           add: true, key: ['id'], date: 'graded_at', title: r => join(r.id, r.hit ? '맞음' : '아님') },
     { t: 'op_votes',         name: '결론에 대한 내 답',     add: true, key: ['id'], date: 'at', title: r => join(r.for_date, { yes: '동의', no: '비동의', dk: '모름' }[r.v]) },
+    { t: 'v2_obs',           name: '새 시스템: 자료',       add: true, key: ['id'], date: 'got_at', title: r => join(r.k, r.period, r.rev > 1 ? `${r.rev}번째 판` : '', `${r.v} ${r.unit}`) },
+    { t: 'v2_runs',          name: '새 시스템: 실행 기록',  add: true, key: ['id'], date: 'at', title: r => join(r.for_date, r.step, r.ok ? '' : '실패') },
+    { t: 'v2_calls',         name: '새 시스템: 판단',       add: true, key: ['id'], date: 'for_date', title: r => join(r.id, r.body?.act, r.late ? '늦게 씀' : '') },
     { t: 'yt_runs',          name: '채널 정리',             key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, `영상 ${r.video_count ?? 0}개`) },
     { t: 'yt_videos',        name: '채널과 인물 영상',      key: ['video_id'], date: 'uploaded_at', title: r => join(kst(r.uploaded_at), r.channel, r.guests, r.title) },
     { t: 'sector_weekly',    name: '섹터 주간 정리',        key: ['for_date'], date: 'for_date', title: r => r.for_date },
@@ -95,7 +98,9 @@ const BackupCore = (() => {
     const rows = t => `jsonb_populate_recordset(null::public.${t}, (select rows from _restore where t = '${t}'))`, body = (x, t) => `to_jsonb(${x}) - 'restored'${t === 'prediction_results' ? " - 'graded_at'" : ''}`;
     const match = `exists (select 1 from ${rows('predictions')} b join public.predictions cur on cur.id = b.id where b.id = r.id and ${body('b')} = ${body('cur')})`;
     return ['drop table if exists pg_temp._restore;', 'create temp table _restore (t text, rows jsonb);', ...L.map(({ t }) => `insert into _restore values ('${t}', '${esc(backup[t])}');`),
-      ...L.map(({ t, key }) => `insert into public.${t} select r.* from ${rows(t)} r${t === 'prediction_results' ? ` where ${match}` : ''} on conflict (${key.join(', ')}) do nothing;`),
+      // 새 시스템의 판단은 1차 글부터, 마지막 글은 같은 1차 글이 있을 때만, 그리고 자료(v2_obs)와 실행 기록(v2_runs)이 하나도 어긋나거나 빠지지 않았을 때만 넣는다(자료 번호가 1부터 끝까지 이어져야 한다). 어긋난 자료 위에 옛 판단을 얹으면 무엇을 보고 쓴 글인지 달라진다
+      ...L.flatMap(({ t, key }) => (t !== 'v2_calls' ? [`insert into public.${t} select r.* from ${rows(t)} r${t === 'prediction_results' ? ` where ${match}` : ''} on conflict${t.startsWith('v2_') ? '' : ` (${key.join(', ')})`} do nothing;`]
+        : ['draft', 'final'].map(s => `insert into public.v2_calls select r.* from ${rows(t)} r where r.stage = '${s}' ${['v2_obs', 'v2_runs'].map(o => `and not exists (select 1 from ${rows(o)} b left join public.${o} cur on cur.id = b.id where cur.id is null or ${body('b', o)} <> ${body('cur', o)})`).join(' ')} and r.upto <= (select count(*) from ${rows('v2_obs')} b) and (select count(*) = max(b.seq) and min(b.seq) = 1 from ${rows('v2_obs')} b) and (select count(*) from public.v2_obs cur where cur.seq <= r.upto) = r.upto and exists (select 1 from ${rows('v2_runs')} b where b.for_date = r.for_date and b.step = '${s}')${s === 'final' ? ` and exists (select 1 from ${rows('v2_runs')} b where b.for_date = r.for_date and b.step = 'rebut') and exists (select 1 from ${rows('v2_runs')} b where b.for_date = r.for_date and (b.step = 'send' or b.step = 'block' and r.rebut ? 'fail'))` : ''}${s === 'final' ? ` and exists (select 1 from ${rows(t)} b join public.v2_calls cur on cur.id = b.id where b.id = r.for_date::text || '|' || r.kind || '|draft' and ${body('b', t)} = ${body('cur', t)})` : ''} on conflict do nothing;`))),
       L.map(({ t, name }) => `select '${name}' as "되돌리지 않은 것", b.id::text as id, case when h.id is null then '맞는 예측이 없다' else '이미 있는 것과 내용이 다르다' end as "까닭" from ${rows(t)} b left join public.${t} h on h.id = b.id where h.id is null or ${body('b', t)} <> ${body('h', t)}`).join(' union all ') + ';'].join('\n');
   }
 
