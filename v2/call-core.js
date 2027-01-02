@@ -21,6 +21,10 @@
     return [...L, ['쟁점', str(i.q)], ['지금의 답', str(i.answer)], ...arr(i.go).map(x => ['이어진다는 근거', str(x)]), ...arr(i.stop).map(x => ['꺾인다는 근거', str(x)]), ['답을 볼 곳', str(i.where)]];
   }
   function render(b, S) { const W = words(S, b.ext), f = t => t.replace(/\{(\w+)\}/g, (m, k) => W[k] || m); return [['결론', HEAD[b.act]], ['가진 것', HOLD[b.act] || KEEP], ...(S.kr.name ? [['급락 판단', S.kr.name]] : []), ...raw(b).map(([n, t]) => [n, f(t)]), ['메모리', memoryLine(S.memory)]].filter(x => x[1]); }
+  // 지운 규칙(돈줄 위험, 1/2)을 글로 되살리지 못하게 한다. 하이일드는 {hy}로 보여 주기만 하고 조건이나 기준으로 쓰지 않는다
+  const GONE = /돈줄위험/, HY = /하이일드|highyield|hy(?:oas|spread)|고수익(?:회사)?채|정크본드|투기등급.*(?:금리|스프레드|oas)/, PEAK = /(?:10|십)년물?.*(?:고점|최고)/;
+  //  조건에서 새로 사기를 멈추거나 다시 연다고 말하려면 지금 있는 멈춤 사유의 이름을 대야 한다. 없는 규칙을 어떤 말로 쓰든 여기서 걸린다. 마지막 ‘~면’ 뒤의 말만 본다(‘감산을 중단하면 다시 본다’는 괜찮다)
+  const HALT = /멈[추춘출춥]|중단|재개|풀[리린릴려]|막[는힌]|안산다|사지않|다시(?:연다|열[리린고어]|산다|사기)/, WHY = /급락경고|급락신호|무너지는중|비중|멈춤사유/, halts = z => HALT.test(flat(z.split(/(?:면|때|뒤|까지|경우)(?=[\s,]|에|에는|$)/).at(-1))) && !WHY.test(flat(z));
   // 값이 아니라 이름이나 때를 가리키는 숫자만 글에 바로 쓸 수 있다
   const NAMES = [/\d{4}년(?:\s?\d{1,2}월)?(?:\s?\d{1,2}일)?/g, /\d{1,2}월(?:\s?\d{1,2}일)?/g, /(?<![\d.])\d{1,2}\/\d{1,2}(?:~\d{1,2}(?:\/\d{1,2})?)?(?![\d%.])/g, /(?<![\d.,])\d{1,3}(?:거래일|일선|주선|년물|분기)/g, /S&P ?500/g, /(?<!\d)\d분의 ?\d(?!\d)/g];
   // 같은 자료를 다른 이름으로 부른 것
@@ -31,9 +35,11 @@
     for (const [k, n] of Object.entries(LINES)) if (str(b[k]).length < 5) bad.push(`${n}: 비어 있다`);
     if (!/[?？]$/.test(str(i.q))) bad.push('쟁점: 물음표로 끝나는 질문 하나가 있어야 한다'); if (str(i.answer).length < 2 || str(i.where).length < 2) bad.push('쟁점: 지금의 답과 답을 볼 곳이 있어야 한다');
     for (const [k, n] of [['go', '이어진다는'], ['stop', '꺾인다는']]) if (!arr(i[k]).length || arr(i[k]).some(x => str(x).length < 5)) bad.push(`쟁점: ${n} 근거가 있어야 하고 빈 줄이 없어야 한다`);
-    const seen = new Set(); for (const x of ext) { const k = str(x?.k); if (!/^x\d{1,2}$/.test(k) || seen.has(k) || str(x?.n).length < 2 || !/\d/.test(str(x?.v)) || str(x?.v).length > 40 || !/[가-힣A-Za-z]{2}/.test(str(x?.src)) || !isDate(str(x?.d)) || str(x.d) > today) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : '(이름이 틀림)'}: k(x1부터, 겹치지 않게), n 무엇인지, v 값, src 출처, d 날짜(오늘까지)를 모두 적는다`); if (/\d/.test(str(x?.n).replace(/\d{1,2}(?:분기|월|년)|S&P ?500/g, ''))) bad.push('자료에 없는 숫자: 이름에 숫자를 섞지 않는다'); if (Object.values(LABEL).some(l => same0(l) === same0(x?.n))) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : ''}: 이미 있는 자료다. 그 이름을 쓴다`); seen.add(k); }
+    const seen = new Set(); for (const x of ext) { const k = str(x?.k); if (!/^x\d{1,2}$/.test(k) || seen.has(k) || str(x?.n).length < 2 || !/\d/.test(str(x?.v)) || str(x?.v).length > 40 || !/[가-힣A-Za-z]{2}/.test(str(x?.src)) || !isDate(str(x?.d)) || str(x.d) > today) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : '(이름이 틀림)'}: k(x1부터, 겹치지 않게), n 무엇인지, v 값, src 출처, d 날짜(오늘까지)를 모두 적는다`); if (/\d/.test(str(x?.n).replace(/\d{1,2}(?:분기|월|년)|S&P ?500/g, ''))) bad.push('자료에 없는 숫자: 이름에 숫자를 섞지 않는다'); if (Object.values(LABEL).some(l => same0(l) === same0(x?.n))) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : ''}: 이미 있는 자료다. 그 이름을 쓴다`); if (HY.test(flat(x?.n)) || PEAK.test(flat(x?.n)) || GONE.test(flat(x?.n))) bad.push('자료에 없는 숫자: 하이일드와 10년물의 고점은 판정 기준이 아니다. 하이일드는 {hy}만 쓰고, 그것이 없으면 쓰지 않는다'); seen.add(k); }
     for (const [n, t] of T) {
       for (const m of t.matchAll(/\{([^}]*)\}/g)) if (W[m[1]]) used.push({ k: m[1], line: n }); else bad.push(`${n}: 오늘 자료에 없는 이름을 {…}로 썼다`);   // 쓴 글을 되풀이하지 않는다
+      if (GONE.test(flat(t))) bad.push(`${n}: ‘돈줄 위험’은 없어진 규칙이다. 멈추고 풀리는 까닭은 judge의 stops에 있는 것만 쓴다`); if (n === '조건' && (t.includes('{hy}') || HY.test(flat(t)) || PEAK.test(flat(t.replace(/\{y10\}/g, '10년물'))))) bad.push('조건: 하이일드와 10년물의 고점은 참고값이라 판단을 바꾸는 조건으로 쓰지 않는다');
+      if (n === '조건' && t.split(/[.!?]/).some(halts)) bad.push('조건: 새로 사기를 멈추거나 다시 여는 것은 멈춤 사유(급락 경고, 무너지는 중, 비중 축소)의 이름을 대고 쓴다. 그 밖의 일은 ‘다시 본다’, ‘비중을 다시 정한다’로 쓴다');
       let s = t.replace(/\{[^}]*\}/g, ' '); for (const r of NAMES) s = s.replace(r, ' '); if (/\d/.test(s)) bad.push(`${n}: 숫자를 글에 바로 썼다. 자료 이름({…})으로 쓰거나 ext에 적고 {x1}로 부른다`);
       if (t.split(/[.!?]/).some(z => ORDER.test(z) && !(n === '조건' && /(면|때|뒤|후|까지|경우)/.test(z)))) bad.push(`${n}: 사고팔라는 지시를 썼다. 할 일은 act로만 정하고 여기에는 까닭만 쓴다`);
     }

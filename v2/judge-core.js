@@ -3,7 +3,7 @@
 //  값은 참·거짓·모름(null) 셋이다. 빠지거나 낡은 값은 모름이고, 모름은 좋음도 나쁨도 아니다. 숫자 문턱은 모두 시험하지 않은 시작값이다.
 (function (root) {
   'use strict';   // 서버에서는 ES 모듈이라 늘 엄격하다. 시험도 같게 돌린다
-  const RULES = '2027-01-02.4';   // 판정 규칙의 판. 문턱이나 순서를 바꾸면 올린다
+  const RULES = '2027-01-02.6';   // 판정 규칙의 판. 문턱이나 순서를 바꾸면 올린다
   const DAY = 86400e3, ts = d => Date.parse(d + 'T00:00:00Z'), iso = t => new Date(t).toISOString().slice(0, 10), addDays = (d, n) => iso(ts(d) + n * DAY);
   const kst = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString(), sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length, near = (a, b) => Math.abs(a - b) < 1e-9;
 
@@ -135,12 +135,14 @@
     fact('y10line', 5, '5%', [], { of: [], d: today });   // 규칙의 기준값도 이름으로 쓴다. 외워서 적으면 규칙이 바뀐 날 글이 틀린다
     const p0 = prev?.kr?.name || null, name = NAMES.includes(ai.crash) ? ai.crash : null, weight = WEIGHTS.includes(ai.weight) ? ai.weight : null, sid = (k, on, since) => { const o = prev?.kr?.stops?.find(x => x.k === k); return on === true ? since || (o?.on === true ? o.since : today) : null; };
     const falling = name ? name === '무너지는 중' : p0 === '무너지는 중' ? true : must === false ? false : null;   // 이름을 안 적은 것은 풀린 것이 아니다
+    // 비중 축소는 유지나 확대로 돌아와야 풀린다. 보류는 돌아온 것이 아니다
+    const cut = weight ? weight === '축소' || (weight === '보류' && prev?.kr?.stops?.find(x => x.k === 'cut')?.on === true) : null;
     const stops = [
       { k: 'warn', n: '한국 급락 경고', on: warn, since: sid('warn', warn), free: warn ? '켜진 신호가 하나 이하' : '' },
       { k: 'falling', n: '무너지는 중', on: falling, since: sid('falling', falling), free: falling ? '급락 판단의 이름이 바뀜' : '' },
-      { k: 'cut', n: '비중 축소', on: weight ? weight === '축소' : null, since: sid('cut', weight === '축소'), free: weight === '축소' ? '비중이 유지나 확대로 돌아옴' : '' },
+      { k: 'cut', n: '비중 축소', on: cut, since: sid('cut', cut), free: cut ? '비중이 유지나 확대로 돌아옴' : '' },
     ].map(s => ({ ...s, id: s.on ? `${s.k}|${s.since}` : null }));
-    const was = (prev?.kr?.stops || []).filter(o => o.on === true && !stops.find(s => s.k === o.k)?.on).map(o => ({ id: o.id, n: o.n, now: stops.find(s => s.k === o.k)?.on == null ? '모름' : '풀림', at: today }));
+    const was = (prev?.kr?.stops || []).filter(o => o.on === true && !stops.find(s => s.k === o.k)?.on).map(o => ({ id: o.id, n: o.n, now: !stops.some(s => s.k === o.k) ? '규칙이 없어짐' : stops.find(s => s.k === o.k).on == null ? '모름' : '풀림', at: today }));
     const en = entry(stops, conds), mx = weight ? mix(weight, en.st) : null, mem = memory(O, bad);
     for (const [k, id] of [['semiVol', 'kr.exvol.semi'], ['elecStock', 'kr.stock.elec']]) { const v = yoy3(L(id)); if (v != null) fact(k, r2(v), pc(v, 0), L(id).slice(-15), { old: !!bad[id] }); }
     last('kr.opm.hynix', 'hynixOpm', v => `${v.toFixed(1)}%`); if (mem.eDiff != null) fact('hynixOpmDiff', r2(mem.eDiff), pc(mem.eDiff).replace('%', '%p'), L('kr.opm.hynix').slice(-5));

@@ -71,6 +71,16 @@ test('급락 경고는 셋 중 둘부터. 비율은 켜진 수의 표에서, 남
 test('10년물의 새 고점과 하이일드로는 멈추지 않는다. 하이일드는 늦거나 없어도 판정이 그대로다', () => {
   for (const hy of [() => 3, () => 9, () => null, i => (i > lastU - 9 ? null : 3)]) { const s = at(world({ y: i => (i > lastU - 5 ? 4.9 : 4), hy })); assert.equal(s.kr.entry, '허용'); assert.deepEqual(s.kr.stops.map(x => x.k), ['warn', 'falling', 'cut']); }
   const s = at(world({ y: () => 5.2, hy: () => 9 })); assert.equal(s.kr.entry, '선별'); assert.deepEqual(s.kr.raw.by, ['y10']); assert.equal(s.facts.hy.t, '9.00%p'); assert.equal(s.facts.y10line.t, '5%');   // 금리는 5% 조건으로만 본다
+  // 지운 규칙을 글로 되살리지 못한다
+  const N = at(world()), ext = (n, v) => [{ k: 'x1', n, v, src: 'FRED', d: '2027-01-05' }], no = (o, re) => assert.match(K.audit({ ...body, ext: [], next: '1/7 실적을 본다', ...o }, N, T).bad.join(), re);
+  for (const n of ['하이일드 기준', '미국 하이 일드 경계선', 'High Yield 문턱', '투기등급 가산금리', '미국 10년물의 최근 1년 고점', '돈줄 위험 선']) no({ ext: ext(n, '4.5%p'), why: '{x1} 아래다' }, /판정 기준이 아니다/);
+  no({ why: '돈줄 위험이 풀렸다' }, /없어진 규칙/); no({ cond: '{hy}가 더 오르면 멈춘다' }, /참고값/); no({ cond: '하이일드가 더 오르면 멈춘다' }, /참고값/);
+  for (const n of ['고수익채권 가산금리 기준', '미국 HY OAS 경계선', '미 국채 십년물 최근 한 해 고점']) no({ ext: ext(n, '4.5%p'), why: '{x1} 아래다' }, /판정 기준이 아니다/);
+  for (const cond of ['미국 고수익 회사채 가산금리가 더 오르면 다시 본다', '미국 10년물이 지난 한 해 고점을 넘으면 다시 본다', '{y10}이 최근 고점을 넘으면 다시 본다']) no({ cond }, /참고값/);
+  for (const cond of ['정크 회사채 이자가 뛰면 새 매수를 멈춘다', '장기 금리가 지난해 꼭대기를 넘으면 신규 진입을 중단한다', '돈이 마르면 사지 않는다', '신용이 풀리면 매수를 재개한다', '원화가 약해질 때는 새로 사기를 막는다', '미국 10년물이 {y10line} 아래로 내려오면 새로 사기를 다시 연다', '외국인이 돌아오면 다시 산다']) no({ cond }, /멈춤 사유/);
+  for (const cond of ['1/7 국내 회사채의 투기등급 강등 건수가 늘면 다시 본다', '급락 경고가 켜지면 새로 사기를 멈춘다', '멈춤 사유가 풀리면 다시 본다', '{y10line} 아래로 내려오면 비중을 다시 정한다', '삼성전자가 감산을 중단하면 다시 본다', '외국인이 {crashNeed}를 넘게 사지 않으면 급락 신호를 다시 본다', '비중 축소가 풀리면 새로 산다', '급락 경고가 꺼지면 새로 사기를 다시 연다']) assert.deepEqual(K.audit({ ...body, ext: [], next: '1/7 실적을 본다', cond }, N, T).bad, [], cond);
+ assert.deepEqual(K.audit({ ...body, ext: [], next: '1/7 실적을 본다', why: '{hy}라 신용은 편하다' }, N, T).bad, []);
+  const was = { kr: { stops: [{ k: 'money', n: '돈줄 위험', on: true, id: 'money|2027-01-04' }] } }; assert.deepEqual(at(world(), { weight: '유지' }, was).kr.freed.map(x => x.now), ['규칙이 없어짐']);
   for (const k of ['moneyLevel', 'hyline', 'y10peak']) assert.equal(s.facts[k], undefined);
 });
 test('10% 넘게 빠졌으면 급락 판단이 있어야 열린다. 무너지는 중이면 멈춘다', () => {
@@ -78,6 +88,8 @@ test('10% 넘게 빠졌으면 급락 판단이 있어야 열린다. 무너지는
   assert.equal(at(world(), { weight: '유지' }, bad).kr.entry, '중단'); assert.equal(at(world(), { weight: '유지' }, bad).kr.stops[1].since, '2027-03-11'); const ok = at(w, { weight: '유지', crash: '회복 시도' }, bad); assert.equal(ok.kr.entry, '허용'); assert.deepEqual(ok.kr.freed.map(x => [x.n, x.now]), [['무너지는 중', '풀림']]);   // 이름을 안 적은 것은 풀린 것이 아니다
   const ten = c => at(world({ ks: i => (i === lastK - 50 ? 6000 : i === lastK ? c : 5250) })).kr.must; assert.deepEqual([ten(5400), ten(5400.01)], [true, false]);   // 꼭 −10%부터
   const c = at(world(), { weight: '축소' }); assert.equal(c.kr.entry, '중단'); assert.deepEqual(c.kr.raw.by, ['cut']);
+  // 축소 뒤의 보류는 풀린 것이 아니다. 유지로 돌아온 날 풀린다
+  const h = at(world(), { weight: '보류' }, c); assert.deepEqual([h.kr.entry, h.kr.freed.length, h.kr.stops[2].since], ['중단', 0, c.kr.stops[2].since]); assert.deepEqual(at(world(), { weight: '유지' }, h).kr.freed.map(x => [x.n, x.now]), [['비중 축소', '풀림']]); assert.equal(at(world(), { weight: '보류' }).kr.entry, '미확정');
 });
 test('메모리: 출하와 재고가 없으면 판단 보류이고, 반도체 전체 숫자로 대신하지 않는다', () => {
   const w = world(); for (let i = 1; i <= 16; i++) w.push(row('kr.exvol.semi', month(i), 200 - i), row('kr.stock.elec', month(i), 100)); const s = at(w); assert.equal(s.memory.ph, '판단 보류'); assert.ok(s.facts.semiVol); assert.deepEqual(s.missing, ['메모리 출하량', '메모리 재고량']);
@@ -89,7 +101,7 @@ test('메모리: 출하와 재고가 없으면 판단 보류이고, 반도체 �
   assert.equal(J.yoy3([...Array(15)].map((_, i) => [month(15 - i), i === 5 ? null : 1]).filter(x => x[1] != null && x[0] !== month(2))), null);   // 석 달 가운데 한 달이 빠지면 모름
 });
 
-const body = { weight: '유지', act: '산다', cond: '조건이 깨지면 멈춘다', why: '{foreign20}로 돌아섰다', market: '{kospi}이 {kospi60} 위다', next: '1/7 실적이 {x1}을 넘는지 본다', weightWhy: '세 조건이 모두 맞는다', risk: '외국인이 돌아서면 틀린다', issue: { q: '외국인이 계속 살까?', answer: '그렇다고 본다', go: ['{foreign20}이다'], stop: ['{y10}이 부담이다'], where: '1/13 미국 물가' }, ext: [{ k: 'x1', n: '삼성전자 4분기 영업이익 예상', v: '127.0조 원', src: '증권사 평균', d: '2026-12-31' }] }, T = '2027-03-11';
+const body = { weight: '유지', act: '산다', cond: '조건이 깨지면 다시 본다', why: '{foreign20}로 돌아섰다', market: '{kospi}이 {kospi60} 위다', next: '1/7 실적이 {x1}을 넘는지 본다', weightWhy: '세 조건이 모두 맞는다', risk: '외국인이 돌아서면 틀린다', issue: { q: '외국인이 계속 살까?', answer: '그렇다고 본다', go: ['{foreign20}이다'], stop: ['{y10}이 부담이다'], where: '1/13 미국 물가' }, ext: [{ k: 'x1', n: '삼성전자 4분기 영업이익 예상', v: '127.0조 원', src: '증권사 평균', d: '2026-12-31' }] }, T = '2027-03-11';
 test('글의 점검: 값은 이름과 함께 코드가 채우고, 지어낸 숫자와 판정에 어긋나는 할 일은 막는다', () => {
   const S = at(world()), A = K.audit(body, S, T), line = n => A.lines.find(x => x[0] === n)[1]; assert.deepEqual(A.bad, []); assert.equal(line('결론'), '오늘은 새로 산다'); assert.match(line('가진 것'), /^그대로 둔다.*관심을 거둔/); assert.equal(line('시장'), '코스피 5,259이 코스피 60일선 5,230 위다'); assert.match(line('다음'), /삼성전자 4분기 영업이익 예상 127\.0조 원을/); assert.match(line('메모리'), /^판단 보류/); assert.ok(A.used.some(x => x.k === 'kospi' && x.line === '시장') && A.unused.includes('hy'));
   const no = (o, re, s = S) => assert.match(K.audit({ ...body, ...o }, s, T).bad.join(' / '), re), i = o => ({ issue: { ...body.issue, ...o } }), x = o => ({ ext: [{ ...body.ext[0], ...o }] });
