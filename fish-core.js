@@ -184,4 +184,4 @@
   const api = { SECS, ICON, DIRZ, ZONE, HOT, inZone, inBox, isHot, breadth, records, sector, catBonus, newsBonus, chBonus, reportBonus, mentions, consBonus, build, odd, snapshot, addDays, kstDay };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FishCore = api;
-})(this);
+})(typeof window !== 'undefined' ? window : globalThis);   // 서버 함수 v2-sets도 부른다. 거기서는 this가 없다

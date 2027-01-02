@@ -42,3 +42,7 @@ print(json.dumps([out,bad,S.kr_now(g,'2027-01-05'),us]))`;
   assert.deepEqual(out['2026-12-30'], { '000005': [5, 5, 5], 999999: [0, 0, 0], KOSPI: [-1, 2, 0.5] }); assert.deepEqual(out['2026-12-29'], { KOSPI: [-1, 2, 0.5], '000005': [7, 7, 7] }); assert.match(bad.join(), /20261229 주체 6000: 10종목뿐/);
   assert.deepEqual(kr, { 2027: [10, null, null], 2028: [20, 15, 25], 2029: [30, null, null] }); assert.deepEqual(us, { '2027-06': [2, 1, 3, 9] });
 });
+test('서버 함수가 부르는 핵심 파일은 ES 모듈로 불러도 열린다(this가 없다)', async () => {
+  const { readFileSync, writeFileSync, mkdtempSync, rmSync } = await import('node:fs'), { tmpdir } = await import('node:os'), { pathToFileURL } = await import('node:url'), d = mkdtempSync(`${tmpdir()}/v2-`);
+  try { for (const [f, n] of [['fish-core.js', 'FishCore'], ['v2/judge-core.js', 'JudgeCore'], ['v2/call-core.js', 'CallCore']]) { const t = `${d}/${n}.mjs`; writeFileSync(t, readFileSync(new URL(`../${f}`, import.meta.url))); await import(pathToFileURL(t).href); assert.equal(typeof globalThis[n], 'object', n); } } finally { rmSync(d, { recursive: true }); }
+});
