@@ -1,4 +1,4 @@
-# 매일 자료 수집: 대시보드와 예약이 읽는 data/ 파일 열세 개를 한 번에 새로 받는다.
+# 매일 자료 수집: 대시보드와 예약이 읽는 data/ 파일을 한 번에 새로 받는다.
 #   외국인 순매수 당일(네이버) → data/foreign_today.json
 #   코스피200 선물 투자자별 순매수 당일(KRX 첫 화면, 로그인 없음) → data/futures.json
 #   신용잔고(코스피, 코스닥), 예탁금, 미수금, 반대매매(금투협 종합통계, 공공데이터포털) → data/credit.json
@@ -12,6 +12,7 @@
 #   어장(4번 탭 1층: 섹터 종목의 차트, 수급, 컨센서스, 주봉. 네이버, 와이즈리포트, 야후) → data/fish.json, data/fish_wk.json, data/fish_day.json
 #     국내 종가는 KRX 정규장 값으로 바꾼다(krx_close.py). 네이버 종가에는 저녁 8시까지의 시간외 거래가 들어 있다
 #   급락 위험(시험을 통과한 신호 넷) → data/risk.json
+#   새 시스템이 쌓을 것(KRX 주체별 수급, 와이즈리포트와 야후의 이익 전망) → data/daily_log.json. DB에 쌓는 일은 서버 함수 v2-sets
 # 깃허브 자체 예약은 붐비면 몇 시간 늦거나 빠져서 쓰지 않는다. 대신 Supabase가 정해진 시각에 이 작업을 부른다
 # (한국 08:00 월~토, 15:45 월~금 장 마감 직후, 18:50 월~금, Edge Function run-all). 대시보드의 "전부 다시 돌리기" 버튼도 같은 함수를 부른다.
 # 단계마다 따로 돈다: 하나가 실패해도 나머지는 받고 저장한다. 결과는 data/collect.json에 남긴다.
@@ -94,6 +95,11 @@ jobs:
         id: risk
         run: python scanner/scan_risk.py
         continue-on-error: true
+      - name: 새 시스템이 쌓을 것 (주체별 수급, 이익 전망의 평균·최저·최고)
+        id: log
+        run: python scanner/scan_log.py
+        continue-on-error: true
+        timeout-minutes: 6
       - name: 결과 저장
         id: save
         if: always()
@@ -111,15 +117,16 @@ jobs:
           S_KCHART: ${{ steps.kchart.outcome }}
           S_FISH: ${{ steps.fish.outcome }}
           S_RISK: ${{ steps.risk.outcome }}
+          S_LOG: ${{ steps.log.outcome }}
         run: |
           NOW=$(TZ=Asia/Seoul date +%Y-%m-%dT%H:%M:%S+09:00)
           cat > data/collect.json <<EOF
-          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","futures":"$S_FUTURES","credit":"$S_CREDIT","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY","cape":"$S_CAPE","ai06":"$S_AI06","kchart":"$S_KCHART","fish":"$S_FISH","risk":"$S_RISK"}}
+          {"at":"$NOW","by":"$BY","steps":{"foreign_today":"$S_FOREIGN","futures":"$S_FUTURES","credit":"$S_CREDIT","short":"$S_SHORT","kospi_val":"$S_KOSPI_VAL","research":"$S_RESEARCH","weekly":"$S_WEEKLY","cape":"$S_CAPE","ai06":"$S_AI06","kchart":"$S_KCHART","fish":"$S_FISH","risk":"$S_RISK","log":"$S_LOG"}}
           EOF
           node scanner/check_data.mjs first || echo "need=0" >> "$GITHUB_OUTPUT"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/collect.json $(ls data/check.json data/foreign_today.json data/futures.json data/credit.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json data/fish.json data/fish_wk.json data/fish_day.json data/risk.json data/spx.json data/est_hist.json 2>/dev/null)
+          git add data/collect.json $(ls data/check.json data/foreign_today.json data/futures.json data/credit.json data/short.json data/kospi_val.json data/research.json data/weekly.json data/cape.json data/ai_tracker.json data/kospi_chart.json data/fish.json data/fish_wk.json data/fish_day.json data/risk.json data/spx.json data/est_hist.json data/daily_log.json 2>/dev/null)
           git diff --cached --quiet && exit 0
           git commit -m "매일 자료 수집 $(TZ=Asia/Seoul date +%Y-%m-%d\ %H:%M) ($BY)"
           git pull --rebase

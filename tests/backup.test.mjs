@@ -93,7 +93,7 @@ test('파일 속 복원 코드가 모든 표를 빠짐없이 되돌리고, 실�
   const ok = await go();
   for (const T of B.TABLES) assert.equal(JSON.stringify(ok.put[T.t]), T.add ? undefined : JSON.stringify(d[T.t]), T.t);   // 덧붙이기만 하는 표는 SQL로만 되돌린다
   const sql = ctx.restoreSql({ predictions: [{ id: 'a', why: "it's" }], op_votes: [] }, ctx.PLAN); assert.ok(sql.includes(`"it''s"`) && !sql.includes('op_votes')); assert.match(sql, /insert into public\.predictions .* on conflict \(id\) do nothing;/); assert.equal(ctx.restoreSql({}, ctx.PLAN), '');
-  assert.deepEqual(B.TABLES.filter(T => T.add).map(T => T.t).sort(), ['op_votes', 'prediction_results', 'predictions', 'v2_calls', 'v2_obs', 'v2_runs']);
+  assert.deepEqual(B.TABLES.filter(T => T.add).map(T => T.t).sort(), ['op_votes', 'prediction_results', 'predictions', 'v2_calls', 'v2_obs', 'v2_runs', 'v2_sets']);
   assert.equal(ok.keys.research_reports, 'kind,nid');
   assert.ok(ok.order.indexOf('yt_runs') < ok.order.indexOf('yt_videos'));
   const no = await go('calendar_events');

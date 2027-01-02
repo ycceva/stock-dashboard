@@ -29,10 +29,10 @@ window.V2 = async b => {
 };
 const yn = (v, good = true) => (v == null ? '<span class="mid">모름</span>' : `<span class="${v === good ? 'up' : 'dn'}">${v ? '예' : '아니오'}</span>`), pct = (x, w) => `${x.N}번 가운데 ${x[w]}번(${Math.round(x[w] / x.N * 100)}%)`;
 function draw(C, R) {
-  const c = C.find(x => x.stage === 'final'), t = today(), run = s => R.filter(r => r.for_date === t && r.step === s), col = run('collect')[0];
+  const c = C.find(x => x.stage === 'final'), t = today(), run = s => R.filter(r => r.for_date === t && r.step === s), col = run('collect')[0], set = run('sets')[0];
   // 빠진 날: 지난 열흘의 월~토 가운데 마지막 글이 없는 날. 첫 글이 있던 날부터 센다
   const first = C.length ? C.at(-1).for_date : t, gap = Array.from({ length: 10 }, (_, i) => back(i + 1)).filter(d => d >= first && new Date(d).getUTCDay() && !C.some(x => x.stage === 'final' && x.for_date === d));
-  const warn = [...(!col ? ['오늘 자료를 받은 기록이 없다'] : col.ok ? [] : Object.entries(col.detail).filter(([, x]) => x?.ok === false).map(([n, x]) => `${n} 못 받음: ${x.why}`)), ...(gap.length ? [`글이 없는 날: ${gap.join(', ')}`] : [])];
+  const warn = [...(!col ? ['오늘 자료를 받은 기록이 없다'] : col.ok ? [] : Object.entries(col.detail).filter(([, x]) => x?.ok === false).map(([n, x]) => `${n} 못 받음: ${x.why}`)), ...(!set || set.ok ? [] : Object.entries(set.detail).filter(([, x]) => x?.ok === false).map(([n, x]) => `${n} 못 쌓음: ${x.why}`)), ...(gap.length ? [`글이 없는 날: ${gap.join(', ')}`] : [])];
   let out = `<div><h1>투자전략시스템 새 판 <small>한국 시장과 메모리만. 만드는 중이라 모의 판단이다</small></h1></div>`;
   if (!c) out += `<section><p class="q">아직 마무리한 판단이 없다.</p></section>`;
   else {

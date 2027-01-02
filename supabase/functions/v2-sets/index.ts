@@ -1,0 +1,35 @@
+// 새 시스템의 기록(최종 설계 7절 1번): 주체별 수급, 이익 전망, 섹터의 자리를 v2_sets에 쌓는다. 묶음을 만드는 일은 sets.js, 겹치지 않게 넣는 일은 DB 함수 v2_put_sets
+//  - 아침 수집(collect.yml)이 올린 파일 둘을 읽는다: data/daily_log.json(scan_log.py), data/fish.json(scan_fish.py)
+//  - 부르는 곳과 열쇠, 올리는 법은 v2-collect와 같다. body {dry:true}면 넣지 않는다. 셋 가운데 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs의 sets
+import { createClient } from "npm:@supabase/supabase-js@2";
+import "../../../v2/judge-core.js";
+import "../../../fish-core.js";
+import { estimates, invest, sectors } from "./sets.js";
+
+const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
+const PAGES = "https://ycceva.github.io/stock-dashboard/data/";
+Deno.serve(async (req) => {
+  const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const { data: ok } = await db.rpc("check_run_all_key", { k: req.headers.get("x-cron-key") ?? "" }); if (ok !== true) return json({ error: "부를 수 없습니다" }, 401);
+  const dry = (await req.json().catch(() => ({})))?.dry === true, now = Date.now(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
+  // deno-lint-ignore no-explicit-any
+  const G = globalThis as any, files: Record<string, Promise<any>> = {};
+  const file = (f: string) => files[f] ??= (async () => { const r = await fetch(`${PAGES}${f}.json?t=${now}`, { signal: AbortSignal.timeout(30000) }); if (!r.ok) { await r.body?.cancel(); throw new Error(`${f} ${r.status}`); } return await r.json(); })();
+  // deno-lint-ignore no-explicit-any
+  const JOBS: Record<string, () => Promise<any[]>> = {
+    "주체별 수급": async () => invest((await file("daily_log")).inv, (m: string, d: string) => G.JudgeCore.open(m, d)),
+    "이익 전망": async () => estimates((await file("daily_log")).est, today),
+    "섹터 자리": async () => sectors(await file("fish"), G.FishCore, today),
+  };
+  // deno-lint-ignore no-explicit-any
+  const res: Record<string, any> = {};
+  await Promise.all(Object.entries(JOBS).map(async ([name, job]) => {
+    try {
+      const sets = await job(), last = Object.fromEntries(sets.map((s) => [s.k, `${s.d} ${Object.keys(s.v).length}`])); if (dry) { res[name] = { ok: true, last }; return; }
+      const { data, error } = await db.rpc("v2_put_sets", { sets }); if (error) throw new Error(`저장 실패: ${error.message}`); res[name] = { ok: true, last, ...data };
+    } catch (e) { res[name] = { ok: false, why: String((e as Error).message ?? e).slice(0, 200) }; }
+  }));
+  const fine = Object.values(res).every((r) => r.ok);
+  if (!dry) { const { error } = await db.rpc("v2_log", { p_date: today, p_step: "sets", p_ok: fine, p_detail: res }); if (error) console.error("실행 기록 저장 실패:", error.message); }
+  if (!fine) console.error("v2-sets 일부 실패:", JSON.stringify(res)); return json({ dry, ok: fine, res });
+});

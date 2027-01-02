@@ -1,0 +1,44 @@
+// 날마다의 기록(7절 1번) 시험: node --test tests/v2-sets.test.mjs. 지어낸 자료만 쓴다. DB 표의 시험은 저장소 밖에 있다
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { spawnSync } from 'node:child_process';
+import { estimates, invest, sectors } from '../supabase/functions/v2-sets/sets.js';
+const R = createRequire(import.meta.url), J = R('../v2/judge-core.js'), F = R('../fish-core.js'), T = '2027-01-05';
+
+test('수급: 세 주체를 합치지 않고 날마다 한 묶음. 모양이 다른 종목은 빼고, 휴장일 값은 받지 않는다', () => {
+  const L = invest({ '2026-12-30': { KOSPI: [-1, 2, 3], '005930': [1, 2.5, -3], '0008Z0': [0, 0, 0], x: [1, 2, 3], '000660': [1, null, 2], '000661': [1, 2], '000662': [3e5, 0, 0] } }, J.open);
+  assert.deepEqual(L, [{ k: 'kr.invest', d: '2026-12-30', src: 'KRX', v: { KOSPI: [-1, 2, 3], '005930': [1, 2.5, -3], '0008Z0': [0, 0, 0] } }]);
+  assert.throws(() => invest({}, J.open), /비었다/); assert.throws(() => invest({ '2026-12-31': { KOSPI: [1, 2, 3] } }, J.open), /휴장으로 아는/);
+});
+test('이익 전망: 오늘 받은 것만. 평균이 최저와 최고 사이에 없거나 모양이 다르면 그 값만 뺀다', () => {
+  const est = { at: T, kr: { '005930': { 2027: [10, 5, 20], 2028: [10, 11, 20], 2029: [10, null, null] }, '000660': { 2027: [0, null, null] }, '000270': { 2027: [-5, -9, -1] } }, us: { MSFT: { '2027-06': [20, 19, 22, 33], '2028-06': [20, 19, 22] } } };
+  const [k, u] = estimates(est, T); assert.deepEqual(k.v, { '005930': { 2027: [10, 5, 20], 2029: [10, null, null] }, '000270': { 2027: [-5, -9, -1] } }); assert.deepEqual([u.k, u.d, u.v], ['est.us', T, { MSFT: { '2027-06': [20, 19, 22, 33] } }]);
+  assert.throws(() => estimates(est, '2027-01-06'), /2027-01-05 것이다/); assert.throws(() => estimates({ ...est, us: {} }, T), /한쪽뿐/); assert.throws(() => estimates(undefined, T), /날이 없다/);
+});
+test('섹터 자리: 화면과 같은 셈법. 못 받아 지난 값이 남은 종목과 기준 밖 종목은 세지 않는다', () => {
+  const f = (i, o = {}) => ({ c: 'C' + i, sec: i % 2 ? 'AI SW' : '우주', in: true, x: 40 + i, y: 50, gW: i, cw: i < 10 ? '상승 추세' : '하락 추세', at: '20270105', fav: true, ...o }), L = [...Array(32)].map((_, i) => f(i)), m = { asof: { chart: '20270104' }, fish: [...L, f(90, { at: '20270102' }), f(91, { in: false }), f(92, { x: null })] };
+  const out = sectors({ intraday: false, kr: m, us: m }, F, T), s = out[0]; assert.deepEqual(out.map(x => x.k), ['sector.kr', 'fish.kr', 'sector.us', 'fish.us']); assert.deepEqual([s.d, s.v['AI SW'].n, s.v['AI SW'].up, s.v['우주'].vs20w], ['2027-01-04', 16, 5, F.breadth(L.filter(x => x.sec === '우주')).vs20w]);
+  assert.equal(Object.keys(out[1].v).length, 32); assert.deepEqual(out[1].v.C3, [43, 50, 3, 1]); assert.ok(!JSON.stringify(out).includes('fav'));
+  for (const [o, re] of [[{ intraday: true, kr: m, us: m }, /장중/], [{ intraday: false, kr: m, us: { ...m, asof: { chart: '20261201' } } }, /날짜가/], [{ intraday: false, kr: { ...m, fish: L.slice(0, 5) }, us: m }, /5종목뿐/]]) assert.throws(() => sectors(o, F, T), re);
+});
+test('수집기: 모자란 날만 채우고, 목록이 모자란 날은 받지 못한 것으로 두며, 낡은 최저·최고는 비운다', () => {
+  const py = `
+import sys,json;sys.path.insert(0,'scanner');sys.dont_write_bytecode=True
+import scan_log as S
+S.time.sleep=lambda s:None
+asked=[]
+def ask(b,**p):
+    asked.append((b,p['strtDd'],p.get('invstTpCd')))
+    if b=='MDCSTAT02203':return [{'TRD_DD':'2026/12/%02d'%d,'TRDVAL10':'-100,000,000','TRDVAL7':'200,000,000','TRDVAL4':'50,000,000'} for d in (28,29,30)]
+    n=10 if p['strtDd']=='20261229' and p['invstTpCd']=='6000' else 3000
+    return [{'ISU_SRT_CD':'%06d'%i,'NETBID_TRDVAL':'%d'%(i*1e8)} for i in range(n)]
+days=['2026-12-28','2026-12-29','2026-12-30'];have={'2026-12-29':{'KOSPI':[9,9,9],'000005':[7,7,7]}}
+out,bad=S.flows(have,days,['000005','999999'],ask)
+g=({'2027':10.0,'2028':20.0,'2029':30.0},{'2027':{'2026-10-30':[9,5,20]},'2028':{'2026-12-30':[19,15,25]},'2029':{'2026-12-30':[3,1,5]}})
+us=S.us_years({'quoteSummary':{'result':[{'earningsTrend':{'trend':[{'period':'0y','endDate':'2027-06-30','earningsEstimate':{k:{'raw':v} for k,v in (('avg',2),('low',1),('high',3),('numberOfAnalysts',9))}},{'period':'+1q','endDate':'2027-03-31'},{'period':'+1y','endDate':'2028-06-30','earningsEstimate':{'avg':{'raw':2}}}]}}]}})
+print(json.dumps([out,bad,S.kr_now(g,'2027-01-05'),us]))`;
+  const r = spawnSync('python3', ['-c', py], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); const [out, bad, kr, us] = JSON.parse(r.stdout);
+  assert.deepEqual(out['2026-12-30'], { '000005': [5, 5, 5], 999999: [0, 0, 0], KOSPI: [-1, 2, 0.5] }); assert.deepEqual(out['2026-12-29'], { KOSPI: [-1, 2, 0.5], '000005': [7, 7, 7] }); assert.match(bad.join(), /20261229 주체 6000: 10종목뿐/);
+  assert.deepEqual(kr, { 2027: [10, null, null], 2028: [20, 15, 25], 2029: [30, null, null] }); assert.deepEqual(us, { '2027-06': [2, 1, 3, 9] });
+});
