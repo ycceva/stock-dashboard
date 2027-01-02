@@ -3,6 +3,9 @@
   color-scheme:dark;
   --bg:#0e1018;
   --rail:#12151f;
+  --menu:#232c50;      /* 맨 위 줄. 본문 카드와 1.3배 차이(전에는 1.02배라 구분되지 않았다. 1/2 사용자) */
+  --menu2:#1b2240;     /* 차례 */
+  --menuline:rgba(126,148,222,.38);
   --card:#171925;
   --card-hi:#1b1f2b;
   --soft:#1d212f;
@@ -109,9 +112,9 @@ summary::-webkit-details-marker{display:none}
   position:sticky;top:0;z-index:12;
   display:grid;grid-template-columns:auto minmax(0,1fr) auto;
   align-items:center;gap:10px 28px;
-  background:rgba(21,23,32,.90);
-  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
+  background:var(--menu);
+  border-bottom:1px solid var(--menuline);
+  box-shadow:0 8px 22px rgba(4,6,12,.5);
   padding:12px 28px;
 }
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:15.5px;letter-spacing:-.035em;color:var(--ink)}
@@ -132,8 +135,8 @@ summary::-webkit-details-marker{display:none}
 }
 .utility{display:flex;gap:8px;grid-column:3;grid-row:1;justify-self:end}
 .utility button{
-  background:var(--soft);
-  border:1px solid var(--line);
+  background:rgba(190,204,255,.09);
+  border:1px solid rgba(190,204,255,.12);
   border-radius:999px;padding:7px 14px;
   font-weight:650;font-size:13.2px;color:var(--body);white-space:nowrap;
 }
@@ -152,8 +155,8 @@ summary::-webkit-details-marker{display:none}
   position:sticky;top:calc(var(--top,60px) + 16px);align-self:start;
   max-height:calc(100vh - var(--top,60px) - 32px);overflow-y:auto;
   margin-top:20px;
-  background:var(--rail);
-  border:1px solid var(--line);
+  background:var(--menu2);
+  border:1px solid rgba(126,148,222,.2);
   border-radius:20px;
   padding:12px 10px;
   box-shadow:var(--shadow);
@@ -684,11 +687,12 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 }
 @media(max-width:1180px){
   .app{display:block}   /* 격자 안에서는 자기 줄을 벗어나지 못해 고정되지 않는다 */
-  .side{top:var(--top,60px);z-index:11;max-height:none;margin:0 -28px;padding:9px 28px;background:rgba(21,23,32,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;overflow-x:auto;scrollbar-width:none}
+  .side{top:var(--top,60px);z-index:11;max-height:none;margin:0 -28px;padding:9px 28px;border:0;border-bottom:1px solid var(--menuline);border-radius:0;box-shadow:0 10px 22px rgba(4,6,12,.55);overflow-x:auto;scrollbar-width:none}
   .side::-webkit-scrollbar{display:none}
   .menu{display:flex;width:max-content;gap:6px}
   .menu button{white-space:nowrap}
-  .menu button{background:var(--card);border-color:var(--line);padding:6px 13px;border-radius:999px}
+  .menu button{background:rgba(190,204,255,.07);border-color:transparent;padding:6px 13px;border-radius:999px}
+  .top:has(~.app #menuwrap:not([hidden])){box-shadow:none;border-bottom-color:transparent}   /* 차례가 바로 아래 붙으면 둘을 한 덩어리로 보이게 */
   .menu button.on{background:var(--accent);border-color:transparent;color:#c9ccd5;box-shadow:0 4px 12px rgba(93,117,195,.32)}
   .nav svg{display:none}
   .nav button{padding:7px 13px}
@@ -714,8 +718,8 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 }
 @media(max-width:640px){
   .brand span{display:none}
-  .top{padding:7px 14px 5px;gap:4px 14px;background:rgba(21,23,32,.98)}
-  .side{padding:5px 14px;background:rgba(21,23,32,.98)}
+  .top{padding:7px 14px 5px;gap:4px 14px}
+  .side{padding:5px 14px}
   .utility button{padding:5px 11px;font-size:12.6px}
   .nav{gap:4px}
   .nav button{padding:6.5px 11px;font-size:13px}
