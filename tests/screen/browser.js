@@ -53,7 +53,7 @@ export async function open(B, { url, width, height, first, fake }) {
     }
   });
   await Promise.all([S('Page.enable'), S('Runtime.enable'), S('Network.enable'), S('Fetch.enable', { patterns: [{ urlPattern: '*' }] })]);
-  await S('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }); await S('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await S('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 600 }); if (width < 600) await S('Emulation.setTouchEmulationEnabled', { enabled: true }); await S('Emulation.setFocusEmulationEnabled', { enabled: true });
   await S('Network.emulateNetworkConditions', { offline: false, latency: 40, downloadThroughput: 1.5e6, uploadThroughput: 1e6 });   // 보통 집 와이파이보다 느린 12Mbps쯤
   await S('Page.addScriptToEvaluateOnNewDocument', { source: first });
   const ev = async x => { const r = await S('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };

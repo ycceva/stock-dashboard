@@ -132,6 +132,16 @@ export async function run({ root = REPO, shots = null, only = null } = {}) {
           const small = await p.ev(`(()=>{const L=[...document.querySelectorAll('#main button,#main summary')].filter(__K.seen).map(e=>[Math.round(Math.min(e.getBoundingClientRect().width,e.getBoundingClientRect().height)),__K.name(e)]).filter(x=>x[0]<32).sort((a,b)=>a[0]-b[0]);return L.length?L.length+'개, 가장 작은 것 '+L[0][0]+'px ‘'+L[0][1]+'’':''})()`); if (small) facts[`32px보다 작은 단추 ${where}`] = small;
           for (const x of await p.ev(`__K.wide(${PHONE})`)) fail(where, `옆으로 넘침: ${x}`); await unfold(p); for (const x of await p.ev(`__K.wide(${PHONE})`)) fail(`${where} 펼침`, `옆으로 넘침: ${x}`); await clean(p, `${where} 펼침`); await snap(p, `${i}쪽_펼침`);
         }
+        // 아래로 내려도 맨 위 줄과 차례가 모두 보이나(1/2 사용자). 차례로 간 칸이 그 밑에 가리지 않나
+        await p.ev('document.querySelectorAll("#main details[open]").forEach(d=>d.open=false)');
+        for (let i = 0; i < (scene === 'day' ? 5 : 1); i++) {
+          const where = `${p.name} ${P?.pages[i] || i}`; if (scene === 'day') await toPage(p, i); await p.ev('scrollTo({top:700,behavior:"instant"})'); await sleep(80); if (!await p.ev('scrollY>150')) continue;
+          const gone = await p.ev(`[...document.querySelectorAll('#nav button,#utility button')].filter(e=>{const r=e.getBoundingClientRect(),t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return !(e===t||e.contains(t))}).map(e=>e.innerText.replace(/\\s+/g,' ').trim())`); if (gone.length) fail(where, `아래로 내리면 맨 위 단추가 안 보임: ${gone.join(' · ')}`);
+          const bar = 'Math.max(document.querySelector(".top").getBoundingClientRect().bottom,document.querySelector("#menuwrap").hidden?0:document.querySelector("#menuwrap").getBoundingClientRect().bottom)'; facts[`고정된 높이 ${where}`] = await p.ev(`Math.round(${bar})+'px(화면의 '+Math.round(${bar}/innerHeight*100)+'%)'`);
+          const under = await p.ev(`(async()=>{const out=[];for(const b of document.querySelectorAll('#menu button')){b.click();await new Promise(r=>setTimeout(r,40));if(document.getElementById(b.dataset.value).getBoundingClientRect().top<${bar}-1)out.push(b.innerText)}return out})()`); if (under.length) fail(where, `차례로 간 칸이 메뉴에 가림: ${under.join(' · ')}`);
+        }
+        // 아이폰은 글자가 16px보다 작은 입력칸을 누르면 화면을 확대하고 되돌리지 않는다
+        if (scene === 'day') { const small = new Set(); for (const i of [0, 1, 2, 4]) { await toPage(p, i); if (i === 2) await p.ev('document.querySelector(\'[data-action="cal-add"]\')?.click()'); await sleep(60); for (const x of await p.ev(`[...document.querySelectorAll('input:not([type=checkbox]),textarea,select,[contenteditable=true]')].filter(e=>parseFloat(getComputedStyle(e).fontSize)<16).map(e=>(e.id||e.name||e.className||e.dataset.action||e.tagName)+' '+getComputedStyle(e).fontSize)`)) small.add(x); await p.ev('(()=>{const d=document.querySelector("#dialog");if(d.open)d.close()})()'); } if (small.size) fail(p.name, `누르면 아이폰이 화면을 확대하는 입력칸: ${[...small].slice(0, 12).join(', ')}`); }
         if (scene === 'day') for (const a of ['rebut', 'check', 'backup']) { await p.ev(`document.querySelector('#utility [data-action="${a}"]').click()`); await sleep(60); for (const x of await p.ev(`__K.wide(${PHONE})`)) fail(`${p.name} ${a} 팝업`, `옆으로 넘침: ${x}`); await p.ev('document.querySelector("#dialog").close()'); }
         await close(p);
       }

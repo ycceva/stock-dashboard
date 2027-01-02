@@ -714,8 +714,9 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 }
 @media(max-width:640px){
   .brand span{display:none}
-  .top{position:static;padding:11px 14px}
-  .utility button{padding:6px 11px;font-size:12.6px}
+  .top{padding:7px 14px 5px;gap:4px 14px;background:rgba(21,23,32,.98)}
+  .side{padding:5px 14px;background:rgba(21,23,32,.98)}
+  .utility button{padding:5px 11px;font-size:12.6px}
   .nav{gap:4px}
   .nav button{padding:6.5px 11px;font-size:13px}
   .dayhead,.whys,.chartgrid,.pickbody,.pfacts,.grid2,.issues,.schedrow .expanded{grid-template-columns:minmax(0,1fr)}
@@ -1137,6 +1138,7 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 .img-toolbar button.del{color:var(--dn-ink)}
 .img-resize-handle{position:fixed;z-index:9998;width:18px;height:18px;background:var(--accent-hi);border:2px solid #fff;border-radius:4px;cursor:nwse-resize;touch-action:none}
 @media (pointer:coarse){
+  input,textarea,select,.fnote-area{font-size:16px!important}   /* 이보다 작으면 아이폰이 누를 때 화면을 확대하고 되돌리지 않는다 */
   .img-toolbar{left:0!important;right:0;bottom:0;top:auto!important;justify-content:center;gap:8px;padding:10px 16px max(10px,env(safe-area-inset-bottom));border-radius:14px 14px 0 0}
   .img-toolbar button{font-size:14px;padding:7px 14px}
   .img-resize-handle{display:none}
