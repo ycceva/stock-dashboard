@@ -5,6 +5,10 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import "../../../v2/judge-core.js";
 import "../../../v2/call-core.js";
+import "../../../v2/market-core.js";
+import "../../../v2/pick-core.js";
+import "../../../v2/full-core.js";
+import "../../../exports-core.js";
 import { flow } from "./flow.js";
 
 const CORS = { "Access-Control-Allow-Origin": "https://ycceva.github.io", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
@@ -25,8 +29,14 @@ Deno.serve(async (req) => {
       snapshot: async (upto: number | null) => must(await db.rpc("v2_snapshot", { p_upto: upto })), log: async (d: string, step: string, ok: boolean, detail: unknown) => must(await db.rpc("v2_log", { p_date: d, p_step: step, p_ok: ok, p_detail: detail })), save: async (c: unknown) => must(await db.rpc("v2_save", { c })),
       calls: async (from: string) => must(await db.from("v2_calls").select("*").gte("for_date", from).order("for_date", { ascending: false }).order("stage")), run: async (id: string) => must(await db.from("v2_runs").select("*").eq("id", id).maybeSingle()),
       runs: async (from: string) => must(await db.from("v2_runs").select("for_date,step,ok,detail,at").gte("for_date", from).order("at", { ascending: false })), notes: async () => must(await db.from("study_notes").select("id,content").in("id", ["op_memo", "freenote", "freenote2", "follow"])),
+      // 그 마감까지 받은 것 가운데 날마다 마지막 판. 수급은 두 달 치, 나머지는 가장 가까운 날의 것
+      sets: async (at: string) => {
+        const since = new Date(Date.parse(at) - 60 * 864e5).toISOString().slice(0, 10), one = (k: string) => db.from("v2_sets").select("k,d,rev,v").eq("k", k).lte("got_at", at).order("d", { ascending: false }).order("rev", { ascending: false }).limit(1);
+        const L = await Promise.all([db.from("v2_sets").select("k,d,rev,v").eq("k", "kr.invest").gte("d", since).lte("got_at", at).order("d"), ...["sector.kr", "sector.us", "px.kr", "px.us", "est.us", "eps.kr", "fin.kr", "fin.us", "news.kr", "news.us"].map(one)]); return L.flatMap((x) => must<unknown[] | null>(x) || []);
+      },
+      fix: async (f: unknown) => must(await db.rpc("v2_put_fix", { f })), rule: async (r: unknown) => must(await db.rpc("v2_put_rule", { r })),
       entries: async () => must(await db.from("entries").select("macro,company,top_pick")),
     };
-    return json(await flow(store, G.JudgeCore, G.CallCore, () => new Date().toISOString())(b));
+    return json(await flow(store, G.JudgeCore, G.CallCore, () => new Date().toISOString(), { M: G.MarketCore, B: G.PickCore, F: G.FullCore, E: G.ExportCore } as never)(b));
   } catch (e) { const m = String((e as Error).message ?? e); console.error("v2-call 실패:", m); return json({ ok: false, bad: [m] }, 500); }
 });

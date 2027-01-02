@@ -146,4 +146,4 @@
   const api = { Q, NEED, VOTES, id, source, settle, fresh, lock, grade, due, score, care, votes, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PredictCore = api;
-})(typeof window !== 'undefined' ? window : this);
+})(typeof window !== 'undefined' ? window : globalThis);

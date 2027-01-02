@@ -81,13 +81,13 @@ Deno.serve(async (req) => {
     },
     "미국 실질금리": fd("us.tip10", "DFII10", "%", 1100),
     "국고 10년": day("kr.y10", "817Y002", "010210000"), "국고 3년": day("kr.y3", "817Y002", "010200000"), "회사채 AA−": day("kr.aa3", "817Y002", "010300000"),
-    ...Object.fromEntries(([["원/달러", "fx.krw", "KRW=X", "원"], ["달러인덱스", "fx.dxy", "DX-Y.NYB", "지수"], ["엔/달러", "fx.jpy", "JPY=X", "엔"], ["유가", "oil.wti", "CL=F", "달러"]] as string[][]).map(([n, k, s, u]) => [n, async () => fx(k, await yh(encodeURIComponent(s), n), now, s, u, await start(k, 800, 12))])),
+    ...Object.fromEntries(([["원/달러", "fx.krw", "KRW=X", "원"], ["달러인덱스", "fx.dxy", "DX-Y.NYB", "지수"], ["엔/달러", "fx.jpy", "USDJPY=X", "엔"], ["유가", "oil.wti", "CL=F", "달러"]] as string[][]).map(([n, k, s, u]) => [n, async () => fx(k, await yh(encodeURIComponent(s), n), now, s, u, await start(k, 800, 12))])),
     // 월별은 고쳐 발표되는 일이 잦아 넉 달을 겹쳐 본다
     ...Object.fromEntries(([["미국 물가", "us.cpi", "CPIAUCSL"], ["미국 근원물가", "us.ccpi", "CPILFESL"], ["미국 PCE", "us.pce", "PCEPI"], ["미국 근원 PCE", "us.cpce", "PCEPILFE"], ["미국 산업생산", "us.ip", "INDPRO"], ["미국 선행지수", "us.cli", "USALOLITOAASTSAM"]] as string[][]).map(([n, k, id]) => [n, fd(k, id, "지수", 1300, 130)])),
     "한국 물가": month("kr.cpi", "901Y009", "0"), "한국 근원물가": month("kr.ccpi", "901Y010", "DB"), "한국 선행지수": month("kr.lead", "901Y067", "I16E"), "한국 동행지수": month("kr.coin", "901Y067", "I16D"),
     "한국 수출": async () => { const from = addDays(today, -1300).slice(0, 8) + "01"; return ecos("kr.exp", await get(ecosUrl("901Y118", "M", from.slice(0, 7).replace("-", ""), today.slice(0, 7).replace("-", ""), "T002"), "수출"), from, "천 달러", { stat: "901Y118", item: ["T002"], unit: "천불" }); },
     ...Object.fromEntries(([["기판", "pcb", "30931AA"], ["반도체장비", "semieq", "31124AA"], ["통신장비", "comm", "30951AA"], ["전력기기", "power", "31012AA"], ["전지", "batt", "31013AA"], ["전선", "cable", "31014AA"]] as string[][]).map(([n, k, c]) => [`${n} 수출물량`, month(`kr.exvol.${k}`, "403Y002", c)])),
-    "반도체 수출물가": month("kr.expx.semi", "402Y014", "30911AA"),
+    "반도체 수출물가": month("kr.expx.semi", "402Y014", "30911AA/D"),
   });
   const only: string[] | null = Array.isArray(body?.only) ? body.only : null;   // 몇 가지만 다시 받을 때
   // deno-lint-ignore no-explicit-any

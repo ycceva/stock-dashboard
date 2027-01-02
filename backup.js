@@ -20,6 +20,8 @@ const BackupCore = (() => {
     { t: 'op_votes',         name: '결론에 대한 내 답',     add: true, key: ['id'], date: 'at', title: r => join(r.for_date, { yes: '동의', no: '비동의', dk: '모름' }[r.v]) },
     { t: 'v2_obs',           name: '새 시스템: 자료',       add: true, key: ['id'], date: 'got_at', title: r => join(r.k, r.period, r.rev > 1 ? `${r.rev}번째 판` : '', `${r.v} ${r.unit}`) },
     { t: 'v2_sets',          name: '새 시스템: 날마다의 기록', add: true, key: ['id'], date: 'got_at', title: r => join(r.k, r.d, r.rev > 1 ? `${r.rev}번째 판` : '', `${Object.keys(r.v || {}).length}개`) },
+    { t: 'v2_fixes',         name: '새 시스템: 고친 것',     add: true, key: ['id'], date: 'at', title: r => join(r.about, r.cause, r.note) },
+    { t: 'v2_rules',         name: '새 시스템: 원칙',       add: true, key: ['id'], date: 'at', title: r => join(r.status, r.body?.text) },
     { t: 'v2_runs',          name: '새 시스템: 실행 기록',  add: true, key: ['id'], date: 'at', title: r => join(r.for_date, r.step, r.ok ? '' : '실패') },
     { t: 'v2_calls',         name: '새 시스템: 판단',       add: true, key: ['id'], date: 'for_date', title: r => join(r.id, r.body?.act, r.late ? '늦게 씀' : '') },
     { t: 'yt_runs',          name: '채널 정리',             key: ['id'], date: 'run_at', title: r => join(kst(r.run_at), r.slot, `영상 ${r.video_count ?? 0}개`) },

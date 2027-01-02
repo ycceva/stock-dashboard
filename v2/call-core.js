@@ -9,7 +9,12 @@
   const HOLD = { 줄인다: '이익 전망이 내려간 것부터 줄인다' }, KEEP = '그대로 둔다. 다만 산 이유가 깨졌거나 관심을 거둔 것, 산 값에서 15% 내린 것, 이익 전망이 내려간 것은 그 종목의 끝내는 규칙을 먼저 따른다';   // 가진 것에 대한 지시도 코드가 쓴다(4.3)
   const LINES = { cond: '조건', why: '왜', market: '시장', next: '다음', weightWhy: '비중의 까닭', risk: '이 판단이 틀릴 수 있는 곳' };
   // 자료의 이름. 글에 값과 함께 그대로 들어간다. 뜻이 더 필요한 것은 MEAN에
-  const LABEL = { kospi: '코스피', kospi60: '코스피 60일선', drawdown: '최근 60거래일 고점에서', foreign20: '외국인 20거래일 순매수', volume: '코스피 거래량', y10: '미국 10년물', hy: '미국 하이일드 가산금리', foreignCap: '외국인 20거래일 순매수 규모', sox200: '미국 반도체지수의 200일선 대비', credit20: 'HYG÷IEF 20거래일 변화', crashP: '지금 신호 수일 때의 급락 비율', crashNeed: '외국인 급락 신호를 끄는 하루 순매수', y10line: '10년물 기준', semiVol: '반도체 전체 수출물량 석 달 평균의 전년비', elecStock: '전자업종 재고 석 달 평균의 전년비', hynixOpm: 'SK하이닉스 분기 영업이익률', hynixOpmDiff: 'SK하이닉스 영업이익률의 전년 차이' };
+  const LABEL = { kospi: '코스피', kospi60: '코스피 60일선', drawdown: '최근 60거래일 고점에서', foreign20: '외국인 20거래일 순매수', volume: '코스피 거래량', y10: '미국 10년물', hy: '미국 하이일드 가산금리', foreignCap: '외국인 20거래일 순매수 규모', sox200: '미국 반도체지수의 200일선 대비', credit20: 'HYG÷IEF 20거래일 변화', crashP: '지금 신호 수일 때의 급락 비율', crashNeed: '외국인 급락 신호를 끄는 하루 순매수', y10line: '10년물 기준', semiVol: '반도체 전체 수출물량 석 달 평균의 전년비', elecStock: '전자업종 재고 석 달 평균의 전년비', hynixOpm: 'SK하이닉스 분기 영업이익률', hynixOpmDiff: 'SK하이닉스 영업이익률의 전년 차이',
+    // 시장의 나머지 영역(market-core.js)
+    spx: 'S&P 500', spx200: 'S&P 500 200일선', spx200gap: 'S&P 500의 200일선 대비', spxDown: 'S&P 500의 최근 60거래일 고점에서', vix: 'VIX', y2: '미국 2년물', real10: '미국 10년 실질금리', y10d20: '미국 10년물의 20거래일 변화', hyd20: '하이일드의 20거래일 변화', pce: '미국 PCE 물가 전년비', pceCore: '미국 근원 PCE 전년비', pceCore3: '미국 근원 PCE의 석 달 변화', cpi: '미국 소비자물가 전년비', cpiCore: '미국 근원 소비자물가 전년비', cpiCore3: '미국 근원 소비자물가의 석 달 변화',
+    krCpi: '한국 소비자물가 전년비', krCpiCore: '한국 근원물가 전년비', krCpiCore3: '한국 근원물가의 석 달 변화', kr10: '국고 10년', kr10m3: '국고 10년의 석 달 변화', krAA: '회사채 AA−와 국고 3년의 차이', krLead: '한국 선행지수', krLead3: '한국 선행지수의 석 달 변화', usLead: '미국 선행지수', usLead3: '미국 선행지수의 석 달 변화', exday: '한국 일평균 수출', exdayYoy: '일평균 수출 석 달 평균의 전년비', krw: '원/달러', krw3: '원/달러의 석 달 변화', dxy: '달러인덱스', jpy: '엔/달러', wti: '유가', wti3: '유가의 석 달 변화',
+    pension20: '연기금 20거래일 순매수', pef20: '사모펀드 20거래일 순매수', kospi20: '코스피 20일선', semiPx: '반도체 수출물가 석 달 평균의 전년비', volPcb: '기판 수출물량 석 달 평균의 전년비', volSemieq: '반도체장비 수출물량 석 달 평균의 전년비', volComm: '통신장비 수출물량 석 달 평균의 전년비', volPower: '전력기기 수출물량 석 달 평균의 전년비', volBatt: '전지 수출물량 석 달 평균의 전년비', volCable: '전선 수출물량 석 달 평균의 전년비' };
+  const OLDNAME = { a: LABEL.kospi, b: LABEL.y10, c: LABEL.hy };   // 그날 자료가 비어도 밖의 숫자로 대신하지 못하는 것
   const MEAN = { foreignCap: '시총에 견준 크기. −0.3% 이하면 급락 신호', crashP: '40거래일 안에 코스피가 10% 이상 빠진 비율', crashNeed: '다음 거래일에 이보다 많이 사야 신호가 꺼져 있다. 그 하루에만 맞는 값이다', semiVol: '메모리만이 아니다', elecStock: '메모리만이 아니다', hynixOpm: '회사 전체. 사업부가 아니다', hy: '참고값. 판정에는 쓰지 않는다' };
   const md = d => `${+d.slice(5, 7)}/${+d.slice(8, 10)}`, isDate = d => /^\d{4}-\d\d-\d\d$/.test(d) && !isNaN(Date.parse(d)) && new Date(d + 'T00:00:00Z').toISOString().slice(0, 10) === d;
   const words = (S, ext) => { const W = {}; for (const [k, f] of Object.entries(S.facts)) if (LABEL[k]) W[k] = `${LABEL[k]} ${f.t}${f.old ? `(${md(f.d)} 값. 그 뒤 자료 없음)` : ''}`; for (const x of arr(ext)) if (x && /^x\d{1,2}$/.test(str(x.k))) W[x.k] = `${str(x.n)} ${str(x.v)}`; return W; };
@@ -35,7 +40,7 @@
     for (const [k, n] of Object.entries(LINES)) if (str(b[k]).length < 5) bad.push(`${n}: 비어 있다`);
     if (!/[?？]$/.test(str(i.q))) bad.push('쟁점: 물음표로 끝나는 질문 하나가 있어야 한다'); if (str(i.answer).length < 2 || str(i.where).length < 2) bad.push('쟁점: 지금의 답과 답을 볼 곳이 있어야 한다');
     for (const [k, n] of [['go', '이어진다는'], ['stop', '꺾인다는']]) if (!arr(i[k]).length || arr(i[k]).some(x => str(x).length < 5)) bad.push(`쟁점: ${n} 근거가 있어야 하고 빈 줄이 없어야 한다`);
-    const seen = new Set(); for (const x of ext) { const k = str(x?.k); if (!/^x\d{1,2}$/.test(k) || seen.has(k) || str(x?.n).length < 2 || !/\d/.test(str(x?.v)) || str(x?.v).length > 40 || !/[가-힣A-Za-z]{2}/.test(str(x?.src)) || !isDate(str(x?.d)) || str(x.d) > today) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : '(이름이 틀림)'}: k(x1부터, 겹치지 않게), n 무엇인지, v 값, src 출처, d 날짜(오늘까지)를 모두 적는다`); if (/\d/.test(str(x?.n).replace(/\d{1,2}(?:분기|월|년)|S&P ?500/g, ''))) bad.push('자료에 없는 숫자: 이름에 숫자를 섞지 않는다'); if (Object.values(LABEL).some(l => same0(l) === same0(x?.n))) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : ''}: 이미 있는 자료다. 그 이름을 쓴다`); if (HY.test(flat(x?.n)) || PEAK.test(flat(x?.n)) || GONE.test(flat(x?.n))) bad.push('자료에 없는 숫자: 하이일드와 10년물의 고점은 판정 기준이 아니다. 하이일드는 {hy}만 쓰고, 그것이 없으면 쓰지 않는다'); seen.add(k); }
+    const seen = new Set(); for (const x of ext) { const k = str(x?.k); if (!/^x\d{1,2}$/.test(k) || seen.has(k) || str(x?.n).length < 2 || !/\d/.test(str(x?.v)) || str(x?.v).length > 40 || !/[가-힣A-Za-z]{2}/.test(str(x?.src)) || !isDate(str(x?.d)) || str(x.d) > today) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : '(이름이 틀림)'}: k(x1부터, 겹치지 않게), n 무엇인지, v 값, src 출처, d 날짜(오늘까지)를 모두 적는다`); if (/\d/.test(str(x?.n).replace(/\d{1,2}(?:분기|월|년)|S&P ?500/g, ''))) bad.push('자료에 없는 숫자: 이름에 숫자를 섞지 않는다'); if (Object.keys(S.facts).some(f => LABEL[f] && same0(LABEL[f]) === same0(x?.n)) || Object.values(OLDNAME).some(l => same0(l) === same0(x?.n))) bad.push(`자료에 없는 숫자 ${/^x\d{1,2}$/.test(k) ? k : ''}: 이미 있는 자료다. 그 이름을 쓴다`); if (HY.test(flat(x?.n)) || PEAK.test(flat(x?.n)) || GONE.test(flat(x?.n))) bad.push('자료에 없는 숫자: 하이일드와 10년물의 고점은 판정 기준이 아니다. 하이일드는 {hy}만 쓰고, 그것이 없으면 쓰지 않는다'); seen.add(k); }
     for (const [n, t] of T) {
       for (const m of t.matchAll(/\{([^}]*)\}/g)) if (W[m[1]]) used.push({ k: m[1], line: n }); else bad.push(`${n}: 오늘 자료에 없는 이름을 {…}로 썼다`);   // 쓴 글을 되풀이하지 않는다
       if (GONE.test(flat(t))) bad.push(`${n}: ‘돈줄 위험’은 없어진 규칙이다. 멈추고 풀리는 까닭은 judge의 stops에 있는 것만 쓴다`); if (n === '조건' && (t.includes('{hy}') || HY.test(flat(t)) || PEAK.test(flat(t.replace(/\{y10\}/g, '10년물'))))) bad.push('조건: 하이일드와 10년물의 고점은 참고값이라 판단을 바꾸는 조건으로 쓰지 않는다');
@@ -56,12 +61,13 @@
 
   // ── 밖(아스트라)으로 나가는 글. 아래 칸만 나간다. 메모, 노트, DB의 다른 칸은 들어갈 길이 없다 ──
   const HEADER = '[오늘의 판정. 코드가 계산함]';
-  function outgoing(b, S, lines) {
-    const k = S.kr, c = S.crash, y = v => (v == null ? '모름' : v ? '예' : '아니오'), a = (x, w) => `${x.N}번 가운데 ${x[w]}번(${Math.round(x[w] / x.N * 100)}%)`;
+  //  more: 전략 페이지의 나머지 글(full-core.js의 outgoing). 없으면 결론 글만 나간다
+  function outgoing(b, S, lines, more = []) {
+    const k = S.kr, c = S.crash, u = S.more?.us, y = v => (v == null ? '모름' : v ? '예' : '아니오'), a = (x, w) => `${x.N}번 가운데 ${x[w]}번(${Math.round(x[w] / x.N * 100)}%)`;
     return [HEADER, `새로 사기: ${k.entry}${k.moved ? `(비중과 어긋나 ${k.moved.replace('|', '·')}에서 옮김)` : ''}. 비중: ${k.weight}`, ...k.conds.map(x => `사도 되는 조건 - ${x.n}: ${y(x.ok)}`), ...k.stops.map(s => `멈출 사유 - ${s.n}: ${y(s.on)}${s.on && s.free ? `. 풀리려면 ${s.free}` : ''}`), ...c.sig.map(s => `급락 신호 - ${s.n}: ${y(s.on)}`),
       c.p == null ? '급락 비율: 신호 가운데 모르는 것이 있어 말하지 않음' : `신호가 ${c.on}개일 때 40거래일 안에 10% 이상 빠진 비율 ${c.p}%(평소 ${c.base}%). 경고가 새로 켜진 ${c.warned.n}번 가운데 급락이 온 것은 ${c.warned.p}%이고 ${c.warned.wrong}번은 헛경보였다. 급락 ${c.fell.n}번 가운데 ${c.fell.missed}번은 경고 없이 왔다`,
       ...[c.in2, c.in8].filter(Boolean).map(x => `앞으로 ${x.days}거래일: 지금까지의 매매 뒤에 최근 120거래일의 이어진 ${x.days}일을 붙여 보면 ${c.warn ? '' : `경고가 한 번이라도 켜진 것이 ${a(x, 'hit')}, `}끝날에 꺼져 있는 것이 ${a(x, 'off')}. 겹치지 않는 것은 ${x.sep}번뿐이다`), ...S.late.map(x => `늦은 자료 - ${x.n}: ${x.why}`),
-      '[자료]', ...Object.entries(S.facts).filter(([n]) => LABEL[n]).map(([n, f]) => `${LABEL[n]}: ${f.t} (${f.d})${f.old ? '. 낡음' : ''}${MEAN[n] ? `. ${MEAN[n]}` : ''}`), ...arr(b.ext).map(x => `${str(x.n)}: ${str(x.v)} (${str(x.src)}, ${str(x.d)})`), '[전략 글]', ...lines.map(([n, t]) => `${n}: ${t}`)].join('\n');
+      ...(u ? [`미국에서 새로 사기: ${u.entry}. 비중: ${u.weight || '안 정함'}`, ...u.conds.map(x => `미국의 사도 되는 조건 - ${x.n}: ${y(x.ok)}`), ...u.stops.map(s => `미국의 멈출 사유 - ${s.n}: ${y(s.on)}`)] : []), '[자료]', ...Object.entries(S.facts).filter(([n]) => LABEL[n]).map(([n, f]) => `${LABEL[n]}: ${f.t} (${f.d})${f.old ? '. 낡음' : ''}${MEAN[n] ? `. ${MEAN[n]}` : ''}`), ...arr(b.ext).map(x => `${str(x.n)}: ${str(x.v)} (${str(x.src)}, ${str(x.d)})`), '[전략 글]', ...lines.map(([n, t]) => `${n}: ${t}`), ...more].join('\n');
   }
   // 저장하거나 보내기 전 검사. 걸린 글은 저장도 하지 않는다. 무엇이 걸렸는지만 말하고 글은 되풀이하지 않는다
   const SECRET = { 이메일: /[\w.+-]+@[\w-]+\.\w+/, '열쇠 모양': /[A-Za-z0-9_\-+/=]{20,}/, '열쇠 이름': /api[_ -]?key|token|secret|password|passwd|비밀번호|패스워드|열쇠|\bsk-|eyJ/i, 주소: /https?:\/\/|www\.|supabase|\/Users\//i, '전화·계좌': /\d{2,4}[- .]\d{3,4}[- .]\d{4}|\d{3,6}-\d{2,}-\d{4,}|\d{9,}/, '개인 기록': /평단|매입 ?단가|보유 ?수량|내 계좌|예수금|메모(?!리)/ };
@@ -83,11 +89,11 @@
   }
   // 정해 둔 칸만 남긴다. 모르는 칸이나 글이 아닌 것은 버리지 않고 알린다(칸 이름에 글을 숨길 수 있어 이름은 되풀이하지 않는다)
   const SHAPE = { weight: 's', weightWhy: 's', act: 's', cond: 's', why: 's', market: 's', next: 's', risk: 's', crash: { name: 's', why: 's', against: 's', changed: [{ what: 's', how: 's' }] }, issue: { q: 's', answer: 's', go: ['s'], stop: ['s'], where: 's' }, ext: [{ k: 's', n: 's', v: 's', src: 's', d: 's' }] };
-  function clean(x, sh = SHAPE, name = '글') {
+  function clean(x, sh = SHAPE, name = '글', most = 12) {
     if (x == null) return { v: undefined, bad: [] }; if (sh === 's') return typeof x === 'string' && x.length <= 1200 ? { v: x.trim(), bad: [] } : { bad: [`${name}: 1,200자 안의 글이어야 한다`] };
-    if (Array.isArray(sh)) { if (!Array.isArray(x) || x.length > 12) return { bad: [`${name}: 열둘 안의 목록이어야 한다`] }; const L = x.map(y => clean(y ?? '', sh[0], name)); return { v: L.map(l => l.v), bad: L.flatMap(l => l.bad) }; }
+    if (Array.isArray(sh)) { if (!Array.isArray(x) || x.length > most) return { bad: [`${name}: ${most}개 안의 목록이어야 한다`] }; const L = x.map(y => clean(y ?? '', sh[0], name, most)); return { v: L.map(l => l.v), bad: L.flatMap(l => l.bad) }; }
     if (typeof x !== 'object' || Array.isArray(x)) return { bad: [`${name}: 모양이 다르다`] }; const bad = Object.keys(x).some(k => !Object.hasOwn(sh, k)) ? [`${name}: 정해 두지 않은 칸이 있다`] : [], v = {};
-    for (const k of Object.keys(sh)) { const r = clean(x[k], sh[k], k); bad.push(...r.bad); if (r.v !== undefined) v[k] = r.v; } return { v, bad };
+    for (const k of Object.keys(sh)) { const r = clean(x[k], sh[k], k, most); bad.push(...r.bad); if (r.v !== undefined) v[k] = r.v; } return { v, bad };
   }
   const strings = x => (typeof x === 'string' ? [x] : Array.isArray(x) ? x.flatMap(strings) : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : []);
 

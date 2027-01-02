@@ -22,8 +22,11 @@ test('지난 값: 열흘보다 오래된 것만, 모양이 맞는 것만', () =>
 });
 test('섹터 자리: 화면과 같은 셈법. 못 받아 지난 값이 남은 종목과 기준 밖 종목은 세지 않는다', () => {
   const f = (i, o = {}) => ({ c: 'C' + i, sec: i % 2 ? 'AI SW' : '우주', in: true, x: 40 + i, y: 50, gW: i, cw: i < 10 ? '상승 추세' : '하락 추세', at: '20270105', fav: true, ...o }), L = [...Array(32)].map((_, i) => f(i)), m = { asof: { chart: '20270104' }, fish: [...L, f(90, { at: '20270102' }), f(91, { in: false }), f(92, { x: null })] };
-  const out = sectors({ intraday: false, kr: m, us: m }, F, T), s = out[0]; assert.deepEqual(out.map(x => x.k), ['sector.kr', 'fish.kr', 'sector.us', 'fish.us']); assert.deepEqual([s.d, s.v['AI SW'].n, s.v['AI SW'].up, s.v['우주'].vs20w], ['2027-01-04', 16, 5, F.breadth(L.filter(x => x.sec === '우주')).vs20w]);
-  assert.equal(Object.keys(out[1].v).length, 32); assert.deepEqual(out[1].v.C3, [43, 50, 3, 1]); assert.ok(!JSON.stringify(out).includes('fav'));
+  const out = sectors({ intraday: false, kr: m, us: m }, F, T), s = out[0]; assert.deepEqual(out.map(x => x.k), ['sector.kr', 'px.kr', 'fish.kr', 'sector.us', 'px.us', 'fish.us']); assert.deepEqual([s.d, s.v['AI SW'].n, s.v['AI SW'].up, s.v['우주'].vs20w], ['2027-01-04', 16, 5, F.breadth(L.filter(x => x.sec === '우주')).vs20w]);
+  assert.equal(Object.keys(out[2].v).length, 32); assert.deepEqual(out[2].v.C3, [43, 50, 3, 1]); assert.ok(!JSON.stringify(out).includes('fav'));
+  // 13주 동안 시장보다: 종목 +50%, 지수 +10%면 +40%p. 지수가 없으면 비운다. 국내의 이익 전망 변화는 같은 회계연도끼리 견준 것만 쓴다
+  const day = n => `26${String(Math.floor(n / 4) + 1).padStart(2, '0')}${String(n % 4 * 7 + 1).padStart(2, '0')}`, wk = { kr: { C0: [...Array(20)].map((_, i) => [day(i), 0, 0, 0, i < 19 ? 100 : 150, 1]) } }, ix = { kr: [['2026-01-01', 1000], [`20${day(19).slice(0, 2)}-${day(19).slice(2, 4)}-${day(19).slice(4)}`, 1100]] }, z = sectors({ intraday: false, kr: { ...m, fish: L.map(x => ({ ...x, cons: { m1: 9, m3: 9 } })) }, us: m }, F, T, wk, ix, { C0: ['2027', 1, -2] });
+  assert.deepEqual(z[1].v.C0.slice(1, 6), [40, 50, 0, 1, -2]); assert.deepEqual(z[1].v.C1.slice(4, 6), [null, null]); assert.deepEqual([z[0].v['우주'].rel13, z[0].v['우주'].estUp, z[0].v['우주'].estN], [40, 0, 1]); assert.equal(sectors({ intraday: false, kr: m, us: m }, F, T, wk, {})[1].v.C0[1], null);
   for (const [o, re] of [[{ intraday: true, kr: m, us: m }, /장중/], [{ intraday: false, kr: m, us: { ...m, asof: { chart: '20261201' } } }, /날짜가/], [{ intraday: false, kr: { ...m, fish: L.slice(0, 5) }, us: m }, /5종목뿐/]]) assert.throws(() => sectors(o, F, T), re);
 });
 test('수집기: 모자란 날만 채우고, 목록이 모자란 날은 받지 못한 것으로 두며, 낡은 최저·최고는 비운다', () => {

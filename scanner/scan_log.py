@@ -4,6 +4,8 @@
        KRX 투자자별 순매수상위종목(MDCSTAT02401)은 주체 하나의 전 종목을 한 번에 준다. 하루에 세 번만 묻는다. 지수는 투자자별 거래실적(MDCSTAT02203)
        셋을 합치지 않는다(1/1 사용자). 목록에 없는 종목은 그날 그 주체가 사고팔지 않은 것이라 0이다
   est: 이익 전망의 평균·최저·최고. 국내 {종목: {회계연도: [평균, 최저, 최고]}} 영업이익 억 원(와이즈리포트. 최저·최고가 낡았으면 비운다), 미국 {종목: {회계연도 끝 달: [평균, 최저, 최고, 추정 수]}} 주당순이익 달러(야후)
+       rev는 국내 다음 회계연도 전망의 변화 [해, 한 달 %, 석 달 %].
+       eps는 국내 주당순이익 전망(원). 모양은 kr과 같다. 업사이드 계산에 쓴다
        올해와 내년 둘을 받는다. 해가 바뀌어도 같은 회계연도가 끊기지 않게 하려는 것이다
 여기는 오늘 받은 것만 둔다. 쌓는 곳은 DB(v2_sets)이고 서버 함수 v2-sets가 이 파일을 읽어 넣는다.
 하나를 못 받아도 나머지는 저장하고 실패(종료 코드 1)로 끝낸다. 못 받은 종목은 적지 않는다. 지난 값으로 메우지 않는다.
@@ -92,27 +94,49 @@ def kr_years(c, day, get, years):
     t = get(f"{WISE}c1050001_data.aspx?flag=2&cmp_cd={c}&finGubun=MAIN&frq=0&sDT={day}&chartType=svg", ref=ref, tries=2, timeout=8)
     if t is None:
         return None
-    now = {}
+    now, eps = {}, {}
     for r in t.get("JsonData") or []:
-        try:
-            if r["YYMM"].endswith("(E)") and float(r["OP"].replace(",", "")):
-                now[r["YYMM"][:4]] = float(r["OP"].replace(",", ""))
-        except (KeyError, AttributeError, ValueError):
-            pass
-    past = {}
+        for k, D in (("OP", now), ("EPS", eps)):
+            try:
+                if r["YYMM"].endswith("(E)") and float(r[k].replace(",", "")):
+                    D[r["YYMM"][:4]] = float(r[k].replace(",", ""))
+            except (KeyError, AttributeError, ValueError):
+                pass
+    past, pe = {}, {}
     for y in years if now else ():
         j = get(f"{WISE}cF5002.aspx?cmp_cd={c}&dt={day}&yymm={y}12&frq=Y&acc_cd=121500&fingubun=MAIN&chartType=svg", ref=ref, tries=2, timeout=8)
-        try:
-            b = json.loads(j["chart2"])
-            past[str(y)] = {d.replace("/", "-"): [a, *m] for d, a, m in zip(b["categories"], b["avg"], b["min_max"]) if good(a, m)}
-        except (KeyError, TypeError, ValueError):
-            pass
-    return now, past
+        for k, D in (("chart2", past), ("chart1", pe)):
+            try:
+                b = json.loads(j[k])
+                D[str(y)] = {d.replace("/", "-"): [a, *m] for d, a, m in zip(b["categories"], b["avg"], b["min_max"]) if good(a, m)}
+            except (KeyError, TypeError, ValueError):
+                pass
+    return now, past, eps, pe
+
+
+def kr_rev(c, day, now, get):
+    """다음 회계연도 영업이익 전망의 한 달·석 달 변화 %. 다음 해 = 실적이 아직 안 나온 첫 해의 그다음 해(1~3월에는 지난해 실적이 아직이라 올해다). 해가 바뀌어도 같은 해를 잇는다"""
+    Y = sorted(now)
+    if len(Y) < 2:
+        return None
+    j = get(f"{WISE}cF5001.aspx?cmp_cd={c}&dt={day}&yymm={Y[1]}12&frq=Y&acc_cd=121500&fingubun=MAIN&chartType=svg", ref="https://navercomp.wisereport.co.kr/", tries=2, timeout=8)
+    try:
+        b = json.loads(j["chart2"])
+        L = sorted((d.replace("/", "-"), v) for d, v in zip(b["categories"], b["select_item"]) if isinstance(v, (int, float)) and v)
+    except (KeyError, TypeError, ValueError):
+        return None
+    t = date.fromisoformat(f"{day[:4]}-{day[4:6]}-{day[6:]}")
+
+    def ago(n):
+        e = (t - timedelta(days=n)).isoformat()
+        P = [v for d, v in L if d <= e]
+        return round((now[Y[1]] / P[-1] - 1) * 100, 1) if P and P[-1] > 0 else None
+    return [Y[1], ago(30), ago(91)]
 
 
 def kr_now(g, today):
     """{회계연도: [평균, 최저, 최고]}. 최저·최고가 낡았거나 평균과 어긋나면 비운다"""
-    now, past = g
+    now, past = g[:2]
     edge = (date.fromisoformat(today) - timedelta(days=OLD)).isoformat()
     out = {}
     for y, a in now.items():
@@ -143,7 +167,9 @@ def estimates(uni, today):
     day, years, bad = today.replace("-", ""), (int(today[:4]), int(today[:4]) + 1), []
     with ThreadPoolExecutor(4) as ex:
         got = list(ex.map(lambda s: kr_years(s["c"], day, F.get, years), uni["kr"]))
+        rev = list(ex.map(lambda z: kr_rev(z[0]["c"], day, z[1][0], F.get) if z[1] else None, zip(uni["kr"], got)))
     kr = {s["c"]: v for s, g in zip(uni["kr"], got) if g and (v := kr_now(g, today))}
+    eps = {s["c"]: v for s, g in zip(uni["kr"], got) if g and len(g) > 2 and (v := kr_now(g[2:], today))}
     miss = sum(g is None for g in got)
     if miss:
         bad.append(f"국내 이익 전망 {miss}종목 못 받음")
@@ -160,7 +186,7 @@ def estimates(uni, today):
             us = {s["c"]: v for s, v in zip(uni["us"], ex.map(one, uni["us"])) if v}
     if len(us) < len(uni["us"]) * 0.7:
         bad.append(f"미국 이익 전망 {len(us)}종목만 받음")
-    return {"at": today, "kr": kr, "us": us}, bad, got
+    return {"at": today, "kr": kr, "us": us, "eps": eps, "rev": {s["c"]: r for s, r in zip(uni["kr"], rev) if r}}, bad, got
 
 
 def main():

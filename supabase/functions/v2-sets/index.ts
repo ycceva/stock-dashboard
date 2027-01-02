@@ -1,10 +1,10 @@
 // 새 시스템의 기록(최종 설계 7절 1번): 주체별 수급, 이익 전망, 섹터의 자리를 v2_sets에 쌓는다. 묶음을 만드는 일은 sets.js, 겹치지 않게 넣는 일은 DB 함수 v2_put_sets
-//  - 아침 수집(collect.yml)이 올린 파일 둘을 읽는다: data/daily_log.json(scan_log.py), data/fish.json(scan_fish.py)
-//  - 부르는 곳과 열쇠, 올리는 법은 v2-collect와 같다. body {dry:true}면 넣지 않는다. {back:true}면 지난 값 파일(log_back.json)을 한 번 넣는다. 셋 가운데 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs의 sets
+//  - 아침 수집(collect.yml)이 올린 파일을 읽는다: data/daily_log.json(scan_log.py), data/corp_log.json(scan_corp.py), 어장(fish.json, fish_wk.json), 지수(kospi_chart.json, spx.json)
+//  - 부르는 곳과 열쇠, 올리는 법은 v2-collect와 같다. body {dry:true}면 넣지 않는다. {back:true}면 지난 값 파일(log_back.json)을 한 번 넣는다. 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs의 sets
 import { createClient } from "npm:@supabase/supabase-js@2";
 import "../../../v2/judge-core.js";
 import "../../../fish-core.js";
-import { estimates, invest, past, sectors } from "./sets.js";
+import { corp, estimates, invest, past, sectors } from "./sets.js";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const PAGES = "https://ycceva.github.io/stock-dashboard/data/";
@@ -19,7 +19,10 @@ Deno.serve(async (req) => {
   const JOBS: Record<string, () => Promise<any[]>> = body?.back === true ? { "지난 값": async () => past(await file("log_back"), (m: string, d: string) => G.JudgeCore.open(m, d), today) } : {
     "주체별 수급": async () => invest((await file("daily_log")).inv, (m: string, d: string) => G.JudgeCore.open(m, d)),
     "이익 전망": async () => estimates((await file("daily_log")).est, today),
-    "섹터 자리": async () => sectors(await file("fish"), G.FishCore, today),
+    "섹터 자리": async () => {
+      const [f, w, k, s] = await Promise.all(["fish", "fish_wk", "kospi_chart", "spx"].map(file)), g = await file("daily_log").catch(() => null); return sectors(f, G.FishCore, today, w, { kr: k.day.map((r: unknown[]) => [r[0], r[4]]), us: s.day }, g?.est?.at === today ? g.est.rev : null);
+    },
+    "실적과 소식": async () => { const { data } = await db.from("v2_sets").select("d").eq("k", "fin.kr").order("d", { ascending: false }).limit(1); return corp(await file("corp_log"), today, new Date(now + 9 * 3600e3).getUTCDay() === 6 || !data?.length || data[0].d < new Date(now - 8 * 864e5).toISOString().slice(0, 10)); },
   };
   // deno-lint-ignore no-explicit-any
   const res: Record<string, any> = {};

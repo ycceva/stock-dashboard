@@ -13,16 +13,23 @@ const est1 = (n) => (v) => Array.isArray(v) && v.length === n && num(v[0]) && v[
 export function estimates(est, today, src = { kr: "와이즈리포트", us: "야후" }) {
   need(est?.at && isDay(est.at), "이익 전망을 받은 날이 없다"); need(est.at === today, `이익 전망이 ${est.at} 것이다`);
   const one = (m, key, n) => ({ k: `est.${m}`, d: est.at, src: src[m], v: pick(Object.fromEntries(Object.entries(est[m] || {}).map(([c, y]) => [c, pick(y, (v, k) => key.test(k) && est1(n)(v))])), (y) => Object.keys(y).length) });
-  const out = [one("kr", /^\d{4}$/, 3), one("us", /^\d{4}-\d\d$/, 4)].filter((s) => Object.keys(s.v).length); need(out.length === 2, `이익 전망이 한쪽뿐이다(${out.map((s) => s.k).join() || "없음"})`); return out;
+  const out = [one("kr", /^\d{4}$/, 3), one("us", /^\d{4}-\d\d$/, 4), { ...one("eps", /^\d{4}$/, 3), k: "eps.kr", src: src.kr }].filter((s) => Object.keys(s.v).length); need(out.some((s) => s.k === "est.kr") && out.some((s) => s.k === "est.us"), `이익 전망이 한쪽뿐이다(${out.map((s) => s.k).join() || "없음"})`); return out;
 }
 // 섹터와 종목의 자리. 셈법은 지금 화면과 같다(fish-core.js의 breadth, bySector). 어장 기준을 넘은 종목(in)만 세고, 내 관심종목인지는 넣지 않는다
-export function sectors(fish, F, today) {
+//  wk 주봉 {나라: {종목: [[yymmdd, 시, 고, 저, 종, 거래량]]}}, ix 지수 {나라: [[날짜, 종가]]}. 13주 동안 시장보다 얼마나 더 올랐나와 4주 등락은 여기서 낸다. 이익 전망의 변화(cons)는 어장이 받은 것이다
+//  rev 국내 이익 전망의 변화 {종목: [해, 한 달, 석 달]}(scan_log.py). 어장의 cons는 해가 바뀌면 보는 해가 달라져 국내에는 쓰지 않는다
+export function sectors(fish, F, today, wk = {}, ix = {}, rev = null) {
   need(fish?.kr && fish?.us && fish.intraday === false, "어장 파일이 없거나 장중 값이다"); const out = [];
   for (const m of ["kr", "us"]) {
     const d = day(fish[m].asof?.chart || ""), at = (fish[m].fish || []).reduce((a, f) => (f.at > a ? f.at : a), ""), L = (fish[m].fish || []).filter((f) => f.in && f.at === at && num(f.x) && num(f.y));   // 이번에 못 받아 지난 값이 남은 종목은 뺀다
     need(isDay(d) && age(d, today) <= 12, `${m} 어장의 날짜가 ${d || "없음"}이다`); need(L.length >= 30, `${m} 어장이 ${L.length}종목뿐이다`);
     const av = (g, k) => Math.round(g.reduce((a, f) => a + f[k], 0) / g.length * 10) / 10;
-    out.push({ k: `sector.${m}`, d, src: "어장", v: Object.fromEntries(F.SECS.map((s) => [s, L.filter((f) => f.sec === s)]).filter(([, g]) => g.length).map(([s, g]) => { const b = F.breadth(g); return [s, { n: g.length, up: b.upTrend, vs20w: b.vs20w, chart: av(g, "x"), flow: av(g, "y") }]; })) });
+    const week = (s) => `20${s.slice(0, 2)}-${s.slice(2, 4)}-${s.slice(4)}`, asof = (D, t) => { let v = null; for (const [x, c] of D || []) { if (x > t) break; v = c; } return v; }, r1 = (x) => Math.round(x * 10) / 10;
+    const move = (c, n) => { const w = wk[m]?.[c]; if (!w || w.length <= n) return [null, null]; const a = w.at(-1 - n), b = w.at(-1), i = asof(ix[m], week(a[0])), j = asof(ix[m], week(b[0])), g = (b[4] / a[4] - 1) * 100; return [r1(g), i > 0 && j > 0 ? r1(g - (j / i - 1) * 100) : null]; };
+    const P = Object.fromEntries(L.map((f) => [f.c, [f.px, move(f.c, 13)[1], move(f.c, 4)[0], f.gW ?? null, ...(m === "kr" && rev ? [rev[f.c]?.[1] ?? null, rev[f.c]?.[2] ?? null] : [num(f.cons?.m1) ? r1(f.cons.m1) : null, num(f.cons?.m3) ? r1(f.cons.m3) : null]), f.sec, f.n]]));
+    const mid = (a) => { const b = a.filter(num).sort((x, y) => x - y), k = b.length >> 1; return b.length ? r1(b.length % 2 ? b[k] : (b[k - 1] + b[k]) / 2) : null; };
+    out.push({ k: `sector.${m}`, d, src: "어장", v: Object.fromEntries(F.SECS.map((s) => [s, L.filter((f) => f.sec === s)]).filter(([, g]) => g.length).map(([s, g]) => { const b = F.breadth(g), E = g.map((f) => P[f.c][5]).filter(num); return [s, { n: g.length, up: b.upTrend, vs20w: b.vs20w, chart: av(g, "x"), flow: av(g, "y"), rel13: mid(g.map((f) => P[f.c][1])), chg4: mid(g.map((f) => P[f.c][2])), estUp: E.filter((x) => x > 0).length, estN: E.length }]; })) });
+    out.push({ k: `px.${m}`, d, src: "어장", v: P });
     out.push({ k: `fish.${m}`, d, src: "어장", v: Object.fromEntries(L.map((f) => [f.c, [f.x, f.y, f.gW ?? null, (f.cw || "").startsWith("상승") ? 1 : 0]])) });
   }
   return out;
@@ -31,4 +38,13 @@ export function sectors(fish, F, today) {
 export function past(j, open, today) {
   const old = (d) => isDay(d) && age(d, today) > 10, est = Object.entries(j?.est || {}).filter(([d]) => old(d)).map(([d, v]) => ({ k: "est.kr", d, src: "와이즈리포트", v: pick(Object.fromEntries(Object.entries(v).map(([c, y]) => [c, pick(y, (x, k) => /^\d{4}$/.test(k) && est1(3)(x))])), (y) => Object.keys(y).length) })).filter((s) => Object.keys(s.v).length);
   need(est.length, "지난 이익 전망이 비었다"); return [...invest(pick(j?.inv, (_, d) => old(d)), (m, d) => d < "2024-10-01" || open(m, d)), ...est];   // 휴장일 목록은 2024년 10월부터 있다
+}
+// 분기 실적은 토요일마다(또는 처음에) 한 묶음, 제목으로 거른 공시와 기사는 날마다. 본문은 쌓지 않는다
+export function corp(j, today, full) {
+  need(j?.at === today, `실적과 소식이 ${j?.at || "없음"} 것이다`); const q = (v) => v && typeof v === "object" && Object.keys(v.q || {}).length + (v.s || []).length > 0, out = [];
+  for (const m of ["kr", "us"]) {
+    const f = pick(j.fin?.[m], q), w = Object.fromEntries(Object.entries(j.news?.[m] || {}).map(([c, L]) => [c, L.filter((x) => Array.isArray(x) && x.length === 5 && isDay(x[1]) && x[1] <= today && /^https:\/\//.test(x[3]) && x[2])]).filter(([, L]) => L.length));
+    if (full) { need(Object.keys(f).length >= 30, `${m} 분기 실적이 ${Object.keys(f).length}종목뿐이다`); out.push({ k: `fin.${m}`, d: today, src: m === "kr" ? "네이버" : "야후", v: f }); } if (Object.keys(w).length) out.push({ k: `news.${m}`, d: today, src: m === "kr" ? "네이버" : "야후", v: w });
+  }
+  need(out.length, "실적도 소식도 없다"); return out;
 }
