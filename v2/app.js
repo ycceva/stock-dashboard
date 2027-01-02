@@ -430,11 +430,12 @@ function drawKospi(el,w,j){
 }
 // ── 상태 ──
 const pages=["전략","관심종목","연간 캘린더","채널과 리포트","자유노트"];
+const PATH=["","watch","calendar","channel","note"],pageOf=()=>typeof location==="undefined"?0:Math.max(0,PATH.indexOf(location.hash.slice(1))),seat={};   // 페이지마다 주소가 있어 뒤로 가기와 새로 고침이 된다
 let page=0,mode="",marketPeriod=12,kPeriod=12,pickI=0,focusBefore=null,toastTimer=0;
 let IO={},SK=null,EVQ=null,DB={},TODAY="";
 // 메모, 노트, 내 답은 자료를 다시 받아 그려도 그대로 둔다. state: 'loading' | 'ok' | 'fail'
 const memo={v:"",saved:"",at:null,state:"loading",msg:""};
-const notes=[0,1].map(()=>({v:"",saved:"",state:"loading",msg:""}));
+const notes=[0,1].map(()=>({v:"",saved:"",at:null,state:"loading",msg:""}));
 const votes={rows:[],state:"loading",busy:false,msg:""};
 
 const failed=(...k)=>k.some(x=>arr(D.fail).includes(x));
@@ -473,11 +474,12 @@ function refresh(data,io){
 // 불러온 메모와 노트, 내 답을 받는다. 이미 불러온 것은 덮지 않는다
 function takeSaved(){
   const m=D.memo;
+  if(m&&m.ok!==false&&memo.state==="ok")takeText(-1,m);
   if(m&&memo.state!=="ok")Object.assign(memo,m.ok===false?{state:"fail"}:{v:m.v||"",saved:m.v||"",at:m.at||null,state:"ok"});
   arr(D.notes).forEach((n,i)=>{
-    if(!notes[i]||notes[i].state==="ok")return;
+    if(!notes[i])return;if(notes[i].state==="ok"){if(n&&n.ok!==false&&typeof n==="object")takeText(i,{v:n.html||"",at:n.at||null});return}
     const o=typeof n==="string"?{ok:true,html:n}:n;
-    Object.assign(notes[i],o.ok===false?{state:"fail"}:{v:o.html||"",saved:o.html||"",state:"ok"});
+    Object.assign(notes[i],o.ok===false?{state:"fail"}:{v:o.html||"",saved:o.html||"",at:o.at||null,state:"ok"});
   });
   if(D.votes){const L=arr(D.votes),has=new Set(L.map(r=>r.id));votes.rows=[...L,...votes.rows.filter(r=>!has.has(r.id))];votes.state="ok";votes.msg=""}
   else if(failed("op_votes"))votes.state="fail";
@@ -498,7 +500,20 @@ function build(){
 const sect=(id,title,body,tools="",sub="",bare=false)=>section(id,title,body,tools,sub).replace('class="section"',`class="section${bare?" bare":""}"`);
 const cssTone=v=>["up","mid","dn"].includes(v)?v:"";
 const memoStamp=()=>memo.msg||(memo.state==="loading"?"불러오는 중":memo.state==="fail"?"불러오기 실패. 새로 고쳐 주세요":memo.at?`${when(memo.at)} 저장`:"");
-const memoBox=()=>`<div class="memo"><label for="memo">내 메모</label><textarea data-grow rows="1" id="memo" spellcheck="false" placeholder="${memo.state==="ok"?"생각나는 것을 적어 두세요.":""}"${memo.state==="ok"?"":" disabled"}>${h(memo.v)}</textarea><small class="memost" id="memost">${h(memoStamp())}</small></div>`;
+// 글 칸 하나: -1 내 메모, 0·1 자유노트. 다른 기기에서 먼저 고쳤으면 저장을 멈추고 어떻게 할지 묻는다
+const slotOf=i=>i<0?memo:notes[i],plainOf=v=>{const t=String(v).replace(/<[^>]*>/g," ").replace(/&\w+;/g," ").replace(/\s+/g," ").trim();return t.length>80?t.slice(0,80)+"…":t||"(빈 글)"};
+const clashBox=i=>{const c=slotOf(i).clash;return c?`<div class="clash" role="alert"><p><b>다른 기기나 창에서 이 글을 먼저 고쳤습니다.</b> 아직 저장하지 않았습니다.<br><small>저쪽 글: ${h(plainOf(c.v))}</small></p><div class="actions">${[["both","둘 다 남기기"],["mine","이 글로 저장"],["theirs","저쪽 글로 바꾸기"]].map(([k,n])=>`<button type="button" class="btn" data-action="clash" data-key="${i}" data-value="${k}">${n}</button>`).join("")}</div></div>`:""};
+const showClash=i=>{const el=typeof document!=="undefined"&&document.getElementById(`clash${i}`);if(el)el.innerHTML=clashBox(i)};
+const fillText=i=>{if(typeof document==="undefined")return;const el=i<0?$("#memo"):$(`[data-fnote="${i}"]`),n=slotOf(i);if(!el)return;if(i<0){el.value=n.v;autoSize(el)}else el.innerHTML=n.v};
+// 다른 곳에서 고친 새 글을 받는다. 여기서 쓰던 것이 있으면 건드리지 않는다(저장할 때 묻는다)
+function takeText(i,r){const n=slotOf(i);if(!r||n.state!=="ok"||n.clash||n.v!==n.saved||(n.at&&r.at&&Date.parse(r.at)<=Date.parse(n.at)))return false;n.at=r.at||n.at;if(r.v===n.v)return false;n.v=n.saved=r.v;return true}
+async function pull(){if(!IO.texts)return;try{const L=await IO.texts();L.forEach((r,k)=>{const el=typeof document!=="undefined"&&(k?$(`[data-fnote="${k-1}"]`):$("#memo"));if(takeText(k-1,r)&&el)fillText(k-1)})}catch(e){console.warn("메모 다시 읽기 실패",e)}}
+async function settleClash(i,how){
+  const n=slotOf(i),c=n.clash;if(!c)return;n.clash=null;n.saved=c.v;n.at=c.at;
+  if(how==="theirs")n.v=c.v;else if(how==="both")n.v=i<0?`${c.v}\n\n${n.v}`:`${c.v}<br><br>${n.v}`;
+  showClash(i);fillText(i);if(i<0){memoMsg("");await saveMemo()}else{noteMsg(i,"");await saveNote(i)}
+}
+const memoBox=()=>`<div class="memo"><label for="memo">내 메모</label><textarea data-grow rows="1" id="memo" spellcheck="false" placeholder="${memo.state==="ok"?"생각나는 것을 적어 두세요.":""}"${memo.state==="ok"?"":" disabled"}>${h(memo.v)}</textarea><small class="memost" id="memost">${h(memoStamp())}</small><div id="clash-1">${clashBox(-1)}</div></div>`;
 const voteDate=()=>dateKey(mode==="sat"?T.date:T.dayDate);
 const myVote=d=>votes.rows.filter(r=>r.for_date===d).reduce((a,r)=>(!a||String(r.at||"")>=String(a.at||"")?r:a),null)?.v;
 function voteBox(){
@@ -511,7 +526,7 @@ const shortBox=()=>`<div class="short"><div class="between"><h3>섹터 단기 �
 const RV=()=>root.V2Review||{html:()=>"",gate:()=>"",verdict:()=>"",days:()=>""},kit={h,fold,tag,fmt,sign,shortDate,dateLabel};
 const history=t=>waiting("outside")?'<p class="src">지난 기록은 불러오는 중</p>':RV().html(t,kit);   // 일부만 온 기록으로 센 수를 보이지 않는다
 const core=()=>`<article class="card corebox">${RV().gate(T,kit)}${arr(T.core).length?`<dl class="core">${arr(T.core).map(r=>`<div><dt>${h(r[0])}</dt><dd>${h(r[1])}</dd><small>${h(r[2])}</small></div>`).join("")}</dl>`:none()}${shortBox()}${arr(T.why).length?`<details class="more"><summary>자세한 까닭과 출처 ${chev}</summary><div class="whys">${arr(T.why).map(w=>`<div><h3>${h(w.t)}</h3><p>${h(w.b)}</p><small>${h(w.s)}</small></div>`).join("")}</div></details>`:""}</article>`;
-const weekdays=()=>`<section id="overview" style="display:grid;gap:16px"><div class="dayhead">${concBox("오늘의 결론",T.conclusion)}${memoBox()}</div>${core()}</section>`;
+const weekdays=()=>`<section id="overview" style="display:grid;gap:16px"><div class="dayhead">${concBox(T.date&&T.date!==TODAY?`${dateLabel(T.date,false,true)}의 결론`:"오늘의 결론",T.conclusion)}${memoBox()}</div>${core()}</section>`;
 // 토요일(1/2 사용자): 지난주를 돌아보고 다음 주에 볼 것만. 차트, 섹터, 미인주, 쟁점은 같은 날의 평일 화면에 있다
 const comparison=()=>{const a=arr(T.areas);return `<section id="comparison" class="satconc">${concBox("다음 주의 결론",arr(T.satConclusion).map((x,i)=>i?x:String(x).replace(/^오늘은 /,"")))}<article class="card corebox">${RV().gate(T,kit)}${arr(T.core).length?`<dl class="core">${arr(T.core).map(r=>`<div><dt>${h(r[0])}</dt><dd>${h(r[1])}</dd><small>${h(r[2])}</small></div>`).join("")}</dl>`:none()}${a.length?fold("일곱 영역의 판정",T.clash||"",`${a.length}개 영역`,`<table class="tbl"><tbody>${a.map(r=>`<tr><th style="width:18%">${h(r[0])}</th><td class="strong" style="width:26%">${h(r[1])}</td><td class="muted">${h(r[2])}</td></tr>`).join("")}</tbody></table>`):""}</article></section>`};
 function overview(){
@@ -691,7 +706,7 @@ function calForm(ev){
 
 // ── 자유노트: 저장 모양은 지금 시스템 그대로(cell-link, chip) ──
 const noteHint=n=>n.state==="loading"?"불러오는 중":n.state==="fail"?"불러오기 실패. 빈 글로 덮지 않게 잠가 두었다. 새로 고쳐 주세요":"";
-const notePage=()=>`<div class="fnotes">${notes.map((n,i)=>`<section class="fnote"><h2 id="fn${i}">자유노트 ${i+1}<small class="notest ${n.state==="fail"?"dn":""}" data-notest="${i}">${h(n.msg||noteHint(n))}</small></h2><div class="fnote-area" contenteditable="${n.state==="ok"}" role="textbox" aria-multiline="true" aria-labelledby="fn${i}" data-fnote="${i}" data-ph="${n.state==="ok"?"자유롭게 적어 두세요.":""}">${n.state==="ok"?n.v:""}</div></section>`).join("")}</div>`;
+const notePage=()=>`<div class="fnotes">${notes.map((n,i)=>`<section class="fnote"><h2 id="fn${i}">자유노트 ${i+1}<small class="notest ${n.state==="fail"?"dn":""}" data-notest="${i}">${h(n.msg||noteHint(n))}</small></h2><div id="clash${i}">${clashBox(i)}</div><div class="fnote-area" contenteditable="${n.state==="ok"}" role="textbox" aria-multiline="true" aria-labelledby="fn${i}" data-fnote="${i}" data-ph="${n.state==="ok"?"자유롭게 적어 두세요.":""}">${n.state==="ok"?n.v:""}</div></section>`).join("")}</div>`;
 
 // ── 채널과 리포트 ──
 function repBasisMap(){
@@ -741,14 +756,28 @@ const ICON=["M3 12l4-5 4 3 6-7M3 17h14","M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 
 const MENU={day:[["overview","결론"],["card","결론에 쓴 지표"],["picks","미인주"],["predictions","예측"],["conditions","이것이 오면"],["market","시장 자료"],["flow","코스피와 수급"],["debate","쟁점"],["sectors","섹터"],["issues","특이점과 뉴스"],["schedule","경제 일정"]],
  sat:[["overview","지난주 돌아보기"],["score","지난주 채점"],["comparison","다음 주 결론"],["nextweek","다음 주에 볼 것"]]};
 const checkCount=()=>{const c=obj(T.check);return (Number.isFinite(c.count)?c.count:[c.late,c.fixed].filter(Boolean).length)+arr(D.fail).length+arr(D.stuck).length};   // 늦거나 못 받은 것의 수
-function renderHeader(){
+// 맨 위의 알림: 오늘 글이 없는데 지난 글이 보이면 그렇다고 적는다. 지난 판단을 일부러 연 때는 날짜 줄이 말한다
+function notice(){
+  const last=T.days?.[0],now=D.clock||new Date(Date.now()+9*3600e3).toISOString().slice(11,16),box=(tone,b,t)=>`<div class="notice ${tone}" role="${tone==="dn"?"alert":"status"}"><b>${b}</b> ${t}</div>`;
+  if(page||calls()||T.date!==last)return "";
+  const old=last?`아래는 ${dateLabel(last,false,true)}에 쓴 글이다.`:"";
+  if(last===TODAY)return T.late?box("mid","장이 열린 뒤에 쓴 글이다.","성적에는 넣지 않는다."):"";
+  if(now<"08:20")return box("","오늘 글은 8시 20분에 쓰기 시작한다.",old);
+  if(now<"09:10")return box("mid","오늘 글을 쓰는 중이다.",`나오면 저절로 바뀐다. ${old}`);
+  const S=new Set(arr(D.raw?.runs).filter(r=>r.for_date===TODAY&&r.ok).map(r=>r.step)),why=S.has("draft")?"1차 글까지 쓰고 마지막 글을 저장하지 못했다.":S.has("read")?"자료는 읽었는데 글을 저장하지 못했다.":"아침 예약이 돌지 않았다. 맥이 잠들었거나 오르카가 꺼져 있었을 수 있다.";
+  return box("dn","오늘 글이 없다.",`${why} ${old} 오늘의 판단으로 읽지 않는다.`);
+}
+const showNotice=()=>{const el=$("#notice");if(el){const x=notice();if(el.innerHTML!==x)el.innerHTML=x}};
+// 1분마다 부른다. runs는 오늘 돈 단계
+function tick(runs){if(D.raw&&runs){const k=r=>`${r.for_date}|${r.step}|${r.at}`,has=new Set(arr(D.raw.runs).map(k));D.raw.runs=[...runs.filter(r=>!has.has(k(r))),...arr(D.raw.runs)]}showNotice()}
+function renderHeader(){showNotice();
   $("#nav").innerHTML=pages.map((p,i)=>`<button type="button" data-action="page" data-value="${i}" ${page===i?'aria-current="page"':""}><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[i]}"/></svg>${p}</button>`).join("");
   $("#utility").innerHTML=`<button type="button" data-action="rebut">반박<span class="count">${arr(T.rebut?.list).length}</span></button><button type="button" data-action="check">점검<span class="count">${checkCount()}</span></button>${button("backup","백업","")}`;
   const L=page===0?MENU[mode]:page===3?[["ch-hyo","효친클럽"],["ch-kb","KB증권"],["ch-meritz","메리츠증권"],["reports","리포트"]]:[];
   $("#menu").innerHTML=L.map(([v,n])=>`<button type="button" data-action="jump" data-value="${v}">${n}</button>`).join("");
   $("#menuwrap").hidden=!L.length;
   const day=mode==="day",d=day?T.dayDate:T.date,asof=day?T.dayAsOf:T.asOf;
-  $("#when").innerHTML=(page===0?`<b>${dateLabel(d||TODAY,true,true)}</b>${segments("mode",[["day","평일"],["sat","토요일"]],mode,"dark")}<small>${d?h(asof):calls()?"글을 못 받음":"글이 아직 없음"}${d&&d!==TODAY&&TODAY===T.days?.[0]?". 그때 저장된 모습":""}</small>${RV().days(T,kit)}`:`<b>${pages[page]}</b>`)
+  $("#when").innerHTML=(page===0?`<b>${dateLabel(d||TODAY,true,true)}</b>${segments("mode",[["day","평일"],["sat","토요일"]],mode,"dark")}<small>${d?h(asof):calls()?"글을 못 받음":"글이 아직 없음"}${d&&d!==T.days?.[0]?". 그때 저장된 모습":""}</small>${RV().days(T,kit)}`:`<b>${pages[page]}</b>`)
     +(arr(D.fail).length?`<small class="dn failline">못 받음: ${h(arr(D.fail).join(", "))}</small>`:"");
   spy();
 }
@@ -766,6 +795,7 @@ function spy(){
   const w=$("#menuwrap");if(on&&on!==spy.on&&w.scrollWidth>w.clientWidth)w.scrollTo({left:on.offsetLeft-w.clientWidth/2+on.offsetWidth/2,behavior:"smooth"});   // 한 줄에 다 안 들어가면 지금 칸이 보이게 민다
   spy.on=on;
 }
+function goPage(i){if(i!==page){seat[page]=scrollY;history.pushState(null,"",location.pathname+location.search+(PATH[i]?"#"+PATH[i]:""))}page=i;render()}
 const pageHTML=i=>i&&waiting("rest")?'<div class="empty">불러오는 중</div>':[strategy,watchPage,calendarPage,channelPage,notePage][i]();
 function render(top=true){
   closeImg();spy.want=null;renderHeader();setHTML($("#main"),pageHTML(page));
@@ -809,9 +839,9 @@ function memoInput(v){memo.v=v;clearTimeout(memoTimer);memoTimer=setTimeout(save
 function saveMemo(){
   clearTimeout(memoTimer);
   return memoSaving=memoSaving.then(async()=>{
-    if(memo.state!=="ok"||memo.v===memo.saved||!IO.saveMemo)return;
+    if(memo.state!=="ok"||memo.clash||memo.v===memo.saved||!IO.saveMemo)return;
     const v=memo.v;memoMsg("저장 중...");
-    try{const at=await IO.saveMemo(v);memo.saved=v;memo.at=at;memoMsg("")}
+    try{const r=await IO.saveMemo(v,memo.saved,memo.at);if(r?.clash){memo.clash=r.clash;memoMsg("저장 안 함");showClash(-1);return}memo.saved=v;memo.at=r?.at||r;memoMsg("")}
     catch(e){console.warn("메모 저장 실패",e);memoMsg("저장 실패")}
   });
 }
@@ -826,9 +856,9 @@ function noteKeep(a){
 function saveNote(i){
   clearTimeout(noteTimers[i]);
   return noteSaving[i]=noteSaving[i].then(async()=>{
-    const n=notes[i];if(n.state!=="ok"||n.v===n.saved||!IO.saveNote)return;
+    const n=notes[i];if(n.state!=="ok"||n.clash||n.v===n.saved||!IO.saveNote)return;
     const v=n.v;noteMsg(i,"저장 중...");
-    try{await IO.saveNote(i,v);n.saved=v;noteMsg(i,"저장됨")}
+    try{const r=await IO.saveNote(i,v,n.saved,n.at);if(r?.clash){n.clash=r.clash;noteMsg(i,"저장 안 함");showClash(i);return}n.saved=v;n.at=r?.at||r||n.at;noteMsg(i,"저장됨")}
     catch(e){console.warn("노트 저장 실패",e);noteMsg(i,"저장 실패")}
   });
 }
@@ -1004,7 +1034,7 @@ function onClick(e){
   const ef=e.target.closest("[data-evf]");if(ef){root.EvView.filter(ef);return}
   const ce=e.target.closest("[data-cal]");if(ce){const ev=arr(DB.cal).find(x=>String(x.id)===ce.dataset.cal);if(ev)calForm(ev);return}
   const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;const a=b.dataset.action,v=b.dataset.value;
-  if(a==="page"){page=+v;render()}else if(a==="home"){page=0;render()}else if(a==="mode")goMode(v)
+  if(a==="page")goPage(+v);else if(a==="home")goPage(0);else if(a==="clash")settleClash(+b.dataset.key,v);else if(a==="mode")goMode(v)
   else if(a==="jump"){$("#"+v)?.scrollIntoView({block:"start"});spy.want=v;spy()}
   else if(a==="vote")vote(v)
   else if(a==="rule"){const k=b.dataset.key;b.disabled=true;IO.setRule(k,v).then(()=>{const o=arr(T.rulebook).filter(r=>r.key===k).at(-1);T.rulebook=[...arr(T.rulebook),{...o,status:v}];render(false);const f=$("#rv-rules");if(f)f.open=true}).catch(()=>{b.disabled=false;notify("저장하지 못했습니다. 다시 눌러 주세요")})}
@@ -1070,9 +1100,12 @@ function start(){
   addEventListener("beforeunload",e=>{if(dirty()){saveMemo();saveNote(0);saveNote(1);e.preventDefault();e.returnValue=""}});
   $("#dialog").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();if(e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeDialog()});
 }
-if(typeof document!=="undefined"&&document.getElementById("main"))start();
+if(typeof document!=="undefined"&&document.getElementById("main")){
+  page=pageOf();history.scrollRestoration="manual";start();
+  addEventListener("popstate",()=>{closeDialog();const i=pageOf();if(i===page)return;seat[page]=scrollY;page=i;render(false);scrollTo({top:seat[i]||0,behavior:"instant"})});
+}
 
-const api={draw,refresh,dirty,pageHTML,rebutBody,checkBody,backupBody,saveMemo,memoInput,vote,
-  setMode(m){mode=m},goMode,setPage(i){page=i},state:()=>({memo,notes,votes,mode,page})};
+const api={draw,refresh,tick,pull,notice,settleClash,notify,dirty,pageHTML,rebutBody,checkBody,backupBody,saveMemo,memoInput,vote,
+  setMode(m){mode=m},goMode,setPage(i){page=i},state:()=>({memo,notes,votes,mode,page,at:D.at||null,last:arr(D.raw?.calls)[0]?.id||null})};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.V2App=api;
 })(typeof window!=="undefined"?window:globalThis);

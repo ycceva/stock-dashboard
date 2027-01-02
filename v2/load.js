@@ -54,7 +54,7 @@
   const keep = async (f, b, data) => { try { await (await root.caches.open(KEEP)).put(keyOf(f, b), new Response(JSON.stringify({ at: Date.now(), data }))); } catch { /* 저장할 곳이 없으면 다음에도 새로 받는다 */ } };
 
   // step: 앞의 두 번을 그리는 길. 없으면 다 받은 것만 돌려준다
-  async function load(db, step = null) {
+  async function load(db, step = null, at = null) {
     const fail = [], today = kstDay(), raw = {};
     const got = async (name, job, ms = 30000) => {
       try { return await limit(Promise.resolve().then(job), ms); } catch (e) {
@@ -110,8 +110,8 @@
       calWeek: got('sector_weekly', () => one(db.from('sector_weekly').select('for_date,cal').not('cal', 'is', null).order('for_date', { ascending: false }).limit(1))).then(r => r?.[0] || null),
       videos: table('yt_videos', () => db.from('yt_videos').select('video_id,kind,channel,title,uploaded_at,brief,summary').gte('uploaded_at', monthStart < weekAgo ? monthStart : weekAgo).order('uploaded_at', { ascending: false }).order('video_id')),
       ytRuns: got('yt_runs', () => one(db.from('yt_runs').select('id,run_at').order('run_at', { ascending: false }).limit(1))),
-      notes: Promise.all(NOTE_IDS.map(id => one(db.from('study_notes').select('content').eq('id', id).maybeSingle())
-        .then(r => ({ ok: true, html: r?.content || '' }), () => ({ ok: false })))),
+      notes: Promise.all(NOTE_IDS.map(id => one(db.from('study_notes').select('content,updated_at').eq('id', id).maybeSingle())
+        .then(r => ({ ok: true, html: r?.content || '', at: r?.updated_at || null }), () => ({ ok: false })))),
     };
     // ③ 바깥 자료와 지난 기록
     const OUT = {
@@ -141,7 +141,7 @@
       const D = LC().build(raw);
       if (own?.cal) D.DB.cal = last.DB.cal;
       if (last) Object.assign(D.DB.extra, { ...last.DB.extra, ...D.DB.extra });
-      Object.assign(D, { today, wait, fail: [...fail], collect: raw.collect, memo: raw.memo, notes: raw.notes, votes: raw.votes, raw, at: last?.at || null, stuck: raw.stuck });
+      Object.assign(D, { today, wait, fail: [...fail], collect: raw.collect, memo: raw.memo, notes: raw.notes, votes: raw.votes, raw, at: last ? last.at || null : at, stuck: raw.stuck });
       await strategy(D, raw, today, D.at);
       was = { follow: D.DB.follow, cal: D.DB.cal }; return last = D;
     }
@@ -205,19 +205,35 @@
       img.src = url;
     });
   }
-  const upsertNote = async (db, id, content) => {
-    const updated_at = new Date().toISOString();
-    await one(db.from('study_notes').upsert({ id, content, updated_at }));
-    return updated_at;
-  };
+  // 내가 고치기 시작한 글(was)이 그대로일 때만 저장한다. 그사이 다른 기기나 창에서 바뀌었으면 덮지 않고 그 글을 돌려준다(clash)
+  async function saveText(db, id, content, was, at) {
+    const T = () => db.from('study_notes'), stamp = new Date().toISOString();
+    for (let k = 0; k < 3; k++) {
+      if (at) { const r = await one(T().update({ content, updated_at: stamp }).eq('id', id).eq('updated_at', at).select('updated_at')); if (r?.length) return { at: r[0].updated_at }; }
+      const now = await one(T().select('content,updated_at').eq('id', id).maybeSingle());
+      if (!now) { const { error } = await T().insert({ id, content, updated_at: stamp }); if (!error) return { at: stamp }; if (error.code !== '23505') throw error; at = null; continue; }
+      if (now.content === content) return { at: now.updated_at };
+      if ((now.content || '') !== was) return { clash: { v: now.content || '', at: now.updated_at } };
+      if (!now.updated_at) { const r = await one(T().update({ content, updated_at: stamp }).eq('id', id).is('updated_at', null).select('updated_at')); if (r?.length) return { at: r[0].updated_at }; }
+      at = now.updated_at;
+    }
+    throw new Error('저장이 거듭 엇갈림');
+  }
+  const TEXTS = ['op_memo', ...NOTE_IDS];
+  // 새 글이 나왔나와 오늘 어디까지 돌았나만 가볍게 본다
+  async function peek(db) {
+    const [c, runs] = await Promise.all([one(db.from('v2_calls').select('id').eq('stage', 'final').order('for_date', { ascending: false }).limit(1)), one(db.from('v2_runs').select('for_date,step,ok,at').eq('for_date', kstDay()))]);
+    return { id: c?.[0]?.id || null, runs: runs || [] };
+  }
 
   // ── 저장 ──
   function io(db) {
     const calRows = async () => (await all(calQuery(db))).map(LC().calRow);
     return {
       vote: (for_date, v) => one(db.from('op_votes').insert({ for_date, v }).select().single()),   // 덧붙이기만 한다
-      saveMemo: v => upsertNote(db, 'op_memo', v),
-      saveNote: (i, html) => upsertNote(db, NOTE_IDS[i], html),
+      saveMemo: (v, was, at) => saveText(db, 'op_memo', v, was, at),
+      saveNote: (i, html, was, at) => saveText(db, NOTE_IDS[i], html, was, at),
+      texts: async () => { const L = await one(db.from('study_notes').select('id,content,updated_at').in('id', TEXTS)); return TEXTS.map(id => { const r = L.find(x => x.id === id); return r ? { v: r.content || '', at: r.updated_at || null } : null; }); },
       async uploadImage(blob) {
         const name = `${Date.now()}-${Math.random().toString(36).slice(2)}.jpg`;
         const data = await one(db.storage.from('stock_images').upload(name, await shrink(blob), { contentType: 'image/jpeg' }));
@@ -265,5 +281,5 @@
     };
   }
 
-  root.V2Load = { load, io, merge, reopen };
+  root.V2Load = { load, io, merge, reopen, peek, saveText };
 })(window);

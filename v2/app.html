@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>투자전략시스템</title>
 <link rel="icon" href="../icon.png">
-<link rel="stylesheet" href="app.css?v=20270102m">
+<link rel="stylesheet" href="app.css?v=20270102n">
 </head>
 <body>
 <section id="auth" class="auth" hidden>
@@ -21,30 +21,30 @@
 <div id="approot" hidden>
 <button type="button" class="skip" data-action="home">처음으로</button>
 <header class="top"><button type="button" class="brand" data-action="home" aria-label="투자전략시스템 처음으로"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#1c1f2d" stroke="#425490" stroke-opacity=".45"/><circle cx="15" cy="15" r="7.2" fill="none" stroke="#b4b6bf" stroke-width="2.4"/><circle cx="17.2" cy="13.2" r="2.2" fill="#425490"/><circle cx="20.6" cy="20.6" r="1.8" fill="#d5c284"/></svg><span>투자전략시스템</span></button><div class="utility" id="utility"></div><nav class="nav" id="nav" aria-label="주요 화면"></nav></header>
-<div class="app"><aside class="side" id="menuwrap" hidden><nav class="menu" id="menu" aria-label="이 화면의 차례"></nav></aside><div class="main"><div class="when" id="when"></div><main id="main" tabindex="-1"><div class="empty">불러오는 중</div></main></div></div>
+<div class="app"><aside class="side" id="menuwrap" hidden><nav class="menu" id="menu" aria-label="이 화면의 차례"></nav></aside><div class="main"><div class="when" id="when"></div><div id="notice"></div><main id="main" tabindex="-1"><div class="empty">불러오는 중</div></main></div></div>
 <dialog id="dialog" aria-labelledby="dialogtitle"><div class="dialoghead"><h2 id="dialogtitle"></h2><button class="close" type="button" data-action="close" aria-label="닫기">×</button></div><div class="dialogbody" id="dialogbody"></div></dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="크게 본 이미지"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="parts.js?v=20270102m"></script>
-<script src="../exports-core.js?v=20270102m"></script>
-<script src="../price-core.js?v=20270102m"></script>
-<script src="../ch-core.js?v=20270102m"></script>
-<script src="../backup.js?v=20270102m"></script>
-<script src="../predict-core.js?v=20270102m"></script>
-<script src="call-core.js?v=20270102m"></script>
-<script src="judge-core.js?v=20270102m"></script>
-<script src="full-core.js?v=20270102m"></script>
-<script src="market-core.js?v=20270102m"></script>
-<script src="pick-core.js?v=20270102m"></script>
-<script src="learn-core.js?v=20270102m"></script>
-<script src="strategy-core.js?v=20270102m"></script>
-<script src="load-core.js?v=20270102m"></script>
-<script src="predict.js?v=20270102m"></script>
-<script src="review.js?v=20270102m"></script>
-<script src="app.js?v=20270102m"></script>
-<script src="load.js?v=20270102m"></script>
+<script src="parts.js?v=20270102n"></script>
+<script src="../exports-core.js?v=20270102n"></script>
+<script src="../price-core.js?v=20270102n"></script>
+<script src="../ch-core.js?v=20270102n"></script>
+<script src="../backup.js?v=20270102n"></script>
+<script src="../predict-core.js?v=20270102n"></script>
+<script src="call-core.js?v=20270102n"></script>
+<script src="judge-core.js?v=20270102n"></script>
+<script src="full-core.js?v=20270102n"></script>
+<script src="market-core.js?v=20270102n"></script>
+<script src="pick-core.js?v=20270102n"></script>
+<script src="learn-core.js?v=20270102n"></script>
+<script src="strategy-core.js?v=20270102n"></script>
+<script src="load-core.js?v=20270102n"></script>
+<script src="predict.js?v=20270102n"></script>
+<script src="review.js?v=20270102n"></script>
+<script src="app.js?v=20270102n"></script>
+<script src="load.js?v=20270102n"></script>
 <script>
 // 지금 시스템과 같은 주소에 있어 그쪽에서 로그인하면 여기도 열린다. 백업(backup.js)도 이 셋을 쓴다
 const SUPABASE_URL = 'https://mwpyzhshhrzpmdmmuhzb.supabase.co';
@@ -65,7 +65,7 @@ function put(D) { if (editing()) { held = D; return; } held = null; const io = V
 for (const k of ['focusout', 'close']) document.addEventListener(k, () => setTimeout(() => { if (held && !editing()) put(held); }, 0), true);
 function show() {
   // 처음 열 때만 오는 대로 나눠 그린다. 다시 받을 때는 다 온 뒤 한 번에 바꾼다
-  return loading ||= V2Load.load(db, drawn ? null : put).then(D => { loadedAt = Date.now(); loadedDay = D.today; put(D); }).catch(e => {
+  return loading ||= V2Load.load(db, drawn ? null : put, drawn ? V2App.state().at : null).then(D => { loadedAt = Date.now(); loadedDay = D.today; put(D); }).catch(e => {
     console.warn('불러오기 실패', e);
     if (!drawn) document.getElementById('main').innerHTML = '<div class="empty">불러오지 못했습니다. 새로 고쳐 주세요</div>';
   }).finally(() => { loading = null; });
@@ -87,10 +87,23 @@ document.getElementById('authform').addEventListener('submit', async e => {
     err.textContent = error ? '로그인 실패: 이메일 또는 비밀번호를 확인해 주세요.' : '';
   } catch (x) { err.textContent = '로그인 실패: ' + (x.message || x); }
 });
-// 다른 창에 갔다가 10분 넘어 돌아오거나 날짜가 바뀌었으면 다시 받는다
+// 켜 둔 화면도 새 글이 나오면 저절로 바뀐다. 아침(8시 15분~10시)에는 1분마다, 그 밖에는 10분마다 새 글이 있는지만 가볍게 본다
+const kst = () => new Date(Date.now() + 9 * 3600e3).toISOString();
+let peeked = 0;
+async function look(force) {
+  if (document.visibilityState !== 'visible' || !started || !drawn || loading) return;
+  V2App.tick(); const now = kst(), hm = now.slice(11, 16); if (!force && Date.now() - peeked < (hm >= '08:15' && hm < '10:00' ? 55e3 : 600e3) && now.slice(0, 10) === loadedDay) return; peeked = Date.now();
+  try {
+    const p = await V2Load.peek(db), fresh = p.id && p.id !== V2App.state().last; V2App.tick(p.runs);
+    if ((fresh || now.slice(0, 10) !== loadedDay) && !V2App.dirty()) { await show(); if (fresh) V2App.notify('새 글이 올라왔습니다'); }
+  } catch (e) { console.warn('새 글 확인 실패', e); }
+}
+setInterval(look, 60e3);
+// 다른 창에 갔다 오면 새 글과 다른 기기에서 고친 메모를 바로 보고, 10분이 넘었으면 모두 다시 받는다
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState !== 'visible' || !started || editing() || V2App.dirty()) return;
-  if (Date.now() - loadedAt > 600e3 || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) !== loadedDay) show();
+  if (document.visibilityState !== 'visible' || !started || !drawn) return;
+  V2App.pull(); if (editing() || V2App.dirty()) return;
+  if (Date.now() - loadedAt > 600e3) show(); else look(true);
 });
 db.auth.getSession().then(({ data }) => {
   onSession(data.session);

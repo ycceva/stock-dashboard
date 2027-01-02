@@ -1152,3 +1152,6 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 .nexttable th[scope=row]{white-space:nowrap}.nexttable th small{display:block;font-weight:500;color:var(--quiet)}
 .tomore{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--sub);font-size:13.4px;padding:2px 4px}
 @media(max-width:700px){.nexttable thead{display:none}.nexttable tr{display:block;padding:12px 0;border-top:1px solid var(--line)}.nexttable th[scope=row],.nexttable td{display:block;border:0;padding:2px 0}.nexttable th small{display:inline;margin-left:8px}.nexttable td[data-n]::before{content:attr(data-n);display:inline-block;width:52px;color:var(--quiet);font-size:12.4px}}
+/* 알림과 메모 엇갈림 */
+.notice{margin:0 0 16px;padding:13px 18px;border:1px solid var(--line);border-left:3px solid var(--accent-hi);border-radius:14px;background:var(--soft);color:var(--body);font-size:14.2px;line-height:1.6}.notice b{color:var(--ink);margin-right:4px}.notice.mid{border-left-color:var(--mid)}.notice.dn{border-left-color:var(--dn);background:var(--dnbg)}.notice.dn b{color:var(--dn-ink)}
+.clash{margin-top:10px;padding:12px 14px;border:1px solid var(--dn);border-radius:12px;background:var(--dnbg);font-size:13.4px;line-height:1.6;color:var(--body)}.clash .actions{margin-top:9px}

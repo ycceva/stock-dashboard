@@ -161,6 +161,23 @@ test('바깥 자료가 늦어도 첫 화면은 그려지고, 그사이 고친 �
   App.draw(blank({ wait: ['rest', 'outside'] })); App.setMode('day'); assert.match(App.pageHTML(0), /지난 기록은 불러오는 중/); assert.match(App.pageHTML(3), /불러오는 중/); assert.match(App.pageHTML(0), /id="secbox"><div class="empty">불러오는 중/); assert.doesNotMatch(App.pageHTML(0), /failline/); App.draw(blank());
 });
 
+test('오늘 글이 없으면 때에 맞게 알린다', () => {
+  const at = (clock, days, runs = [], o = {}) => { App.draw(blank({ today: '2027-01-04', clock, T: { ...L.build({}).T, days, date: days[0], dayDate: days[0], ...o }, raw: { runs: runs.map(step => ({ for_date: '2027-01-04', step, ok: true, at: step })) } })); App.setPage(0); return App.notice(); }, old = ['2027-01-03', '2027-01-02'];
+  assert.match(at('07:50', old), /8시 20분에 쓰기 시작/); assert.match(at('08:40', old), /쓰는 중/); assert.match(at('09:30', old), /notice dn.*오늘 글이 없다.*예약이 돌지 않았다.*1\. 3\. \(일\)에 쓴 글/); assert.match(at('09:30', old, ['read']), /자료는 읽었는데/); assert.match(at('09:30', old, ['read', 'draft']), /1차 글까지/);
+  assert.match(App.pageHTML(0), /1\. 3\. \(일\)의 결론/); assert.equal(at('09:30', ['2027-01-04']), ''); assert.match(at('09:30', ['2027-01-04'], [], { late: true }), /장이 열린 뒤/); assert.equal(at('09:30', ['2027-01-04', '2027-01-02'], [], { date: '2027-01-02' }), '');
+  App.draw(blank());
+});
+
+test('다른 기기에서 먼저 고친 메모를 덮지 않고, 고른 대로 저장한다', async () => {
+  const row = { id: 'op_memo', content: '처음', updated_at: 't1' }, c = { console, setTimeout, clearTimeout, LoadCore: L }; c.window = c; vm.createContext(c); vm.runInContext(read('../v2/load.js'), c); let n = 1;
+  const db = { from: () => { const w = {}; let set = null; const q = { update: x => (set = x, q), select: () => q, eq: (k, v) => (w[k] = v, q), is: (k, v) => (w[k] = v, q), maybeSingle: () => q, insert: async () => ({ error: { code: '23505' } }), then: (ok, no) => { const hit = Object.entries(w).every(([k, v]) => row[k] === v); let data; if (set) { if (hit) Object.assign(row, set, { updated_at: `t${++n}` }); data = hit ? [{ updated_at: row.updated_at }] : []; } else data = { ...row }; return Promise.resolve({ data, error: null }).then(ok, no); } }; return q; } };
+  const save = (v, was, at) => c.V2Load.saveText(db, 'op_memo', v, was, at), start = () => { const s = App.state().memo; Object.assign(s, { state: 'loading', clash: null }); App.draw(blank({ memo: { ok: true, v: row.content, at: row.updated_at } }), { saveMemo: save }); return s; };
+  let m = start(); App.memoInput('내가 고침'); await App.saveMemo(); assert.equal(row.content, '내가 고침');
+  for (const [how, want] of [['both', '저쪽 글\n\n이쪽 글'], ['mine', '이쪽 글'], ['theirs', '저쪽 글']]) { m = start(); App.memoInput('이쪽 글'); Object.assign(row, { content: '저쪽 글', updated_at: `t${++n}` }); await App.saveMemo(); assert.equal(row.content, '저쪽 글'); App.setMode('day'); assert.match(App.pageHTML(0), /먼저 고쳤습니다/); App.memoInput('이쪽 글'); await App.saveMemo(); assert.equal(row.content, '저쪽 글'); await App.settleClash(-1, how); assert.equal(row.content, want, how); assert.equal(App.dirty(), false); row.content = '다음'; }
+  m = start(); const same = row.content; row.updated_at = `t${++n}`; App.memoInput('시각만 달라짐'); await App.saveMemo(); assert.equal(row.content, '시각만 달라짐'); assert.notEqual(same, row.content);
+  App.draw(blank({ memo: { ok: true, v: '더 새 글', at: '2099-01-01T00:00:00Z' } })); m.at = '2027-01-01T00:00:00Z'; App.draw(blank({ memo: { ok: true, v: '더 새 글', at: '2099-01-01T00:00:00Z' } })); assert.equal(m.v, '더 새 글'); clearTimeout(0); App.draw(blank());
+});
+
 test('app.html이 적은 차례대로 읽으면 전략 글과 계산 파일이 선다', () => {
   const srcs = [...read('../v2/app.html').matchAll(/<script src="(?!https)([^"?]+)/g)].map(m => m[1]);
   const c = { console };
