@@ -1,4 +1,5 @@
 // 새 화면의 자료 받기와 저장(지금 index.html의 같은 일을 옮긴 것). 계산은 load-core.js, 그리기는 app.js.
+//  다시 열 때는 지난번에 받은 ①을 기기에서 꺼내 먼저 그린다(saved). DB의 답을 기다리는 동안 빈 화면을 보이지 않게 한다(1/2 사용자). 메모, 노트, 내 답은 담지 않고 로그아웃하면 지운다
 //  세 번에 나눠 그린다: ① 내 DB의 전략 글과 파일 ② 종목, 캘린더, 채널, 노트 ③ 바깥 자료(FRED, 한국은행)와 지난 기록. 느린 것 하나가 첫 화면을 붙잡지 않게 한다(1/2)
 //  원자료 하나가 실패해도 나머지는 받는다. 실패한 것은 fail에 이름을 남기고 지난 값으로 메우지 않는다.
 //  메모와 노트는 화면에만 건넨다: 전략 글(StrategyCore)이나 서버 함수에 넣지 않는다
@@ -48,10 +49,37 @@
       .gte('event_date', from).lte('event_date', to).order('event_date').order('id');
   }
 
-  // 바깥 자료는 받은 것을 브라우저에 두고 다음에 먼저 그린다. 시장 숫자만 둔다(글, 메모, 내 답은 두지 않는다). 30분이 지났으면 뒤에서 새로 받고, 못 받으면 지난 값으로 메우지 않는다
+  // 바깥 자료는 받은 것을 브라우저에 두고 다음에 먼저 그린다. 시장 숫자만 둔다. 30분이 지났으면 뒤에서 새로 받고, 못 받으면 지난 값으로 메우지 않는다
   const KEEP = 'v2-market', FRESH = 30 * 60e3, keyOf = (f, b) => `/v2-market/${f}?${encodeURIComponent(JSON.stringify(b))}`;
   const kept = async (f, b) => { try { const r = await (await root.caches.open(KEEP)).match(keyOf(f, b)); return r ? await r.json() : null; } catch { return null; } };
   const keep = async (f, b, data) => { try { await (await root.caches.open(KEEP)).put(keyOf(f, b), new Response(JSON.stringify({ at: Date.now(), data }))); } catch { /* 저장할 곳이 없으면 다음에도 새로 받는다 */ } };
+
+  const OUTSIDE = today => {
+    const ten = `${+today.slice(0, 4) - 11}-11-01`;
+    return {
+      price: ['미국 물가(FRED)', 'fred-rates', { price: true }],
+      macro: ['미국 금리와 환율(FRED)', 'fred-rates', { macro: true, start: ten }],
+      lead: ['미국 선행지수(FRED)', 'fred-rates', { lead: true }],
+      krm: ['한국 월별 지표(ECOS)', 'kr-rates', { monthly: true }],
+      krd: ['한국 국고채(ECOS)', 'kr-rates', { start: ten }],
+      flow: ['원/달러(ECOS)', 'kr-flow', {}],
+    };
+  };
+  const fomc = (k, v) => (k === 'macro' && v && root.PriceCore?.withFomc ? root.PriceCore.withFomc(v) : v);
+
+  // 지난번에 받은 ①. 글이 있을 때만 담는다. 내 글과 답(memo, votes)은 뺀다
+  const SEEN = 'v2-first', SEEN_KEY = '/v2-first';
+  const remember = async ({ memo, votes, ...raw }) => { if (raw.calls?.length) try { await (await root.caches.open(SEEN)).put(SEEN_KEY, new Response(JSON.stringify(raw))); } catch { /* 담을 곳이 없으면 다음에도 기다린다 */ } };
+  const forget = async () => { try { await Promise.all([root.caches.delete(SEEN), root.caches.delete(KEEP)]); } catch { /* 담은 것이 없다 */ } };
+  async function saved() {
+    try {
+      const r = await (await root.caches.open(SEEN)).match(SEEN_KEY); if (!r) return null;
+      const raw = await r.json(), today = kstDay();
+      await Promise.all(Object.entries(OUTSIDE(today)).map(async ([k, [, f, b]]) => { raw[k] = fomc(k, (await kept(f, b))?.data || null); }));
+      const D = Object.assign(LC().build(raw), { today, wait: ['fresh', 'rest', 'outside'], fail: [], collect: raw.collect, notes: [], raw, at: null });
+      await strategy(D, raw, today); return D;
+    } catch (e) { console.warn('지난번 글 꺼내기 실패', e); return null; }
+  }
 
   // step: 앞의 두 번을 그리는 길. 없으면 다 받은 것만 돌려준다
   async function load(db, step = null, at = null) {
@@ -65,7 +93,6 @@
     };
     const table = (name, query) => got(name, () => all(query));
     const j = name => got(name, () => file(name));
-    const ten = `${+today.slice(0, 4) - 11}-11-01`;
     const monthStart = `${today.slice(0, 7)}-01`, weekAgo = kstDay(7);
     const finals = q => q.eq('stage', 'final').order('for_date', { ascending: false }), cut = kstDay(RECENT);
     const sets = (keys, from, to) => { const q = db.from('v2_sets').select('k,d,rev,v').in('k', keys).gte('d', from); return (to ? q.lt('d', to) : q).order('d', { ascending: false }).order('k').order('rev'); };
@@ -114,15 +141,7 @@
         .then(r => ({ ok: true, html: r?.content || '', at: r?.updated_at || null }), () => ({ ok: false })))),
     };
     // ③ 바깥 자료와 지난 기록
-    const OUT = {
-      price: ['미국 물가(FRED)', 'fred-rates', { price: true }],
-      macro: ['미국 금리와 환율(FRED)', 'fred-rates', { macro: true, start: ten }],
-      lead: ['미국 선행지수(FRED)', 'fred-rates', { lead: true }],
-      krm: ['한국 월별 지표(ECOS)', 'kr-rates', { monthly: true }],
-      krd: ['한국 국고채(ECOS)', 'kr-rates', { start: ten }],
-      flow: ['원/달러(ECOS)', 'kr-flow', {}],
-    };
-    const fomc = (k, v) => (k === 'macro' && v && root.PriceCore?.withFomc ? root.PriceCore.withFomc(v) : v);
+    const OUT = OUTSIDE(today);
     const old = Object.fromEntries(Object.entries(OUT).map(([k, [, f, b]]) => [k, kept(f, b)]));
     const outside = Object.fromEntries(Object.entries(OUT).map(([k, [name, f, b]]) => [k, old[k].then(c => (c && Date.now() - c.at < FRESH ? c.data
       : got(name, () => invoke(db, f, b), 45000).then(async v => { if (v) await keep(f, b, v); return v; })))]));
@@ -145,7 +164,7 @@
       await strategy(D, raw, today, D.at);
       was = { follow: D.DB.follow, cal: D.DB.cal }; return last = D;
     }
-    Object.assign(raw, await take(first)); for (const [k, v] of Object.entries(await take(old))) raw[k] = fomc(k, v?.data || null);
+    Object.assign(raw, await take(first)); remember(raw); for (const [k, v] of Object.entries(await take(old))) raw[k] = fomc(k, v?.data || null);
     if (step) step(await make(['rest', 'outside']));
     Object.assign(raw, await take(rest));
     if (step) step(await make(['outside']));
@@ -283,5 +302,5 @@
     };
   }
 
-  root.V2Load = { load, io, merge, reopen, peek, saveText };
+  root.V2Load = { load, saved, forget, io, merge, reopen, peek, saveText };
 })(window);

@@ -761,6 +761,7 @@ function notice(){
   const last=T.days?.[0],now=D.clock||new Date(Date.now()+9*3600e3).toISOString().slice(11,16),box=(tone,b,t)=>`<div class="notice ${tone}" role="${tone==="dn"?"alert":"status"}"><b>${b}</b> ${t}</div>`;
   if(page||calls()||T.date!==last)return "";
   const old=last?`아래는 ${dateLabel(last,false,true)}에 쓴 글이다.`:"";
+  if(waiting("fresh")&&last!==TODAY)return box("","새 글이 있는지 확인하는 중이다.",old);
   if(last===TODAY)return T.late?box("mid","장이 열린 뒤에 쓴 글이다.","성적에는 넣지 않는다."):"";
   if(now<"08:20")return box("","오늘 글은 8시 20분에 쓰기 시작한다.",old);
   if(now<"09:10")return box("mid","오늘 글을 쓰는 중이다.",`나오면 저절로 바뀐다. ${old}`);

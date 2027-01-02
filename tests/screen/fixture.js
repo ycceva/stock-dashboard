@@ -64,9 +64,9 @@ export function outside() {
   return { price: make(month, { CPI: [240, 2, .6], CORECPI: [240, 2, .6], PCE: [105, 1, .22], COREPCE: [105, 1, .22], AHE: [25, .2, .09], MICH: [3, .5] }), macro: make(day, { DGS10: [3, 1.4], DGS2: [2.6, 1.8], DGS3MO: [2.4, 2], FEDU: [2.5, 2], BEI10: [2, .3], VIX: [18, 6], HY: [3.6, .8], DOLLAR: [100, 6], JPY: [130, 20], WTI: [70, 15], B5Y5Y: [2.2, .2] }), lead: make(month, { CLI: [100, 1] }), krm: make(month, { CYCLE: [100, 1.5], BOKRATE: [2, 1], EXPORT: [5e7, 1e6, 1e5] }), krd: make(day, { KTB10: [2.8, .9] }), flow: make(day.slice(-250), { FX: [1400, 40] }) };
 }
 
-// 브라우저 안에서 도는 가짜 supabase-js. 거르기, 차례, 나눠 읽기, 칸 꺼내기를 진짜처럼 하고 답마다 120ms와 받는 시간을 들인다
+// 브라우저 안에서 도는 가짜 supabase-js. 거르기, 차례, 나눠 읽기, 칸 꺼내기를 진짜처럼 하고 답마다 0.48초(1/2에 잰 실제 평균)와 받는 시간을 들인다. opt.auth는 로그인 갱신에 걸리는 시간, opt.out은 로그인이 풀린 기기
 export function fakeClient({ db, out, opt }) {
-  const DB = window.__db = db, sleep = ms => new Promise(r => setTimeout(r, ms)), never = new Promise(() => {}), copy = x => JSON.parse(JSON.stringify(x)), cost = x => 120 + JSON.stringify(x ?? null).length / 8000;
+  const DB = window.__db = db, sleep = ms => new Promise(r => setTimeout(r, ms)), never = new Promise(() => {}), copy = x => JSON.parse(JSON.stringify(x)), cost = x => 480 + JSON.stringify(x ?? null).length / 8000;
   window.__writes = []; window.__invoked = [];
   const val = (r, k) => { const [a, ...p] = k.split(/->>?/); return p.reduce((o, x) => o?.[x], r[a]) ?? null; };
   function query(name) {
@@ -92,6 +92,7 @@ export function fakeClient({ db, out, opt }) {
   }
   const which = (fn, b) => fn === 'fred-rates' ? (b.price ? 'price' : b.lead ? 'lead' : 'macro') : fn === 'kr-rates' ? (b.monthly ? 'krm' : 'krd') : fn === 'kr-flow' ? 'flow' : null;
   const invoke = async (fn, o) => { const b = o?.body || {}, w = which(fn, b); __invoked.push(fn); if (w && opt.hang) return never; const data = w ? out[w] : fn === 'run-all' ? { started: false, note: '지어낸 수집' } : { data: {} }; await sleep(w ? 900 : 120); return { data: copy(data), error: null }; };
-  const session = { user: { id: 'u', email: 'nobody@example.invalid' } };
-  window.supabase = { createClient: () => ({ from: query, rpc: async (n, a) => { __writes.push({ name: n, op: 'rpc', body: a }); await sleep(120); return { data: null, error: null }; }, functions: { invoke }, storage: { from: () => ({ upload: async () => ({ data: { path: 'x' }, error: null }), remove: async () => ({}), getPublicUrl: () => ({ data: { publicUrl: '' } }), list: async () => ({ data: [], error: null }) }) }, auth: { getSession: async () => { await sleep(20); return { data: { session } }; }, getUser: async () => ({ data: { user: session.user } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}), signInWithPassword: async () => ({}) } }) };
+  const TOKEN = 'sb-mwpyzhshhrzpmdmmuhzb-auth-token'; if (opt.out) localStorage.removeItem(TOKEN); else localStorage.setItem(TOKEN, '{}');
+  const session = opt.out ? null : { user: { id: 'u', email: 'nobody@example.invalid' } };
+  window.supabase = { createClient: () => ({ from: query, rpc: async (n, a) => { __writes.push({ name: n, op: 'rpc', body: a }); await sleep(120); return { data: null, error: null }; }, functions: { invoke }, storage: { from: () => ({ upload: async () => ({ data: { path: 'x' }, error: null }), remove: async () => ({}), getPublicUrl: () => ({ data: { publicUrl: '' } }), list: async () => ({ data: [], error: null }) }) }, auth: { getSession: async () => { await sleep(opt.auth || 20); return { data: { session } }; }, getUser: async () => ({ data: { user: session?.user } }), onAuthStateChange: () => ({ data: { subscription: { unsubscribe() {} } } }), signOut: async () => ({}), signInWithPassword: async () => ({}) } }) };
 }

@@ -31,14 +31,16 @@ export async function launch() {
     const W = new WebSocket(url); await new Promise((ok, no) => { W.onopen = ok; W.onerror = no; });
     let n = 0; const wait = new Map(), on = new Map();
     W.onmessage = e => { const m = JSON.parse(e.data); if (m.id) { const w = wait.get(m.id); wait.delete(m.id); if (m.error) w?.no(new Error(`${w.method}: ${m.error.message}`)); else w?.ok(m.result); } else on.get(m.sessionId)?.(m.method, m.params); };
-    const send = (method, params = {}, sessionId) => new Promise((ok, no) => { const id = ++n; wait.set(id, { ok, no, method }); W.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
+    // 답이 오지 않으면 끝없이 기다리지 않는다(화면이 새로 열리는 사이에 물은 것은 답이 안 올 수 있다)
+    const send = (method, params = {}, sessionId) => new Promise((ok, no) => { const id = ++n, t = setTimeout(() => { if (wait.delete(id)) no(new Error(`${method}: 10초 동안 답이 없음`)); }, 10e3); wait.set(id, { ok: x => { clearTimeout(t); ok(x); }, no: e => { clearTimeout(t); no(e); }, method }); W.send(JSON.stringify({ id, method, params, ...(sessionId ? { sessionId } : {}) })); });
     await send('Browser.setDownloadBehavior', { behavior: 'deny' });
     return { send, on, quit: async () => { W.close(); await quit(); } };
   } catch (e) { await quit(); throw e; }
 }
 
 // 창 하나. first: 문서보다 먼저 도는 글, fake: supabase-js 자리에 끼우는 글. 그 밖의 바깥 주소는 막고 적어 둔다
-export async function open(B, { url, width, height, first, fake }) {
+export async function open(B, { url, width, height, first, fake: fakeNow }) {
+  let fake = fakeNow;
   const { browserContextId } = await B.send('Target.createBrowserContext'), { targetId } = await B.send('Target.createTarget', { url: 'about:blank', browserContextId }), { sessionId } = await B.send('Target.attachToTarget', { targetId, flatten: true });
   const S = (m, a) => B.send(m, a, sessionId), log = { errors: [], leaks: [] }, home = new URL(url).origin;
   B.on.set(sessionId, (m, p) => {
@@ -59,5 +61,5 @@ export async function open(B, { url, width, height, first, fake }) {
   const ev = async x => { const r = await S('Runtime.evaluate', { expression: x, returnByValue: true, awaitPromise: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text); return r.result.value; };
   const until = async (x, ms, what = x) => { const t = Date.now(); for (;;) { if (await ev(x).catch(() => false)) return Date.now() - t; if (Date.now() - t > ms) throw new Error(`${ms / 1000}초를 기다려도 안 됨: ${what}`); await sleep(25); } };
   const click = async (x, y) => { for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) await S('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 }); };
-  return { S, ev, until, click, log, go: u => S('Page.navigate', { url: u }), shot: async f => fs.writeFileSync(f, Buffer.from((await S('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64')), close: () => B.send('Target.disposeBrowserContext', { browserContextId }) };
+  return { swap: x => { fake = x; }, S, ev, until, click, log, go: u => S('Page.navigate', { url: u }), shot: async f => fs.writeFileSync(f, Buffer.from((await S('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true })).data, 'base64')), close: () => B.send('Target.disposeBrowserContext', { browserContextId }) };
 }

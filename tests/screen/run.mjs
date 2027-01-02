@@ -8,9 +8,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launch, open, serve, sleep } from './browser.js';
 import { SCENES, fakeClient, outside, tables } from './fixture.js';
 
+// 동시에 돌리는 갈래. 빠뜨린 검사가 있으면 run이 실패한다
+export const PARTS = [['평일'], ['켜둔화면'], ['토요일', '오늘글없음', '늦은자료'], ['다시열기', '일년치'], ['휴대폰']];
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.resolve(HERE, '../..');
 export const PLAN = path.resolve(REPO, '../2027-01-01_화면기획서.md');
-export const FIRST_MS = 2000, PHONE = 390, WIDE = 1440;   // 합격선은 ~/Claude/지침/개발.md의 ‘마지막 검증’
+export const FIRST_MS = 2000, AGAIN_MS = 1000, PHONE = 390, WIDE = 1440;   // 합격선은 ~/Claude/지침/개발.md의 ‘마지막 검증’
 
 // 기획서에서 정답을 읽는다. 표의 모양이 바뀌어 못 읽으면 조용히 넘기지 않고 실패한다
 export function plan(md) {
@@ -43,8 +45,9 @@ const INPAGE = `(()=>{
 export async function run({ root = REPO, shots = null, only = null } = {}) {
   const bad = [], facts = {}, fail = (where, what) => bad.push(`[${where}] ${what}`), P = fs.existsSync(PLAN) ? plan(fs.readFileSync(PLAN, 'utf8')) : null; if (!P) facts['칸과 순서'] = '화면기획서가 없어 못 봄';
   const web = await serve(path.resolve(root)), B = await launch().catch(e => { web.close(); throw e; }), OUT = outside();
+  const fakeOf = (scene, more = {}) => `(${fakeClient})(${JSON.stringify({ db: tables(scene), out: OUT, opt: { ...SCENES[scene], ...more } })})`;
   async function view(scene, width, hash = '') {
-    const opt = SCENES[scene], page = await open(B, { url: web.url, width, height: width < 600 ? 844 : 900, first: clock(opt.now), fake: `(${fakeClient})(${JSON.stringify({ db: tables(scene), out: OUT, opt })})` });
+    const opt = SCENES[scene], page = await open(B, { url: web.url, width, height: width < 600 ? 844 : 900, first: clock(opt.now), fake: fakeOf(scene) });
     page.name = `${scene} ${width}`; await page.go(`${web.url}/v2/app.html${hash}`); await page.until('window.__first!=null||document.querySelector("#main")?.textContent.includes("불러오지 못했습니다")', 8000, '첫 글').catch(() => {});
     page.first = await page.ev('window.__first'); if (page.first == null) fail(page.name, '8초가 지나도 첫 글이 안 나옴');
     await page.ev(INPAGE); return page;
@@ -104,10 +107,10 @@ export async function run({ root = REPO, shots = null, only = null } = {}) {
       await toPage(p, 2); await p.ev('location.reload()').catch(() => {}); await sleep(300); await p.until('window.V2App&&V2App.state().page===2', 4000).catch(() => fail(p.name, '새로 고치면 보던 페이지를 잃음')); await close(p);
     },
     async 켜둔화면() {
-      const p = await view('day', WIDE); if (p.first == null) return close(p); p.name = '켜 둔 화면'; await settled(p);
+      const p = await view('day', WIDE); if (p.first == null) return close(p); p.name = '켜 둔 화면'; await settled(p); await p.until('loadedAt>0', 8000, '첫 불러오기');
       const memo = () => p.ev('__db.study_notes.find(x=>x.id==="op_memo").content'); await p.ev('document.querySelector("#memo").focus()'); await p.S('Input.insertText', { text: ' 덧붙인 글' }); await p.until('__db.study_notes.find(x=>x.id==="op_memo").content.includes("덧붙인 글")', 3000).catch(() => fail(p.name, '메모를 써도 저장되지 않음'));
       // 새 글을 받는 사이에 쓰기 시작한다: 쓰는 동안은 화면도 커서도 그대로, 쓰기를 마치면 쓴 글을 지닌 채 새 글로 바뀐다
-      const fresh = 'document.querySelector("#main").textContent.includes("새로 나온 조건")'; await p.ev('document.activeElement.blur()'); await sleep(400);
+      const fresh = 'document.querySelector("#main").textContent.includes("새로 나온 조건")'; await p.ev('document.activeElement.blur()'); await p.until('!V2App.dirty()', 4000, '메모 저장');
       await p.ev('(()=>{const c=JSON.parse(JSON.stringify(__db.v2_calls[0]));c.id="new";c.for_date="2027-01-05";c.audit.lines[1][1]="새로 나온 조건";__db.v2_calls.unshift(c);__jump(864e5);document.dispatchEvent(new Event("visibilitychange"))})()');
       await p.ev('document.querySelector("#memo").focus()'); await p.S('Input.insertText', { text: ' 쓰는 중' }); await sleep(2500);
       if (await p.ev(fresh) || await p.ev('document.activeElement?.id') !== 'memo') fail(p.name, '메모를 쓰는 중에 화면이 바뀌어 커서를 잃음');
@@ -122,6 +125,20 @@ export async function run({ root = REPO, shots = null, only = null } = {}) {
     async 늦은자료() {
       const p = await view('slow', WIDE); if (p.first == null) return close(p); await quick(p, 'slow', WIDE); await p.until('document.querySelector(".failline")?.textContent.includes("research_reports")', 5000).catch(() => fail(p.name, '못 받은 자료의 이름을 화면에 적지 않음'));
       if (!await p.ev('document.querySelector("#sectors")&&!document.querySelector("#sectors").textContent.includes("불러오는 중")')) fail(p.name, '바깥 자료 하나가 늦으면 섹터까지 안 나옴'); await close(p);
+    },
+    // 어제 본 기기로 오늘 다시 연다: 지난 글이 바로 나오되 오늘 것이라고 하지 않고, 새 글로 바뀐다. 기기에 내 글을 남기지 않고, 로그인이 풀리면 지난 글도 지운다
+    async 다시열기() {
+      const p = await view('none', PHONE); if (p.first == null) return close(p); p.name = '다시 열기'; await settled(p); await sleep(200);
+      const kept = await p.ev(`(async()=>{let t='';for(const n of await caches.keys())for(const q of await (await caches.open(n)).keys())t+=await (await (await caches.open(n)).match(q)).text();return t})()`); if (/지어낸 내 메모|지어낸 노트|"v":"(yes|no|dk)"/.test(kept)) fail(p.name, '메모, 노트, 내 답이 기기에 남음');
+      let turn = 0; const again = async (...a) => { p.swap(fakeOf(...a)); await p.go(`${web.url}/v2/app.html?n=${++turn}`); await sleep(150); };
+      let best = Infinity; for (let k = 0; k < 3 && best > AGAIN_MS; k++) {
+        await again('day', { auth: 600 }); await p.until('window.__first!=null', 8000).catch(() => {}); const at = await p.ev('({ms:window.__first,k:document.querySelector("#main .kicker")?.innerText,n:document.querySelector("#notice")?.innerText,busy:document.querySelector("#main").innerText.trim()==="불러오는 중"})'); if (at.ms == null) break; best = Math.min(best, at.ms);
+        if (!k) { if (/^오늘의 결론/.test(at.k)) fail(p.name, '지난 글을 오늘의 결론이라고 보임'); if (!/확인하는 중/.test(at.n || '')) fail(p.name, `새 글을 확인하는 동안의 표시가 없음: ${at.n}`); }
+        await p.until('/^오늘의 결론/.test(document.querySelector("#main .kicker")?.innerText)&&!document.querySelector("#notice").innerText', 6000).catch(() => fail(p.name, '오늘 글로 바뀌지 않음')); await settled(p);
+      }
+      facts['첫 글 다시 열기'] = `${(best / 1000).toFixed(2)}초`; if (!(best <= AGAIN_MS)) fail(p.name, `첫 글이 ${(best / 1000).toFixed(1)}초(합격선 ${AGAIN_MS / 1000}초)`);
+      if (await p.ev('document.querySelector("#memo").value') !== '지어낸 내 메모' || await p.ev('document.querySelector("#memo").disabled')) fail(p.name, '다시 열면 메모를 못 씀');
+      await again('day', { out: true }); await p.until('!document.querySelector("#auth").hidden', 4000).catch(() => fail(p.name, '로그인이 풀렸는데 로그인 칸이 안 나옴')); await sleep(300); if (await p.ev('caches.has("v2-first")') || await p.ev('!!document.querySelector("#main .conc")')) fail(p.name, '로그인이 풀렸는데 지난 글이 남음'); await close(p);
     },
     async 일년치() { const p = await view('year', WIDE); if (p.first != null) await quick(p, 'year', WIDE); await close(p); },
     async 휴대폰() {
@@ -147,6 +164,7 @@ export async function run({ root = REPO, shots = null, only = null } = {}) {
       }
     },
   };
+  if (Object.keys(T).sort().join() !== PARTS.flat().sort().join()) fail('갈래', 'PARTS에 빠졌거나 없는 검사가 있음');
   const time = Date.now(); try { for (const [n, f] of Object.entries(T)) if (!only || only.includes(n)) { const t = Date.now(); try { await f(); } catch (e) { fail(n, `검사가 끝까지 못 감: ${e.message}`); } facts[`걸린 시간 ${n}`] = `${((Date.now() - t) / 1000).toFixed(1)}초`; } } finally { await B.quit(); web.close(); }
   facts['걸린 시간'] = `${((Date.now() - time) / 1000).toFixed(1)}초`; return { bad: [...new Set(bad)], facts };
 }
