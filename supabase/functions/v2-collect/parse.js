@@ -8,10 +8,14 @@ export function read(v) { if (v == null) return null; const s = String(v).trim()
 const NY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const ny = (t) => { const p = Object.fromEntries(NY.formatToParts(t).map((x) => [x.type, x.value])); return [`${p.year}-${p.month}-${p.day}`, `${p.hour}:${p.minute}`]; };
 // 자료마다 있을 수 있는 크기. 벗어나면 단위나 자료가 바뀐 것이다
-const RANGE = { "kr.kospi": [500, 50000], "kr.foreign": [-2e5, 2e5], "kr.vol": [1e4, 1e7], "kr.cap": [1e6, 3e8], "us.sox": [100, 1e5], "us.credit20": [-50, 50], "us.y10": [0.1, 20], "us.hy": [1, 30], "kr.exvol.semi": [1, 5000], "kr.stock.elec": [1, 5000], "kr.opm.hynix": [-200, 95] };
+const RANGE = { "kr.kospi": [500, 50000], "kr.foreign": [-2e5, 2e5], "kr.vol": [1e4, 1e7], "kr.cap": [1e6, 3e8], "us.sox": [100, 1e5], "us.credit20": [-50, 50], "us.y10": [0.1, 20], "us.hy": [1, 30], "kr.exvol.semi": [1, 5000], "kr.stock.elec": [1, 5000], "kr.opm.hynix": [-200, 95],
+  "us.spx": [500, 50000], "us.vix": [5, 150], "us.y2": [0.01, 20], "us.tip10": [-3, 15], "kr.y10": [0.1, 20], "kr.y3": [0.1, 20], "kr.aa3": [0.1, 25], "fx.krw": [800, 2500], "fx.dxy": [60, 170], "fx.jpy": [70, 250], "oil.wti": [5, 300],
+  "us.cpi": [150, 900], "us.ccpi": [150, 900], "us.pce": [70, 400], "us.cpce": [70, 400], "us.ip": [60, 200], "us.cli": [80, 120], "kr.cpi": [50, 300], "kr.ccpi": [50, 300], "kr.lead": [80, 120], "kr.coin": [80, 120], "kr.exp": [1e6, 1e9],
+  "kr.exvol.pcb": [1, 5000], "kr.exvol.semieq": [1, 5000], "kr.exvol.comm": [1, 5000], "kr.exvol.power": [1, 5000], "kr.exvol.batt": [1, 5000], "kr.exvol.cable": [1, 5000], "kr.expx.semi": [1, 5000] };
+const MON = /^(us\.(cpi|ccpi|pce|cpce|ip|cli)|kr\.(exvol\.|expx\.|stock\.|opm\.|cpi|ccpi|lead|coin|exp$))/, BOND = /^kr\.(y10|y3|aa3)$/;   // 달이나 분기마다 나오는 것, 한국 채권(그날 저녁에 확정)
 // 그 기간이 끝났나(지금 시각으로). 자료원이 먼저 올려도 끝나지 않은 장, 달, 분기의 값은 넣지 않는다
 function over(k, d, now) {
-  const kst = new Date(now + 9 * 3600e3).toISOString(); if (k.startsWith("us.")) { const [t, hm] = ny(now); return d < t || (d === t && hm >= "16:15"); }
+  const kst = new Date(now + 9 * 3600e3).toISOString(); if (BOND.test(k)) return d < kst.slice(0, 10); if (/^(us|fx|oil)\./.test(k) && !MON.test(k)) { const [t, hm] = ny(now); return d < t || (d === t && hm >= "16:15"); }
   if (/^kr\.(kospi|foreign|vol|cap)$/.test(k)) return `${d}T15:45` <= kst.slice(0, 16); const e = new Date(d + "T00:00:00Z"); if (e.getUTCDate() !== 1) throw new Error(`${k} 기간의 첫날이 아니다`); e.setUTCMonth(e.getUTCMonth() + (k.startsWith("kr.opm") ? 3 : 1)); return e.toISOString().slice(0, 10) <= kst.slice(0, 10);
 }
 //  open(시장, 날짜): 그날 장이 서는 날인가(judge-core.js의 휴장일 목록). 휴장일의 시세가 오면 자료나 목록이 틀린 것이라 멈춘다
@@ -19,8 +23,8 @@ export function check(rows, now, open) {
   const today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10); rows = rows.filter((r) => !/^\d{4}-\d\d-\d\d$/.test(r.d) || r.d > today || over(r.k, r.d, now));   // 모양이 틀리거나 앞날인 것은 아래에서 통째로 멈춘다
   const S = new Map(); for (const r of rows) {
     const q = RANGE[r.k]; if (!q) throw new Error(`모르는 자료 ${r.k}`); if (!num(r.v) || r.v < q[0] || r.v > q[1]) throw new Error(`${r.k} ${r.d} 값의 크기가 이상하다`);
-    if (!/^\d{4}-\d\d-\d\d$/.test(r.d) || addDays(r.d, 0) !== r.d || r.d > today) throw new Error(`${r.k} 날짜가 이상하다`); if (/^(kr\.(kospi|foreign|vol|cap)|us\.)/.test(r.k) && new Date(r.d + "T00:00:00Z").getUTCDay() % 6 === 0) throw new Error(`${r.k} ${r.d}은 주말이다`);
-    const m = /^kr\.(kospi|foreign|vol|cap)$/.test(r.k) ? "kr" : /^us\.(sox|credit20)$/.test(r.k) ? "us" : null; if (m && !open(m, r.d)) throw new Error(`${r.k} 휴장으로 아는 ${r.d}에 값이 있다`);   // 채권(10년물, 하이일드)은 주식과 쉬는 날이 달라 보지 않는다
+    if (!/^\d{4}-\d\d-\d\d$/.test(r.d) || addDays(r.d, 0) !== r.d || r.d > today) throw new Error(`${r.k} 날짜가 이상하다`); if (!MON.test(r.k) && new Date(r.d + "T00:00:00Z").getUTCDay() % 6 === 0) throw new Error(`${r.k} ${r.d}은 주말이다`);
+    const m = /^kr\.(kospi|foreign|vol|cap)$/.test(r.k) ? "kr" : /^us\.(sox|spx|credit20)$/.test(r.k) ? "us" : null; if (m && !open(m, r.d)) throw new Error(`${r.k} 휴장으로 아는 ${r.d}에 값이 있다`);   // 채권(10년물, 하이일드)은 주식과 쉬는 날이 달라 보지 않는다
     const i = `${r.k}|${r.d}`; if (S.has(i)) throw new Error(`${r.k} ${r.d} 값이 둘이다`); S.set(i, 1);
   }
   return rows;
@@ -45,6 +49,13 @@ export function yahoo(j, now, adj, want) {
   return m;
 }
 export const sox = (m, from) => since([...m].filter(([, v]) => v != null).map(([d, v]) => ({ k: "us.sox", d, v: Math.round(v * 100) / 100, unit: "지수", src: "야후", tol: 0.011 })), from);
+export const index = (k, m, from) => since([...m].filter(([, v]) => v != null).map(([d, v]) => ({ k, d, v: Math.round(v * 100) / 100, unit: "지수", src: "야후", tol: 0.011 })), from);
+// 환율과 유가(야후 일봉). 거래소마다 하루가 시작되는 때가 달라 답에 적힌 시차로 날짜를 낸다. 주말과 끝나지 않은 날은 뺀다
+export function fx(k, j, now, want, unit, from) {
+  const r = j?.chart?.result?.[0], a = r?.indicators?.quote?.[0]?.close, off = r?.meta?.gmtoffset; if (!Array.isArray(r?.timestamp) || !Array.isArray(a) || a.length !== r.timestamp.length || !num(off)) throw new Error("야후 자료의 모양이 다르다"); if (r.meta.symbol !== want) throw new Error("야후가 다른 종목의 시세를 줬다");
+  const m = new Map(), today = ny(now)[0]; r.timestamp.forEach((t, i) => { const d = new Date((t + off) * 1000).toISOString().slice(0, 10); if (num(a[i]) && a[i] > 0 && d < today && new Date(d + "T00:00:00Z").getUTCDay() % 6) m.set(d, Math.round(a[i] * 1e4) / 1e4); });
+  return since([...m].map(([d, v]) => ({ k, d, v, unit, src: "야후", tol: Math.abs(v) * 2e-4 })), from);
+}
 // 배당을 뺀 종가는 배당 때마다 지난 값이 모두 바뀐다. 그래서 값이 아니라 20거래일 변화율을 쌓는다. 21거래일이 하루도 빠짐없이 둘 다 있을 때만 낸다
 // isOpen: 그날 뉴욕 장이 서는 날인가(judge-core.js의 휴장일). 두 자료가 함께 빠진 날도 이것으로 안다
 export function credit(hyg, ief, from, isOpen) {
@@ -53,12 +64,12 @@ export function credit(hyg, ief, from, isOpen) {
   for (let i = 20; i < D.length; i++) { const L = R.slice(i - 20, i + 1); if (L.every((x) => x != null)) out.push({ k: "us.credit20", d: D[i], v: Math.round((L[20] / L[0] - 1) * 1e8) / 1e6, unit: "%", src: "야후 HYG, IEF", tol: 0.03, edge: -3 }); }
   return since(out, from);
 }
-export function fred(k, j, from, unit, src) { if (!Array.isArray(j?.observations)) throw new Error(`${k} FRED 자료의 모양이 다르다`); return since(j.observations.map((o) => ({ k, d: o.date, v: read(o.value), unit, src })).filter((r) => r.v != null && new Date(r.d + "T00:00:00Z").getUTCDay() % 6), from); }   // 하이일드는 월말이 주말이면 그 주말 날짜로도 값이 온다. 장이 선 날이 아니므로 뺀다
+export function fred(k, j, from, unit, src) { if (!Array.isArray(j?.observations)) throw new Error(`${k} FRED 자료의 모양이 다르다`); return since(j.observations.map((o) => ({ k, d: o.date, v: read(o.value), unit, src })).filter((r) => r.v != null && (MON.test(k) || new Date(r.d + "T00:00:00Z").getUTCDay() % 6)), from); }   // 하이일드는 월말이 주말이면 그 주말 날짜로도 값이 온다. 장이 선 날이 아니므로 뺀다
 // 재무부 표로 FRED에 아직 없는 날만 잇는다(같은 값의 원본)
-export function treasury(csv, have, from) {
-  const [head, ...rows] = csv.trim().split(/\r?\n/).map((l) => l.split(",").map((c) => c.replaceAll('"', "").trim())), i = head.findIndex((c) => /^10 yr$/i.test(c)); if (i < 1) throw new Error("재무부 표에서 10년물 칸을 못 찾음");
+export function treasury(csv, have, from, k = "us.y10", col = /^10 yr$/i) {
+  const [head, ...rows] = csv.trim().split(/\r?\n/).map((l) => l.split(",").map((c) => c.replaceAll('"', "").trim())), i = head.findIndex((c) => col.test(c)); if (i < 1) throw new Error("재무부 표에서 만기 칸을 못 찾음");
   const last = have.map((r) => r.d).sort().at(-1) || from;
-  return rows.map((r) => ({ k: "us.y10", d: r[0].replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, "$3-$1-$2"), v: read(r[i]), unit: "%", src: "미 재무부" })).filter((r) => r.v != null && r.d > last);
+  return rows.map((r) => ({ k, d: r[0].replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, "$3-$1-$2"), v: read(r[i]), unit: "%", src: "미 재무부" })).filter((r) => r.v != null && r.d > last);
 }
 //  want {stat, item: [코드…], unit}: 부른 통계표와 항목. 답에 적힌 것과 모두 같아야 한다
 export function ecos(k, j, from, unit, want) {

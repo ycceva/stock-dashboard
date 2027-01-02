@@ -34,22 +34,30 @@
     'kr.exvol.semi': { n: '반도체 수출물량지수', month: 50 }, 'kr.stock.elec': { n: '전자업종 재고지수', month: 40 }, 'kr.opm.hynix': { n: 'SK하이닉스 영업이익률', quarter: 95 },
     'mem.ship': { n: '메모리 출하량', month: 40 }, 'mem.stock': { n: '메모리 재고량', month: 40 },
   };
+  //  시장의 나머지 영역이 쓰는 자료(market-core.js). 늦거나 없어도 한국의 새로 사기 판정은 그대로다. age: 마지막 값이 며칠 안이어야 하나(쉬는 날이 주식과 다른 것). month: 발표가 달이 끝나고 며칠 안에 나와야 하나
+  const MORE = {
+    'us.spx': { n: 'S&P 500', m: 'us', lag: 0 }, 'us.vix': { n: 'VIX', m: 'us', lag: 1 }, 'us.y2': { n: '미국 2년물', age: 6 }, 'us.tip10': { n: '미국 10년 실질금리', age: 6 }, 'kr.y10': { n: '국고 10년', age: 6 }, 'kr.y3': { n: '국고 3년', age: 6 }, 'kr.aa3': { n: '회사채 AA− 3년', age: 6 },
+    'fx.krw': { n: '원/달러', age: 5 }, 'fx.dxy': { n: '달러인덱스', age: 5 }, 'fx.jpy': { n: '엔/달러', age: 5 }, 'oil.wti': { n: '유가(WTI)', age: 5 },
+    'us.cpi': { n: '미국 소비자물가', month: 20 }, 'us.ccpi': { n: '미국 근원 소비자물가', month: 20 }, 'us.pce': { n: '미국 PCE 물가', month: 35 }, 'us.cpce': { n: '미국 근원 PCE', month: 35 }, 'us.ip': { n: '미국 산업생산', month: 22 }, 'us.cli': { n: '미국 선행지수(OECD)', month: 60 },
+    'kr.cpi': { n: '한국 소비자물가', month: 12 }, 'kr.ccpi': { n: '한국 근원 소비자물가', month: 12 }, 'kr.lead': { n: '한국 선행지수 순환변동치', month: 35 }, 'kr.coin': { n: '한국 동행지수 순환변동치', month: 35 }, 'kr.exp': { n: '한국 수출', month: 20 },
+    'kr.exvol.pcb': { n: '기판 수출물량지수', month: 50 }, 'kr.exvol.semieq': { n: '반도체장비 수출물량지수', month: 50 }, 'kr.exvol.comm': { n: '통신장비 수출물량지수', month: 50 }, 'kr.exvol.power': { n: '전력기기 수출물량지수', month: 50 }, 'kr.exvol.batt': { n: '전지 수출물량지수', month: 50 }, 'kr.exvol.cable': { n: '전선 수출물량지수', month: 50 }, 'kr.expx.semi': { n: '반도체 수출물가지수', month: 50 },
+  }, ALL = { ...SRC, ...MORE };
   function series(rows, t) {
     const M = {};
-    for (const r of rows) { const q = SRC[r.k]; if (!q || typeof +r.v !== 'number' || !Number.isFinite(+r.v)) continue; if (q.m && r.period > lastSession(q.m, t)) continue;   // 아직 끝나지 않은 장의 값은 없는 것과 같다
+    for (const r of rows) { const q = ALL[r.k]; if (!q || typeof +r.v !== 'number' || !Number.isFinite(+r.v)) continue; if (q.m && r.period > lastSession(q.m, t)) continue;   // 아직 끝나지 않은 장의 값은 없는 것과 같다
       const K = (M[r.k] ||= new Map()), o = K.get(r.period); if (!o || r.rev > o.rev) K.set(r.period, r); }
     return Object.fromEntries(Object.entries(M).map(([k, m]) => [k, [...m.values()].sort((a, b) => (a.period < b.period ? -1 : 1)).map(r => [r.period, +r.v, `${r.k}|${r.period}|${r.rev}`])]));
   }
   // 마지막 장까지 꼭 이어진 n거래일의 값. 하루라도 비면 null이고 어느 날이 비었는지 준다
   function windowOf(k, O, t, n) {
-    const m = SRC[k].m, M = new Map((O[k] || []).map(x => [x[0], x])), want = lastSession(m, t, SRC[k].lag), out = []; let d = lastSession(m, t); if (!M.size) return { L: null, gap: '자료가 없다' };
+    const m = ALL[k].m, M = new Map((O[k] || []).map(x => [x[0], x])), want = lastSession(m, t, ALL[k].lag), out = []; let d = lastSession(m, t); if (!M.size) return { L: null, gap: '자료가 없다' };
     while (d >= want && !M.has(d)) d = addDays(d, -1); if (d < want) return { L: null, gap: `${want} 값이 있어야 하는데 ${O[k].at(-1)[0]}까지다` };   // 늦어도 되는 만큼만 봐준다
     for (; out.length < n; d = addDays(d, -1)) { if (!open(m, d)) { if (M.has(d)) return { L: null, gap: `휴장으로 아는 ${d}에 값이 있다` }; continue; } if (!M.has(d)) return { L: null, gap: `${d} 값이 비었다(휴장이면 휴장일 목록에 더한다)` }; out.unshift(M.get(d)); if (d < '1990') return { L: null, gap: '자료가 짧다' }; }
     return { L: out, gap: '' };
   }
   // 달마다, 분기마다 나오는 것이 제때 왔나
   function due(k, O, t) {
-    const q = SRC[k], d = O[k]?.at(-1)?.[0], today = kst(t).slice(0, 10), step = q.quarter ? 3 : 1, days = q.month || q.quarter; if (!d) return '자료가 없다';
+    const q = ALL[k], d = O[k]?.at(-1)?.[0], today = kst(t).slice(0, 10); if (q.age) return !d ? '자료가 없다' : ts(today) - ts(d) > q.age * DAY ? `${d}까지다` : ''; const step = q.quarter ? 3 : 1, days = q.month || q.quarter; if (!d) return '자료가 없다';
     const x = new Date(ts(today.slice(0, 8) + '01')); if (step === 3) x.setUTCMonth(Math.floor(x.getUTCMonth() / 3) * 3);
     for (;;) { x.setUTCMonth(x.getUTCMonth() - step); const e = new Date(x); e.setUTCMonth(e.getUTCMonth() + step); if (e.getTime() + days * DAY <= ts(today)) break; }
     return d >= iso(x) ? '' : `${iso(x).slice(0, 7)} 값이 있어야 하는데 ${d.slice(0, 7)}까지다`;
@@ -150,6 +158,6 @@
     return { rules: RULES, at: t, kr: { entry: mx?.entry || en.st, raw: en, weight: mx?.weight || null, moved: mx?.moved || null, conds, stops, freed: was, must, name: name || (falling ? p0 : null), prevName: p0, mats: { '빠진 정도': val('drawdown'), 거래량: val('volume'), 수급: val('foreign20') }, prevMats: prev?.kr?.mats || null },
       crash, memory: mem, facts: F, late: Object.entries(bad).filter(([k]) => !/^mem\./.test(k)).map(([k, why]) => ({ k, n: SRC[k].n, why })), missing: Object.keys(bad).filter(k => /^mem\./.test(k)).map(k => SRC[k].n) };
   }
-  const api = { RULES, SRC, OFF, CRASH, WEIGHTS, NAMES, MATS, kst, series, windowOf, due, lastSession, nextOpen, opensFor, warnOf, ahead, entry, mix, phase, open, local, CLOSE, dir, yoy3, profitAt, memory, judge, addDays };
+  const api = { RULES, SRC, MORE, OFF, CRASH, WEIGHTS, NAMES, MATS, kst, series, windowOf, due, lastSession, nextOpen, opensFor, warnOf, ahead, entry, mix, phase, open, local, CLOSE, dir, yoy3, profitAt, memory, judge, addDays };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.JudgeCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);

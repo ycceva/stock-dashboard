@@ -4,7 +4,7 @@
 //  - 국내 시세와 수급은 아침 수집(collect.yml)이 올린 파일에서 읽는다. 열쇠는 기존 비밀값 FRED_API_KEY, ECOS_API_KEY, DART_API_KEY
 import { createClient } from "npm:@supabase/supabase-js@2";
 import "../../../v2/judge-core.js";
-import { addDays, check, credit, ecos, fred, kospi, opm, sox, treasury, yahoo } from "./parse.js";
+import { addDays, check, credit, ecos, fred, fx, index, kospi, opm, sox, treasury, yahoo } from "./parse.js";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 // 오류 글에 주소의 열쇠가 섞여 나가지 않게 한다
@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: ok } = await db.rpc("check_run_all_key", { k: req.headers.get("x-cron-key") ?? "" });
   if (ok !== true) return json({ error: "부를 수 없습니다" }, 401);
-  const dry = (await req.json().catch(() => ({})))?.dry === true, now = Date.now(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), year = +today.slice(0, 4);
+  const body = await req.json().catch(() => ({})), dry = body?.dry === true, now = Date.now(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10), year = +today.slice(0, 4);
   // 처음 잇는 자료는 길게, 그 뒤로는 최근만 받는다(고쳐 발표된 값을 잡으려고 45일을 겹쳐 본다)
   const start = async (k: string, first: number, again = 45) => {
     const { data, error } = await db.from("v2_obs").select("period").eq("k", k).order("period", { ascending: false }).limit(1); if (error) throw new Error(error.message);
@@ -66,9 +66,36 @@ Deno.serve(async (req) => {
       const out = []; for (const y of [year - 2, year - 1, year]) { const R: Record<number, unknown[]> = {}; for (const [q, c] of [[1, "11013"], [2, "11012"], [3, "11014"], [4, "11011"]] as [number, string][]) R[q] = await one(y, c); out.push(...opm(y, R, { corp_code: HYNIX, stock_code: "000660" })); } return out;
     },
   };
+  // 시장의 나머지 영역(market-core.js)이 쓰는 자료. 하나가 실패해도 한국의 새로 사기 판정은 그대로라 collect의 성공과 실패를 가르지 않는다(CORE만 본다)
+  const CORE = Object.keys(JOBS), yh = (s: string, n: string) => get(`https://query1.finance.yahoo.com/v8/finance/chart/${s}?range=2y&interval=1d`, n);
+  const day = (k: string, t: string, it: string) => async () => { const from = await start(k, 1100); return ecos(k, await get(ecosUrl(t, "D", from.replaceAll("-", ""), today.replaceAll("-", ""), it), k), from, "%", { stat: t, item: [it], unit: "연%", daily: true }); };
+  const fd = (k: string, id: string, unit: string, first: number, again = 45) => async () => { const from = await start(k, first, again); return fred(k, await get(fredUrl(id, from), id), from, unit, "FRED"); };
+  Object.assign(JOBS, {
+    "S&P 500": async () => index("us.spx", yahoo(await yh("%5EGSPC", "S&P 500"), now, false, "^GSPC"), await start("us.spx", 800)),
+    "VIX": fd("us.vix", "VIXCLS", "지수", 800),
+    "미국 2년물": async () => {
+      const from = await start("us.y2", 1100), L = fred("us.y2", await get(fredUrl("DGS2", from), "DGS2"), from, "%", "FRED");
+      // deno-lint-ignore no-explicit-any
+      const t: any[] = []; for (const y of today.slice(5) <= "01-10" ? [year - 1, year] : [year]) try { t.push(...treasury(await get(`https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/${y}/all?type=daily_treasury_yield_curve&field_tdr_date_value=${y}&page&_format=csv`, "재무부", true), L, from, "us.y2", /^2 yr$/i)); } catch { /* 하루 늦게 갈 뿐이다 */ }
+      return [...L, ...t];
+    },
+    "미국 실질금리": fd("us.tip10", "DFII10", "%", 1100),
+    "국고 10년": day("kr.y10", "817Y002", "010210000"), "국고 3년": day("kr.y3", "817Y002", "010200000"), "회사채 AA−": day("kr.aa3", "817Y002", "010300000"),
+    ...Object.fromEntries(([["원/달러", "fx.krw", "KRW=X", "원"], ["달러인덱스", "fx.dxy", "DX-Y.NYB", "지수"], ["엔/달러", "fx.jpy", "JPY=X", "엔"], ["유가", "oil.wti", "CL=F", "달러"]] as string[][]).map(([n, k, s, u]) => [n, async () => fx(k, await yh(encodeURIComponent(s), n), now, s, u, await start(k, 800, 12))])),
+    // 월별은 고쳐 발표되는 일이 잦아 넉 달을 겹쳐 본다
+    ...Object.fromEntries(([["미국 물가", "us.cpi", "CPIAUCSL"], ["미국 근원물가", "us.ccpi", "CPILFESL"], ["미국 PCE", "us.pce", "PCEPI"], ["미국 근원 PCE", "us.cpce", "PCEPILFE"], ["미국 산업생산", "us.ip", "INDPRO"], ["미국 선행지수", "us.cli", "USALOLITOAASTSAM"]] as string[][]).map(([n, k, id]) => [n, fd(k, id, "지수", 1300, 130)])),
+    "한국 물가": month("kr.cpi", "901Y009", "0"), "한국 근원물가": month("kr.ccpi", "901Y010", "DB"), "한국 선행지수": month("kr.lead", "901Y067", "I16E"), "한국 동행지수": month("kr.coin", "901Y067", "I16D"),
+    "한국 수출": async () => { const from = addDays(today, -1300).slice(0, 8) + "01"; return ecos("kr.exp", await get(ecosUrl("901Y118", "M", from.slice(0, 7).replace("-", ""), today.slice(0, 7).replace("-", ""), "T002"), "수출"), from, "천 달러", { stat: "901Y118", item: ["T002"], unit: "천불" }); },
+    ...Object.fromEntries(([["기판", "pcb", "30931AA"], ["반도체장비", "semieq", "31124AA"], ["통신장비", "comm", "30951AA"], ["전력기기", "power", "31012AA"], ["전지", "batt", "31013AA"], ["전선", "cable", "31014AA"]] as string[][]).map(([n, k, c]) => [`${n} 수출물량`, month(`kr.exvol.${k}`, "403Y002", c)])),
+    "반도체 수출물가": month("kr.expx.semi", "402Y014", "30911AA"),
+  });
+  const only: string[] | null = Array.isArray(body?.only) ? body.only : null;   // 몇 가지만 다시 받을 때
   // deno-lint-ignore no-explicit-any
   const res: Record<string, any> = {};
-  await Promise.all(Object.entries(JOBS).map(async ([name, job]) => {
+  const todo = Object.entries(JOBS).filter(([n]) => !only || only.includes(n)); let i = 0;
+  await Promise.all(Array.from({ length: 8 }, async () => { while (i < todo.length) { const [name, job] = todo[i++]; await one(name, job); } }));   // 한꺼번에 여덟까지만(한국은행과 야후가 막지 않게)
+  // deno-lint-ignore no-explicit-any
+  async function one(name: string, job: () => Promise<any[]>) {
     try {
       const rows = check(await job(), now, open); if (!rows.length) throw new Error("받은 값이 없음");
       const last: Record<string, string> = {}; for (const r of rows) if (!(last[r.k] >= r.d)) last[r.k] = r.d;
@@ -76,9 +103,9 @@ Deno.serve(async (req) => {
       const { data, error } = await db.rpc("v2_put_obs", { rows }); if (error) throw new Error(`저장 실패: ${error.message}`);
       res[name] = { ok: true, last, ...data };
     } catch (e) { res[name] = { ok: false, why: hide(String((e as Error).message ?? e)) }; }
-  }));
-  const fine = Object.values(res).every((r) => r.ok);
+  }
+  const fine = CORE.every((n) => !res[n] || res[n].ok);
   if (!dry) { const { error } = await db.rpc("v2_log", { p_date: today, p_step: "collect", p_ok: fine, p_detail: res }); if (error) console.error("실행 기록 저장 실패:", error.message); }
-  if (!fine) console.error("v2-collect 일부 실패:", JSON.stringify(res));
+  if (Object.values(res).some((r) => !r.ok)) console.error("v2-collect 일부 실패:", JSON.stringify(res));
   return json({ dry, ok: fine, res });
 });

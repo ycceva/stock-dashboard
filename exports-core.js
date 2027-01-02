@@ -78,4 +78,4 @@
   const api = { workdays, dailyAvg, LUNAR, isFixedHoliday };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.ExportCore = api;
-})(this);
+})(typeof window !== 'undefined' ? window : globalThis);   // 서버 함수도 부른다. 거기서는 this가 없다
