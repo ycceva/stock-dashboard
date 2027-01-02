@@ -10,10 +10,11 @@
     us: { act: 's', weight: 's', weightWhy: 's', crash: 's', crashWhy: 's', against: 's', changed: [{ what: 's', how: 's' }] }, law: 's', lawWhy: 's',
     short: [{ n: 's', mk: 's', dir: 's', why: 's', p: 's', do: 's', src: 's' }], whys: [{ t: 's', b: 's', src: 's' }], crash: { text: 's', advice: 's' }, way: { text: 's', advice: 's' }, cycle: [{ n: 's', v: 's', now: 's', src: 's' }], cycleAdvice: 's',
     ifs: [{ d: 's', good: side, bad: side, src: 's' }], reads: [{ k: 's', t: 's' }], subs: [{ k: 's', t: 's' }], flowTitle: 's', flowRead: [{ n: 's', t: 's' }], areas: [{ n: 's', v: 's', t: 's' }], clash: 's',
-    issues: [{ tag: 's', tone: 's', head: 's', so: 's', body: 's', src: 's' }], sched: [{ d: 's', when: 's', t: 's', good: 's', bad: 's', why: 's', src: 's' }], picks: [{ m: 's', c: 's', act: 's', limit: 's', story: 's', deal: 's', breaks: 's', chart: 's', company: 's', value: 's', src: 's' }], filings: [{ n: 's', what: 's', src: 's' }],
+    secs: [{ n: 's', dir: 's', one: 's', src: 's' }], issues: [{ tag: 's', tone: 's', head: 's', so: 's', body: 's', src: 's' }], sched: [{ d: 's', when: 's', t: 's', good: 's', bad: 's', why: 's', src: 's' }], picks: [{ m: 's', c: 's', act: 's', limit: 's', story: 's', deal: 's', breaks: 's', chart: 's', company: 's', value: 's', src: 's' }], filings: [{ n: 's', what: 's', src: 's' }],
     title: 's', flow: [{ head: 's', body: 's', src: 's' }], questions: ['s'], week: [{ k: 's', t: 's', tone: 's' }], score: [{ call: 's', used: 's', result: 's', hit: 's', why: 's', fix: 's', src: 's' }],
   };
-  const MAX = { short: 3, whys: 6, cycle: 6, ifs: 9, reads: 24, subs: 9, flowRead: 4, areas: 7, issues: 8, sched: 8, picks: 3, filings: 8, flow: 3, questions: 3, week: 5, score: 5 };
+  const MAX = { secs: 9, short: 3, whys: 6, cycle: 6, ifs: 9, reads: 24, subs: 9, flowRead: 4, areas: 7, issues: 8, sched: 8, picks: 3, filings: 8, flow: 3, questions: 3, week: 5, score: 5 };
+  const SEC = ['강화', '약화', '바뀜', '갈림', '그대로', '자료 없음'];   // 섹터를 사는 논리가 요즘 어떻게 됐나. 주간 기록(sector_weekly)과 같은 말
   const AREAS = ['매크로와 정세', '물가와 금리', '경기', '수급과 시장 위험', 'AI 매출과 분위기', '섹터', '종목과 밸류'], TONE = ['up', 'mid', 'dn'], HIT = ['맞음', '빗나감', '놓침', '채점 못 함'], TAG = ['첫 신호', '전환점', '반응 엇갈림', '뉴스', '정책', '채널 흐름', '실적', '공시'], SUB = ['미 10년물', 'CPI / 근원 CPI', 'PCE / 근원 PCE', '하이일드 스프레드', 'VIX', '앤트로픽 / OpenAI ARR', '반도체 수출 가격 / 물량', '외국인 20거래일', '신용잔고'];
   // 빠지면 안 되는 칸. sat은 토요일만
   const NEED = { day: ['us', 'whys', 'crash', 'way', 'cycle', 'cycleAdvice', 'ifs', 'reads', 'subs', 'flowTitle', 'flowRead', 'areas', 'clash', 'issues', 'sched'], sat: ['title', 'flow', 'questions', 'week', 'score'] };
@@ -40,7 +41,7 @@
     p('급락 예측', obj(f.crash).text); p('급락 예측의 조언', obj(f.crash).advice, '', true); p('방향 예측', obj(f.way).text); p('방향 예측의 조언', obj(f.way).advice, '', true); for (const x of arr(f.cycle)) p(`슈퍼사이클 ${x.n}`, x.now, x.src || ' '); p('슈퍼사이클의 조언', f.cycleAdvice, '', true);
     for (const x of arr(f.ifs)) for (const [k, n] of [['good', '좋은 쪽'], ['bad', '나쁜 쪽']]) if (x[k]) { p(`이것이 오면 ${x.d} ${n}`, `${str(x[k].c)}면 ${str(x[k].then)}`, x.src || ' '); p(`이것이 오면 ${x.d} ${n}의 할 일`, x[k].do, x.src || ' ', true); }
     for (const x of arr(f.reads)) p(`차트 ${x.k}`, x.t); p('수급', f.flowTitle); for (const x of arr(f.flowRead)) p(`수급 ${x.n}`, x.t); for (const x of arr(f.areas)) { p(`영역 ${x.n}`, x.v); p(`영역 ${x.n}`, x.t); } p('어긋나는 곳', f.clash);
-    for (const x of arr(f.issues)) { p('특이점', x.head, x.src || ' '); p('특이점의 그래서', x.so, x.src || ' ', true); p('특이점', x.body, x.src || ' '); } for (const x of arr(f.sched)) { p(`일정 ${x.t}`, x.good, x.src || ' '); p(`일정 ${x.t}`, x.bad, x.src || ' '); p(`일정 ${x.t}`, x.why, x.src || ' '); } for (const x of arr(f.filings)) p(`공시 ${x.n}`, x.what, x.src || ' '); return L;
+    for (const x of arr(f.secs)) p(`섹터 ${x.n}`, x.one, x.src || ' '); for (const x of arr(f.issues)) { p('특이점', x.head, x.src || ' '); p('특이점의 그래서', x.so, x.src || ' ', true); p('특이점', x.body, x.src || ' '); } for (const x of arr(f.sched)) { p(`일정 ${x.t}`, x.good, x.src || ' '); p(`일정 ${x.t}`, x.bad, x.src || ' '); p(`일정 ${x.t}`, x.why, x.src || ' '); } for (const x of arr(f.filings)) p(`공시 ${x.n}`, x.what, x.src || ' '); return L;
   }
   // o {S 판정 state, words 이름표, board, kind day|sat, today, entry {kr, us}}
   function audit(f, o) {
@@ -57,6 +58,7 @@
     const one = (v, L2, n) => { if (!L2.includes(v)) bad.push(`${n}: ${L2.join('·')} 가운데 하나`); };
     for (const x of arr(f.short)) { one(str(x.dir), TONE, '단기 방향'); one(str(x.mk), ['한국', '미국'], '단기 방향의 나라'); if (!/^\d{1,2}$/.test(str(x.p)) || +x.p < 1) bad.push('단기 방향: 확률 p는 1~99의 정수'); if (stop(x.mk === '미국' ? 'us' : 'kr') && /바로 산다|지금 산다/.test(str(x.do))) bad.push('단기 방향: 새로 사기가 막힌 날이다'); }
     for (const x of arr(f.cycle)) if (!/^[012]{4}$/.test(str(x.v))) bad.push('슈퍼사이클: v는 이야기·전망·실적·주가 네 칸을 0(아직)·1(일부)·2(참)로 잇는다'); if (f.areas && AREAS.some(a => !arr(f.areas).some(x => x.n === a))) bad.push(`영역: ${AREAS.join('·')}을 모두 적는다`); for (const x of arr(f.subs)) one(str(x.k), SUB, '지표');
+    for (const x of arr(f.secs)) { one(str(x.dir), SEC, `섹터 ${str(x.n).slice(0, 12)}의 방향`); if (o.board?.sectors && !o.board.sectors[x.n]) bad.push(`섹터: ${Object.keys(o.board.sectors).join('·')}의 이름 그대로 쓴다`); if (!['그대로', '자료 없음'].includes(x.dir) && str(x.one).length < 5) bad.push(`섹터 ${str(x.n).slice(0, 12)}: 달라졌으면 계기가 있어야 한다`); }
     for (const x of arr(f.issues)) { one(str(x.tone), TONE, '특이점의 색'); one(str(x.tag), TAG, '특이점의 종류'); if (!str(x.head) || !str(x.so)) bad.push('특이점: 제목과 그래서가 있어야 한다'); } for (const x of arr(f.week)) one(str(x.tone), TONE, '달라진 것의 색'); for (const x of arr(f.score)) { one(str(x.hit), HIT, '지난주 채점'); if (['빗나감', '놓침'].includes(x.hit) && str(x.why).length < 5) bad.push('지난주 채점: 틀린 것에는 까닭이 있어야 한다'); }
     for (const x of arr(f.sched)) if (!/^\d{4}-\d\d-\d\d$/.test(str(x.d)) || str(x.d) < o.today) bad.push('일정: d는 오늘부터의 날짜(YYYY-MM-DD)'); for (const x of arr(f.ifs)) if (!x.good && !x.bad) bad.push('이것이 오면: 좋은 쪽과 나쁜 쪽 가운데 하나는 있어야 한다');
     // 빈 껍데기로 채운 칸

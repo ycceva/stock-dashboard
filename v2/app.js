@@ -738,7 +738,7 @@ function channelPage(){
     return `<b>${man(r.goal)}</b><i class="quiet">${r.prev?"유지":"이전 목표가 자료 없음"}</i>`;
   };
   const co=c=>{
-    const r=c.all[0],one=basisMap.get(c.n+"|"+r.d);
+    const r=c.all[0],one=basisMap.get(c.n+"|"+r.d)||String(r.brief||"").split("\n").map(x=>x.trim()).filter(Boolean).join(" ");
     return `<details class="corow"><summary><b>${h(c.n)}</b><span class="goalchg num">${goalChange(r)}</span><span>${h(r.title)}</span><small>${h(r.broker)} ${shortDate(r.d)}</small><small>${c.all.length>1?`지난 것 ${c.all.length-1}`:""}</small>${chev}</summary><div class="body">${one?`<div class="basis-one"><small>근거</small>${h(one)}</div>`:""}${c.all.map(x=>`<p><b>${shortDate(x.d)} ${h(x.broker)}</b> ${h(x.title)} · ${h(x.op||"의견 없음")}, ${x.goal?`목표가 ${fmt(x.goal)}원${x.prev&&x.prev!==x.goal?` (전 ${fmt(x.prev)}원)`:""}`:"목표가 없음"}</p>`).join("")}</div></details>`;
   };
   const indRow=r=>{

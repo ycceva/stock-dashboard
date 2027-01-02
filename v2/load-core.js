@@ -275,7 +275,7 @@
     for (const r of sorted.filter(x => x.kind === 'company' && x.name)) {
       const o = by.get(r.name) || { n: r.name, mine: false, all: [] };
       if (held.has(r.code)) o.mine = true;
-      o.all.push({ d: r.d, broker: r.broker, title: r.title, op: r.op || '', goal: num(r.goal) && +r.goal > 0 ? +r.goal : null, prev: num(r.prev) && +r.prev > 0 ? +r.prev : null });
+      o.all.push({ d: r.d, broker: r.broker, title: r.title, op: r.op || '', goal: num(r.goal) && +r.goal > 0 ? +r.goal : null, prev: num(r.prev) && +r.prev > 0 ? +r.prev : null, brief: r.brief || '' });
       by.set(r.name, o);
     }
     const ind = sorted.filter(x => x.kind === 'industry' && (x.brief || x.indepth)).slice(0, 10).map(r => ({ d: r.d, broker: r.broker, title: r.title, brief: r.brief || '' }));

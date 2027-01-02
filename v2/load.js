@@ -169,6 +169,8 @@
         }) || {};
       }
     } catch (e) { console.warn('전략 글 만들기 실패', e); D.fail.push('전략 글'); T = {}; }
+    // 섹터의 아침 한 줄과 캘린더의 예상은 새 전략의 것을 먼저 쓴다. 없으면 기존 투자의견의 것이 남는다
+    if (D.DB && T.date) { if (T.secs?.length) D.DB.daily = [{ for_date: T.date, body: { secs: T.secs } }, ...(raw.daily || [])]; if (T.sched?.length) D.DB.op = { sched: T.sched }; }
     LC().fillCard(T, D, at); LC().fillPicks(T, raw, at);
     merge(D, T);
   }

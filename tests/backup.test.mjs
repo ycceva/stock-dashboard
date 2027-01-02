@@ -35,8 +35,8 @@ async function run(d, opt = {}) {
 const scriptOf = html => html.match(/<script>\n([\s\S]*?)<\/script>/)[1];
 
 test('대시보드가 쓰는 표와 만든 표가 모두 백업 목록에 있다', () => {
-  const files = fs.readdirSync(root).filter(f => /\.(html|js)$/.test(f) && f !== 'backup.js');
-  const used = files.flatMap(f => [...read(f).matchAll(/(storage\s*)?\.from\('([a-z_]+)'\)/g)].filter(m => !m[1]).map(m => m[2]));
+  const files = ['', 'v2/'].flatMap(d => fs.readdirSync(new URL(d || '.', root)).filter(f => /\.(html|js)$/.test(f) && f !== 'backup.js').map(f => d + f));
+  const used = files.flatMap(f => [...read(f).matchAll(/(storage\s*)?\.from\('([a-z_0-9]+)'\)/g)].filter(m => !m[1]).map(m => m[2]));
   const made = fs.readdirSync(new URL('supabase/migrations/', root)).flatMap(f =>
     [...read('supabase/migrations/' + f).matchAll(/create table (?:if not exists )?(?:public\.)?([a-z0-9_]+)/gi)].map(m => m[1]));
   // 뒤 마이그레이션에서 지운 표(drop table)는 뺀다
