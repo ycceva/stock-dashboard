@@ -34,6 +34,8 @@ Deno.serve(async (req) => {
         const since = new Date(Date.parse(at) - 60 * 864e5).toISOString().slice(0, 10), one = (k: string) => db.from("v2_sets").select("k,d,rev,v").eq("k", k).lte("got_at", at).order("d", { ascending: false }).order("rev", { ascending: false }).limit(1);
         const L = await Promise.all([db.from("v2_sets").select("k,d,rev,v").eq("k", "kr.invest").gte("d", since).lte("got_at", at).order("d"), ...["sector.kr", "sector.us", "px.kr", "px.us", "est.us", "eps.kr", "fin.kr", "fin.us", "news.kr", "news.us"].map(one)]); return L.flatMap((x) => must<unknown[] | null>(x) || []);
       },
+      // 사용자가 그날 결론에 누른 마지막 답(yes, no, dk). 글은 없다
+      vote: async (d: string) => must<{ v: string }[] | null>(await db.from("op_votes").select("v").eq("for_date", d).order("id", { ascending: false }).limit(1))?.[0]?.v ?? null,
       fix: async (f: unknown) => must(await db.rpc("v2_put_fix", { f })), rule: async (r: unknown) => must(await db.rpc("v2_put_rule", { r })),
       entries: async () => must(await db.from("entries").select("macro,company,top_pick")),
     };

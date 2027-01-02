@@ -28,7 +28,7 @@ function html(T,u){
 // 결론 아래 한 줄: 두 나라에서 새로 사도 되나
 function gate(T,u){const e=obj(T.entry);return e.kr||e.us?`<p class="gate"><b>새로 사기</b><span>한국 ${u.tag(SAYS[e.kr]||"확인 못 함",GATE[e.kr])}</span><span>미국 ${u.tag(SAYS[e.us]||"확인 못 함",GATE[e.us])}</span>${arr(e.stops).length?`<small>멈춘 까닭: ${arr(e.stops).map(x=>u.h(x.n)).join(", ")}</small>`:""}</p>`:""}
 // 섹터 줄에 붙는 두 나라의 판정(매수 준비, 실적 확인, 눌림목 대기, 길게 지켜봄)
-function verdict(T,n,u){const s=obj(obj(T.sectorView)[n]);return s.kr||s.us?`<p class="sverdict">${[["한국",s.kr],["미국",s.us]].filter(x=>x[1]).map(([m,x])=>`<span>${m} ${u.tag(x.v,VT[x.v])}<small>상승 추세 ${x.up}/${x.n}, 이익 전망 오른 회사 ${x.estUp}/${x.estN}, 실물 ${x.real==null?"확인 못 함":x.real?"늘어남":"줄어듦"}${x.chase?". 따라 사지 않음":""}</small></span>`).join("")}</p>`:""}
+function verdict(T,n,u){const s=obj(obj(T.sectorView)[n]);return s.kr||s.us?`<p class="sverdict">${[["한국",s.kr],["미국",s.us]].filter(x=>x[1]).map(([m,x])=>`<span>${m} ${u.tag(x.v,VT[x.v])}<small>상승 추세 ${x.up}/${x.n}, 이익 전망 오른 회사 ${x.estUp}/${x.estN}, 실물 ${x.real==null?"확인 못 함":x.real==="혼조"?"혼조(수출도 재고도 늘어남)":x.real?"늘어남":"줄어듦"}${x.chase?". 따라 사지 않음":""}</small></span>`).join("")}</p>`:""}
 // 지난 판단 고르기
 function days(T,u){const L=arr(T.days);return L.length>1?`<label class="olds">지난 판단 <select data-action="past">${L.map(d=>`<option value="${d}"${d===T.date?" selected":""}>${u.dateLabel(d,false,true)}</option>`).join("")}</select></label>`:""}
 root.V2Review={html,gate,verdict,days,latest};if(typeof module!=="undefined"&&module.exports)module.exports=root.V2Review;

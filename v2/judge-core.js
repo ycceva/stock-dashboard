@@ -3,7 +3,7 @@
 //  값은 참·거짓·모름(null) 셋이다. 빠지거나 낡은 값은 모름이고, 모름은 좋음도 나쁨도 아니다. 숫자 문턱은 모두 시험하지 않은 시작값이다.
 (function (root) {
   'use strict';   // 서버에서는 ES 모듈이라 늘 엄격하다. 시험도 같게 돌린다
-  const RULES = '2027-01-02.6';   // 판정 규칙의 판. 문턱이나 순서를 바꾸면 올린다
+  const RULES = '2027-01-02.7';   // 판정 규칙의 판. 문턱이나 순서를 바꾸면 올린다
   const DAY = 86400e3, ts = d => Date.parse(d + 'T00:00:00Z'), iso = t => new Date(t).toISOString().slice(0, 10), addDays = (d, n) => iso(ts(d) + n * DAY);
   const kst = t => new Date(Date.parse(t) + 9 * 3600e3).toISOString(), sum = a => a.reduce((s, x) => s + x, 0), mean = a => sum(a) / a.length, near = (a, b) => Math.abs(a - b) < 1e-9;
 

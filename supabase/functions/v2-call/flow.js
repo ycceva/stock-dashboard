@@ -37,10 +37,10 @@ export function flow(store, J, K, now, X = null) {
     if (C.some((c) => c.for_date === t) && !again) return stop(OLD);   // 규칙이 바뀌기 전의 1차 글은 잇지 않는다. 그날은 글이 없는 날로 남는다
     const s = await store.snapshot(null); if (!s.rows.length) return stop("쌓인 자료가 하나도 없다");
     const p = lastFinal(C, t), { S, board } = await decide(s, s.at, {}, p?.state || null), ref = await store.log(t, "read", true, { upto: s.upto, at: s.at, seen: s.seen });
-    const col = R.find((r) => r.step === "collect" && r.for_date === t), g = p && await privacy(K.strings([p.body, p.rebut]));
-    return { ok: true, ref, today: t, kind: kind(t), deadline: J.opensFor(t), collect: !col ? "오늘 수집한 기록이 없다" : col.ok ? "끝남" : `일부 실패: ${Object.entries(col.detail).filter(([, x]) => x?.ok === false).map(([n]) => n).join(", ")}`,
+    const col = R.find((r) => r.step === "collect" && r.for_date === t), set = R.find((r) => r.step === "sets" && r.for_date === t), part = (x) => !x ? "오늘 수집한 기록이 없다" : x.ok ? "끝남" : `일부 실패: ${Object.entries(x.detail).filter(([, y]) => y?.ok === false).map(([n]) => n).join(", ")}`, g = p && await privacy(K.strings([p.body, p.rebut]));
+    return { ok: true, ref, today: t, kind: kind(t), deadline: J.opensFor(t), collect: part(col), ...(X ? { sets: part(set) } : {}),
       judge: { kr: S.kr, crash: S.crash, memory: S.memory, late: S.late, missing: S.missing, ...(S.more ? { more: S.more } : {}) }, ...(board ? { sectors: board.sectors, picks: board.pass.map(({ value, ...y }) => ({ ...y, value: value.v })), near: board.near } : {}), names: Object.fromEntries(Object.entries(S.facts).filter(([k]) => K.LABEL[k]).map(([k, f]) => [k, { 들어갈글: K.words(S, [])[k], 날짜: f.d, ...(K.MEAN[k] ? { 뜻: K.MEAN[k] } : {}) }])),
-      last: p && (g.ok ? { for_date: p.for_date, lines: p.audit.lines, issue: p.body.issue?.q, crash: p.state.kr.name } : { for_date: p.for_date, hidden: true }) };
+      last: p && { ...(store.vote ? { vote: { yes: "동의", no: "비동의", dk: "모름" }[await store.vote(p.for_date)] || "답 없음" } : {}), ...(g.ok ? { for_date: p.for_date, lines: p.audit.lines, issue: p.body.issue?.q, crash: p.state.kr.name } : { for_date: p.for_date, hidden: true }) } };
   }
   const readOf = async (ref) => { const r = ref && await store.run(String(ref)).catch(() => null); return r && r.step === "read" && r.for_date === today() ? r : null; }, NOREF = "오늘 읽은 기록(ref)이 없다. 읽기부터 다시 한다";
   // 비중과 급락 이름을 정하면 새로 사기가 어떻게 되는지. 읽기의 판정에는 이 둘이 비어 있어 늘 미확정이나 중단이다. 아무것도 저장하지 않는다

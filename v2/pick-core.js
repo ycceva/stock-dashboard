@@ -9,8 +9,9 @@
   // 업황을 타는 회사는 이익 배수로 재지 않는다(이익이 가장 좋을 때 배수가 가장 낮다). AI HW와 전지는 업황형으로 보고, 아래는 예외다. 목록은 사람이 붙인다
   const STEADY = new Set(['NVDA', 'AVGO', 'MRVL', 'ANET', 'ARM', 'TSM', 'VRT', 'ALAB', 'CRDO']), CYCLIC = new Set(['006400', '373220', '247540', '003670', '066970', '051910', '096770']);
   const cyclic = (c, sec) => CYCLIC.has(c) || (sec === 'AI HW' && !STEADY.has(c));
-  //  실물: 그 섹터의 수출물량 가운데 절반 넘게 1년 전보다 늘었나. 낡은 값은 모름이다
-  function real(sec, m, F) { const K = m === 'kr' && REAL[sec]; if (!K) return null; const L = K.map(k => (F[k] && !F[k].old ? F[k].v : null)); return L.some(x => x == null) ? null : L.filter(x => x > 0).length * 2 > L.length; }
+  const STOCK = { 'AI HW': 'elecStock' };   // 재고(전자업종 전체). 수출이 늘어도 재고가 함께 쌓이면 실물이 확인된 것이 아니라 혼조다(3.3 ‘재고도 늘어남’)
+  //  실물: 그 섹터의 수출물량 가운데 절반 넘게 1년 전보다 늘었나. 낡은 값은 모름이다. true, false, null(모름), '혼조'
+  function real(sec, m, F) { const K = m === 'kr' && REAL[sec]; if (!K) return null; const L = K.map(k => (F[k] && !F[k].old ? F[k].v : null)); if (L.some(x => x == null)) return null; const up = L.filter(x => x > 0).length * 2 > L.length, s = STOCK[sec] && F[STOCK[sec]]; return up && STOCK[sec] ? (!s || s.old ? null : s.v > 0 ? '혼조' : true) : up; }
   // ahead: 주가가 앞섬(20거래일 +20% 이상 또는 20주선보다 25% 이상 위). 미국은 앞섰다는 까닭으로 기다리지 않는다
   function verdict(m, s, re) {
     const est = s.estN >= 3 ? s.estUp / s.estN >= .5 : null, ahead = s.chg4 >= 20 || s.vs20w >= 25, good = re === true;
