@@ -735,7 +735,19 @@ function renderHeader(){
     +(arr(D.fail).length?`<small class="dn failline">못 받음: ${h(arr(D.fail).join(", "))}</small>`:"");
   spy();
 }
-function spy(){const B=$$("#menu button");let on=null;for(const b of B){const e=document.getElementById(b.dataset.value);if(e&&e.getBoundingClientRect().top<130)on=b}on=on||B[0];for(const b of B)b.classList.toggle("on",b===on)}
+// 위에 고정된 머리와 차례의 높이를 재어, 눌러서 간 칸이 그 밑에 가리지 않게 한다
+function pin(){
+  const t=$(".top"),top=getComputedStyle(t).position==="sticky"?t.offsetHeight:0,w=$("#menuwrap"),bar=!w.hidden&&getComputedStyle(w.parentNode).display==="block"?w.offsetHeight:0,S=document.documentElement.style;
+  S.setProperty("--top",top+"px");S.setProperty("--pin",top+bar+14+"px");return top+bar+14;
+}
+function spy(){
+  const B=$$("#menu button"),line=pin()+28,E=document.documentElement;let on=null;
+  for(const b of B){const e=document.getElementById(b.dataset.value);if(e&&e.getBoundingClientRect().top<line)on=b}
+  on=scrollY>0&&scrollY+innerHeight>=E.scrollHeight-4?B.at(-1):on||B[0];
+  for(const b of B)b.classList.toggle("on",b===on);
+  const w=$("#menuwrap");if(on&&on!==spy.on&&w.scrollWidth>w.clientWidth)w.scrollTo({left:on.offsetLeft-w.clientWidth/2+on.offsetWidth/2,behavior:"smooth"});   // 한 줄에 다 안 들어가면 지금 칸이 보이게 민다
+  spy.on=on;
+}
 const pageHTML=i=>[strategy,watchPage,calendarPage,channelPage,notePage][i]();
 function render(top=true){
   closeImg();renderHeader();setHTML($("#main"),pageHTML(page));
@@ -1034,6 +1046,7 @@ function start(){
     if(f.id==="calform"){e.preventDefault();calSave(f)}
     else if(f.dataset.act==="add-stock"){e.preventDefault();addStock(f)}
   });
+  addEventListener("resize",()=>spy());
   addEventListener("scroll",()=>{cancelAnimationFrame(spy.f);spy.f=requestAnimationFrame(spy);if(imgSel)placeImg(imgSel)},{passive:true});
   addEventListener("beforeunload",e=>{if(dirty()){saveMemo();saveNote(0);saveNote(1);e.preventDefault();e.returnValue=""}});
   $("#dialog").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();if(e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeDialog()});

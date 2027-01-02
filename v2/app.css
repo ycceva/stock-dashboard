@@ -43,7 +43,7 @@
   --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif;
 }
 *{box-sizing:border-box}
-html{scroll-padding-top:88px;-webkit-text-size-adjust:100%;background:var(--bg)}
+html{scroll-padding-top:var(--pin,88px);-webkit-text-size-adjust:100%;background:var(--bg)}
 body{
   margin:0;
   background:
@@ -149,7 +149,8 @@ summary::-webkit-details-marker{display:none}
 .app{display:grid;grid-template-columns:168px minmax(0,1fr);gap:0 24px;padding:0 28px}
 .app:has(#menuwrap[hidden]){grid-template-columns:minmax(0,1fr)}
 .side{
-  position:sticky;top:76px;align-self:start;
+  position:sticky;top:calc(var(--top,60px) + 16px);align-self:start;
+  max-height:calc(100vh - var(--top,60px) - 32px);overflow-y:auto;
   margin-top:20px;
   background:var(--rail);
   border:1px solid var(--line);
@@ -683,9 +684,11 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
   .top{padding:12px 36px}
 }
 @media(max-width:1180px){
-  .app{grid-template-columns:minmax(0,1fr)}
-  .side{position:static;margin-top:14px;padding:0;background:none;border:0;box-shadow:none}
-  .menu{display:flex;flex-wrap:wrap;gap:6px}
+  .app{display:block}   /* 격자 안에서는 자기 줄을 벗어나지 못해 고정되지 않는다 */
+  .side{top:var(--top,60px);z-index:11;max-height:none;margin:0 -28px;padding:9px 28px;background:rgba(21,23,32,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;overflow-x:auto;scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .menu{display:flex;width:max-content;gap:6px}
+  .menu button{white-space:nowrap}
   .menu button{background:var(--card);border-color:var(--line);padding:6px 13px;border-radius:999px}
   .menu button.on{background:var(--accent);border-color:transparent;color:#c9ccd5;box-shadow:0 4px 12px rgba(93,117,195,.32)}
   .nav svg{display:none}
@@ -701,6 +704,7 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
   .nav{grid-column:1/-1;grid-row:2;overflow-x:auto;padding-bottom:2px}
   .utility{grid-column:2}
   .app{padding:0 14px}
+  .side{margin:0 -14px;padding:9px 14px}
   .forecastgrid,.questions,.compare{grid-template-columns:minmax(0,1fr)}
   .chartgrid,.pickbody{grid-template-columns:1fr 1fr}
   .grid4{grid-template-columns:1fr 1fr}
