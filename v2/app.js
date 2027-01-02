@@ -744,13 +744,14 @@ function spy(){
   const B=$$("#menu button"),line=pin()+28,E=document.documentElement;let on=null;
   for(const b of B){const e=document.getElementById(b.dataset.value);if(e&&e.getBoundingClientRect().top<line)on=b}
   on=scrollY>0&&scrollY+innerHeight>=E.scrollHeight-4?B.at(-1):on||B[0];
+  if(spy.want)on=B.find(b=>b.dataset.value===spy.want)||on;   // 눌러서 간 칸. 맨 아래의 짧은 칸은 위까지 올라오지 못해 자리로는 알 수 없다
   for(const b of B)b.classList.toggle("on",b===on);
   const w=$("#menuwrap");if(on&&on!==spy.on&&w.scrollWidth>w.clientWidth)w.scrollTo({left:on.offsetLeft-w.clientWidth/2+on.offsetWidth/2,behavior:"smooth"});   // 한 줄에 다 안 들어가면 지금 칸이 보이게 민다
   spy.on=on;
 }
 const pageHTML=i=>[strategy,watchPage,calendarPage,channelPage,notePage][i]();
 function render(top=true){
-  closeImg();renderHeader();setHTML($("#main"),pageHTML(page));
+  closeImg();spy.want=null;renderHeader();setHTML($("#main"),pageHTML(page));
   if(page===0)fillSectors();if(page===1)fillWatch();if(page===2)fillCal();
   if(top)window.scrollTo({top:0,behavior:"instant"});
 }
@@ -987,7 +988,7 @@ function onClick(e){
   const ce=e.target.closest("[data-cal]");if(ce){const ev=arr(DB.cal).find(x=>String(x.id)===ce.dataset.cal);if(ev)calForm(ev);return}
   const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;const a=b.dataset.action,v=b.dataset.value;
   if(a==="page"){page=+v;render()}else if(a==="home"){page=0;render()}else if(a==="mode"){mode=v;render()}
-  else if(a==="jump"){$("#"+v)?.scrollIntoView({block:"start"})}
+  else if(a==="jump"){$("#"+v)?.scrollIntoView({block:"start"});spy.want=v;spy()}
   else if(a==="vote")vote(v)
   else if(a==="rule"){const k=b.dataset.key;b.disabled=true;IO.setRule(k,v).then(()=>{const o=arr(T.rulebook).filter(r=>r.key===k).at(-1);T.rulebook=[...arr(T.rulebook),{...o,status:v}];render(false);const f=$("#rv-rules");if(f)f.open=true}).catch(()=>{b.disabled=false;notify("저장하지 못했습니다. 다시 눌러 주세요")})}
   else if(a==="market-period"){const o=$("#morecharts")?.open;marketPeriod=+v;replaceSection("market",market());if(o)$("#morecharts").open=true}
@@ -1047,6 +1048,7 @@ function start(){
     else if(f.dataset.act==="add-stock"){e.preventDefault();addStock(f)}
   });
   addEventListener("resize",()=>spy());
+  for(const k of ["wheel","touchmove","keydown","pointerdown"])addEventListener(k,()=>{spy.want=null},{passive:true});   // 손으로 움직이면 다시 자리로 정한다
   addEventListener("scroll",()=>{cancelAnimationFrame(spy.f);spy.f=requestAnimationFrame(spy);if(imgSel)placeImg(imgSel)},{passive:true});
   addEventListener("beforeunload",e=>{if(dirty()){saveMemo();saveNote(0);saveNote(1);e.preventDefault();e.returnValue=""}});
   $("#dialog").addEventListener("click",e=>{const r=e.currentTarget.getBoundingClientRect();if(e.target===e.currentTarget&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))closeDialog()});
