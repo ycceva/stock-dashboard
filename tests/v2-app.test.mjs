@@ -1,0 +1,153 @@
+// 새 화면(v2/app.html)의 계산(load-core), 받기(load), 그리기(app) 시험. 자료는 모두 지어낸 것
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const L = require('../v2/load-core.js');
+const App = require('../v2/app.js');
+const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
+
+// n일 전의 날짜 'YYYY-MM-DD' (2027-01-02 기준)
+const day = n => new Date(Date.UTC(2027, 0, 2) - n * 86400e3).toISOString().slice(0, 10);
+const months = n => Array.from({ length: n }, (_, i) => new Date(Date.UTC(2027, i - n, 1)).toISOString().slice(0, 10));
+const obs = (k, values, rev = 1) => months(values.length).map((period, i) => ({ k, period, rev, v: values[i], unit: '2020=100', src: '지어냄' }));
+
+test('계열: 빈 값은 빼고, 전년비는 같은 달과 견준다', () => {
+  assert.deepEqual(L.pick({ dates: ['2026-01-01', '2026-02-01'], series: { A: [null, 3] } }, 'A'), [['20260201', 3]]);
+  assert.deepEqual(L.yoy([['20250101', 100], ['20260101', 110], ['20260201', 120]]), [['20260101', 10]]);
+});
+
+test('v2_obs: 같은 기간은 판이 가장 큰 것을 쓴다', () => {
+  const rows = [...obs('x', [1, 2]), { ...obs('x', [1, 2])[1], rev: 2, v: 9 }, ...obs('y', [7])];
+  assert.deepEqual(L.obsSeries(rows, 'x').map(r => r[1]), [1, 9]);
+});
+
+test('반도체 수출 가격·물량은 전년비, 섹터 실물은 석 달 평균과 1년 전 차이', () => {
+  const flat = [...Array(12).fill(100), ...Array(3).fill(150)];
+  const D = L.build({ obs: [...obs('kr.expx.semi', flat), ...obs('kr.exvol.semi', flat)] });
+  assert.equal(D.series.exPrice.at(-1)[1], 50);
+  assert.equal(D.series.exVol.at(-1)[1], 50);
+  assert.equal(D.series['rx반도체'].at(-1)[1], 150);
+  assert.deepEqual(D.T.real['AI HW'].names, ['반도체 +50%', '기판 못 받음', '반도체장비 못 받음']);
+  assert.equal(D.T.real['AI HW'].m, '12월');
+  assert.deepEqual(D.series['rx전선'], []);
+});
+
+test('석 달 평균은 빠진 달을 건너뛰어 만들지 않는다', () => {
+  const rows = obs('kr.exvol.semi', [100, 100, 100, 100, 100]).filter((_, i) => i !== 2);
+  assert.deepEqual(L.build({ obs: rows }).series['rx반도체'], []);
+});
+
+test('아무것도 못 받아도 만들어지고 지난 값으로 메우지 않는다', () => {
+  const D = L.build({});
+  assert.deepEqual(D.series.y10, []);
+  assert.deepEqual(D.kospi, []);
+  assert.equal(D.chAt, null);
+  assert.ok(D.T.charts.find(c => c.t === '미국 금리').names.every(n => n.includes('못 받음')));
+});
+
+test('수급 20일 합은 하루라도 비면 비운다. 세 주체는 따로 둔다', () => {
+  const dates = Array.from({ length: 30 }, (_, i) => day(40 - i));
+  const kospiVal = { dates, close: dates.map(() => 3000) };
+  const invest = dates.map(d => ({ d, rev: 1, kospi: [1, 2, 3] })).filter((_, i) => i !== 29);
+  const { kospi, kospiW } = L.build({ kospiVal, invest });
+  assert.deepEqual(kospi.at(-2).slice(4, 7), [1, 2, 3]);
+  assert.deepEqual(kospi.at(-1).slice(4, 7), [null, null, null]);
+  assert.deepEqual(kospiW.at(-1).slice(4, 7), [null, null, null]);
+  assert.deepEqual(kospiW.at(-2).slice(4, 7), [20, 40, 60]);
+});
+
+test('채널의 마지막 정리 시각은 yt_runs에서 읽는다(v2_runs가 아니다)', () => {
+  const D = L.build({
+    runs: [{ id: 'r', at: '2027-01-02T00:00:00Z' }],
+    ytRuns: [{ run_at: '2027-01-02T00:00:00Z' }],
+    videos: [{ kind: 'video', channel: '메리츠증권', title: '지어낸 글', uploaded_at: '2027-01-01T20:00:00Z', summary: '지어낸 요지' }],
+  });
+  assert.equal(D.chAt, '2027-01-02T00:00:00Z');
+  assert.equal(D.T.rest.length, 1);
+});
+
+const blank = (extra = {}) => ({ ...L.build({}), today: '2027-01-02', fail: [], picks: [], memo: { ok: false }, notes: [{ ok: false }, { ok: false }], votes: [], ...extra });
+
+test('전략 글이 비어도 다섯 쪽이 그려진다', () => {
+  App.draw(blank());
+  for (let i = 0; i < 5; i++) assert.doesNotMatch(App.pageHTML(i), /undefined|NaN|\[object/);
+  assert.match(App.pageHTML(0), /아직 없음/);
+  assert.equal(App.state().mode, 'sat'); // 2027-01-02는 토요일
+  for (const body of [App.rebutBody(), App.checkBody(), App.backupBody()]) assert.equal(typeof body, 'string');
+});
+
+test('메모를 못 불러왔으면 칸을 잠그고 저장하지 않는다. 다시 불러오면 이어진다', async () => {
+  const saved = [];
+  App.draw(blank(), { saveMemo: async v => { saved.push(v); return new Date().toISOString(); } });
+  App.setMode('day');
+  assert.match(App.pageHTML(0), /<textarea[^>]*id="memo"[^>]*disabled/);
+  App.memoInput('덮으면 안 되는 글');
+  await App.saveMemo();
+  assert.deepEqual(saved, []);
+  App.draw(blank({ memo: { ok: true, v: '지어낸 메모', at: null } }));
+  assert.match(App.pageHTML(0), /지어낸 메모<\/textarea>/);
+  App.memoInput('고친 메모');
+  await App.saveMemo();
+  assert.deepEqual(saved, ['고친 메모']);
+});
+
+test('내 답은 덧붙이기만 하고 마지막 것이 답이다', async () => {
+  const sent = [];
+  const T = { date: '2027-01-02', satConclusion: ['지어낸 결론', ''] };
+  App.draw(blank({ T: { ...L.build({}).T, ...T }, votes: [{ id: 1, for_date: '2027-01-02', v: 'yes' }] }),
+    { vote: async (d, v) => { sent.push([d, v]); return { id: sent.length + 1, for_date: d, v }; } });
+  App.setMode('sat');
+  assert.match(App.pageHTML(0), /data-value="yes" aria-pressed="true"/);
+  await App.vote('no');
+  assert.deepEqual(sent, [['2027-01-02', 'no']]);
+  assert.equal(App.state().votes.rows.length, 2);
+  assert.match(App.pageHTML(0), /data-value="no" aria-pressed="true"/);
+});
+
+test('메모와 노트는 전략 글 만들기와 서버 함수에 넘기지 않는다', async () => {
+  const sent = [];
+  const query = table => {
+    let one = false;
+    const q = new Proxy({}, {
+      get(_, name) {
+        if (name === 'then') {
+          const data = table === 'study_notes' ? { content: '새면안되는글', updated_at: null } : [];
+          return (ok, no) => Promise.resolve({ data: one ? data : Array.isArray(data) ? data : [], error: null }).then(ok, no);
+        }
+        return () => { if (name === 'maybeSingle') one = true; return q; };
+      },
+    });
+    return q;
+  };
+  const db = { from: query, functions: { invoke: async (n, o) => { sent.push([n, o]); return { data: { dates: [], series: {} }, error: null }; } } };
+  const c = { console: { warn() {} }, setTimeout, clearTimeout, fetch: async () => ({ ok: false, status: 404 }), LoadCore: L, StrategyCore: { toT: async a => { sent.push(['toT', a]); return {}; } } };
+  c.window = c;
+  vm.createContext(c);
+  vm.runInContext(read('../v2/load.js'), c);
+  const D = await c.V2Load.load(db);
+  assert.equal(D.memo.v, '새면안되는글');
+  assert.ok(sent.some(x => x[0] === 'toT'));
+  assert.doesNotMatch(JSON.stringify(sent), /새면안되는글/);
+});
+
+test('app.html이 적은 차례대로 읽으면 전략 글과 계산 파일이 선다', () => {
+  const srcs = [...read('../v2/app.html').matchAll(/<script src="(?!https)([^"?]+)/g)].map(m => m[1]);
+  const c = { console };
+  c.window = c;
+  vm.createContext(c);
+  for (const s of srcs.filter(s => /core\.js$/.test(s))) vm.runInContext(read(new URL(s, new URL('../v2/', import.meta.url))), c, { filename: s });
+  assert.equal(typeof c.StrategyCore?.toT, 'function');
+  assert.equal(typeof c.LoadCore?.build, 'function');
+  function read(u) { return fs.readFileSync(typeof u === 'string' ? new URL(u, import.meta.url) : u, 'utf8'); }
+});
+
+test('window.V2는 v2/index.html에 있는 것과 글자 그대로 같다', () => {
+  const block = s => s.slice(s.indexOf('// 예약(클로드)이 부르는 하나뿐인 길.'), s.indexOf('const yn = '));
+  const old = block(read('../v2/index.html'));
+  assert.ok(old.includes('window.V2'));
+  assert.ok(read('../v2/app.html').includes(old.trimEnd()));
+});

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>투자전략시스템</title>
+<link rel="icon" href="../icon.png">
+<link rel="stylesheet" href="app.css?v=20270102">
+</head>
+<body>
+<section id="auth" class="auth" hidden>
+  <form id="authform">
+    <h1>투자전략시스템</h1>
+    <label>이메일<input type="email" id="authEmail" autocomplete="username" required></label>
+    <label>비밀번호<input type="password" id="authPassword" autocomplete="current-password" required></label>
+    <button class="primary">로그인</button>
+    <p class="dn" id="authErr" role="alert"></p>
+  </form>
+</section>
+<div id="approot" hidden>
+<button type="button" class="skip" data-action="home">처음으로</button>
+<header class="top"><button type="button" class="brand" data-action="home" aria-label="투자전략시스템 처음으로"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="10" fill="#1c1f2d" stroke="#425490" stroke-opacity=".45"/><circle cx="15" cy="15" r="7.2" fill="none" stroke="#b4b6bf" stroke-width="2.4"/><circle cx="17.2" cy="13.2" r="2.2" fill="#425490"/><circle cx="20.6" cy="20.6" r="1.8" fill="#d5c284"/></svg><span>투자전략시스템</span></button><div class="utility" id="utility"></div><nav class="nav" id="nav" aria-label="주요 화면"></nav></header>
+<div class="app"><aside class="side" id="menuwrap" hidden><nav class="menu" id="menu" aria-label="이 화면의 차례"></nav></aside><div class="main"><div class="when" id="when"></div><main id="main" tabindex="-1"><div class="empty">불러오는 중</div></main></div></div>
+<dialog id="dialog" aria-labelledby="dialogtitle"><div class="dialoghead"><h2 id="dialogtitle"></h2><button class="close" type="button" data-action="close" aria-label="닫기">×</button></div><div class="dialogbody" id="dialogbody"></div></dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="lightbox" id="lightbox"><img id="lightboxImg" alt="크게 본 이미지"></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="parts.js?v=20270102"></script>
+<script src="../exports-core.js?v=20270102"></script>
+<script src="../price-core.js?v=20270102"></script>
+<script src="../ch-core.js?v=20270102"></script>
+<script src="../backup.js?v=20270102"></script>
+<script src="../predict-core.js?v=20270102"></script>
+<script src="call-core.js?v=20270102"></script>
+<script src="judge-core.js?v=20270102"></script>
+<script src="full-core.js?v=20270102"></script>
+<script src="market-core.js?v=20270102"></script>
+<script src="pick-core.js?v=20270102"></script>
+<script src="learn-core.js?v=20270102"></script>
+<script src="strategy-core.js?v=20270102"></script>
+<script src="load-core.js?v=20270102"></script>
+<script src="review.js?v=20270102"></script>
+<script src="app.js?v=20270102"></script>
+<script src="load.js?v=20270102"></script>
+<script>
+// 지금 시스템과 같은 주소에 있어 그쪽에서 로그인하면 여기도 열린다. 백업(backup.js)도 이 셋을 쓴다
+const SUPABASE_URL = 'https://mwpyzhshhrzpmdmmuhzb.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im13cHl6aHNoaHJ6cG1kbW11aHpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzOTU5NTAsImV4cCI6MjA5Mzk3MTk1MH0.5X-dN79ePafwDgNilGfa1mbYxRDeyBm4cTENcVfDMFU';
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+// 예약(클로드)이 부르는 하나뿐인 길. V2({do:'read'}) → V2({do:'weigh', ref, weight, crash}) → V2({do:'draft', ref, prompt, body}) → V2({do:'send', id}) → V2({do:'final', id, body, rebut, did}). 사용법은 예약 지시문에 있다
+window.V2 = async b => {
+  try { const { data: { session } } = await db.auth.getSession(); if (!session) return { ok: false, bad: ['로그인이 필요합니다'] };
+    const { data, error } = await db.functions.invoke('v2-call', { body: b }); if (error) { const e = await error.context?.json?.().catch(() => null); return e || { ok: false, bad: [String(error.message || error)] }; } if (b?.do === 'final' && data.ok) show(); return data;
+  } catch (e) { return { ok: false, bad: [String(e.message || e)] }; }
+};
+
+// ── 불러오기와 로그인 ──
+let loading = null, loadedAt = 0, loadedDay = '', started = false;
+const editing = () => document.getElementById('dialog').open || !!document.activeElement?.matches?.('input,textarea,select,[contenteditable="true"]');
+function show() {
+  return loading ||= V2Load.load(db).then(D => {
+    loadedAt = Date.now(); loadedDay = D.today;
+    // 쓰는 중이면 화면을 갈아 끼우지 않는다. 다음에 돌아올 때 다시 받는다
+    if (editing()) loadedAt = 0; else V2App.draw(D, V2Load.io(db));
+  }).catch(e => {
+    console.warn('불러오기 실패', e);
+    document.getElementById('main').innerHTML = '<div class="empty">불러오지 못했습니다. 새로 고쳐 주세요</div>';
+  }).finally(() => { loading = null; });
+}
+function onSession(session) {
+  document.getElementById('auth').hidden = !!session;
+  document.getElementById('approot').hidden = !session;
+  if (session) {
+    // 로그인 알림 안에서 바로 DB를 부르면 막힐 수 있어 한 틱 뒤에 시작한다
+    if (!started) { started = true; setTimeout(show, 0); }
+  } else if (started) location.reload();   // 로그아웃·만료: 새로 열어 화면의 자료를 지운다
+}
+document.getElementById('authform').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = document.getElementById('authErr');
+  err.textContent = '로그인 중...';
+  try {
+    const { error } = await db.auth.signInWithPassword({ email: document.getElementById('authEmail').value.trim(), password: document.getElementById('authPassword').value });
+    err.textContent = error ? '로그인 실패: 이메일 또는 비밀번호를 확인해 주세요.' : '';
+  } catch (x) { err.textContent = '로그인 실패: ' + (x.message || x); }
+});
+// 다른 창에 갔다가 10분 넘어 돌아오거나 날짜가 바뀌었으면 다시 받는다
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !started || editing() || V2App.dirty()) return;
+  if (Date.now() - loadedAt > 600e3 || new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10) !== loadedDay) show();
+});
+db.auth.getSession().then(({ data }) => {
+  onSession(data.session);
+  db.auth.onAuthStateChange((_event, session) => onSession(session));
+});
+</script>
+</body>
+</html>

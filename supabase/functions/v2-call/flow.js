@@ -25,15 +25,16 @@ export function flow(store, J, K, now, X = null) {
   const tidy = (body) => { const { full, ...rest } = body && typeof body === "object" ? body : {}, c = K.clean(rest); if (full == null) return c; if (!X) return { bad: ["full을 다룰 수 없다"] }; const f = X.F.clean(full); return { v: { ...c.v, full: f.v }, bad: [...c.bad, ...f.bad] }; };
   const lastFinal = (C, before) => C.filter((c) => c.stage === "final" && c.for_date < before)[0] || null, stop = (...bad) => ({ ok: false, bad }), from = () => J.addDays(today(), -40), LOST = 30 * 60e3, OLD = "1차 글 뒤에 판정 규칙이 바뀌었다. 그 글은 마무리하지 않는다";
   const sentOf = async (d) => (await store.runs(from())).find((r) => r.step === "send" && r.for_date === d) || null, lost = (s) => Date.parse(now()) - Date.parse(s.at) > LOST;
-  async function read() {
+  //  again: 오늘 글이 끝났어도 다시 읽는다. 연습(draft의 dry)에만 쓴다
+  async function read({ again } = {}) {
     const t = today(), [C, R] = await Promise.all([store.calls(from()), store.runs(from())]), d = C.find((c) => c.stage === "draft" && c.rules === J.RULES && c.for_date >= J.addDays(t, -5) && !C.some((f) => f.stage === "final" && f.for_date === c.for_date));
     // 마무리하지 못한 1차 글이 있으면 그것부터 잇는다(밤을 넘겨도). 글은 메모와 다시 맞대어 본 뒤에만 준다. 다른 창이 반박을 받는 중이면 건드리지 않는다
-    if (d) {
+    if (d && !again) {
       const s = R.find((r) => r.step === "send" && r.for_date === d.for_date); if (s && !lost(s)) return { ok: true, busy: "다른 창이 반박을 받는 중이다" };
       const g = await privacy(K.strings(d.body)); return { ok: true, resume: { id: d.id, for_date: d.for_date, next: s ? "final" : "send", ...(s ? { fail: "lost" } : {}), ...(g.ok ? { body: d.body, lines: d.audit.lines } : { hidden: true }) } };
     }
-    if (C.some((c) => c.stage === "final" && c.for_date === t)) return { ok: true, done: true };
-    if (C.some((c) => c.for_date === t)) return stop(OLD);   // 규칙이 바뀌기 전의 1차 글은 잇지 않는다. 그날은 글이 없는 날로 남는다
+    if (C.some((c) => c.stage === "final" && c.for_date === t) && !again) return { ok: true, done: true };
+    if (C.some((c) => c.for_date === t) && !again) return stop(OLD);   // 규칙이 바뀌기 전의 1차 글은 잇지 않는다. 그날은 글이 없는 날로 남는다
     const s = await store.snapshot(null); if (!s.rows.length) return stop("쌓인 자료가 하나도 없다");
     const p = lastFinal(C, t), { S, board } = await decide(s, s.at, {}, p?.state || null), ref = await store.log(t, "read", true, { upto: s.upto, at: s.at, seen: s.seen });
     const col = R.find((r) => r.step === "collect" && r.for_date === t), g = p && await privacy(K.strings([p.body, p.rebut]));
@@ -48,11 +49,13 @@ export function flow(store, J, K, now, X = null) {
     const Z = (await decide(await store.snapshot(r.detail.upto), r.detail.at, { crash, weight, us, law }, lastFinal(await store.calls(from()), t)?.state || null)).S, S = Z.kr, U = Z.more?.us;
     return { ...(U ? { us: { entry: U.entry, act: K.ALLOW[U.entry].filter((a) => a !== "줄인다" || U.weight === "축소"), weight: U.weight, by: [...U.stops, ...U.conds].filter((x) => U.raw.by.includes(x.k)).map((x) => x.n), ...(U.must !== false && !us?.crash ? { need: "미국 급락 이름을 골라야 한다" } : {}) } } : {}), ok: true, entry: S.entry, act: K.ALLOW[S.entry].filter((a) => a !== "줄인다" || S.weight === "축소"), weight: S.weight, by: [...S.stops, ...S.conds].filter((x) => S.raw.by.includes(x.k)).map((x) => x.n), ...(S.moved ? { moved: S.moved } : {}), ...(!crash && (S.must !== false || S.prevName === "무너지는 중") ? { need: "급락 이름을 골라야 한다" } : {}) };
   }
-  async function draft({ ref, body, prompt }) {
+  //  dry: 점검만 하고 저장하지 않는다. 걸린 까닭과, 통과하면 저장될 모습(call)을 돌려준다
+  async function draft({ ref, body, prompt, dry }) {
     const r = await readOf(ref), t = today(); if (!r) return stop(NOREF); if (!/^\d{4}-\d\d-\d\d\.\d{1,2}$/.test(String(prompt ?? ""))) return stop("지시문의 판(prompt)이 없다");
-    const C = await store.calls(from()); if (C.some((c) => c.for_date === t)) return stop("오늘의 1차 글이 이미 있다. 읽기를 다시 불러 이어서 한다"); const c = tidy(body ?? {}); if (c.bad.length) return stop(...new Set(c.bad)); const b = c.v;
+    const C = await store.calls(from()); if (C.some((c) => c.for_date === t) && !dry) return stop("오늘의 1차 글이 이미 있다. 읽기를 다시 불러 이어서 한다"); const c = tidy(body ?? {}); if (c.bad.length) return stop(...new Set(c.bad)); const b = c.v;
     const s = await store.snapshot(r.detail.upto), { S, board, fin } = await decide(s, r.detail.at, ofBody(b), lastFinal(C, t)?.state || null), A = check(b, S, board, t); keep(S, board, fin, b.full); if (!A.ok) return stop(...A.bad);
     const g = await privacy(K.strings(b), K.strings(A.lines)); if (!g.ok) return stop(...g.bad.map((x) => `저장하지 않음: ${x}`));
+    if (dry) return { ok: true, dry: true, lines: A.lines, call: { id: `${t}|dry`, for_date: t, kind: kind(t), stage: "final", late: false, restored: false, state: S, body: b, audit: A, rebut: null } };
     const o = await store.save({ for_date: t, kind: kind(t), stage: "draft", upto: s.upto, cutoff: r.detail.at, seen_at: r.detail.seen, trade_at: J.nextOpen(now()), opens: J.opensFor(t), rules: S.rules, prompt, state: S, body: b, audit: A });
     return o.had ? stop("오늘의 1차 글이 이미 있다. 읽기를 다시 불러 이어서 한다") : { ok: true, id: `${t}|${kind(t)}|draft`, late: o.late, lines: A.lines };
   }
