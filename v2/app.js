@@ -237,7 +237,7 @@ function drawLine(el,w,j){
   const H=j.height;
   let all=sets.flat().filter(a=>Number.isFinite(a[0]));
   if(!all.some(a=>finite(a[1]))){
-    el.innerHTML='<div class="chartempty">못 받음</div>';return;
+    el.innerHTML=`<div class="chartempty">${lost("outside")}</div>`;return;
   }
   const end=Math.max(...all.map(a=>a[0]));
   const min=months?minusMonths(end,months):-Infinity;
@@ -439,6 +439,7 @@ const votes={rows:[],state:"loading",busy:false,msg:""};
 
 const failed=(...k)=>k.some(x=>arr(D.fail).includes(x));
 const calls=()=>failed("v2_calls");
+const waiting=k=>arr(D.wait).includes(k),lost=k=>waiting(k)?"불러오는 중":"못 받음";   // 나눠 그리는 동안 아직 안 온 것은 못 받은 것이 아니다
 // 빈 칸: 표를 못 받은 것과 아직 없는 것을 가른다
 const none=(fail=calls())=>`<div class="empty">${fail?"못 받음":"아직 없음"}</div>`;
 const filled=v=>Array.isArray(v)?v.length>0:v&&typeof v==="object"?Object.keys(v).length>0:v!==undefined&&v!==null&&v!=="";
@@ -463,6 +464,12 @@ function draw(data,io){
   pickI=clamp(pickI,0,Math.max(0,arr(D.picks).length-1));
   if(typeof document!=="undefined"&&$("#main"))render(false);
 }
+// 이어서 온 자료로 다시 그린다. 보던 자리와 펼쳐 둔 칸은 그대로 둔다
+function refresh(data,io){
+  const name=d=>d.id||d.querySelector("summary")?.textContent.slice(0,40),open=new Set($$("#main details[open]").map(name)),y=scrollY,at=$$("#main section[id]").filter(e=>e.getBoundingClientRect().top<140).at(-1),top=at?.getBoundingClientRect().top;
+  draw(data,io);for(const d of $$("#main details"))if(open.has(name(d)))d.open=true;
+  const now=y>0&&at&&document.getElementById(at.id);scrollTo({top:now?scrollY+now.getBoundingClientRect().top-top:y,behavior:"instant"});
+}
 // 불러온 메모와 노트, 내 답을 받는다. 이미 불러온 것은 덮지 않는다
 function takeSaved(){
   const m=D.memo;
@@ -472,7 +479,7 @@ function takeSaved(){
     const o=typeof n==="string"?{ok:true,html:n}:n;
     Object.assign(notes[i],o.ok===false?{state:"fail"}:{v:o.html||"",saved:o.html||"",state:"ok"});
   });
-  if(D.votes){votes.rows=arr(D.votes);votes.state="ok";votes.msg=""}
+  if(D.votes){const L=arr(D.votes),has=new Set(L.map(r=>r.id));votes.rows=[...L,...votes.rows.filter(r=>!has.has(r.id))];votes.state="ok";votes.msg=""}
   else if(failed("op_votes"))votes.state="fail";
 }
 function build(){
@@ -502,6 +509,7 @@ function voteBox(){
 const concBox=(k,c)=>{c=arr(c);return `<div class="conc"><div class="conctop"><p class="kicker">${k}</p>${voteBox()}</div>${c[0]?`<h1>${h(c[0])}</h1><p class="then">${h(c[1])}</p>`:none()}</div>`};
 const shortBox=()=>`<div class="short"><div class="between"><h3>섹터 단기 방향</h3><small>앞으로 20거래일</small></div>${arr(T.short).length?arr(T.short).map(x=>`<div class="sh"><span class="shd ${h(x.dir)}">${{up:"↗",mid:"→",dn:"↘"}[x.dir]||""} ${h(x.w)}</span><b>${h(x.n)} <small>${h(x.mk)}</small></b><span>${h(x.why)}<em>${h(x.do)}</em></span><small class="shp">${x.p==null?"확률 안 적음":`시장보다 나을 확률 <b>${h(x.p)}%</b>`}</small></div>`).join(""):none()}<p class="src">방향은 시험한 신호가 아니라 판단이다. 20거래일 뒤 지수보다 나았는지로 채점한다(평소 50%). 반짝 투자는 총 투자금의 5% 안에서만.</p></div>`;
 const RV=()=>root.V2Review||{html:()=>"",gate:()=>"",verdict:()=>"",days:()=>""},kit={h,fold,tag,fmt,sign,shortDate,dateLabel};
+const history=t=>waiting("outside")?'<p class="src">지난 기록은 불러오는 중</p>':RV().html(t,kit);   // 일부만 온 기록으로 센 수를 보이지 않는다
 const core=()=>`<article class="card corebox">${RV().gate(T,kit)}${arr(T.core).length?`<dl class="core">${arr(T.core).map(r=>`<div><dt>${h(r[0])}</dt><dd>${h(r[1])}</dd><small>${h(r[2])}</small></div>`).join("")}</dl>`:none()}${shortBox()}${arr(T.why).length?`<details class="more"><summary>자세한 까닭과 출처 ${chev}</summary><div class="whys">${arr(T.why).map(w=>`<div><h3>${h(w.t)}</h3><p>${h(w.b)}</p><small>${h(w.s)}</small></div>`).join("")}</div></details>`:""}</article>`;
 const weekdays=()=>`<section id="overview" style="display:grid;gap:16px"><div class="dayhead">${concBox("오늘의 결론",T.conclusion)}${memoBox()}</div>${core()}</section>`;
 // 토요일(1/2 사용자): 지난주를 돌아보고 다음 주에 볼 것만. 차트, 섹터, 미인주, 쟁점은 같은 날의 평일 화면에 있다
@@ -571,7 +579,7 @@ function cyclePanel(a){
 const lockedTable=l=>`<table class="tbl"><thead><tr><th>예측</th><th class="num">과거 비율</th><th>무엇을 셌나</th><th class="num">채점하는 날</th></tr></thead><tbody>${l.map(r=>`<tr><th>${h(r[0])}</th><td class="num strong">${h(r[1])}</td><td class="muted" style="padding-left:18px">${h(r[2])}</td><td class="num">${h(r[3])}</td></tr>`).join("")}</tbody></table>`;
 function predictions(){
   const l=arr(T.locked);
-  return sect("predictions","예측",`<div class="forecastgrid">${crashPanel(obj(T.crash))}${directionPanel(obj(T.direction))}${cyclePanel(obj(T.cycle))}</div>`+RV().html(T,kit),"","",true);
+  return sect("predictions","예측",`<div class="forecastgrid">${crashPanel(obj(T.crash))}${directionPanel(obj(T.direction))}${cyclePanel(obj(T.cycle))}</div>`+history(T),"","",true);
 }
 function conditions(){
   const c=(a,t,k)=>a?`<div class="condition ${k}"><b class="${t}">${h(a.c)}</b><p>${h(a.then)}</p><p class="act">${h(a.do)}</p></div>`:'<div class="condition n">해당 없음</div>';
@@ -602,7 +610,7 @@ function debate(){
   return sect("debate","쟁점",a.q?`<div class="debatehead"><h3>${h(a.q)}</h3><p>${h(a.answer)}</p></div><div class="grid2 debatecols">${side("이어진다는 근거",a.go,"up")}${side("꺾인다는 근거",a.stop,"dn")}</div><p class="debatewhere">${h(a.where)}</p>`:none());
 }
 // 섹터: 지금 시스템의 칸을 그대로 쓰고, 줄 앞에 한국과 미국 막대를, 펼친 안에 실물을 더한다. 화면에 붙인 뒤 채운다
-const sectors=()=>sect("sectors","섹터",`<div class="cur secs" id="secbox">${SK?"":'<div class="empty">못 받음</div>'}</div>`,'<div class="legend"><span><i class="swatch"></i>시장보다 강함(오른쪽)</span><span><i class="swatch" style="background:var(--dn)"></i>시장보다 약함(왼쪽)</span></div>',"막대는 13주 동안 그 나라 시장보다 얼마나 더 올랐나. 누르면 이번 주 판단, 다음 확인할 것, 대표 종목, 근거, 주간 기록, 실물");
+const sectors=()=>sect("sectors","섹터",`<div class="cur secs" id="secbox">${SK?"":`<div class="empty">${lost("rest")}</div>`}</div>`,'<div class="legend"><span><i class="swatch"></i>시장보다 강함(오른쪽)</span><span><i class="swatch" style="background:var(--dn)"></i>시장보다 약함(왼쪽)</span></div>',"막대는 13주 동안 그 나라 시장보다 얼마나 더 올랐나. 누르면 이번 주 판단, 다음 확인할 것, 대표 종목, 근거, 주간 기록, 실물");
 function fillSectors(){
   const box=$("#secbox");if(!box||!SK)return;
   let t;
@@ -633,7 +641,7 @@ function schedule(){
   <div class="expanded"><div><h4>예상</h4><p>${txt(a.exp)}</p></div><div><h4>보는 이유</h4><p>${txt(a.why)}</p></div></div></details>`).join("")}`:none(),"","열면 예상과 보는 이유");
 }
 function score(){
-  const rows=arr(T.score).filter(Array.isArray),log=RV().html({...T,past:arr(T.past).filter(x=>!(x.for_date>=T.date))},kit);   // 이번 주에 잠근 예측은 ‘다음 주에 볼 것’에 한 번만 나온다
+  const rows=arr(T.score).filter(Array.isArray),log=history({...T,past:arr(T.past).filter(x=>!(x.for_date>=T.date))});   // 이번 주에 잠근 예측은 ‘다음 주에 볼 것’에 한 번만 나온다
   return sect("score","지난주 채점",rows.length?`<table class="tbl scoretable"><thead><tr><th>지난주 판단</th><th>쓴 자료</th><th>실제 결과</th><th>채점</th><th>배운 점과 고친 것</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${h(r[0])}</th><td class="muted" data-n="쓴 자료">${h(r[1])}</td><td data-n="결과">${h(r[2])}</td><td data-n="채점">${tag(r[3],r[3]==="맞음"?"up":r[3]==="빗나감"?"dn":"mid")}</td><td class="read" data-n="배운 점">${h(r[4])}${r[5]?`<small><b>고친 것</b>${h(r[5])}</small>`:r[4]?"":'<span class="quiet">고칠 것 없음</span>'}</td></tr>`).join("")}</tbody></table>`:none(),"","",true).replace(/<\/section>$/,"")+(log?fold("쌓인 기록","지난 예측, 산 것과 기다린 것, 새로 사기를 막은 것","",log):"")+"</section>";
 }
 function nextweek(){
@@ -758,7 +766,7 @@ function spy(){
   const w=$("#menuwrap");if(on&&on!==spy.on&&w.scrollWidth>w.clientWidth)w.scrollTo({left:on.offsetLeft-w.clientWidth/2+on.offsetWidth/2,behavior:"smooth"});   // 한 줄에 다 안 들어가면 지금 칸이 보이게 민다
   spy.on=on;
 }
-const pageHTML=i=>[strategy,watchPage,calendarPage,channelPage,notePage][i]();
+const pageHTML=i=>i&&waiting("rest")?'<div class="empty">불러오는 중</div>':[strategy,watchPage,calendarPage,channelPage,notePage][i]();
 function render(top=true){
   closeImg();spy.want=null;renderHeader();setHTML($("#main"),pageHTML(page));
   if(page===0)fillSectors();if(page===1)fillWatch();if(page===2)fillCal();
@@ -1064,7 +1072,7 @@ function start(){
 }
 if(typeof document!=="undefined"&&document.getElementById("main"))start();
 
-const api={draw,dirty,pageHTML,rebutBody,checkBody,backupBody,saveMemo,memoInput,vote,
+const api={draw,refresh,dirty,pageHTML,rebutBody,checkBody,backupBody,saveMemo,memoInput,vote,
   setMode(m){mode=m},goMode,setPage(i){page=i},state:()=>({memo,notes,votes,mode,page})};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.V2App=api;
 })(typeof window!=="undefined"?window:globalThis);

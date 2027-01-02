@@ -1,10 +1,11 @@
 // 새 화면의 자료 받기와 저장(지금 index.html의 같은 일을 옮긴 것). 계산은 load-core.js, 그리기는 app.js.
+//  세 번에 나눠 그린다: ① 내 DB의 전략 글과 파일 ② 종목, 캘린더, 채널, 노트 ③ 바깥 자료(FRED, 한국은행)와 지난 기록. 느린 것 하나가 첫 화면을 붙잡지 않게 한다(1/2)
 //  원자료 하나가 실패해도 나머지는 받는다. 실패한 것은 fail에 이름을 남기고 지난 값으로 메우지 않는다.
 //  메모와 노트는 화면에만 건넨다: 전략 글(StrategyCore)이나 서버 함수에 넣지 않는다
 (function (root) {
   'use strict';
   const LC = () => root.LoadCore;
-  const SET_KEYS = ['kr.invest', 'sector.kr', 'sector.us', 'fish.kr', 'fish.us', 'px.kr', 'px.us', 'news.kr', 'news.us'];
+  const RECENT = 16;   // 첫 화면에 쓰는 글의 날수(지난 토요일까지). 나머지 넉 달은 그린 뒤에 받는다
   // v2_obs에서 받는 월별 자료(반도체 수출 가격, 섹터 실물 수출물량)
   const OBS_KEYS = ['kr.expx.semi', ...['semi', 'pcb', 'semieq', 'comm', 'power', 'batt', 'cable'].map(k => 'kr.exvol.' + k)];
   const NOTE_IDS = ['freenote', 'freenote2'];
@@ -47,8 +48,14 @@
       .gte('event_date', from).lte('event_date', to).order('event_date').order('id');
   }
 
-  async function load(db) {
-    const fail = [], today = kstDay();
+  // 바깥 자료는 받은 것을 브라우저에 두고 다음에 먼저 그린다. 시장 숫자만 둔다(글, 메모, 내 답은 두지 않는다). 30분이 지났으면 뒤에서 새로 받고, 못 받으면 지난 값으로 메우지 않는다
+  const KEEP = 'v2-market', FRESH = 30 * 60e3, keyOf = (f, b) => `/v2-market/${f}?${encodeURIComponent(JSON.stringify(b))}`;
+  const kept = async (f, b) => { try { const r = await (await root.caches.open(KEEP)).match(keyOf(f, b)); return r ? await r.json() : null; } catch { return null; } };
+  const keep = async (f, b, data) => { try { await (await root.caches.open(KEEP)).put(keyOf(f, b), new Response(JSON.stringify({ at: Date.now(), data }))); } catch { /* 저장할 곳이 없으면 다음에도 새로 받는다 */ } };
+
+  // step: 앞의 두 번을 그리는 길. 없으면 다 받은 것만 돌려준다
+  async function load(db, step = null) {
+    const fail = [], today = kstDay(), raw = {};
     const got = async (name, job, ms = 30000) => {
       try { return await limit(Promise.resolve().then(job), ms); } catch (e) {
         console.warn(`${name} 받기 실패`, e);
@@ -57,45 +64,28 @@
       }
     };
     const table = (name, query) => got(name, () => all(query));
-    const fn = (name, f, body) => got(name, () => invoke(db, f, body), 45000);
     const j = name => got(name, () => file(name));
     const ten = `${+today.slice(0, 4) - 11}-11-01`;
     const monthStart = `${today.slice(0, 7)}-01`, weekAgo = kstDay(7);
+    const finals = q => q.eq('stage', 'final').order('for_date', { ascending: false }), cut = kstDay(RECENT);
+    const sets = (keys, from, to) => { const q = db.from('v2_sets').select('k,d,rev,v').in('k', keys).gte('d', from); return (to ? q.lt('d', to) : q).order('d', { ascending: false }).order('k').order('rev'); };
+    // 십 년 치 수급은 세 해씩 한꺼번에 받는다(한 번에 천 줄까지라 차례로 받으면 세 번 기다린다)
+    const years = [2016, 2019, 2022, 2025, 2028, 2031].filter(y => y <= +today.slice(0, 4)).map(y => [y === 2016 ? '2016-09-01' : `${y}-01-01`, `${y + 3}-01-01`]);
+    const invest = ([a, b]) => all(() => db.from('v2_sets').select('d,rev,kospi:v->KOSPI').eq('k', 'kr.invest').gte('d', a).lt('d', b).order('d').order('rev'));
 
-    const jobs = {
-      // 새 시스템의 표(전략 글)
-      calls: table('v2_calls', () => db.from('v2_calls').select('*').eq('stage', 'final').gte('for_date', kstDay(130)).order('for_date', { ascending: false })),
-      sets: table('v2_sets', () => db.from('v2_sets').select('k,d,rev,v').in('k', SET_KEYS).gte('d', kstDay(125)).order('d', { ascending: false }).order('k').order('rev')),
-      invest: table('v2_sets', () => db.from('v2_sets').select('d,rev,kospi:v->KOSPI').eq('k', 'kr.invest').gte('d', '2016-09-01').order('d').order('rev')),
+    // ① 전략 페이지의 글과 지표
+    const first = {
+      calls: table('v2_calls', () => finals(db.from('v2_calls').select('*')).gte('for_date', cut)),
+      sets: table('v2_sets', () => sets(['px.kr', 'px.us', 'news.kr', 'news.us'], cut)),
+      invest: got('v2_sets', async () => (await Promise.all(years.map(invest))).flat()),
       predictions: table('predictions', () => db.from('predictions').select('*').order('id')),
       results: table('prediction_results', () => db.from('prediction_results').select('*').order('id')),
       votes: table('op_votes', () => db.from('op_votes').select('*').order('id')),
-      runs: table('v2_runs', () => db.from('v2_runs').select('*').order('at', { ascending: false }).order('id')),
+      runs: table('v2_runs', () => db.from('v2_runs').select('*').gte('for_date', cut).order('at', { ascending: false }).order('id')),
       // 고친 것과 원칙 표는 아직 없을 수 있다
       fixes: all(() => db.from('v2_fixes').select('*').order('at').order('id')).catch(() => []),
       rules: all(() => db.from('v2_rules').select('*').order('at').order('id')).catch(() => []),
-      // 관심종목, 섹터, 캘린더
-      weekly: got('weekly.json', () => GC.loadData()),
-      follow: got('관심 목록', () => GC.loadFollow(db)),
-      weeks: got('sector_weekly', () => one(db.from('sector_weekly').select('*').order('for_date', { ascending: false }).limit(9))),
-      extra: table('stock_extra', () => db.from('stock_extra').select('k,data').order('k')),
-      reports: got('research_reports', () => one(db.from('research_reports').select('kind,nid,d,code,name,broker,title,op,goal,prev,sum,brief,indepth').gte('d', kstDay(24)).order('d', { ascending: false }).limit(400))),
-      daily: got('market_opinions', () => one(db.from('market_opinions').select('id,kind,for_date,written_at,body').eq('kind', 'daily').order('for_date', { ascending: false }).order('written_at', { ascending: false }).limit(150))),
-      lens: got('공부 리포트', () => one(db.from('study_notes').select('content').eq('id', 'lens').maybeSingle())),
-      ev: got('종목 일정', () => one(db.from('calendar_events').select('id,event_date,end_date,title,approx,stk').not('stk', 'is', null).or(`event_date.gte.${today},end_date.gte.${today}`).order('event_date'))),
-      cal: table('calendar_events', calQuery(db)),
-      calWeek: got('sector_weekly', () => one(db.from('sector_weekly').select('for_date,cal').not('cal', 'is', null).order('for_date', { ascending: false }).limit(1))),
-      // 채널
-      videos: table('yt_videos', () => db.from('yt_videos').select('video_id,kind,channel,title,uploaded_at,brief,summary').gte('uploaded_at', monthStart < weekAgo ? monthStart : weekAgo).order('uploaded_at', { ascending: false }).order('video_id')),
-      ytRuns: got('yt_runs', () => one(db.from('yt_runs').select('id,run_at').order('run_at', { ascending: false }).limit(1))),
-      // 시장 자료
       obs: table('v2_obs', () => db.from('v2_obs').select('k,period,rev,v').in('k', OBS_KEYS).order('k').order('period').order('rev')),
-      price: fn('미국 물가(FRED)', 'fred-rates', { price: true }),
-      macro: fn('미국 금리와 환율(FRED)', 'fred-rates', { macro: true, start: ten }),
-      lead: fn('미국 선행지수(FRED)', 'fred-rates', { lead: true }),
-      krm: fn('한국 월별 지표(ECOS)', 'kr-rates', { monthly: true }),
-      krd: fn('한국 국고채(ECOS)', 'kr-rates', { start: ten }),
-      flow: fn('원/달러(ECOS)', 'kr-flow', {}),
       ai: j('ai_tracker.json'),
       kospiVal: j('kospi_val.json'),
       kospiChart: j('kospi_chart.json'),
@@ -105,24 +95,64 @@
       // 메모와 노트: 못 불러왔으면 화면이 칸을 잠근다
       memo: one(db.from('study_notes').select('content,updated_at').eq('id', 'op_memo').maybeSingle())
         .then(r => ({ ok: true, v: r?.content || '', at: r?.updated_at || null }), () => ({ ok: false })),
+    };
+    // ② 관심종목, 섹터, 캘린더, 채널, 노트
+    const rest = {
+      weekly: got('weekly.json', () => GC.loadData()),
+      follow: got('관심 목록', () => GC.loadFollow(db)),
+      weeks: got('sector_weekly', () => one(db.from('sector_weekly').select('*').order('for_date', { ascending: false }).limit(9))),
+      extra: table('stock_extra', () => db.from('stock_extra').select('k,data').order('k')),
+      reports: got('research_reports', () => one(db.from('research_reports').select('kind,nid,d,code,name,broker,title,op,goal,prev,sum,brief,indepth').gte('d', kstDay(24)).order('d', { ascending: false }).limit(400))),
+      daily: got('market_opinions', () => one(db.from('market_opinions').select('id,kind,for_date,written_at,body').eq('kind', 'daily').order('for_date', { ascending: false }).order('written_at', { ascending: false }).limit(150))),
+      lens: got('공부 리포트', () => one(db.from('study_notes').select('content').eq('id', 'lens').maybeSingle())),
+      ev: got('종목 일정', () => one(db.from('calendar_events').select('id,event_date,end_date,title,approx,stk').not('stk', 'is', null).or(`event_date.gte.${today},end_date.gte.${today}`).order('event_date'))),
+      cal: table('calendar_events', calQuery(db)),
+      calWeek: got('sector_weekly', () => one(db.from('sector_weekly').select('for_date,cal').not('cal', 'is', null).order('for_date', { ascending: false }).limit(1))).then(r => r?.[0] || null),
+      videos: table('yt_videos', () => db.from('yt_videos').select('video_id,kind,channel,title,uploaded_at,brief,summary').gte('uploaded_at', monthStart < weekAgo ? monthStart : weekAgo).order('uploaded_at', { ascending: false }).order('video_id')),
+      ytRuns: got('yt_runs', () => one(db.from('yt_runs').select('id,run_at').order('run_at', { ascending: false }).limit(1))),
       notes: Promise.all(NOTE_IDS.map(id => one(db.from('study_notes').select('content').eq('id', id).maybeSingle())
         .then(r => ({ ok: true, html: r?.content || '' }), () => ({ ok: false })))),
     };
-    const keys = Object.keys(jobs), values = await Promise.all(Object.values(jobs));
-    const raw = Object.fromEntries(keys.map((k, i) => [k, values[i]]));
-    if (raw.macro && root.PriceCore?.withFomc) raw.macro = root.PriceCore.withFomc(raw.macro);
-    raw.calWeek = raw.calWeek?.[0] || null;
+    // ③ 바깥 자료와 지난 기록
+    const OUT = {
+      price: ['미국 물가(FRED)', 'fred-rates', { price: true }],
+      macro: ['미국 금리와 환율(FRED)', 'fred-rates', { macro: true, start: ten }],
+      lead: ['미국 선행지수(FRED)', 'fred-rates', { lead: true }],
+      krm: ['한국 월별 지표(ECOS)', 'kr-rates', { monthly: true }],
+      krd: ['한국 국고채(ECOS)', 'kr-rates', { start: ten }],
+      flow: ['원/달러(ECOS)', 'kr-flow', {}],
+    };
+    const fomc = (k, v) => (k === 'macro' && v && root.PriceCore?.withFomc ? root.PriceCore.withFomc(v) : v);
+    const old = Object.fromEntries(Object.entries(OUT).map(([k, [, f, b]]) => [k, kept(f, b)]));
+    const outside = Object.fromEntries(Object.entries(OUT).map(([k, [name, f, b]]) => [k, old[k].then(c => (c && Date.now() - c.at < FRESH ? c.data
+      : got(name, () => invoke(db, f, b), 45000).then(async v => { if (v) await keep(f, b, v); return v; })))]));
+    const before = {
+      calls: table('v2_calls', () => finals(db.from('v2_calls').select('*')).gte('for_date', kstDay(130)).lt('for_date', cut)),
+      px: table('v2_sets', () => sets(['px.kr', 'px.us'], kstDay(125), cut)),
+      runs: table('v2_runs', () => db.from('v2_runs').select('*').gte('for_date', kstDay(130)).lt('for_date', cut).order('at', { ascending: false }).order('id')),
+    };
 
-    const D = LC().build(raw);
-    D.today = today;
-    D.fail = fail;
-    D.collect = raw.collect;
-    D.memo = raw.memo;
-    D.notes = raw.notes;
-    D.votes = raw.votes;
-    D.raw = raw;
-    if (raw.predictions?.length && raw.results && root.V2Predict) try { const g = await root.V2Predict.grade(db, raw.predictions, raw.results); raw.results = g.results; D.stuck = g.stuck; } catch (e) { console.warn('예측 채점 실패', e); D.fail.push('예측 채점'); }
-    await strategy(D, raw, today);
+    const take = async jobs => { const keys = Object.keys(jobs), v = await Promise.all(Object.values(jobs)); return Object.fromEntries(keys.map((k, i) => [k, v[i]])); };
+    // 나눠 그리는 사이에 사용자가 고친 것(관심 목록, 일정, 보던 날)은 다음 것이 덮지 않는다
+    let last = null, was = {};
+    async function make(wait) {
+      const own = last && { follow: last.DB.follow !== was.follow, cal: last.DB.cal !== was.cal };
+      if (own?.follow) raw.follow = last.DB.follow;
+      const D = LC().build(raw);
+      if (own?.cal) D.DB.cal = last.DB.cal;
+      if (last) Object.assign(D.DB.extra, { ...last.DB.extra, ...D.DB.extra });
+      Object.assign(D, { today, wait, fail: [...fail], collect: raw.collect, memo: raw.memo, notes: raw.notes, votes: raw.votes, raw, at: last?.at || null, stuck: raw.stuck });
+      await strategy(D, raw, today, D.at);
+      was = { follow: D.DB.follow, cal: D.DB.cal }; return last = D;
+    }
+    Object.assign(raw, await take(first)); for (const [k, v] of Object.entries(await take(old))) raw[k] = fomc(k, v?.data || null);
+    if (step) step(await make(['rest', 'outside']));
+    Object.assign(raw, await take(rest));
+    if (step) step(await make(['outside']));
+    for (const [k, v] of Object.entries(await take(outside))) raw[k] = fomc(k, v);
+    const B = await take(before); for (const [k, v] of [['calls', B.calls], ['sets', B.px], ['runs', B.runs]]) if (raw[k] && v) raw[k] = [...raw[k], ...v];
+    if (raw.predictions?.length && raw.results && root.V2Predict) try { const g = await root.V2Predict.grade(db, raw.predictions, raw.results); raw.results = g.results; raw.stuck = g.stuck; } catch (e) { console.warn('예측 채점 실패', e); fail.push('예측 채점'); }
+    const D = await make([]);
     fillReps(db, D);
     return D;
   }
@@ -142,7 +172,7 @@
     LC().fillCard(T, D, at); LC().fillPicks(T, raw, at);
     merge(D, T);
   }
-  const reopen = async (D, at) => { D.T = Object.fromEntries(['charts', 'moreCharts', 'read', 'rest', 'arch', 'cos', 'inds', 'real'].map(k => [k, D.T[k]])); await strategy(D, D.raw, D.today, at); return D; };
+  const reopen = async (D, at) => { D.T = Object.fromEntries(['charts', 'moreCharts', 'read', 'rest', 'arch', 'cos', 'inds', 'real'].map(k => [k, D.T[k]])); D.at = at; await strategy(D, D.raw, D.today, at); return D; };
   // 차트의 계열과 이름은 여기서 만든 것을, 읽는 한 줄은 전략 글의 것을 쓴다
   function merge(D, T) {
     const reads = new Map([...(T.charts || []), ...(T.moreCharts || [])].map(c => [c?.t, c?.read]));

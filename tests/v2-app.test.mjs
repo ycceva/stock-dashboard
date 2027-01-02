@@ -152,6 +152,15 @@ test('메모와 노트는 전략 글 만들기와 서버 함수에 넘기지 않
   assert.doesNotMatch(JSON.stringify(sent), /새면안되는글/);
 });
 
+test('바깥 자료가 늦어도 첫 화면은 그려지고, 그사이 고친 것은 다음 그림이 덮지 않는다', async () => {
+  const query = () => { let one = false; const q = new Proxy({}, { get(_, n) { if (n === 'then') return (ok, no) => Promise.resolve({ data: one ? null : [], error: null }).then(ok, no); return () => { if (n === 'maybeSingle') one = true; return q; }; } }); return q; };
+  let open; const gate = new Promise(r => { open = r; }), db = { from: query, functions: { invoke: async () => { await gate; return { data: null, error: { message: '막힘' } }; } } };
+  const c = { console: { warn() {} }, setTimeout, clearTimeout, fetch: async () => ({ ok: false, status: 404 }), LoadCore: L, GC: { loadData: async () => null, loadFollow: async () => ({ stocks: [] }) } }; c.window = c; vm.createContext(c); vm.runInContext(read('../v2/load.js'), c);
+  const steps = [], mine = { stocks: [{ c: '고친 것' }] }, all = c.V2Load.load(db, D => { steps.push([...D.wait]); if (!D.wait.includes('rest')) { D.DB.follow = mine; setTimeout(open, 0); } });
+  const D = await all; assert.deepEqual(steps, [['rest', 'outside'], ['outside']]); assert.deepEqual([...D.wait], []); assert.equal(D.DB.follow, mine); assert.ok(D.fail.includes('원/달러(ECOS)'));
+  App.draw(blank({ wait: ['rest', 'outside'] })); App.setMode('day'); assert.match(App.pageHTML(0), /지난 기록은 불러오는 중/); assert.match(App.pageHTML(3), /불러오는 중/); assert.match(App.pageHTML(0), /id="secbox"><div class="empty">불러오는 중/); assert.doesNotMatch(App.pageHTML(0), /failline/); App.draw(blank());
+});
+
 test('app.html이 적은 차례대로 읽으면 전략 글과 계산 파일이 선다', () => {
   const srcs = [...read('../v2/app.html').matchAll(/<script src="(?!https)([^"?]+)/g)].map(m => m[1]);
   const c = { console };

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>투자전략시스템</title>
 <link rel="icon" href="../icon.png">
-<link rel="stylesheet" href="app.css?v=20270102l">
+<link rel="stylesheet" href="app.css?v=20270102m">
 </head>
 <body>
 <section id="auth" class="auth" hidden>
@@ -27,24 +27,24 @@
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="크게 본 이미지"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="parts.js?v=20270102l"></script>
-<script src="../exports-core.js?v=20270102l"></script>
-<script src="../price-core.js?v=20270102l"></script>
-<script src="../ch-core.js?v=20270102l"></script>
-<script src="../backup.js?v=20270102l"></script>
-<script src="../predict-core.js?v=20270102l"></script>
-<script src="call-core.js?v=20270102l"></script>
-<script src="judge-core.js?v=20270102l"></script>
-<script src="full-core.js?v=20270102l"></script>
-<script src="market-core.js?v=20270102l"></script>
-<script src="pick-core.js?v=20270102l"></script>
-<script src="learn-core.js?v=20270102l"></script>
-<script src="strategy-core.js?v=20270102l"></script>
-<script src="load-core.js?v=20270102l"></script>
-<script src="predict.js?v=20270102l"></script>
-<script src="review.js?v=20270102l"></script>
-<script src="app.js?v=20270102l"></script>
-<script src="load.js?v=20270102l"></script>
+<script src="parts.js?v=20270102m"></script>
+<script src="../exports-core.js?v=20270102m"></script>
+<script src="../price-core.js?v=20270102m"></script>
+<script src="../ch-core.js?v=20270102m"></script>
+<script src="../backup.js?v=20270102m"></script>
+<script src="../predict-core.js?v=20270102m"></script>
+<script src="call-core.js?v=20270102m"></script>
+<script src="judge-core.js?v=20270102m"></script>
+<script src="full-core.js?v=20270102m"></script>
+<script src="market-core.js?v=20270102m"></script>
+<script src="pick-core.js?v=20270102m"></script>
+<script src="learn-core.js?v=20270102m"></script>
+<script src="strategy-core.js?v=20270102m"></script>
+<script src="load-core.js?v=20270102m"></script>
+<script src="predict.js?v=20270102m"></script>
+<script src="review.js?v=20270102m"></script>
+<script src="app.js?v=20270102m"></script>
+<script src="load.js?v=20270102m"></script>
 <script>
 // 지금 시스템과 같은 주소에 있어 그쪽에서 로그인하면 여기도 열린다. 백업(backup.js)도 이 셋을 쓴다
 const SUPABASE_URL = 'https://mwpyzhshhrzpmdmmuhzb.supabase.co';
@@ -58,16 +58,16 @@ window.V2 = async b => {
 };
 
 // ── 불러오기와 로그인 ──
-let loading = null, loadedAt = 0, loadedDay = '', started = false;
+let loading = null, loadedAt = 0, loadedDay = '', started = false, held = null, drawn = false;
 const editing = () => document.getElementById('dialog').open || !!document.activeElement?.matches?.('input,textarea,select,[contenteditable="true"]');
+// 쓰는 중이면 화면을 갈아 끼우지 않고, 쓰기를 마치면 그린다
+function put(D) { if (editing()) { held = D; return; } held = null; const io = V2Load.io(db); if (drawn) V2App.refresh(D, io); else V2App.draw(D, io); drawn = true; }
+for (const k of ['focusout', 'close']) document.addEventListener(k, () => setTimeout(() => { if (held && !editing()) put(held); }, 0), true);
 function show() {
-  return loading ||= V2Load.load(db).then(D => {
-    loadedAt = Date.now(); loadedDay = D.today;
-    // 쓰는 중이면 화면을 갈아 끼우지 않는다. 다음에 돌아올 때 다시 받는다
-    if (editing()) loadedAt = 0; else V2App.draw(D, V2Load.io(db));
-  }).catch(e => {
+  // 처음 열 때만 오는 대로 나눠 그린다. 다시 받을 때는 다 온 뒤 한 번에 바꾼다
+  return loading ||= V2Load.load(db, drawn ? null : put).then(D => { loadedAt = Date.now(); loadedDay = D.today; put(D); }).catch(e => {
     console.warn('불러오기 실패', e);
-    document.getElementById('main').innerHTML = '<div class="empty">불러오지 못했습니다. 새로 고쳐 주세요</div>';
+    if (!drawn) document.getElementById('main').innerHTML = '<div class="empty">불러오지 못했습니다. 새로 고쳐 주세요</div>';
   }).finally(() => { loading = null; });
 }
 function onSession(session) {
