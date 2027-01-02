@@ -80,6 +80,17 @@ test('전략 글이 비어도 다섯 쪽이 그려진다', () => {
   for (const body of [App.rebutBody(), App.checkBody(), App.backupBody()]) assert.equal(typeof body, 'string');
 });
 
+test('토요일과 일요일은 지난주와 다음 주 네 칸뿐이고 같은 예측을 두 번 보이지 않는다', () => {
+  const T = { ...L.build({}).T, date: '2027-01-02', locked: [['지어낸 예측', '26%', '까닭', '3월 3일']], past: [{ t: '지어낸 예측', for_date: '2027-01-02', p: 26, base: 16, due: '2027-03-03', hit: null, why: '' }, { t: '지난주 예측', for_date: '2026-12-26', p: 60, base: 50, due: '2027-01-29', hit: null, why: '' }],
+    sched: [{ d: '2027-01-05', when: '', t: '다음 주 일정', good: '', bad: '', exp: '', why: '' }, { d: '2027-01-28', when: '', t: '먼 일정', good: '', bad: '', exp: '', why: '' }], questions: ['외국인이 돌아왔나'] };
+  globalThis.V2Review = createRequire(import.meta.url)('../v2/review.js');
+  for (const today of ['2027-01-02', '2027-01-03']) {
+    App.draw(blank({ T, today })); App.setMode(new Date(today).getUTCDay() % 6 ? 'day' : 'sat'); const x = App.pageHTML(0);
+    assert.deepEqual([...x.matchAll(/<section[^>]* id="(\w+)"/g)].map(m => m[1]), ['overview', 'score', 'comparison', 'nextweek']);
+    assert.equal(x.split('<th>지어낸 예측').length + x.split('<th scope="row">지어낸 예측').length - 2, 1); assert.match(x, /지난주 예측/); assert.match(x, /다음 주 일정/); assert.doesNotMatch(x, /먼 일정/); assert.match(x, /외국인이 돌아왔나\?/);
+  }
+});
+
 test('메모를 못 불러왔으면 칸을 잠그고 저장하지 않는다. 다시 불러오면 이어진다', async () => {
   const saved = [];
   App.draw(blank(), { saveMemo: async v => { saved.push(v); return new Date().toISOString(); } });

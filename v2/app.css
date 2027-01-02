@@ -176,7 +176,6 @@ summary::-webkit-details-marker{display:none}
 .when b{font-size:20px;letter-spacing:-.035em;color:var(--ink)}
 .when small{color:var(--quiet)}
 #main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
-#afterword,#comparison:not(:empty){display:grid;grid-template-columns:minmax(0,1fr);gap:20px}
 
 /* Surface cards */
 .section,.card{
@@ -1149,3 +1148,7 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 .sverdict{display:flex;flex-wrap:wrap;gap:8px 22px;padding:6px 0 2px;font-size:13.3px}.sverdict span{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.sverdict small{color:var(--quiet)}
 .olds{margin-left:auto;font-size:13px;color:var(--quiet);display:flex;gap:8px;align-items:center}.olds select{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:5px 9px;font:inherit}.pstory{font-size:14px;margin-top:8px}.pstory b{color:var(--ink);margin-right:6px}
 .pgate{margin:0 0 12px;font-size:13.3px;color:var(--mid)}
+/* 토요일: 지난주와 다음 주 */
+.nexttable th[scope=row]{white-space:nowrap}.nexttable th small{display:block;font-weight:500;color:var(--quiet)}
+.tomore{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:var(--sub);font-size:13.4px;padding:2px 4px}
+@media(max-width:700px){.nexttable thead{display:none}.nexttable tr{display:block;padding:12px 0;border-top:1px solid var(--line)}.nexttable th[scope=row],.nexttable td{display:block;border:0;padding:2px 0}.nexttable th small{display:inline;margin-left:8px}.nexttable td[data-n]::before{content:attr(data-n);display:inline-block;width:52px;color:var(--quiet);font-size:12.4px}}

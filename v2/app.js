@@ -496,11 +496,12 @@ const shortBox=()=>`<div class="short"><div class="between"><h3>섹터 단기 �
 const RV=()=>root.V2Review||{html:()=>"",gate:()=>"",verdict:()=>"",days:()=>""},kit={h,fold,tag,fmt,sign,shortDate,dateLabel};
 const core=()=>`<article class="card corebox">${RV().gate(T,kit)}${arr(T.core).length?`<dl class="core">${arr(T.core).map(r=>`<div><dt>${h(r[0])}</dt><dd>${h(r[1])}</dd><small>${h(r[2])}</small></div>`).join("")}</dl>`:none()}${shortBox()}${arr(T.why).length?`<details class="more"><summary>자세한 까닭과 출처 ${chev}</summary><div class="whys">${arr(T.why).map(w=>`<div><h3>${h(w.t)}</h3><p>${h(w.b)}</p><small>${h(w.s)}</small></div>`).join("")}</div></details>`:""}</article>`;
 const weekdays=()=>`<section id="overview" style="display:grid;gap:16px"><div class="dayhead">${concBox("오늘의 결론",T.conclusion)}${memoBox()}</div>${core()}</section>`;
-const comparison=()=>concBox("이번 주의 결론",T.satConclusion)+core();
+// 토요일(1/2 사용자): 지난주를 돌아보고 다음 주에 볼 것만. 차트, 섹터, 미인주, 쟁점은 같은 날의 평일 화면에 있다
+const comparison=()=>{const a=arr(T.areas);return `<section id="comparison" class="satconc">${concBox("다음 주의 결론",T.satConclusion)}<article class="card corebox">${RV().gate(T,kit)}${arr(T.core).length?`<dl class="core">${arr(T.core).map(r=>`<div><dt>${h(r[0])}</dt><dd>${h(r[1])}</dd><small>${h(r[2])}</small></div>`).join("")}</dl>`:none()}${a.length?fold("일곱 영역의 판정",T.clash||"",`${a.length}개 영역`,`<table class="tbl"><tbody>${a.map(r=>`<tr><th style="width:18%">${h(r[0])}</th><td class="strong" style="width:26%">${h(r[1])}</td><td class="muted">${h(r[2])}</td></tr>`).join("")}</tbody></table>`):""}</article></section>`};
 function overview(){
   const flow=arr(T.flow),week=arr(T.week);
-  return `<section class="hero" id="overview"><article class="card story"><p class="kicker">이번 주 흐름</p>${T.saturdayTitle?`<h1>${h(T.saturdayTitle)}</h1>`:""}${flow.length?`<dl>${flow.map(a=>`<div class="fl"><dt>${h(String(a.head??"").replace(/\.$/,""))}</dt><dd>${h(a.body)}</dd></div>`).join("")}</dl>`:none()}</article>
-  <div class="col">${memoBox()}<article class="card" id="changed"><h2 style="margin-bottom:9px">이번 주에 달라진 것</h2>${week.length?week.map(a=>`<div class="wk"><b>${h(a.name)}</b><span><b class="v ${cssTone(a.tone)}">${h(a.now)}</b> ${a.before?`<span class="was">${h(a.before)}${/예상/.test(a.before)?"":"에서"}</span>`:""}</span><span class="rd_">${h(a.read)}</span></div>`).join(""):none()}</article></div></section>`;
+  return `<section class="hero" id="overview"><article class="card story"><p class="kicker">지난주 돌아보기</p>${T.saturdayTitle?`<h1>${h(T.saturdayTitle)}</h1>`:""}${flow.length?`<dl>${flow.map(a=>`<div class="fl"><dt>${h(String(a.head??"").replace(/\.$/,""))}</dt><dd>${h(a.body)}</dd></div>`).join("")}</dl>`:none()}</article>
+  <div class="col">${memoBox()}<article class="card" id="changed"><h2 style="margin-bottom:9px">달라진 숫자</h2>${week.length?week.map(a=>`<div class="wk"><b>${h(a.name)}</b><span><b class="v ${cssTone(a.tone)}">${h(a.now)}</b> ${a.before?`<span class="was">${h(a.before)}${/예상/.test(a.before)?"":"에서"}</span>`:""}</span><span class="rd_">${h(a.read)}</span></div>`).join(""):none()}</article></div></section>`;
 }
 function cardSpark(lines,ref,t,dashLines,spColors){
   const ls=arr(lines).filter(v=>arr(v).length>1);if(!ls.length)return "";
@@ -524,7 +525,7 @@ function cardSpark(lines,ref,t,dashLines,spColors){
 function card(){
   let g="";
   const rows=arr(T.card);
-  return sect("card",mode==="day"?"이 결론에 쓴 지표":"지표",rows.length?`<div class="sc-r hd"><span>항목과 왜 중요한가</span><span>지금</span><span>1년 전</span><span>1년 흐름</span><span>기준선</span><span>위치와 전략에 준 것</span><span>발표</span></div>`+rows.map(r=>{
+  return sect("card","이 결론에 쓴 지표",rows.length?`<div class="sc-r hd"><span>항목과 왜 중요한가</span><span>지금</span><span>1년 전</span><span>1년 흐름</span><span>기준선</span><span>위치와 전략에 준 것</span><span>발표</span></div>`+rows.map(r=>{
     const gh=r.g!==g?`<div class="sc-g">${h(r.g)}</div>`:"";g=r.g;
     return gh+`<div class="sc-r"><div class="nm"><b>${h(r.n)}</b><small>${h(r.why)}</small></div><div class="nw"><b class="${cssTone(r.tone)}">${h(r.now)}</b><small>${h(r.asof)}</small></div><div class="y1">${h(r.y1)}</div><div class="sp">${cardSpark(r.sp,r.ref,r.tone,r.spDash,r.spColors)}</div><div class="ln">${h(r.line)}</div><div class="ps">${tag(r.pos,r.tone)}<small>${h(r.sub)}</small></div><div class="rl">${arr(r.rel).map((x,i)=>!i&&/^다음/.test(x)?`<b>${h(x)}</b>`:`<small>${h(x)}</small>`).join("")}</div></div>`;
   }).join(""):none(),"","점선은 기준선, 회색 선은 둘째 값");
@@ -562,7 +563,7 @@ function cyclePanel(a){
 const lockedTable=l=>`<table class="tbl"><thead><tr><th>예측</th><th class="num">과거 비율</th><th>무엇을 셌나</th><th class="num">채점하는 날</th></tr></thead><tbody>${l.map(r=>`<tr><th>${h(r[0])}</th><td class="num strong">${h(r[1])}</td><td class="muted" style="padding-left:18px">${h(r[2])}</td><td class="num">${h(r[3])}</td></tr>`).join("")}</tbody></table>`;
 function predictions(){
   const l=arr(T.locked);
-  return sect("predictions","예측",`<div class="forecastgrid">${crashPanel(obj(T.crash))}${directionPanel(obj(T.direction))}${cyclePanel(obj(T.cycle))}</div>`+(mode==="day"?RV().html(T,kit):""),"","",true);
+  return sect("predictions","예측",`<div class="forecastgrid">${crashPanel(obj(T.crash))}${directionPanel(obj(T.direction))}${cyclePanel(obj(T.cycle))}</div>`+RV().html(T,kit),"","",true);
 }
 function conditions(){
   const c=(a,t,k)=>a?`<div class="condition ${k}"><b class="${t}">${h(a.c)}</b><p>${h(a.then)}</p><p class="act">${h(a.do)}</p></div>`:'<div class="condition n">해당 없음</div>';
@@ -624,20 +625,21 @@ function schedule(){
   <div class="expanded"><div><h4>예상</h4><p>${txt(a.exp)}</p></div><div><h4>보는 이유</h4><p>${txt(a.why)}</p></div></div></details>`).join("")}`:none(),"","열면 예상과 보는 이유");
 }
 function score(){
-  const rows=arr(T.score).filter(Array.isArray);
-  return sect("score","지난주 채점",rows.length?`<table class="tbl scoretable"><thead><tr><th>지난주 판단</th><th>쓴 자료</th><th>실제 결과</th><th>채점</th><th>배운 점과 고친 것</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${h(r[0])}</th><td class="muted" data-n="쓴 자료">${h(r[1])}</td><td data-n="결과">${h(r[2])}</td><td data-n="채점">${tag(r[3],r[3]==="맞음"?"up":r[3]==="빗나감"?"dn":"mid")}</td><td class="read" data-n="배운 점">${h(r[4])}${r[5]?`<small><b>고친 것</b>${h(r[5])}</small>`:r[4]?"":'<span class="quiet">고칠 것 없음</span>'}</td></tr>`).join("")}</tbody></table>`:none(),"","",true).replace(/<\/section>$/,"")+RV().html(T,kit)+"</section>";
+  const rows=arr(T.score).filter(Array.isArray),log=RV().html({...T,past:arr(T.past).filter(x=>!(x.for_date>=T.date))},kit);   // 이번 주에 잠근 예측은 ‘다음 주에 볼 것’에 한 번만 나온다
+  return sect("score","지난주 채점",rows.length?`<table class="tbl scoretable"><thead><tr><th>지난주 판단</th><th>쓴 자료</th><th>실제 결과</th><th>채점</th><th>배운 점과 고친 것</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${h(r[0])}</th><td class="muted" data-n="쓴 자료">${h(r[1])}</td><td data-n="결과">${h(r[2])}</td><td data-n="채점">${tag(r[3],r[3]==="맞음"?"up":r[3]==="빗나감"?"dn":"mid")}</td><td class="read" data-n="배운 점">${h(r[4])}${r[5]?`<small><b>고친 것</b>${h(r[5])}</small>`:r[4]?"":'<span class="quiet">고칠 것 없음</span>'}</td></tr>`).join("")}</tbody></table>`:none(),"","",true).replace(/<\/section>$/,"")+(log?fold("쌓인 기록","지난 예측, 산 것과 기다린 것, 새로 사기를 막은 것","",log):"")+"</section>";
 }
-const questions=()=>sect("questions","이번 주의 물음",arr(T.questions).length?`<div class="questions"><ul>${arr(T.questions).map(q=>`<li>${h(q)}${/[?？]$/.test(q)?"":"?"}</li>`).join("")}</ul></div>`:none())+`<section id="comparison" class="satconc">${comparison()}</section>`;
-function detailJudgments(){
-  const a=arr(T.areas),l=arr(T.locked);
-  return `<section class="section" id="areas"><h2>판정과 잠근 예측</h2>${a.length?fold("일곱 영역의 판정",T.clash||"",`${a.length}개 영역`,`<table class="tbl"><tbody>${a.map(r=>`<tr><th style="width:18%">${h(r[0])}</th><td class="strong" style="width:26%">${h(r[1])}</td><td class="muted">${h(r[2])}</td></tr>`).join("")}</tbody></table>`):none()}${l.length?fold("이번 주에 잠근 예측",`${l[0][0]} · ${l[0][1]}`,`예측 ${l.length}개`,lockedTable(l)):none(failed("predictions"))}</section>`;
+function nextweek(){
+  const end=T.date?new Date(Date.parse(T.date+"T00:00:00Z")+9*864e5).toISOString().slice(0,10):"",S=arr(T.sched).filter(a=>!end||a.d<=end),Q=arr(T.questions),l=arr(T.locked);
+  return sect("nextweek","다음 주에 볼 것",(S.length?`<table class="tbl nexttable"><thead><tr><th>날짜</th><th>일정</th><th class="up">좋게 나오면</th><th class="dn">나쁘게 나오면</th></tr></thead><tbody>${S.map(a=>`<tr><th scope="row">${dateLabel(a.d,false,true)}<small>${h(a.when)}</small></th><td class="strong">${h(a.t)}</td><td data-n="좋으면">${txt(a.good)}</td><td data-n="나쁘면">${txt(a.bad)}</td></tr>`).join("")}</tbody></table>`:none())
+    +(Q.length?`<h3 class="subh">다음 토요일에 답할 물음</h3><div class="questions"><ul>${Q.map(q=>`<li>${h(q)}${/[?？]$/.test(q)?"":"?"}</li>`).join("")}</ul></div>`:"")
+    +(l.length?fold("이번 주에 잠근 예측",`${l[0][0]} · ${l[0][1]}`,`예측 ${l.length}개`,lockedTable(l)):failed("predictions")?none(true):""))
+    +`<p class="tomore">차트, 섹터, 미인주, 쟁점은 평일 화면에 있다 <button type="button" class="btn" data-action="mode" data-value="day">평일 화면 보기</button></p>`;
 }
 // 칸 하나가 어긋난 값에 멈춰도 나머지는 그린다
 const safe=f=>{try{return f()}catch(e){console.warn("칸 그리기 실패",f.name,e);return '<section class="section"><div class="empty">이 칸을 그리지 못함</div></section>'}};
 const DAYSEC=[weekdays,card,picks,predictions,conditions,market,kospi,debate,sectors,issues,schedule];
-const SATSEC=[overview,card,market,kospi,sectors,score,questions];
-const AFTER=[picks,predictions,conditions,debate,detailJudgments,issues,schedule];
-const strategy=()=>mode==="sat"?SATSEC.map(safe).join("")+`<div id="afterword">${AFTER.map(safe).join("")}</div>`:DAYSEC.map(safe).join("");
+const SATSEC=[overview,score,comparison,nextweek];
+const strategy=()=>(mode==="sat"?SATSEC:DAYSEC).map(safe).join("");
 
 // ── 관심종목: 지금 시스템의 코드와 구성 그대로 ──
 const watchPage=()=>`<div class="cur" id="wbox"></div>`;
@@ -721,13 +723,12 @@ function channelPage(){
 const unlink=r=>r.querySelectorAll("a").forEach(a=>{if(/^원문/.test(a.textContent.trim()))a.remove();else a.replaceWith(...a.childNodes)});
 const ICON=["M3 12l4-5 4 3 6-7M3 17h14","M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 14.3l-4.6 2.5.9-5.2L2.5 8l5.2-.7z","M3.5 5h13v12h-13zM3.5 9h13M7 3v4M13 3v4","M3.5 4.5h13v9h-7l-3.5 3v-3h-2.5z","M4.5 3h8l3 3v11h-11zM7.5 8h5M7.5 11h5M7.5 14h3"];
 const MENU={day:[["overview","결론"],["card","결론에 쓴 지표"],["picks","미인주"],["predictions","예측"],["conditions","이것이 오면"],["market","시장 자료"],["flow","코스피와 수급"],["debate","쟁점"],["sectors","섹터"],["issues","특이점과 뉴스"],["schedule","경제 일정"]],
- sat:[["overview","이번 주 흐름"],["card","지표"],["market","시장 자료"],["flow","코스피와 수급"],["sectors","섹터"],["score","지난주 채점"],["questions","이번 주의 물음"]],
- after:[["comparison","결론"],["picks","미인주"],["predictions","예측"],["conditions","이것이 오면"],["debate","쟁점"],["areas","판정과 잠근 예측"],["issues","특이점과 뉴스"],["schedule","경제 일정"]]};
+ sat:[["overview","지난주 돌아보기"],["score","지난주 채점"],["comparison","다음 주 결론"],["nextweek","다음 주에 볼 것"]]};
 const checkCount=()=>{const c=obj(T.check);return (Number.isFinite(c.count)?c.count:[c.late,c.fixed].filter(Boolean).length)+arr(D.fail).length+arr(D.stuck).length};   // 늦거나 못 받은 것의 수
 function renderHeader(){
   $("#nav").innerHTML=pages.map((p,i)=>`<button type="button" data-action="page" data-value="${i}" ${page===i?'aria-current="page"':""}><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[i]}"/></svg>${p}</button>`).join("");
   $("#utility").innerHTML=`<button type="button" data-action="rebut">반박<span class="count">${arr(T.rebut?.list).length}</span></button><button type="button" data-action="check">점검<span class="count">${checkCount()}</span></button>${button("backup","백업","")}`;
-  const L=page===0?(mode==="day"?MENU.day:[...MENU.sat,...MENU.after]):page===3?[["ch-hyo","효친클럽"],["ch-kb","KB증권"],["ch-meritz","메리츠증권"],["reports","리포트"]]:[];
+  const L=page===0?MENU[mode]:page===3?[["ch-hyo","효친클럽"],["ch-kb","KB증권"],["ch-meritz","메리츠증권"],["reports","리포트"]]:[];
   $("#menu").innerHTML=L.map(([v,n])=>`<button type="button" data-action="jump" data-value="${v}">${n}</button>`).join("");
   $("#menuwrap").hidden=!L.length;
   const day=mode==="day",d=day?T.dayDate:T.date,asof=day?T.dayAsOf:T.asOf;

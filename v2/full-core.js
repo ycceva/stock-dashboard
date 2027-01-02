@@ -13,7 +13,7 @@
     issues: [{ tag: 's', tone: 's', head: 's', so: 's', body: 's', src: 's' }], sched: [{ d: 's', when: 's', t: 's', good: 's', bad: 's', why: 's', src: 's' }], picks: [{ m: 's', c: 's', act: 's', limit: 's', story: 's', deal: 's', breaks: 's', chart: 's', company: 's', value: 's', src: 's' }], filings: [{ n: 's', what: 's', src: 's' }],
     title: 's', flow: [{ head: 's', body: 's', src: 's' }], questions: ['s'], week: [{ k: 's', t: 's', tone: 's' }], score: [{ call: 's', used: 's', result: 's', hit: 's', why: 's', fix: 's', src: 's' }],
   };
-  const MAX = { short: 3, whys: 6, cycle: 6, ifs: 9, reads: 24, subs: 9, flowRead: 4, areas: 7, issues: 8, sched: 8, picks: 3, filings: 8, flow: 5, questions: 3, week: 9, score: 8 };
+  const MAX = { short: 3, whys: 6, cycle: 6, ifs: 9, reads: 24, subs: 9, flowRead: 4, areas: 7, issues: 8, sched: 8, picks: 3, filings: 8, flow: 3, questions: 3, week: 5, score: 5 };
   const AREAS = ['매크로와 정세', '물가와 금리', '경기', '수급과 시장 위험', 'AI 매출과 분위기', '섹터', '종목과 밸류'], TONE = ['up', 'mid', 'dn'], HIT = ['맞음', '빗나감', '놓침', '채점 못 함'], TAG = ['첫 신호', '전환점', '반응 엇갈림', '뉴스', '정책', '채널 흐름', '실적', '공시'], SUB = ['미 10년물', 'CPI / 근원 CPI', 'PCE / 근원 PCE', '하이일드 스프레드', 'VIX', '앤트로픽 / OpenAI ARR', '반도체 수출 가격 / 물량', '외국인 20거래일', '신용잔고'];
   // 빠지면 안 되는 칸. sat은 토요일만
   const NEED = { day: ['us', 'whys', 'crash', 'way', 'cycle', 'cycleAdvice', 'ifs', 'reads', 'subs', 'flowTitle', 'flowRead', 'areas', 'clash', 'issues', 'sched'], sat: ['title', 'flow', 'questions', 'week', 'score'] };
