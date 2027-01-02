@@ -161,6 +161,11 @@ test('바깥 자료가 늦어도 첫 화면은 그려지고, 그사이 고친 �
   App.draw(blank({ wait: ['rest', 'outside'] })); App.setMode('day'); assert.match(App.pageHTML(0), /지난 기록은 불러오는 중/); assert.match(App.pageHTML(3), /불러오는 중/); assert.match(App.pageHTML(0), /id="secbox"><div class="empty">불러오는 중/); assert.doesNotMatch(App.pageHTML(0), /failline/); App.draw(blank());
 });
 
+test('페이지를 옮기면 주소가 바뀐다. 브라우저의 이름(history 따위)을 가리는 선언이 없다', () => {
+  const src = read('../v2/app.js'), top = new Set([...src.matchAll(/^(?:const|let|var|(?:async )?function)\s+([A-Za-z_$][\w$]*)/gm)].map(m => m[1]));
+  for (const n of ['history', 'location', 'document', 'caches', 'fetch', 'performance', 'navigator', 'scrollTo', 'scrollY', 'confirm', 'alert', 'prompt']) assert.ok(!top.has(n), n);
+});
+
 test('오늘 글이 없으면 때에 맞게 알린다', () => {
   const at = (clock, days, runs = [], o = {}) => { App.draw(blank({ today: '2027-01-04', clock, T: { ...L.build({}).T, days, date: days[0], dayDate: days[0], ...o }, raw: { runs: runs.map(step => ({ for_date: '2027-01-04', step, ok: true, at: step })) } })); App.setPage(0); return App.notice(); }, old = ['2027-01-03', '2027-01-02'];
   assert.match(at('07:50', old), /8시 20분에 쓰기 시작/); assert.match(at('08:40', old), /쓰는 중/); assert.match(at('09:30', old), /notice dn.*오늘 글이 없다.*예약이 돌지 않았다.*1\. 3\. \(일\)에 쓴 글/); assert.match(at('09:30', old, ['read']), /자료는 읽었는데/); assert.match(at('09:30', old, ['read', 'draft']), /1차 글까지/);

@@ -524,7 +524,7 @@ function voteBox(){
 const concBox=(k,c)=>{c=arr(c);return `<div class="conc"><div class="conctop"><p class="kicker">${k}</p>${voteBox()}</div>${c[0]?`<h1>${h(c[0])}</h1><p class="then">${h(c[1])}</p>`:none()}</div>`};
 const shortBox=()=>`<div class="short"><div class="between"><h3>섹터 단기 방향</h3><small>앞으로 20거래일</small></div>${arr(T.short).length?arr(T.short).map(x=>`<div class="sh"><span class="shd ${h(x.dir)}">${{up:"↗",mid:"→",dn:"↘"}[x.dir]||""} ${h(x.w)}</span><b>${h(x.n)} <small>${h(x.mk)}</small></b><span>${h(x.why)}<em>${h(x.do)}</em></span><small class="shp">${x.p==null?"확률 안 적음":`시장보다 나을 확률 <b>${h(x.p)}%</b>`}</small></div>`).join(""):none()}<p class="src">방향은 시험한 신호가 아니라 판단이다. 20거래일 뒤 지수보다 나았는지로 채점한다(평소 50%). 반짝 투자는 총 투자금의 5% 안에서만.</p></div>`;
 const RV=()=>root.V2Review||{html:()=>"",gate:()=>"",verdict:()=>"",days:()=>""},kit={h,fold,tag,fmt,sign,shortDate,dateLabel};
-const history=t=>waiting("outside")?'<p class="src">지난 기록은 불러오는 중</p>':RV().html(t,kit);   // 일부만 온 기록으로 센 수를 보이지 않는다
+const pastLog=t=>waiting("outside")?'<p class="src">지난 기록은 불러오는 중</p>':RV().html(t,kit);   // 일부만 온 기록으로 센 수를 보이지 않는다
 const core=()=>`<article class="card corebox">${RV().gate(T,kit)}${arr(T.core).length?`<dl class="core">${arr(T.core).map(r=>`<div><dt>${h(r[0])}</dt><dd>${h(r[1])}</dd><small>${h(r[2])}</small></div>`).join("")}</dl>`:none()}${shortBox()}${arr(T.why).length?`<details class="more"><summary>자세한 까닭과 출처 ${chev}</summary><div class="whys">${arr(T.why).map(w=>`<div><h3>${h(w.t)}</h3><p>${h(w.b)}</p><small>${h(w.s)}</small></div>`).join("")}</div></details>`:""}</article>`;
 const weekdays=()=>`<section id="overview" style="display:grid;gap:16px"><div class="dayhead">${concBox(T.date&&T.date!==TODAY?`${dateLabel(T.date,false,true)}의 결론`:"오늘의 결론",T.conclusion)}${memoBox()}</div>${core()}</section>`;
 // 토요일(1/2 사용자): 지난주를 돌아보고 다음 주에 볼 것만. 차트, 섹터, 미인주, 쟁점은 같은 날의 평일 화면에 있다
@@ -594,7 +594,7 @@ function cyclePanel(a){
 const lockedTable=l=>`<table class="tbl"><thead><tr><th>예측</th><th class="num">과거 비율</th><th>무엇을 셌나</th><th class="num">채점하는 날</th></tr></thead><tbody>${l.map(r=>`<tr><th>${h(r[0])}</th><td class="num strong">${h(r[1])}</td><td class="muted" style="padding-left:18px">${h(r[2])}</td><td class="num">${h(r[3])}</td></tr>`).join("")}</tbody></table>`;
 function predictions(){
   const l=arr(T.locked);
-  return sect("predictions","예측",`<div class="forecastgrid">${crashPanel(obj(T.crash))}${directionPanel(obj(T.direction))}${cyclePanel(obj(T.cycle))}</div>`+history(T),"","",true);
+  return sect("predictions","예측",`<div class="forecastgrid">${crashPanel(obj(T.crash))}${directionPanel(obj(T.direction))}${cyclePanel(obj(T.cycle))}</div>`+pastLog(T),"","",true);
 }
 function conditions(){
   const c=(a,t,k)=>a?`<div class="condition ${k}"><b class="${t}">${h(a.c)}</b><p>${h(a.then)}</p><p class="act">${h(a.do)}</p></div>`:'<div class="condition n">해당 없음</div>';
@@ -656,7 +656,7 @@ function schedule(){
   <div class="expanded"><div><h4>예상</h4><p>${txt(a.exp)}</p></div><div><h4>보는 이유</h4><p>${txt(a.why)}</p></div></div></details>`).join("")}`:none(),"","열면 예상과 보는 이유");
 }
 function score(){
-  const rows=arr(T.score).filter(Array.isArray),log=history({...T,past:arr(T.past).filter(x=>!(x.for_date>=T.date))});   // 이번 주에 잠근 예측은 ‘다음 주에 볼 것’에 한 번만 나온다
+  const rows=arr(T.score).filter(Array.isArray),log=pastLog({...T,past:arr(T.past).filter(x=>!(x.for_date>=T.date))});   // 이번 주에 잠근 예측은 ‘다음 주에 볼 것’에 한 번만 나온다
   return sect("score","지난주 채점",rows.length?`<table class="tbl scoretable"><thead><tr><th>지난주 판단</th><th>쓴 자료</th><th>실제 결과</th><th>채점</th><th>배운 점과 고친 것</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${h(r[0])}</th><td class="muted" data-n="쓴 자료">${h(r[1])}</td><td data-n="결과">${h(r[2])}</td><td data-n="채점">${tag(r[3],r[3]==="맞음"?"up":r[3]==="빗나감"?"dn":"mid")}</td><td class="read" data-n="배운 점">${h(r[4])}${r[5]?`<small><b>고친 것</b>${h(r[5])}</small>`:r[4]?"":'<span class="quiet">고칠 것 없음</span>'}</td></tr>`).join("")}</tbody></table>`:none(),"","",true).replace(/<\/section>$/,"")+(log?fold("쌓인 기록","지난 예측, 산 것과 기다린 것, 새로 사기를 막은 것","",log):"")+"</section>";
 }
 function nextweek(){
@@ -1106,6 +1106,6 @@ if(typeof document!=="undefined"&&document.getElementById("main")){
 }
 
 const api={draw,refresh,tick,pull,notice,settleClash,notify,dirty,pageHTML,rebutBody,checkBody,backupBody,saveMemo,memoInput,vote,
-  setMode(m){mode=m},goMode,setPage(i){page=i},state:()=>({memo,notes,votes,mode,page,at:D.at||null,last:arr(D.raw?.calls)[0]?.id||null})};
+  setMode(m){mode=m},goMode,setPage(i){page=i},goPage,state:()=>({memo,notes,votes,mode,page,at:D.at||null,last:arr(D.raw?.calls)[0]?.id||null})};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.V2App=api;
 })(typeof window!=="undefined"?window:globalThis);
