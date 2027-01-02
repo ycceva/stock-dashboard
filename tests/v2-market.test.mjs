@@ -53,3 +53,9 @@ test('새 자료의 해석: 환율 날짜는 그 시장의 시차로, 끝나지 
   assert.equal(P.check([{ k: 'kr.y10', d: '2027-03-11', v: 3 }], Date.parse('2027-03-11T05:00:00Z'), J.open).length, 0); assert.throws(() => P.check([{ k: 'us.spx', d: '2027-01-18', v: 7000 }], now, J.open), /휴장/); assert.throws(() => P.check([{ k: 'fx.krw', d: '2027-03-09', v: 13 }], now, J.open), /크기/);
   assert.equal(P.treasury('Date,"2 Yr","10 Yr"\n03/09/2027,4.9,5.1', [], '2027-01-01', 'us.y2', /^2 yr$/i)[0].v, 4.9);
 });
+test('검증에서 나온 경계: 미국의 멈춤은 글을 못 쓴 날에도 이어지고, 낡은 실물은 확인이 아니며, 거래일로 세고, 꼭 20%도 넘은 것이다', () => {
+  const on = at(world(), { us: { weight: '축소' } }), gap = at(world(), { us: null }, { more: on }), back2 = at(world(), { us: { weight: '보류' } }, { more: gap }); assert.deepEqual([gap.us.stops[1].on, back2.us.stops[1].on, back2.us.entry], [true, true, '중단']); assert.equal(at(world(), {}, { more: on }).us.freed[0].n, '비중 축소'); assert.equal(at(world(), { us: { weight: '확대', crash: '무너지는 중' } }).us.moved, '확대|중단');
+  const old = at([...world(), ...[...Array(16)].map((_, i) => row('kr.exvol.comm', M.mon('2025-12-01', -i), 200 - i))]); assert.equal(old.facts.volComm.old, true); assert.equal(R('../v2/pick-core.js').real('광네트워크', 'kr', old.facts), null);
+  assert.equal(M.burden(0, (72 / 60 - 1) * 100, false).v, '주의'); assert.equal(M.price({ core: { w: '재가속', d: '2026-12-01' }, pre: { w: '둔화', d: '2026-12-01' }, burden: false, rate20: 0, wide: false }).inf, '재가속'); assert.equal(M.price({ core: { w: '재가속', d: '2026-11-01' }, pre: { w: '둔화', d: '2026-12-01' }, burden: false, rate20: 0, wide: false }).inf, '엇갈림');
+  const hole = at(world().filter(r => !(r.k === 'us.y10' && r.period === us.at(-11)))); assert.ok(Math.abs(hole.facts.y10d20.v - -.02) < .001);
+});

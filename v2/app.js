@@ -485,7 +485,7 @@ const cssTone=v=>["up","mid","dn"].includes(v)?v:"";
 const memoStamp=()=>memo.msg||(memo.state==="loading"?"불러오는 중":memo.state==="fail"?"불러오기 실패. 새로 고쳐 주세요":memo.at?`${when(memo.at)} 저장`:"");
 const memoBox=()=>`<div class="memo"><label for="memo">내 메모</label><textarea data-grow rows="1" id="memo" spellcheck="false" placeholder="${memo.state==="ok"?"생각나는 것을 적어 두세요.":""}"${memo.state==="ok"?"":" disabled"}>${h(memo.v)}</textarea><small class="memost" id="memost">${h(memoStamp())}</small></div>`;
 const voteDate=()=>dateKey(mode==="sat"?T.date:T.dayDate);
-const myVote=d=>votes.rows.filter(r=>r.for_date===d).reduce((a,r)=>(!a||Number(r.id)>=Number(a.id)?r:a),null)?.v;
+const myVote=d=>votes.rows.filter(r=>r.for_date===d).reduce((a,r)=>(!a||String(r.at||"")>=String(a.at||"")?r:a),null)?.v;
 function voteBox(){
   const d=voteDate(),v=d?myVote(d):null,off=!d||votes.state!=="ok"||votes.busy;
   const msg=votes.state==="fail"?"내 답을 못 불러옴":votes.msg;
@@ -544,7 +544,7 @@ function pickBody(a){
 function picks(){
   const L=arr(D.picks),a=L[pickI];
   if(!a)return sect("picks","미인주",none());
-  return sect("picks","미인주",`<div class="ptabs" role="tablist">${L.map((x,i)=>`<button type="button" role="tab" data-action="pick" data-value="${i}" aria-selected="${i===pickI}"><b>${h(x.name)}</b><span class="num">${pct(x.upside,true)}</span></button>`).join("")}</div><div class="ppanel" role="tabpanel"><div class="phead"><h3>${h(a.name)}</h3><span>${h(a.px)}</span><b>${h(a.act)}</b></div><div class="pfacts"><div><small>${h(a.name)} 주가</small>${h(a.chart)}</div><div><small>${h(a.name)} 실적</small>${h(a.company)}</div><div><small>${h(a.name)} 값</small>${h(a.value)}</div></div>${pickBody(a)}${[["이야기",a.story],["깨지는 신호",a.breaks],["인수·합병",a.deal]].filter(x=>x[1]).map(x=>`<p class="pstory"><b>${x[0]}</b> ${h(x[1])}</p>`).join("")}<p class="src">업사이드는 예측이 아니라 계산한 값이다. 증권사 이익 전망 평균에 지금 배수와 섹터 가운데 배수의 중간을 곱했다. 시험한 적은 없다.</p></div>`);
+  return sect("picks","미인주",`<div class="ptabs" role="tablist">${L.map((x,i)=>`<button type="button" role="tab" data-action="pick" data-value="${i}" aria-selected="${i===pickI}"><b>${h(x.name)}</b><span class="num">${pct(x.upside,true)}</span></button>`).join("")}</div><div class="ppanel" role="tabpanel"><div class="phead"><h3>${h(a.name)}</h3><span>${h(a.px)}</span><b>${h(a.act)}</b></div>${a.gate==="선별"?'<p class="pgate">지금은 골라서만 사는 때라 승인 전 후보다. 살지는 직접 정한다.</p>':a.gate==="중단"?'<p class="pgate">지금은 새로 사기를 멈춘 때다. 지켜보는 후보다.</p>':""}<div class="pfacts"><div><small>${h(a.name)} 주가</small>${h(a.chart)}</div><div><small>${h(a.name)} 실적</small>${h(a.company)}</div><div><small>${h(a.name)} 값</small>${h(a.value)}</div></div>${pickBody(a)}${a.flow?`<p class="pstory"><b>20거래일 순매수</b> 외국인 ${fmt(a.flow[0])}억, 연기금 ${fmt(a.flow[1])}억, 사모 ${fmt(a.flow[2])}억 원(KRX)</p>`:""}${[["이야기",a.story],["깨지는 신호",a.breaks],["인수·합병",a.deal]].filter(x=>x[1]).map(x=>`<p class="pstory"><b>${x[0]}</b> ${h(x[1])}</p>`).join("")}<p class="src">업사이드는 예측이 아니라 계산한 값이다. 증권사 이익 전망 평균에 지금 배수와 섹터 가운데 배수의 중간을 곱했다. 시험한 적은 없다.</p></div>`);
 }
 const basis=a=>a.basis?`<p class="src"><b>어떻게 셌나</b> ${h(a.basis)}</p>`:"";
 const advice=a=>`${a.text?`<p class="explain">${h(a.text)}</p>`:""}${basis(a)}${a.advice?`<div class="advice"><strong>그래서</strong>${h(a.advice)}</div>`:""}`;

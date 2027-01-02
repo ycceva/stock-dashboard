@@ -23,7 +23,7 @@ NAVER, DAYS, KEEP = "https://m.stock.naver.com/api/", 4, 6
 # 앞의 것이 먼저다. 인수·합병은 미인주에서 꼭 확인한다(루멘텀)
 KR = [("인수·합병", r"합병|인수|공개매수|경영권|주식교환"), ("공급계약", r"공급계약|수주"), ("증자·사채", r"유상증자|전환사채|신주인수권|교환사채|무상증자|감자"), ("시설투자", r"시설투자|신규시설|증설"), ("최대주주", r"최대주주|지분 매각|블록딜"),
       ("실적", r"잠정\)?실적|매출액또는손익|영업이익|어닝|실적 발표"), ("주식 취득", r"타법인주식|자기주식|자사주|소각"), ("위험", r"소송|거래정지|상장폐지|횡령|배임|불성실|리콜|영업정지")]
-US = [("인수·합병", r"\bacqui|\bmerger|takeover|\bbuyout|to be acquired|tender offer"), ("공급계약", r"\bcontract|\baward|\border from|multi-year|partnership"), ("증자·사채", r"offering|convertible|notes due|at-the-market"), ("실적", r"\bearnings|quarter results|guidance|outlook|\bbeats?\b|\bmiss(es)?\b"), ("위험", r"lawsuit|investigation|probe|recall|downgrade|short seller|\bhack")]
+US = [("인수·합병", r"\bacqui|\bmerg(er|e|ing)\b|takeover|\bbuyout|tender offer|agrees? to (buy|sell)|to buy .{2,60} (for|in) |\btake.private|all-stock|stake sale"), ("공급계약", r"\bcontract|\baward|\border from|multi-year|partnership"), ("증자·사채", r"offering|convertible|notes due|at-the-market"), ("실적", r"\bearnings|quarter results|guidance|outlook|\bbeats?\b|\bmiss(es)?\b"), ("위험", r"lawsuit|investigation|probe|recall|downgrade|short seller|\bhack")]
 
 
 def kind(title, table):
@@ -83,6 +83,12 @@ def us_fin(j):
         return None
 
 
+def pick(L):
+    """인수·합병 먼저, 그다음 공시, 그다음 새것"""
+    L = sorted(L, key=lambda r: r[1], reverse=True)
+    return sorted(L, key=lambda r: (r[0] != "인수·합병", r[4] != "공시"))[:KEEP]
+
+
 def kr_news(s, since, get=F.get):
     """공시 목록과 기사 제목. 둘 다 못 받으면 None"""
     c, names, out = s["c"], [s["n"], *(s.get("al") or [])], []
@@ -102,7 +108,7 @@ def kr_news(s, since, get=F.get):
             k = kind(t, KR)
             if d >= since and k and any(m in t for m in names):      # 제목에 회사 이름이 없는 시장 기사는 뺀다
                 out.append([k, d, t[:90], str(x.get("mobileNewsUrl") or ""), "기사"])
-    return sorted(out, key=lambda r: (r[4] != "공시", r[1]), reverse=False)[:KEEP] if len(out) > KEEP else out
+    return pick(out)
 
 
 def us_news(c, xml, since):
@@ -118,7 +124,7 @@ def us_news(c, xml, since):
         k = kind(g["title"], US)
         if d >= since and k:
             out.append([k, d, g["title"][:120], g["link"], "기사"])
-    return out[:KEEP]
+    return pick(out)
 
 
 def main():

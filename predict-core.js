@@ -81,6 +81,8 @@
     if (cal.length && cal[0] > W[0][0]) return { wait: '장이 선 날을 확인할 종목 표가 지나갔다', hold: true };
     if (!(cal.at(-1) >= stop)) return { wait: `${stop}까지 장이 선 날을 종목 표로 확인하기 전`, hold: true };
     if (!isNum(S[a][1]) || !same(S[a][1], p.px.v)) return { wait: `기준값이 바뀌었다(잠근 값 ${p.px.v}, 지금 ${S[a][1]})`, hold: true };
+    // 지수와 종목 표에서 같은 날이 함께 빠지면 창이 뒤로 밀려 답이 뒤집힌다. 휴장일 목록(src.open)으로 장이 선 날을 따로 세어 하나라도 다르면 매기지 않는다
+    if (src.open) { const m = q.ix === 'spx' ? 'us' : 'kr', D = S.slice(a, a + 1 + q.days).map(x => x[0]); let d = p.px.d; for (let i = 1; i < D.length; i++) { do d = addDays(d, 1); while (!src.open(m, d)); if (D[i] !== d) return { wait: `장이 선 날이 어긋난다(있어야 할 날 ${d}, 지수 ${D[i]}). 휴장이면 휴장일 목록에 더한다`, hold: true }; } }
     const gap = W.find(x => !isNum(x[1])); if (gap) return { wait: `${gap[0]} 지수 값이 비어 있다`, hold: true };
     const end = stop, ix = pct(p.px.v, W.at(-1)[1]);
     if (q.down) { const h = W.find(x => r6(pct(p.px.v, x[1])) <= q.down), low = h || W.reduce((m, x) => (x[1] < m[1] ? x : m)); return { hit: h ? 1 : 0, d: h ? h[0] : end, end, v: r6(pct(p.px.v, low[1])) }; }

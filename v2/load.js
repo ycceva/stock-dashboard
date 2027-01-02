@@ -139,7 +139,7 @@
         }) || {};
       }
     } catch (e) { console.warn('전략 글 만들기 실패', e); D.fail.push('전략 글'); T = {}; }
-    LC().fillCard(T, D); LC().fillPicks(T, raw);
+    LC().fillCard(T, D, at); LC().fillPicks(T, raw, at);
     merge(D, T);
   }
   const reopen = async (D, at) => { D.T = Object.fromEntries(['charts', 'moreCharts', 'read', 'rest', 'arch', 'cos', 'inds', 'real'].map(k => [k, D.T[k]])); await strategy(D, D.raw, D.today, at); return D; };

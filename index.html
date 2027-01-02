@@ -1249,11 +1249,12 @@
   <script src="cal-view.js?v=20261226d"></script>
   <script src="review-core.js?v=20270101a"></script>
   <script src="num-core.js?v=20270101a"></script>
-  <script src="predict-core.js?v=20270101a"></script>
+  <script src="predict-core.js?v=20270102b"></script>
   <script src="read-core.js?v=20261230b"></script>
   <script src="audit-core.js?v=20270101a"></script>
   <script src="review-view.js?v=20261226n"></script>
   <script src="share-core.js?v=20261226d"></script>
+  <script src="v2/judge-core.js?v=20270102"></script>
   <script src="op-core.js?v=20261228"></script>
   <script src="op-view.js?v=20270102"></script>
   <script src="check-core.js?v=20261230b"></script>
@@ -3159,7 +3160,7 @@
     async function predictSrc() {
       const j = f => fetch(f, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); });
       const [k, s, d, f] = await Promise.all(['data/kospi_chart.json', 'data/spx.json', 'data/fish_day.json', 'data/fish.json'].map(j));
-      return PredictCore.source({ kospi: k, spx: s, day: d, fish: f }, new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
+      return { ...PredictCore.source({ kospi: k, spx: s, day: d, fish: f }, new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)), open: JudgeCore.open };
     }
     async function rowsOf(t, sort) { const out = []; for (;;) { const { data, error } = await db.from(t).select('*').order(sort).range(out.length, out.length + 999); if (error) throw error; out.push(...data); if (data.length < 1000) return out; } }
     async function loadPredict() {

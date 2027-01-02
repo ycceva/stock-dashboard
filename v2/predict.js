@@ -5,7 +5,7 @@
   const today = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
   async function source() {
     const j = f => fetch(`../data/${f}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(`${f} ${r.status}`); return r.json(); }), [kospi, spx, day, fish] = await Promise.all(['kospi_chart', 'spx', 'fish_day', 'fish'].map(j));
-    return root.PredictCore.source({ kospi, spx, day, fish }, today());
+    return { ...root.PredictCore.source({ kospi, spx, day, fish }, today()), open: root.JudgeCore.open };
   }
   // 기한이 온 것을 채점해 넣고 새 결과까지 합쳐 돌려준다. stuck 기한은 됐는데 못 매긴 것
   async function grade(db, predictions, results) {

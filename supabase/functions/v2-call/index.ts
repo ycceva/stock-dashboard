@@ -29,15 +29,18 @@ Deno.serve(async (req) => {
       snapshot: async (upto: number | null) => must(await db.rpc("v2_snapshot", { p_upto: upto })), log: async (d: string, step: string, ok: boolean, detail: unknown) => must(await db.rpc("v2_log", { p_date: d, p_step: step, p_ok: ok, p_detail: detail })), save: async (c: unknown) => must(await db.rpc("v2_save", { c })),
       calls: async (from: string) => must(await db.from("v2_calls").select("*").gte("for_date", from).order("for_date", { ascending: false }).order("stage")), run: async (id: string) => must(await db.from("v2_runs").select("*").eq("id", id).maybeSingle()),
       runs: async (from: string) => must(await db.from("v2_runs").select("for_date,step,ok,detail,at").gte("for_date", from).order("at", { ascending: false })), notes: async () => must(await db.from("study_notes").select("id,content").in("id", ["op_memo", "freenote", "freenote2", "follow"])),
-      // 그 마감까지 받은 것 가운데 날마다 마지막 판. 수급은 두 달 치, 나머지는 가장 가까운 날의 것
+      // 그 마감까지 받은 것 가운데 날마다 마지막 판. 수급은 두 달 치, 공시와 기사는 45일 치, 나머지는 가장 가까운 날의 것
       sets: async (at: string) => {
         const since = new Date(Date.parse(at) - 60 * 864e5).toISOString().slice(0, 10), one = (k: string) => db.from("v2_sets").select("k,d,rev,v").eq("k", k).lte("got_at", at).order("d", { ascending: false }).order("rev", { ascending: false }).limit(1);
-        const L = await Promise.all([db.from("v2_sets").select("k,d,rev,v").eq("k", "kr.invest").gte("d", since).lte("got_at", at).order("d"), ...["sector.kr", "sector.us", "px.kr", "px.us", "est.us", "eps.kr", "fin.kr", "fin.us", "news.kr", "news.us"].map(one)]); return L.flatMap((x) => must<unknown[] | null>(x) || []);
+        const L = await Promise.all([db.from("v2_sets").select("k,d,rev,v").eq("k", "kr.invest").gte("d", since).lte("got_at", at).order("d"), ...["sector.kr", "sector.us", "px.kr", "px.us", "est.us", "eps.kr", "fin.kr", "fin.us"].map(one), db.from("v2_sets").select("k,d,rev,v").in("k", ["news.kr", "news.us"]).gte("d", new Date(Date.parse(at) - 46 * 864e5).toISOString().slice(0, 10)).lte("got_at", at).order("d")]); return L.flatMap((x) => must<unknown[] | null>(x) || []);
       },
+      // 읽을 때 적어 둔 판만 그대로
+      setsOf: async (ids: string[]) => { const out: unknown[] = []; for (let i = 0; i < ids.length; i += 60) out.push(...(must<unknown[] | null>(await db.from("v2_sets").select("k,d,rev,v").in("id", ids.slice(i, i + 60))) || [])); return out; },
+      preds: async () => must(await db.from("predictions").select("id,k,name,p,base,why,restored")), results: async () => must(await db.from("prediction_results").select("id,hit,v,restored")), fixes: async () => must(await db.from("v2_fixes").select("about")),
       // 사용자가 그날 결론에 누른 마지막 답(yes, no, dk). 글은 없다
-      vote: async (d: string) => must<{ v: string }[] | null>(await db.from("op_votes").select("v").eq("for_date", d).order("id", { ascending: false }).limit(1))?.[0]?.v ?? null,
+      vote: async (d: string) => must<{ v: string }[] | null>(await db.from("op_votes").select("v").eq("for_date", d).order("at", { ascending: false }).limit(1))?.[0]?.v ?? null,
       fix: async (f: unknown) => must(await db.rpc("v2_put_fix", { f })), rule: async (r: unknown) => must(await db.rpc("v2_put_rule", { r })),
-      entries: async () => must(await db.from("entries").select("macro,company,top_pick")),
+      entries: async () => { const L = must<unknown[] | null>(await db.from("entries").select("macro,company,top_pick").limit(1000)) || []; if (L.length >= 1000) throw new Error("기록이 많아 다 대조하지 못함"); return L; },
     };
     return json(await flow(store, G.JudgeCore, G.CallCore, () => new Date().toISOString(), { M: G.MarketCore, B: G.PickCore, F: G.FullCore, E: G.ExportCore } as never)(b));
   } catch (e) { const m = String((e as Error).message ?? e); console.error("v2-call 실패:", m); return json({ ok: false, bad: [m] }, 500); }

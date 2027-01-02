@@ -37,8 +37,12 @@ export function kospi(j, from, now) {
   if (at > new Date(now + 9 * 3600e3 + 6e5).toISOString().slice(0, 16).replace("T", " ")) throw new Error("코스피 파일의 받은 때가 앞날이다"); if (!/순매수 억 원/.test(j.unit || "") || !/거래량 천 주/.test(j.unit || "")) throw new Error("코스피 파일의 단위가 바뀌었다");
   const out = [];
   for (const r of j.day) if (done(r[0])) { if (num(r[4])) out.push({ k: "kr.kospi", d: r[0], v: r[4], unit: "지수", src: "네이버" }); if (num(r[5])) out.push({ k: "kr.vol", d: r[0], v: r[5], unit: "천 주", src: "네이버" }); }
-  for (const [d, v] of Object.entries(j.inv)) if (done(d) && v && num(v[0])) out.push({ k: "kr.foreign", d, v: v[0], unit: "억 원", src: "네이버" });
   return since(out, from);
+}
+// 외국인 순매수는 급락 신호를 센 과거 연구와 같은 KRX 값을 쓴다(네이버는 하루에 몇십억 원씩 다르다. 1/2 확인). inv는 data/daily_log.json(scan_log.py)의 {날짜: {KOSPI: [외국인, 연기금, 사모]}}
+export function foreign(inv, updated, now) {
+  const m = String(updated ?? "").match(/^(\d{4}-\d\d-\d\d)[ T](\d\d:\d\d)/); if (!m) throw new Error("수급 파일에 받은 때가 없다"); const at = `${m[1]} ${m[2]}`; if (at > new Date(now + 9 * 3600e3 + 6e5).toISOString().slice(0, 16).replace("T", " ")) throw new Error("수급 파일의 받은 때가 앞날이다");
+  const out = Object.entries(inv || {}).filter(([d, v]) => at >= `${d} 15:45` && num(v?.KOSPI?.[0])).map(([d, v]) => ({ k: "kr.foreign", d, v: v.KOSPI[0], unit: "억 원", src: "KRX" })); if (!out.length) throw new Error("수급이 비었다"); return out.sort((a, b) => (a.d < b.d ? -1 : 1));
 }
 // 야후 일봉 → Map(날짜 → 값 또는 null). 장이 선 날인데 값이 비면 null로 남긴다. 뉴욕 시각으로 16시 15분이 지나야 그날 종가다
 //  want: 부른 종목. 답에 적힌 종목이 다르면 멈춘다. 같은 날의 값이 둘이면 같은 값일 때만 받는다

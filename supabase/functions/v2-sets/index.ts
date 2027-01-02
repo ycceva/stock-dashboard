@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     "주체별 수급": async () => invest((await file("daily_log")).inv, (m: string, d: string) => G.JudgeCore.open(m, d)),
     "이익 전망": async () => estimates((await file("daily_log")).est, today),
     "섹터 자리": async () => {
-      const [f, w, k, s] = await Promise.all(["fish", "fish_wk", "kospi_chart", "spx"].map(file)), g = await file("daily_log").catch(() => null); return sectors(f, G.FishCore, today, w, { kr: k.day.map((r: unknown[]) => [r[0], r[4]]), us: s.day }, g?.est?.at === today ? g.est.rev : null);
+      const [f, w, k, s, t] = await Promise.all(["fish", "fish_wk", "kospi_chart", "spx", "fish_day"].map(file)), g = await file("daily_log").catch(() => null); return sectors(f, G.FishCore, today, w, { kr: k.day.map((r: unknown[]) => [r[0], r[4]]), us: s.day }, g?.est?.at === today ? g.est.rev : null, t, G.JudgeCore, now as never);
     },
     "실적과 소식": async () => { const { data } = await db.from("v2_sets").select("d").eq("k", "fin.kr").order("d", { ascending: false }).limit(1); return corp(await file("corp_log"), today, new Date(now + 9 * 3600e3).getUTCDay() === 6 || !data?.length || data[0].d < new Date(now - 8 * 864e5).toISOString().slice(0, 10)); },
   };

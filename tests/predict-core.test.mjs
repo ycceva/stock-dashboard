@@ -119,3 +119,8 @@ test('수집 파일에서 자료 만들기: 정규장 값이 아닌 날과 종�
   const s = P.source(f, '2027-01-02'); assert.deepEqual(s.cal, { kr: ['2026-12-29', '2026-12-30', '2026-12-31'], us: ['2026-12-29', '2026-12-30', '2026-12-31'] });   // 한 종목이라도 값이 있으면 장이 선 날이다
   assert.deepEqual([s.day.kr.A[1][1], s.day.kr.B[1][1], s.day.kr.B[0][1], s.day.us.B[2][1], s.at.list], [2, null, 3, 5, 'u']); assert.deepEqual(s.ix, { kospi: [['2026-12-30', 9]], spx: [['2026-12-31', 7]] });
 });
+
+test('지수와 종목 표에서 같은 거래일이 함께 빠지면 매기지 않는다(휴장일 목록과 견준다)', async () => {
+  const { createRequire } = await import('node:module'), Q = createRequire(import.meta.url), P = Q('../predict-core.js'), J = Q('../v2/judge-core.js'), D = ['2027-01-08']; while (D.length < 23) { let d = D.at(-1); do d = J.addDays(d, 1); while (!J.open('kr', d)); D.push(d); }
+  const S = D.map((d, i) => [d, i === 20 ? 98 : i === 21 ? 102 : 100]), p = { k: 'ks_up20', for_date: '2027-01-09', px: { d: D[0], v: 100 }, days: 20 }, g = (ix, open) => P.grade(p, { ix: { kospi: ix }, cal: { kr: ix.map(x => x[0]) }, open }, '2027-03-01'), less = S.filter((_, i) => i !== 9); assert.equal(g(S, J.open).hit, 0); assert.equal(g(less).hit, 1, '목록이 없으면 답이 뒤집힌다'); assert.match(g(less, J.open).wait, /어긋난다/);
+});

@@ -320,8 +320,9 @@
 
   // ── 전략 글의 지표 줄에 1년 흐름과 1년 전 값을 붙인다. 글쓴이가 아니라 화면이 받은 자료에서 온다 ──
   const YOY = new Set(['cpi', 'hcpi', 'pce', 'hpce', 'exPrice', 'exVol']);
-  function fillCard(T, D) {
-    const S = D.series || {}, f20 = (D.kospi || []).map((r, i, L) => { const w = i < 19 ? [] : L.slice(i - 19, i + 1).map(x => x[4]); return [r[0], w.length && w.every(num) ? w.reduce((s, x) => s + x, 0) : null]; }).filter(r => r[1] != null), cr = (D.kospi || []).filter(r => num(r[7])).map(r => [r[0], r[7]]);
+  //  asof: 지난 판단을 열 때의 날짜. 그 뒤의 값은 쓰지 않는다
+  function fillCard(T, D, asof = null) {
+    const lim = asof ? compact(asof) : '99999999', S = Object.fromEntries(Object.entries(D.series || {}).map(([k, L]) => [k, (L || []).filter(r => String(r[0]) <= lim)])), K = (D.kospi || []).filter(r => String(r[0]) <= lim), f20 = K.map((r, i, L) => { const w = i < 19 ? [] : L.slice(i - 19, i + 1).map(x => x[4]); return [r[0], w.length && w.every(num) ? w.reduce((s, x) => s + x, 0) : null]; }).filter(r => r[1] != null), cr = K.filter(r => num(r[7])).map(r => [r[0], r[7]]);
     const of = k => (k === 'foreign20' ? f20 : k === 'credit' ? cr : (S[k] || []).filter(r => num(r[1]))), jo = v => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v / 1e4).toFixed(1)}조`, show = (k, v) => (k === 'foreign20' ? jo(v) : k === 'credit' ? `${(v / 1e4).toFixed(1)}조` : /^arr/.test(k) ? `$${Math.round(v)}B` : k === 'vix' ? v.toFixed(1) : /^ex/.test(k) ? `${v > 0 ? '+' : '−'}${Math.abs(Math.round(v))}` : v.toFixed(2)), unit = k => (YOY.has(k) || k === 'y10' ? '%' : k === 'hy' ? '%p' : '');
     for (const r of arr(T.card)) {
       const L = arr(r.spKey).map(k => [k, of(k)]).filter(([, s]) => s.length > 1); if (!L.length) continue; const ago = s => { const e = s.at(-1)[0], d = `${+e.slice(0, 4) - 1}${e.slice(4)}`, p = s.filter(x => x[0] <= d).at(-1); return p ? p[1] : null; };
@@ -333,9 +334,10 @@
     T.card = arr(T.card).filter(r => !r.live || r.now); return T;
   }
   // 미인주의 주봉과 20주선, 회사의 공시와 계약
-  function fillPicks(T, raw) {
-    for (const a of arr(T.picks)) { const w = raw.fishWk?.[a.m]?.[a.c]; if (w?.length) { a.p = w.map(r => [`20${r[0]}`, r[4]]); if (w.length >= 20) { const m = w.slice(-20).reduce((s, r) => s + r[4], 0) / 20; a.line = Math.round(m * 100) / 100; a.lineName = `20주선 ${a.m === 'us' ? '$' + a.line.toFixed(2) : Math.round(m).toLocaleString('en-US') + '원'}`; } }
-      const seen = new Set(), ev = []; for (const s of arr(raw.sets)) if (s.k === `news.${a.m}`) for (const x of arr(s.v?.[a.c])) if (/공급계약|시설투자|증자|인수|실적/.test(x[0]) && (a.m === 'us' || x[4] === '공시') && !seen.has(x[1] + x[2])) { seen.add(x[1] + x[2]); ev.push([compact(x[1]), x[2]]); } a.ev = ev.sort((x, y) => (x[0] < y[0] ? -1 : 1)).slice(-5); }
+  function fillPicks(T, raw, asof = null) {
+    const lim = asof ? compact(asof) : '99999999';
+    for (const a of arr(T.picks)) { const w = (raw.fishWk?.[a.m]?.[a.c] || []).filter(r => `20${r[0]}` <= lim); if (w?.length) { a.p = w.map(r => [`20${r[0]}`, r[4]]); if (w.length >= 20) { const m = w.slice(-20).reduce((s, r) => s + r[4], 0) / 20; a.line = Math.round(m * 100) / 100; a.lineName = `20주선 ${a.m === 'us' ? '$' + a.line.toFixed(2) : Math.round(m).toLocaleString('en-US') + '원'}`; } }
+      const seen = new Set(), ev = []; for (const s of arr(raw.sets)) if (s.k === `news.${a.m}` && compact(s.d) <= lim) for (const x of arr(s.v?.[a.c])) if (/공급계약|시설투자|증자|인수|실적/.test(x[0]) && (a.m === 'us' || x[4] === '공시') && !seen.has(x[1] + x[2])) { seen.add(x[1] + x[2]); ev.push([compact(x[1]), x[2]]); } a.ev = ev.sort((x, y) => (x[0] < y[0] ? -1 : 1)).slice(-5); }
     return T;
   }
   const api = { fillCard, fillPicks, pick, yoy, minus, weekly, monthly, atOrBefore, series, obsSeries, realSectors, arrSeries, charts, latestRevs, kospiRows, channels, reports, calRow, db, build };

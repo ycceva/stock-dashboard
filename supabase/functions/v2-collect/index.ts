@@ -4,7 +4,7 @@
 //  - 국내 시세와 수급은 아침 수집(collect.yml)이 올린 파일에서 읽는다. 열쇠는 기존 비밀값 FRED_API_KEY, ECOS_API_KEY, DART_API_KEY
 import { createClient } from "npm:@supabase/supabase-js@2";
 import "../../../v2/judge-core.js";
-import { addDays, check, credit, ecos, fred, fx, index, kospi, opm, sox, treasury, yahoo } from "./parse.js";
+import { addDays, check, credit, ecos, foreign, fred, fx, index, kospi, opm, sox, treasury, yahoo } from "./parse.js";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 // 오류 글에 주소의 열쇠가 섞여 나가지 않게 한다
@@ -38,7 +38,8 @@ Deno.serve(async (req) => {
   const fredUrl = (id: string, from: string) => `https://api.stlouisfed.org/fred/series/observations?series_id=${id}&file_type=json&observation_start=${from}&api_key=${env("FRED_API_KEY")}`;
   // deno-lint-ignore no-explicit-any
   const JOBS: Record<string, () => Promise<any[]>> = {
-    "코스피와 외국인": async () => kospi(await get(`${PAGES}kospi_chart.json?t=${now}`, "코스피 파일"), await start("kr.kospi", 900), now),
+    "코스피": async () => kospi(await get(`${PAGES}kospi_chart.json?t=${now}`, "코스피 파일"), await start("kr.kospi", 900), now),
+    "외국인 순매수": async () => { const j = await get(`${PAGES}daily_log.json?t=${now}`, "수급 파일"), old = body?.back === true ? foreign((await get(`${PAGES}log_back.json?t=${now}`, "지난 수급")).inv, j.updated, now).filter((r) => r.d >= "2024-10-02") : []; const L = foreign(j.inv, j.updated, now), has = new Set(L.map((r) => r.d)); return [...old.filter((r) => !has.has(r.d)), ...L]; },
     "코스피 시총": async () => { const from = await start("kr.cap", 400); return ecos("kr.cap", await get(ecosUrl("802Y001", "D", from.replaceAll("-", ""), today.replaceAll("-", ""), "0183000"), "시총"), from, "억 원", { stat: "802Y001", item: ["0183000"], unit: "억원", daily: true }); },
     "미국 반도체지수": async () => sox(yahoo(await get("https://query1.finance.yahoo.com/v8/finance/chart/%5ESOX?range=2y&interval=1d", "SOX"), now, false, "^SOX"), await start("us.sox", 800)),
     "미국 신용": async () => {

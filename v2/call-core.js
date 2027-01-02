@@ -74,22 +74,24 @@
       ...(u ? [`미국에서 새로 사기: ${u.entry}. 비중: ${u.weight || '안 정함'}`, ...u.conds.map(x => `미국의 사도 되는 조건 - ${x.n}: ${y(x.ok)}`), ...u.stops.map(s => `미국의 멈출 사유 - ${s.n}: ${y(s.on)}`)] : []), '[자료]', ...Object.entries(S.facts).filter(([n]) => LABEL[n]).map(([n, f]) => `${LABEL[n]}: ${f.t} (${f.d})${f.old ? '. 낡음' : ''}${MEAN[n] ? `. ${MEAN[n]}` : ''}`), ...arr(b.ext).map(x => `${str(x.n)}: ${str(x.v)} (${str(x.src)}, ${str(x.d)})`), '[전략 글]', ...lines.map(([n, t]) => `${n}: ${t}`), ...more].join('\n');
   }
   // 저장하거나 보내기 전 검사. 걸린 글은 저장도 하지 않는다. 무엇이 걸렸는지만 말하고 글은 되풀이하지 않는다
-  const SECRET = { 이메일: /[\w.+-]+@[\w-]+\.\w+/, '열쇠 모양': /[A-Za-z0-9_\-+/=]{20,}/, '열쇠 이름': /api[_ -]?key|token|secret|password|passwd|비밀번호|패스워드|열쇠|\bsk-|eyJ/i, 주소: /https?:\/\/|www\.|supabase|\/Users\//i, '전화·계좌': /\d{2,4}[- .]\d{3,4}[- .]\d{4}|\d{3,6}-\d{2,}-\d{4,}|\d{9,}/, '개인 기록': /평단|매입 ?단가|보유 ?수량|내 계좌|예수금|메모(?!리)/ };
+  //  전각 글자와 보이지 않는 글자로 바꿔 쓴 것도 같은 모양으로 본다(safe). 예약/v2_반박.py의 SECRET과 같아야 한다
+  const safe = s => String(s ?? '').normalize('NFKC').replace(/[\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u2064\ufeff]/g, '');
+  const SECRET = { 이메일: /[^\s@]\s?@\s?[\w-]+\s?\.\s?\w+/, '열쇠 모양': /[A-Za-z0-9_\-+/=]{20,}/, '열쇠 이름': /api[_ -]?(?:key|키)|token|secret|password|passwd|비밀 ?번호|패스워드|열쇠|(?:인증|접근|보안|비밀) ?키(?!워드)|\bsk-|eyJ/i, '사는 곳': /[가-힣]+(?:시|도|군|구)\s?[가-힣0-9]+(?:로|길)\s?\d+/, 주소: /https?:\/\/|www\.|supabase|\/Users\//i, '전화·계좌': /\d{2,4}[- .]\d{3,4}[- .]\d{4}|\d{3,6}-\d{2,}-\d{4,}|\d{9,}/, '개인 기록': /평단|매입 ?단가|보유 ?수량|내 계좌|예수금|메모(?!리)/ };
   const plain = s => String(s ?? '').replace(/<(?:br|\/?div|\/?p|\/?li)[^>]*>/gi, '\n').replace(/<[^>]*>/g, '').replace(/&(?:[a-z]+|#x?[0-9a-f]+);/gi, ' ');   // 꼬리표와 &nbsp; 같은 표시를 먼저 걷는다. 안 그러면 조각이 그 자리에서 깨진다
   const flat = s => bare(plain(s));
   // 메모를 줄과 문장으로 나눈 조각. 네 글자 이상이면 그대로 들어 있는지, 긴 것은 이어진 열 글자도 본다. common은 누구나 쓰는 말(자료 이름, 종목과 섹터 이름)이라 조각에서 뺀다
-  const norm = s => String(s ?? '').normalize('NFKC').toLowerCase(), bare = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, '');   // 자모로 풀어 쓴 한글과 한자, 다른 나라 글자도 같은 글로 본다
+  const norm = s => safe(s).toLowerCase(), bare = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, '');   // 자모로 풀어 쓴 한글과 한자, 다른 나라 글자도 같은 글로 본다
     // 꼬리표를 걷지 않은 것. 보통 글의 ‘<’와 ‘>’ 사이를 꼬리표로 잘못 걷으면 그 안의 글을 놓친다
-  //  PUBLIC: 시장에서 누구나 쓰는 말. 메모가 이 낱말 하나뿐인 줄이면 메모로 보지 않는다(낱말이 든 문장은 그대로 대조한다)
+  //  PUBLIC: 시장에서 누구나 쓰는 말. 메모의 줄이 이 낱말과 똑같을 때만 메모로 보지 않는다(낱말의 일부나 낱말이 든 문장은 그대로 대조한다)
   const PUBLIC = 'KRX FOMC CPI PCE PPI GDP VIX FRED ECOS DART OECD CES TSMC HBM ASML ETF IPO M7 WTI ARR CAPEX AI반도체 AI데이터센터 데이터센터 빅테크 하이퍼스케일러 사이버보안 광네트워크 피지컬AI 휴머노이드 전력기기 변압기 반도체장비 메모리 파운드리 소프트웨어 하드웨어 클라우드 바이오 양자컴퓨터 우주항공 원자력 전지 로봇 금리 물가 환율 유가 고용 실적 수급 수출 내수 경기침체 연착륙 기준금리 장기금리 실질금리 기대인플레 한국은행 연준 재무부 산업통상부 관세청 미국 한국 중국 일본 대만 유럽 코스피 코스닥 나스닥 다우 공매도 신용잔고 대차잔고 목표주가 컨센서스 어닝서프라이즈 밸류에이션 상승추세 하락추세 정배열 골든크로스 비중확대 비중축소 비중유지 분할매수 관망 1분기 2분기 3분기 4분기 상반기 하반기'.split(' ');
   function pieces(memos, common) {
-    const C = [...Object.values(LABEL), ...Object.values(HEAD), '코스닥', '외국인', '연기금', '사모펀드', '하이일드스프레드', '영업이익', '금리인상', '금리인하', '반도체', '거래량', ...PUBLIC, ...arr(common)].map(flat), out = new Set();
-    for (const m of arr(memos)) for (const [s, f] of [[plain(m), flat], [String(m ?? ''), bare]]) for (const p of s.split(/[\n.!?。;]+/)) { const t = f(p); if (t.length < 3 || C.some(c => c.includes(t))) continue; if (t.length < 11) out.add(t); else for (let i = 0; i + 10 <= t.length; i++) out.add(t.slice(i, i + 10)); }
+    const C = new Set([...Object.values(LABEL), ...Object.values(HEAD), '코스닥', '외국인', '연기금', '사모펀드', '하이일드스프레드', '영업이익', '금리인상', '금리인하', '반도체', '거래량', ...PUBLIC, ...arr(common)].map(flat)), out = new Set();
+    for (const m of arr(memos)) for (const [s, f] of [[plain(m), flat], [String(m ?? ''), bare]]) for (const p of s.split(/[\n.!?。;]+/)) { const t = f(p); if (t.length < 3 || C.has(t)) continue; if (t.length < 11) out.add(t); else for (let i = 0; i + 10 <= t.length; i++) out.add(t.slice(i, i + 10)); }
     return out;
   }
   // mine: 사람이나 AI가 쓴 글(메모와 맞대어 본다). all: 코드가 만든 글까지(열쇠, 전화번호 같은 모양만 본다. 코드의 정해진 말이 우연히 메모와 같아도 막지 않는다)
   function guard(mine, memos, common, all = []) {
-    const T = arr(mine).filter(x => x != null).map(String).join('\n'), bad = Object.entries(SECRET).filter(([, r]) => r.test(T) || arr(all).some(x => r.test(String(x)))).map(([k]) => k), two = [flat(T), bare(T)], W = norm(T).split(/[^\p{L}\p{N}]+/u).filter(Boolean), pair = W.flatMap((w, i) => [w, w + (W[i + 1] || ''), w + (W[i + 1] || '') + (W[i + 2] || '')]);
+    const T = arr(mine).filter(x => x != null).map(String).join('\n'), bad = Object.entries(SECRET).filter(([, r]) => r.test(safe(T)) || arr(all).some(x => r.test(safe(x)))).map(([k]) => k), two = [flat(T), bare(T)], W = norm(T).split(/[^\p{L}\p{N}]+/u).filter(Boolean), pair = W.flatMap((w, i) => [w, w + (W[i + 1] || ''), w + (W[i + 1] || '') + (W[i + 2] || '')]);
     // 세 글자 메모는 낱말의 첫머리에 있을 때만(뒤에 붙는 말 두 글자까지) 같은 글로 본다. 아무 데나 보면 다른 낱말의 가운데와 겹친다
     for (const p of pieces(memos, common)) if (p.length > 3 ? two.some(x => x.includes(p)) : pair.some(w => w.startsWith(p) && w.length <= p.length + 2)) { bad.push('내 메모나 노트와 같은 글'); break; } return { ok: !bad.length, bad };
   }
