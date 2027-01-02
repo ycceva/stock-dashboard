@@ -1,4 +1,4 @@
-// 날마다 쌓을 묶음을 만든다(최종 설계 7절 1번). 받은 파일의 모양과 값을 확인하고, 이상한 종목은 빼고 까닭을 남긴다. 시험은 tests/v2-sets.test.mjs
+// 날마다 쌓을 묶음을 만든다(설계.md 5장). 받은 파일의 모양과 값을 확인하고, 이상한 종목은 빼고 까닭을 남긴다. 시험은 tests/v2-sets.test.mjs
 const day = (s) => (/^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6)}` : s), num = (x) => typeof x === "number" && Number.isFinite(x), isDay = (d) => /^\d{4}-\d\d-\d\d$/.test(d);
 const need = (ok, why) => { if (!ok) throw new Error(why); }, pick = (o, f) => Object.fromEntries(Object.entries(o || {}).filter(([k, v]) => f(v, k)));
 const age = (d, today) => (Date.parse(today) - Date.parse(d)) / 864e5;

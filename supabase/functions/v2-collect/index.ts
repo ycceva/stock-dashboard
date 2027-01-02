@@ -1,4 +1,4 @@
-// 새 시스템의 수집(최종 설계 7절 0번): 한국 시장과 메모리의 재료를 받아 v2_obs에 쌓는다. 해석은 parse.js, 같은 값을 두 번 넣지 않는 일은 DB 함수 v2_put_obs가 한다.
+// 새 시스템의 수집(설계.md 5장): 한국 시장과 메모리의 재료를 받아 v2_obs에 쌓는다. 해석은 parse.js, 같은 값을 두 번 넣지 않는 일은 DB 함수 v2_put_obs가 한다.
 //  - 부르는 곳: Supabase 예약 v2-collect(x-cron-key. run-all과 같은 열쇠). 몇 번을 불러도 결과가 같다. body {dry:true}면 넣지 않고 무엇을 받았는지만 돌려준다
 //  - 자료원 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs에 남기고, 빠진 자료는 판정(judge-core.js)에서 '모름'이 된다
 //  - 국내 시세와 수급은 아침 수집(collect.yml)이 올린 파일에서 읽는다. 열쇠는 기존 비밀값 FRED_API_KEY, ECOS_API_KEY, DART_API_KEY

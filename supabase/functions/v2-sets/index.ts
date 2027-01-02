@@ -1,4 +1,4 @@
-// 새 시스템의 기록(최종 설계 7절 1번): 주체별 수급, 이익 전망, 섹터의 자리를 v2_sets에 쌓는다. 묶음을 만드는 일은 sets.js, 겹치지 않게 넣는 일은 DB 함수 v2_put_sets
+// 새 시스템의 기록(설계.md 5장): 주체별 수급, 이익 전망, 섹터의 자리를 v2_sets에 쌓는다. 묶음을 만드는 일은 sets.js, 겹치지 않게 넣는 일은 DB 함수 v2_put_sets
 //  - 아침 수집(collect.yml)이 올린 파일을 읽는다: data/daily_log.json(scan_log.py), data/corp_log.json(scan_corp.py), 어장(fish.json, fish_wk.json), 지수(kospi_chart.json, spx.json)
 //  - 부르는 곳과 열쇠, 올리는 법은 v2-collect와 같다. body {dry:true}면 넣지 않는다. {back:true}면 지난 값 파일(log_back.json)을 한 번 넣는다. 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs의 sets
 import { createClient } from "npm:@supabase/supabase-js@2";
