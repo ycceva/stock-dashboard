@@ -723,7 +723,7 @@ const ICON=["M3 12l4-5 4 3 6-7M3 17h14","M10 2.5l2.3 4.8 5.2.7-3.8 3.6.9 5.2L10 
 const MENU={day:[["overview","결론"],["card","결론에 쓴 지표"],["picks","미인주"],["predictions","예측"],["conditions","이것이 오면"],["market","시장 자료"],["flow","코스피와 수급"],["debate","쟁점"],["sectors","섹터"],["issues","특이점과 뉴스"],["schedule","경제 일정"]],
  sat:[["overview","이번 주 흐름"],["card","지표"],["market","시장 자료"],["flow","코스피와 수급"],["sectors","섹터"],["score","지난주 채점"],["questions","이번 주의 물음"]],
  after:[["comparison","결론"],["picks","미인주"],["predictions","예측"],["conditions","이것이 오면"],["debate","쟁점"],["areas","판정과 잠근 예측"],["issues","특이점과 뉴스"],["schedule","경제 일정"]]};
-const checkCount=()=>[obj(T.check).late,obj(T.check).fixed].filter(Boolean).length+(arr(D.fail).length?1:0);
+const checkCount=()=>{const c=obj(T.check);return (Number.isFinite(c.count)?c.count:[c.late,c.fixed].filter(Boolean).length)+arr(D.fail).length+arr(D.stuck).length};   // 늦거나 못 받은 것의 수
 function renderHeader(){
   $("#nav").innerHTML=pages.map((p,i)=>`<button type="button" data-action="page" data-value="${i}" ${page===i?'aria-current="page"':""}><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[i]}"/></svg>${p}</button>`).join("");
   $("#utility").innerHTML=`<button type="button" data-action="rebut">반박<span class="count">${arr(T.rebut?.list).length}</span></button><button type="button" data-action="check">점검<span class="count">${checkCount()}</span></button>${button("backup","백업","")}`;
@@ -761,7 +761,8 @@ function rebutBody(){
 const rebutDialog=()=>showDialog(`반박 (${arr(T.rebut?.list).length})`,rebutBody());
 function checkBody(){
   const n={data:"자료",late:"늦은 것",num:"숫자",fixed:"고친 것",flow:"흐름"};
-  const rows=Object.entries(obj(T.check)).filter(([,v])=>filled(v)).map(([k,v])=>[n[k]||k,v]);
+  const rows=Object.entries(obj(T.check)).filter(([k,v])=>k!=="count"&&filled(v)).map(([k,v])=>[n[k]||k,v]);
+  if(arr(D.stuck).length)rows.push(["채점 못 한 예측",D.stuck.map(x=>`${x.id}: ${x.why}`).join(" / ")]);
   if(arr(D.fail).length)rows.unshift(["이 화면이 못 받은 것",arr(D.fail).join(", ")]);
   if(D.collect?.at)rows.push(["자료 수집",`${when(D.collect.at)}${Object.entries(obj(D.collect.steps)).some(([,v])=>v==="failure")?" · 실패 있음: "+Object.entries(D.collect.steps).filter(([,v])=>v==="failure").map(([k])=>k).join(", "):""}`]);
   return `${rows.length?`<dl>${rows.map(([k,v])=>`<div class="checkrow"><dt>${h(k)}</dt><dd>${h(v)}</dd></div>`).join("")}</dl>`:none()}<div class="actions split">${button("run-all","자료 전부 다시 받기","primary")}${button("logout","로그아웃","light")}</div>`;

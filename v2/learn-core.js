@@ -11,7 +11,7 @@
   // ── 지난 예측 ──
   function past(predictions, results, fixes) {
     const H = new Map(arr(results).map(r => [r.id, r])), X = new Map(); for (const f of arr(fixes)) if (!f.restored) X.set(f.about, f);
-    return arr(predictions).map(p => { const q = P.Q[p.k] || {}, r = H.get(p.id), us = q.ix === 'spx', due = p.px?.d ? after(us ? 'us' : 'kr', p.px.d, p.days) : null, f = X.get(p.id); return { id: p.id, for_date: p.for_date, t: p.name ? `${p.name}(${us ? '미국' : '한국'})이 ${p.days}거래일 동안 지수보다 낫다` : q.t || p.k, p: p.p, base: p.base, why: p.why, due, hit: r ? r.hit : null, v: r ? +r.v : null, end: r?.end_d || null, restored: !!(p.restored || r?.restored), cause: f?.cause || null, fixed: f ? [f.was, f.now].filter(Boolean).join(' → ') : '', note: f?.note || '', review: f?.review_on || null }; }).sort((a, b) => (a.for_date < b.for_date ? 1 : a.for_date > b.for_date ? -1 : 0));
+    return arr(predictions).map(p => { const q = P.Q[p.k] || {}, r = H.get(p.id), us = q.ix === 'spx', due = p.px?.d ? after(us ? 'us' : 'kr', p.px.d, p.days) : null, f = X.get(p.id); return { id: p.id, for_date: p.for_date, t: p.name ? `${us ? '미국' : '한국'} ${p.name} 섹터가 ${p.days}거래일 동안 지수보다 낫다` : q.t || p.k, p: p.p, base: p.base, why: p.why, due, hit: r ? r.hit : null, v: r ? +r.v : null, end: r?.end_d || null, restored: !!(p.restored || r?.restored), cause: f?.cause || null, fixed: f ? [f.was, f.now].filter(Boolean).join(' → ') : '', note: f?.note || '', review: f?.review_on || null }; }).sort((a, b) => (a.for_date < b.for_date ? 1 : a.for_date > b.for_date ? -1 : 0));
   }
   //  ‘그럴 확률이 50%를 넘는다’고 말한 쪽이 맞았나가 아니라, 평소보다 높게(낮게) 본 쪽이 맞았나로 적는다. 평소와 같으면 말한 것이 없다
   const right = x => (x.hit == null || x.p === x.base ? null : x.p > x.base ? x.hit === 1 : x.hit === 0);
