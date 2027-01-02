@@ -50,9 +50,25 @@
   }
 
   // 바깥 자료는 받은 것을 브라우저에 두고 다음에 먼저 그린다. 시장 숫자만 둔다. 30분이 지났으면 뒤에서 새로 받고, 못 받으면 지난 값으로 메우지 않는다
-  const KEEP = 'v2-market', FRESH = 30 * 60e3, keyOf = (f, b) => `/v2-market/${f}?${encodeURIComponent(JSON.stringify(b))}`;
-  const kept = async (f, b) => { try { const r = await (await root.caches.open(KEEP)).match(keyOf(f, b)); return r ? await r.json() : null; } catch { return null; } };
-  const keep = async (f, b, data) => { try { await (await root.caches.open(KEEP)).put(keyOf(f, b), new Response(JSON.stringify({ at: Date.now(), data }))); } catch { /* 저장할 곳이 없으면 다음에도 새로 받는다 */ } };
+  //  담는 곳은 IndexedDB다(앱 안에서 열린 브라우저에는 Cache API가 없을 수 있다). 꺼내기가 막히면 0.8초만 기다리고 없는 것으로 친다
+  const FRESH = 30 * 60e3, keyOf = (f, b) => `out/${f}?${JSON.stringify(b)}`;
+  const shelf = (() => {
+    let opened;
+    const open = () => opened ||= new Promise((ok, no) => {
+      const q = root.indexedDB.open('v2', 1);
+      q.onupgradeneeded = () => q.result.createObjectStore('kv');
+      q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error);
+    });
+    const run = (mode, f) => limit(open().then(d => new Promise((ok, no) => {
+      const t = d.transaction('kv', mode), q = f(t.objectStore('kv'));
+      t.oncomplete = () => ok(q.result); t.onerror = t.onabort = () => no(t.error);
+    })), mode === 'readonly' ? 800 : 5000);
+    return { get: k => run('readonly', s => s.get(k)), put: (k, v) => run('readwrite', s => s.put(v, k)), empty: () => run('readwrite', s => s.clear()) };
+  })();
+  const kept = async (f, b) => { try { return (await shelf.get(keyOf(f, b))) || null; } catch { return null; } };
+  const keep = async (f, b, data) => { try { await shelf.put(keyOf(f, b), { at: Date.now(), data }); } catch { /* 담을 곳이 없으면 다음에도 새로 받는다 */ } };
+  // 1/2 저녁까지 담던 곳을 비운다
+  const sweep = () => { for (const n of ['v2-first', 'v2-market']) root.caches?.delete(n).catch(() => {}); };
 
   const OUTSIDE = today => {
     const ten = `${+today.slice(0, 4) - 11}-11-01`;
@@ -68,13 +84,12 @@
   const fomc = (k, v) => (k === 'macro' && v && root.PriceCore?.withFomc ? root.PriceCore.withFomc(v) : v);
 
   // 지난번에 받은 ①. 글이 있을 때만 담는다. 내 글과 답(memo, votes)은 뺀다
-  const SEEN = 'v2-first', SEEN_KEY = '/v2-first';
-  const remember = async ({ memo, votes, ...raw }) => { if (raw.calls?.length) try { await (await root.caches.open(SEEN)).put(SEEN_KEY, new Response(JSON.stringify(raw))); } catch { /* 담을 곳이 없으면 다음에도 기다린다 */ } };
-  const forget = async () => { try { await Promise.all([root.caches.delete(SEEN), root.caches.delete(KEEP)]); } catch { /* 담은 것이 없다 */ } };
+  const remember = async ({ memo, votes, ...raw }) => { if (raw.calls?.length) try { await shelf.put('first', raw); } catch { /* 담을 곳이 없으면 다음에도 기다린다 */ } };
+  const forget = async () => { sweep(); try { await shelf.empty(); } catch { /* 담은 것이 없다 */ } };
   async function saved() {
+    sweep();
     try {
-      const r = await (await root.caches.open(SEEN)).match(SEEN_KEY); if (!r) return null;
-      const raw = await r.json(), today = kstDay();
+      const raw = await shelf.get('first'), today = kstDay(); if (!raw) return null;
       await Promise.all(Object.entries(OUTSIDE(today)).map(async ([k, [, f, b]]) => { raw[k] = fomc(k, (await kept(f, b))?.data || null); }));
       const D = Object.assign(LC().build(raw), { today, wait: ['fresh', 'rest', 'outside'], fail: [], collect: raw.collect, notes: [], raw, at: null });
       await strategy(D, raw, today); return D;
@@ -82,7 +97,8 @@
   }
 
   // step: 앞의 두 번을 그리는 길. 없으면 다 받은 것만 돌려준다
-  async function load(db, step = null, at = null) {
+  //  warm: 담아 둔 글을 이미 그렸다. 아니면 글이 오는 대로 그것부터 그린다
+  async function load(db, step = null, at = null, warm = false) {
     const fail = [], today = kstDay(), raw = {};
     const got = async (name, job, ms = 30000) => {
       try { return await limit(Promise.resolve().then(job), ms); } catch (e) {
@@ -164,7 +180,9 @@
       await strategy(D, raw, today, D.at);
       was = { follow: D.DB.follow, cal: D.DB.cal }; return last = D;
     }
-    Object.assign(raw, await take(first)); remember(raw); for (const [k, v] of Object.entries(await take(old))) raw[k] = fomc(k, v?.data || null);
+    for (const [k, v] of Object.entries(await take(old))) raw[k] = fomc(k, v?.data || null);
+    if (step && !warm) { raw.calls = await first.calls; if (raw.calls?.length) step(await make(['first', 'rest', 'outside'])); }
+    const head = await take(first); Object.assign(raw, head); remember(head);
     if (step) step(await make(['rest', 'outside']));
     Object.assign(raw, await take(rest));
     if (step) step(await make(['outside']));

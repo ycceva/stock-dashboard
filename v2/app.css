@@ -1157,3 +1157,6 @@ dialog .close:focus-visible{outline:1.5px solid rgba(129,147,210,.48);outline-of
 /* 알림과 메모 엇갈림 */
 .notice{margin:0 0 16px;padding:13px 18px;border:1px solid var(--line);border-left:3px solid var(--accent-hi);border-radius:14px;background:var(--soft);color:var(--body);font-size:14.2px;line-height:1.6}.notice b{color:var(--ink);margin-right:4px}.notice.mid{border-left-color:var(--mid)}.notice.dn{border-left-color:var(--dn);background:var(--dnbg)}.notice.dn b{color:var(--dn-ink)}
 .clash{margin-top:10px;padding:12px 14px;border:1px solid var(--dn);border-radius:12px;background:var(--dnbg);font-size:13.4px;line-height:1.6;color:var(--body)}.clash .actions{margin-top:9px}
+/* 메모는 글보다 1초쯤 늦게 온다. 3초가 넘을 때만 불러오는 중이라고 적는다 */
+.memo:has(textarea:disabled) .memost{animation:late 1ms 3s both}
+@keyframes late{from{visibility:hidden}to{visibility:visible}}

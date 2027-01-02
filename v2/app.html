@@ -7,7 +7,7 @@
 <title>투자전략시스템</title>
 <link rel="icon" href="../icon.png">
 <link rel="preconnect" href="https://mwpyzhshhrzpmdmmuhzb.supabase.co" crossorigin>
-<link rel="stylesheet" href="app.css?v=20270102t">
+<link rel="stylesheet" href="app.css?v=20270102u">
 </head>
 <body>
 <section id="auth" class="auth" hidden>
@@ -28,24 +28,24 @@
 <div class="lightbox" id="lightbox"><img id="lightboxImg" alt="크게 본 이미지"></div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="parts.js?v=20270102t"></script>
-<script src="../exports-core.js?v=20270102t"></script>
-<script src="../price-core.js?v=20270102t"></script>
-<script src="../ch-core.js?v=20270102t"></script>
-<script src="../backup.js?v=20270102t"></script>
-<script src="../predict-core.js?v=20270102t"></script>
-<script src="call-core.js?v=20270102t"></script>
-<script src="judge-core.js?v=20270102t"></script>
-<script src="full-core.js?v=20270102t"></script>
-<script src="market-core.js?v=20270102t"></script>
-<script src="pick-core.js?v=20270102t"></script>
-<script src="learn-core.js?v=20270102t"></script>
-<script src="strategy-core.js?v=20270102t"></script>
-<script src="load-core.js?v=20270102t"></script>
-<script src="predict.js?v=20270102t"></script>
-<script src="review.js?v=20270102t"></script>
-<script src="app.js?v=20270102t"></script>
-<script src="load.js?v=20270102t"></script>
+<script src="parts.js?v=20270102u"></script>
+<script src="../exports-core.js?v=20270102u"></script>
+<script src="../price-core.js?v=20270102u"></script>
+<script src="../ch-core.js?v=20270102u"></script>
+<script src="../backup.js?v=20270102u"></script>
+<script src="../predict-core.js?v=20270102u"></script>
+<script src="call-core.js?v=20270102u"></script>
+<script src="judge-core.js?v=20270102u"></script>
+<script src="full-core.js?v=20270102u"></script>
+<script src="market-core.js?v=20270102u"></script>
+<script src="pick-core.js?v=20270102u"></script>
+<script src="learn-core.js?v=20270102u"></script>
+<script src="strategy-core.js?v=20270102u"></script>
+<script src="load-core.js?v=20270102u"></script>
+<script src="predict.js?v=20270102u"></script>
+<script src="review.js?v=20270102u"></script>
+<script src="app.js?v=20270102u"></script>
+<script src="load.js?v=20270102u"></script>
 <script>
 // 지금 시스템과 같은 주소에 있어 그쪽에서 로그인하면 여기도 열린다. 백업(backup.js)도 이 셋을 쓴다
 const SUPABASE_URL = 'https://mwpyzhshhrzpmdmmuhzb.supabase.co';
@@ -66,7 +66,7 @@ function put(D) { if (editing()) { held = D; return; } held = null; const io = V
 for (const k of ['focusout', 'close']) document.addEventListener(k, () => setTimeout(() => { if (held && !editing()) put(held); }, 0), true);
 function show() {
   // 처음 열 때만 오는 대로 나눠 그린다. 다시 받을 때는 다 온 뒤 한 번에 바꾼다
-  return loading ||= V2Load.load(db, loadedAt ? null : put, loadedAt ? V2App.state().at : null).then(D => { loadedAt = Date.now(); loadedDay = D.today; put(D); }).catch(e => {
+  return loading ||= V2Load.load(db, loadedAt ? null : put, loadedAt ? V2App.state().at : null, drawn).then(D => { loadedAt = Date.now(); loadedDay = D.today; put(D); }).catch(e => {
     console.warn('불러오기 실패', e);
     if (!loadedAt) document.getElementById('main').innerHTML = '<div class="empty">불러오지 못했습니다. 새로 고쳐 주세요</div>';
   }).finally(() => { loading = null; });

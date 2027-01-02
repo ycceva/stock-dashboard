@@ -101,6 +101,39 @@ function autoSize(el){
   el.style.height="auto";
   el.style.height=Math.max(el.scrollHeight+2,parseFloat(getComputedStyle(el).minHeight)||0)+"px";
 }
+// 같은 글이면 건드리지 않는다
+const put=(el,html)=>{if(el._html!==html){el._html=html;el.innerHTML=html}};
+// 지금 화면 a를 새로 만든 b와 견주어 다른 곳만 바꾼다. 차트는 자료가 같으면 그린 것을 둔다. 펼친 칸과 글 쓰는 칸의 높이는 화면의 것을 지킨다
+const jobOf=e=>e._job||jobs.get(+e.dataset.plot);
+function release(e){
+  if(e.nodeType!==1)return;
+  for(const x of [...(e.matches("[data-plot]")?[e]:[]),...$$("[data-plot]",e)]){observer?.unobserve(x);jobs.delete(+x.dataset.plot)}
+}
+const takeOut=e=>{release(e);e.remove()},swap=(x,y)=>{release(x);x.replaceWith(y)};
+function patch(a,b){
+  let x=a.firstChild;
+  for(const y of [...b.childNodes]){
+    if(y.id&&x&&x.id!==y.id){
+      let z=x;while(z&&z.id!==y.id)z=z.nextSibling;
+      if(!z){a.insertBefore(y,x);continue}
+      while(x!==z){const n=x.nextSibling;takeOut(x);x=n}
+    }
+    if(!x){a.append(y);continue}
+    const next=x.nextSibling;
+    if(x.nodeType!==y.nodeType||x.nodeName!==y.nodeName)swap(x,y);
+    else if(x.nodeType!==1){if(x.data!==y.data)x.data=y.data}
+    else if(x.dataset?.plot){
+      if(x.className===y.className&&x._job&&!x.querySelector(".chartempty")&&JSON.stringify(x._job)===JSON.stringify(jobOf(y)))release(y);else swap(x,y);
+    }else{
+      const mine=n=>n==="open"&&x.nodeName==="DETAILS"||n==="style"&&x.nodeName==="TEXTAREA";
+      for(const {name} of [...x.attributes])if(!mine(name)&&!y.hasAttribute(name))x.removeAttribute(name);
+      for(const {name,value} of [...y.attributes])if(!mine(name)&&x.getAttribute(name)!==value)x.setAttribute(name,value);
+      if(x.nodeName==="TEXTAREA"){if(x.value!==y.value)x.value=y.value}else patch(x,y);
+    }
+    x=next;
+  }
+  while(x){const n=x.nextSibling;takeOut(x);x=n}
+}
 const jobs=new Map();
 let jobCounter=0;
 const observer=typeof ResizeObserver!=="undefined"?new ResizeObserver(entries=>{
@@ -455,7 +488,7 @@ async function goMode(v){
   if(to!=null&&IO.reopen){try{await IO.reopen(D,to||null)}catch{notify("그날의 글을 열지 못했습니다");return}before=v==="sat"?from:null;mode=v;draw(D);root.scrollTo?.({top:0,behavior:"instant"});return}
   before=null;mode=v;render();
 }
-function draw(data,io){
+function draw(data,io,same=false){
   if(io)IO=io;
   initData(data);
   TODAY=today();
@@ -463,12 +496,12 @@ function draw(data,io){
   takeSaved();
   build();
   pickI=clamp(pickI,0,Math.max(0,arr(D.picks).length-1));
-  if(typeof document!=="undefined"&&$("#main"))render(false);
+  if(typeof document!=="undefined"&&$("#main"))render(false,same);
 }
-// 이어서 온 자료로 다시 그린다. 보던 자리와 펼쳐 둔 칸은 그대로 둔다
+// 이어서 온 자료로 다시 그린다. 바뀐 곳만 고쳐 깜빡이지 않게 하고(1/2 사용자), 보던 자리와 펼쳐 둔 칸은 그대로 둔다
 function refresh(data,io){
   const name=d=>d.id||d.querySelector("summary")?.textContent.slice(0,40),open=new Set($$("#main details[open]").map(name)),y=scrollY,at=$$("#main section[id]").filter(e=>e.getBoundingClientRect().top<140).at(-1),top=at?.getBoundingClientRect().top;
-  draw(data,io);for(const d of $$("#main details"))if(open.has(name(d)))d.open=true;
+  draw(data,io,true);for(const d of $$("#main details"))if(open.has(name(d)))d.open=true;
   const now=y>0&&at&&document.getElementById(at.id);scrollTo({top:now?scrollY+now.getBoundingClientRect().top-top:y,behavior:"instant"});
 }
 // 불러온 메모와 노트, 내 답을 받는다. 이미 불러온 것은 덮지 않는다
@@ -616,7 +649,7 @@ function kospi(){
   const flowAt=dateKey(arr(D.kospi).filter(r=>finite(r[4])).at(-1)?.[0]);
   return `<section class="section" id="flow"><div class="sectionhead"><div class="heading"><h2>코스피와 수급</h2>${T.flowTitle?`<p class="detailtitle">${h(T.flowTitle)}</p>`:""}</div>${segments("kospi-period",[[6,"6개월"],[12,"1년"],[36,"3년"],[120,"10년"]],kPeriod)}</div>
   <div class="between flex" style="margin-bottom:9px"><div class="legend"><span><i class="swatch" style="background:#b4b6bf"></i>코스피</span><span><i class="swatch l1"></i>60일선</span><span>수급은 20거래일 누적${kPeriod>12?". 한 주에 한 점, 거래량은 하루 평균":""}${kPeriod>36?". 거래량은 2022년, 신용잔고는 2021년 11월부터":""}</span></div><small class="quiet">날짜별 값은 마우스나 방향키로 확인</small></div>
-  <div class="flowchart">${kRows.length?slot("kospi",{months:kPeriod},520,"","코스피와 수급"):'<div class="empty">못 받음</div>'}</div>
+  <div class="flowchart">${kRows.length?slot("kospi",{months:kPeriod,of:[kRows.length,kLong.length,kRows.at(-1)]},520,"","코스피와 수급"):`<div class="empty">${lost("first")}</div>`}</div>
   <small class="src">코스피 KRX${end?` ${shortDate(fromTs(end[0]))}`:""} · 외국인·연기금·사모 KRX(새 시스템 기록)${flowAt?` ${shortDate(flowAt)}`:""} · 거래량 네이버 · 신용잔고 금융투자협회${miss.length?` · 못 받음: ${miss.join(", ")}`:""}</small>
   <div class="grid4 flowread">${reads.length?reads.map(a=>`<article><h4>${h(a.n)}</h4><p>${h(a.t)}</p></article>`).join(""):none()}</div></section>`;
 }
@@ -626,8 +659,8 @@ function debate(){
 }
 // 섹터: 지금 시스템의 칸을 그대로 쓰고, 줄 앞에 한국과 미국 막대를, 펼친 안에 실물을 더한다. 화면에 붙인 뒤 채운다
 const sectors=()=>sect("sectors","섹터",`<div class="cur secs" id="secbox">${SK?"":`<div class="empty">${lost("rest")}</div>`}</div>`,'<div class="legend"><span><i class="swatch"></i>시장보다 강함(오른쪽)</span><span><i class="swatch" style="background:var(--dn)"></i>시장보다 약함(왼쪽)</span></div>',"막대는 13주 동안 그 나라 시장보다 얼마나 더 올랐나. 누르면 이번 주 판단, 다음 확인할 것, 대표 종목, 근거, 주간 기록, 실물");
-function fillSectors(){
-  const box=$("#secbox");if(!box||!SK)return;
+function fillSectors(from=document){
+  const box=from.querySelector("#secbox");if(!box||!SK)return;
   let t;
   try{t=document.createElement("div");t.innerHTML=root.StockView.render(SK,GCx())}catch(e){console.warn("섹터 그리기 실패",e);box.innerHTML='<div class="empty">못 받음</div>';return}
   const bars=obj(T.bars),mx=Math.max(1e-9,...Object.values(bars).flat().filter(finite).map(Math.abs));
@@ -674,8 +707,8 @@ const strategy=()=>(mode==="sat"?SATSEC:DAYSEC).map(safe).join("");
 
 // ── 관심종목: 지금 시스템의 코드와 구성 그대로 ──
 const watchPage=()=>`<div class="cur" id="wbox"></div>`;
-function fillWatch(){
-  const b=$("#wbox");if(!b)return;
+function fillWatch(from=document){
+  const b=from.querySelector("#wbox");if(!b)return;
   if(!SK){b.innerHTML='<div class="empty">관심종목을 못 받음</div>';return}
   try{
     const t=document.createElement("div");t.innerHTML=root.StockView.render(SK,GCx());
@@ -691,8 +724,8 @@ function months12(){
   const y0=+TODAY.slice(0,4),m0=+TODAY.slice(5,7)-1;
   return Array.from({length:12},(_,i)=>{const y=y0+Math.floor((m0+i)/12),m=(m0+i)%12;return {y,m,events:arr(DB.cal).filter(e=>e.d.startsWith(`${y}-${pad(m+1)}-`)).sort((a,b)=>a.d.localeCompare(b.d)||ord[a.c]-ord[b.c])}});
 }
-function fillCal(){
-  const box=$("#cbox");if(!box)return;
+function fillCal(from=document){
+  const box=from.querySelector("#cbox");if(!box)return;
   if(!DB.cal){box.innerHTML='<div class="empty">일정을 못 받음. 새로 고쳐 주세요</div>';return}
   try{
     const R=DB.week;
@@ -772,14 +805,14 @@ const showNotice=()=>{const el=$("#notice");if(el){const x=notice();if(el.innerH
 // 1분마다 부른다. runs는 오늘 돈 단계
 function tick(runs){if(D.raw&&runs){const k=r=>`${r.for_date}|${r.step}|${r.at}`,has=new Set(arr(D.raw.runs).map(k));D.raw.runs=[...runs.filter(r=>!has.has(k(r))),...arr(D.raw.runs)]}showNotice()}
 function renderHeader(){showNotice();
-  $("#nav").innerHTML=pages.map((p,i)=>`<button type="button" data-action="page" data-value="${i}" ${page===i?'aria-current="page"':""}><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[i]}"/></svg>${p}</button>`).join("");
-  $("#utility").innerHTML=`<button type="button" data-action="rebut">반박<span class="count">${arr(T.rebut?.list).length}</span></button><button type="button" data-action="check">점검<span class="count">${checkCount()}</span></button>${button("backup","백업","")}`;
+  put($("#nav"),pages.map((p,i)=>`<button type="button" data-action="page" data-value="${i}" ${page===i?'aria-current="page"':""}><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${ICON[i]}"/></svg>${p}</button>`).join(""));
+  put($("#utility"),`<button type="button" data-action="rebut">반박<span class="count">${arr(T.rebut?.list).length}</span></button><button type="button" data-action="check">점검<span class="count">${checkCount()}</span></button>${button("backup","백업","")}`);
   const L=page===0?MENU[mode]:page===3?[["ch-hyo","효친클럽"],["ch-kb","KB증권"],["ch-meritz","메리츠증권"],["reports","리포트"]]:[];
-  $("#menu").innerHTML=L.map(([v,n])=>`<button type="button" data-action="jump" data-value="${v}">${n}</button>`).join("");
+  put($("#menu"),L.map(([v,n])=>`<button type="button" data-action="jump" data-value="${v}">${n}</button>`).join(""));
   $("#menuwrap").hidden=!L.length;
   const day=mode==="day",d=day?T.dayDate:T.date,asof=day?T.dayAsOf:T.asOf;
-  $("#when").innerHTML=(page===0?`<b>${dateLabel(d||TODAY,true,true)}</b>${segments("mode",[["day","평일"],["sat","토요일"]],mode,"dark")}<small>${d?h(asof):calls()?"글을 못 받음":"글이 아직 없음"}${d&&d!==T.days?.[0]?". 그때 저장된 모습":""}</small>${RV().days(T,kit)}`:`<b>${pages[page]}</b>`)
-    +(arr(D.fail).length?`<small class="dn failline">못 받음: ${h(arr(D.fail).join(", "))}</small>`:"");
+  put($("#when"),(page===0?`<b>${dateLabel(d||TODAY,true,true)}</b>${segments("mode",[["day","평일"],["sat","토요일"]],mode,"dark")}<small>${d?h(asof):calls()?"글을 못 받음":"글이 아직 없음"}${d&&d!==T.days?.[0]?". 그때 저장된 모습":""}</small>${RV().days(T,kit)}`:`<b>${pages[page]}</b>`)
+    +(arr(D.fail).length?`<small class="dn failline">못 받음: ${h(arr(D.fail).join(", "))}</small>`:""));
   spy();
 }
 // 위에 고정된 머리와 차례의 높이를 재어, 눌러서 간 칸이 그 밑에 가리지 않게 한다
@@ -798,9 +831,14 @@ function spy(){
 }
 function goPage(i){if(i!==page){seat[page]=scrollY;history.pushState(null,"",location.pathname+location.search+(PATH[i]?"#"+PATH[i]:""))}page=i;render()}
 const pageHTML=i=>i&&waiting("rest")?'<div class="empty">불러오는 중</div>':[strategy,watchPage,calendarPage,channelPage,notePage][i]();
-function render(top=true){
-  closeImg();spy.want=null;renderHeader();setHTML($("#main"),pageHTML(page));
-  if(page===0)fillSectors();if(page===1)fillWatch();if(page===2)fillCal();
+function render(top=true,same=false){
+  const m=$("#main"),key=page+mode,fill=from=>{if(page===0)fillSectors(from);if(page===1)fillWatch(from);if(page===2)fillCal(from)};
+  closeImg();spy.want=null;renderHeader();
+  if(same&&m._key===key){
+    const t=document.createElement("main");t.innerHTML=pageHTML(page);fill(t);patch(m,t);mount(m);
+    for(const e of $$("[data-plot]",m))if(e._job&&!e._width)drawSlot(e);
+  }else{setHTML(m,pageHTML(page));fill(document)}
+  m._key=key;
   if(top)window.scrollTo({top:0,behavior:"instant"});
 }
 function replaceSection(id,html){const o=$("#"+id);if(!o)return;const t=document.createElement("div");t.innerHTML=html;const n=t.firstElementChild;for(const el of $$("[data-plot]",o))observer?.unobserve(el);o.replaceWith(n);mount(n)}

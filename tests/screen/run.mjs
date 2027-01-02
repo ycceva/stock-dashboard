@@ -9,7 +9,7 @@ import { launch, open, serve, sleep } from './browser.js';
 import { SCENES, fakeClient, outside, tables } from './fixture.js';
 
 // 동시에 돌리는 갈래. 빠뜨린 검사가 있으면 run이 실패한다
-export const PARTS = [['평일'], ['켜둔화면'], ['토요일', '오늘글없음', '늦은자료'], ['다시열기', '일년치'], ['휴대폰']];
+export const PARTS = [['평일'], ['켜둔화면'], ['토요일', '오늘글없음', '늦은자료'], ['다시열기', '일년치'], ['휴대폰'], ['이어그리기']];
 const HERE = path.dirname(fileURLToPath(import.meta.url)), REPO = path.resolve(HERE, '../..');
 export const PLAN = path.resolve(REPO, '../2027-01-01_화면기획서.md');
 export const FIRST_MS = 2000, AGAIN_MS = 1000, PHONE = 390, WIDE = 1440;   // 합격선은 ~/Claude/지침/개발.md의 ‘마지막 검증’
@@ -41,6 +41,9 @@ const INPAGE = `(()=>{
   };
   window.__mut=0;new MutationObserver(L=>{for(const m of L)if(!(m.type==='attributes'&&/^(style|data-plot|aria-value)/.test(m.attributeName)))__mut++}).observe(document.querySelector('#approot'),{subtree:true,childList:true,attributes:true,characterData:true});
 })()`;
+
+// 기기에 담긴 것 전부
+const SHELF = `new Promise((ok,no)=>{const q=indexedDB.open('v2',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onerror=()=>no(q.error);q.onsuccess=()=>{const g=q.result.transaction('kv').objectStore('kv').getAll();g.onsuccess=()=>{q.result.close();ok(JSON.stringify(g.result))}}})`;
 
 export async function run({ root = REPO, shots = null, only = null } = {}) {
   const bad = [], facts = {}, fail = (where, what) => bad.push(`[${where}] ${what}`), P = fs.existsSync(PLAN) ? plan(fs.readFileSync(PLAN, 'utf8')) : null; if (!P) facts['칸과 순서'] = '화면기획서가 없어 못 봄';
@@ -129,7 +132,7 @@ export async function run({ root = REPO, shots = null, only = null } = {}) {
     // 어제 본 기기로 오늘 다시 연다: 지난 글이 바로 나오되 오늘 것이라고 하지 않고, 새 글로 바뀐다. 기기에 내 글을 남기지 않고, 로그인이 풀리면 지난 글도 지운다
     async 다시열기() {
       const p = await view('none', PHONE); if (p.first == null) return close(p); p.name = '다시 열기'; await settled(p); await sleep(200);
-      const kept = await p.ev(`(async()=>{let t='';for(const n of await caches.keys())for(const q of await (await caches.open(n)).keys())t+=await (await (await caches.open(n)).match(q)).text();return t})()`); if (/지어낸 내 메모|지어낸 노트|"v":"(yes|no|dk)"/.test(kept)) fail(p.name, '메모, 노트, 내 답이 기기에 남음');
+      if (/지어낸 내 메모|지어낸 노트|"v":"(yes|no|dk)"/.test(await p.ev(SHELF))) fail(p.name, '메모, 노트, 내 답이 기기에 남음');
       let turn = 0; const again = async (...a) => { p.swap(fakeOf(...a)); await p.go(`${web.url}/v2/app.html?n=${++turn}`); await sleep(150); };
       let best = Infinity; for (let k = 0; k < 3 && best > AGAIN_MS; k++) {
         await again('day', { auth: 600 }); await p.until('window.__first!=null', 8000).catch(() => {}); const at = await p.ev('({ms:window.__first,k:document.querySelector("#main .kicker")?.innerText,n:document.querySelector("#notice")?.innerText,busy:document.querySelector("#main").innerText.trim()==="불러오는 중"})'); if (at.ms == null) break; best = Math.min(best, at.ms);
@@ -138,7 +141,21 @@ export async function run({ root = REPO, shots = null, only = null } = {}) {
       }
       facts['첫 글 다시 열기'] = `${(best / 1000).toFixed(2)}초`; if (!(best <= AGAIN_MS)) fail(p.name, `첫 글이 ${(best / 1000).toFixed(1)}초(합격선 ${AGAIN_MS / 1000}초)`);
       if (await p.ev('document.querySelector("#memo").value') !== '지어낸 내 메모' || await p.ev('document.querySelector("#memo").disabled')) fail(p.name, '다시 열면 메모를 못 씀');
-      await again('day', { out: true }); await p.until('!document.querySelector("#auth").hidden', 4000).catch(() => fail(p.name, '로그인이 풀렸는데 로그인 칸이 안 나옴')); await sleep(300); if (await p.ev('caches.has("v2-first")') || await p.ev('!!document.querySelector("#main .conc")')) fail(p.name, '로그인이 풀렸는데 지난 글이 남음'); await close(p);
+      await again('day', { out: true }); await p.until('!document.querySelector("#auth").hidden', 4000).catch(() => fail(p.name, '로그인이 풀렸는데 로그인 칸이 안 나옴')); await sleep(300); if ((await p.ev(SHELF)).length > 2 || await p.ev('!!document.querySelector("#main .conc")')) fail(p.name, '로그인이 풀렸는데 지난 글이 남음'); await close(p);
+    },
+    // 자료가 나눠 와도 깜빡이지 않는다: 먼저 그린 칸을 지우고 다시 그리지 않으면서, 처음부터 그린 것과 같은 화면이 된다(1/2 사용자)
+    async 이어그리기() {
+      for (const scene of ['sat', 'day']) {
+        const p = await view(scene, PHONE); if (p.first == null) { await close(p); continue; } const done = () => p.until('loadedAt>0', 8000, '다 불러오기'), paths = []; await done();
+        for (let i = 0; i < 5; i++) { await toPage(p, i); paths.push(await p.ev('location.hash')); }
+        for (let i = 0; i < (scene === 'day' ? 5 : 1); i++) {
+          const where = `${p.name} ${P?.pages[i] || i} 다시 열기`; p.swap(fakeOf(scene, { later: 36e5 * (i + 1) })); await p.go(`${web.url}/v2/app.html?n=${i}${paths[i]}`); await p.until('window.V2App&&document.querySelector("#main")?.offsetWidth&&!document.querySelector("#main>.empty")', 8000, where).catch(() => {});
+          await p.ev('window.__was=[...document.querySelectorAll("#main>*, #main h1, #main h2, #main .kicker")].filter(e=>e.offsetWidth)'); if (i === 0) { const busy = await p.ev('[...document.querySelectorAll("#approot *")].filter(e=>!e.children.length&&/불러오는 중/.test(e.textContent)&&e.checkVisibility({visibilityProperty:true})&&e.getBoundingClientRect().top<innerHeight).map(e=>e.id||e.className||e.tagName)'); if (busy.length) fail(where, `담아 둔 글이 있는데 첫 화면에 ‘불러오는 중’이 보임: ${busy.join(', ')}`); }
+          await done(); await sleep(150); await p.ev('window.__K2=e=>e.checkVisibility()'); const lost = await p.ev('__was.filter(e=>!e.isConnected).map(e=>(e.id||e.textContent).trim().slice(0,20))'); if (lost.length) fail(where, `그린 칸을 지우고 다시 그려 깜빡임: ${lost.slice(0, 4).join(' · ')}`);
+          const text = 'document.querySelector("#main").innerText.replace(/\\s+/g," ")+[...document.querySelectorAll("#main .plot")].filter(__K2).flatMap(e=>[...e.querySelectorAll("path")].map(x=>x.getAttribute("d"))).join(" ")', now = await p.ev(text); await toPage(p, i ? 0 : 1); await toPage(p, i); const anew = await p.ev(text); if (now !== anew) { let k = 0; while (now[k] === anew[k]) k++; fail(where, `이어 그린 화면이 새로 그린 것과 다름: ‘${now.slice(Math.max(0, k - 15), k + 30)}’ / ‘${anew.slice(Math.max(0, k - 15), k + 30)}’`); }
+        }
+        await close(p);
+      }
     },
     async 일년치() { const p = await view('year', WIDE); if (p.first != null) await quick(p, 'year', WIDE); await close(p); },
     async 휴대폰() {

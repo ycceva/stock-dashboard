@@ -68,6 +68,8 @@ export function outside() {
 export function fakeClient({ db, out, opt }) {
   const DB = window.__db = db, sleep = ms => new Promise(r => setTimeout(r, ms)), never = new Promise(() => {}), copy = x => JSON.parse(JSON.stringify(x)), cost = x => 480 + JSON.stringify(x ?? null).length / 8000;
   window.__writes = []; window.__invoked = [];
+  // opt.later: 그만큼(ms) 뒤에 다시 연 것. 바깥 자료도 달라져 있다
+  if (opt.later) { window.__jump(opt.later); for (const o of Object.values(out)) for (const k in o.series) o.series[k] = o.series[k].map((v, i, L) => i > L.length - 9 ? +(v * 1.2).toFixed(3) : v); }
   const val = (r, k) => { const [a, ...p] = k.split(/->>?/); return p.reduce((o, x) => o?.[x], r[a]) ?? null; };
   function query(name) {
     const F = [], O = []; let op = 'select', body, cols = '*', lim = 1e3, from = 0, one = 0, back = true; const rows = () => DB[name] ||= [];
