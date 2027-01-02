@@ -89,6 +89,7 @@
     S.pce = since(yoy(pick(price, 'COREPCE')));
     S.cpi = since(yoy(pick(price, 'CORECPI')));
     S.hcpi = since(cpiAll);
+    S.hpce = since(yoy(pick(price, 'PCE')));
     S.wage = since(yoy(pick(price, 'AHE')));
     S.mich = since(pick(price, 'MICH'));
     const y10 = pick(macro, 'DGS10'), y2 = pick(macro, 'DGS2'), m3 = pick(macro, 'DGS3MO'), ff = pick(macro, 'FEDU'), be = pick(macro, 'BEI10');

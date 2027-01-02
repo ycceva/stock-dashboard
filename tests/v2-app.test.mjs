@@ -145,9 +145,7 @@ test('app.html이 적은 차례대로 읽으면 전략 글과 계산 파일이 �
   function read(u) { return fs.readFileSync(typeof u === 'string' ? new URL(u, import.meta.url) : u, 'utf8'); }
 });
 
-test('window.V2는 v2/index.html에 있는 것과 글자 그대로 같다', () => {
-  const block = s => s.slice(s.indexOf('// 예약(클로드)이 부르는 하나뿐인 길.'), s.indexOf('const yn = '));
-  const old = block(read('../v2/index.html'));
-  assert.ok(old.includes('window.V2'));
-  assert.ok(read('../v2/app.html').includes(old.trimEnd()));
+test('예약이 부르는 window.V2는 새 화면에 있고, 처음 만든 주소는 새 화면으로 이어진다', () => {
+  const app = read('../v2/app.html'), old = read('../v2/index.html');
+  assert.match(app, /window\.V2 = async b =>/); assert.match(app, /functions\.invoke\('v2-call'/); assert.match(app, /로그인이 필요합니다/); assert.match(old, /app\.html/);
 });

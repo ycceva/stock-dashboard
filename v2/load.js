@@ -121,6 +121,7 @@
     D.notes = raw.notes;
     D.votes = raw.votes;
     D.raw = raw;
+    if (raw.predictions?.length && raw.results && root.V2Predict) try { const g = await root.V2Predict.grade(db, raw.predictions, raw.results); raw.results = g.results; D.stuck = g.stuck; } catch (e) { console.warn('예측 채점 실패', e); D.fail.push('예측 채점'); }
     await strategy(D, raw, today);
     fillReps(db, D);
     return D;

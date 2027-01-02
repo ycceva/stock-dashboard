@@ -57,7 +57,7 @@
       if (!str(x.act) || str(x.story).length < 5 || str(x.breaks).length < 5) bad.push(`미인주 ${x.c}: 살 조건, 이야기, 깨지는 신호를 모두 적는다`); if (/^대상/.test(str(x.deal))) bad.push(`미인주 ${x.c}: 인수되는 회사는 올리지 않는다`); if (b.deal && !/^(사는 쪽|관계 없음)\s*[:：]\s*\S{2,}/.test(str(x.deal))) bad.push(`미인주 ${x.c}: 인수·합병 기사가 있다. deal에 ‘사는 쪽: 까닭’이나 ‘관계 없음: 까닭’을 적는다. 인수되는 회사면 뺀다`); if (str(x.limit) && !/^\d+(\.\d+)?$/.test(x.limit)) bad.push(`미인주 ${x.c}: limit는 기다릴 값(숫자만)`); if (stop(x.m) && /바로 산다|지금 산다/.test(str(x.act))) bad.push(`미인주 ${x.c}: 새로 사기가 막힌 날이다`); }
     return { ok: !bad.length, bad: [...new Set(bad)], used };
   }
-  const fill = (f, W) => { const go = x => (typeof x === 'string' ? x.replace(/\{(\w+)\}/g, (m, k) => W[k] || m) : Array.isArray(x) ? x.map(go) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, go(v)])) : x); return f == null ? null : go(f); };
+  const fill = (f, W) => { const go = x => (typeof x === 'string' ? C.put(x, W) : Array.isArray(x) ? x.map(go) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).map(([k, v]) => [k, go(v)])) : x); return f == null ? null : go(f); };
   // 반박에 함께 보낼 줄(1.1: 특이점까지). 차트 읽기와 지표 글은 뺀다
   const outgoing = (f, W) => lines(fill(f, W)).filter(([n]) => !/^(차트|지표) /.test(n)).map(([n, t, s]) => `${n}: ${t}${s.length > 1 ? ` (${s})` : ''}`);
   const api = { SHAPE, MAX, AREAS, TONE, HIT, TAG, SUB, NEED, clean, lines, audit, fill, outgoing, known, has };

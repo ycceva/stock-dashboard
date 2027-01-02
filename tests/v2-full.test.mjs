@@ -70,3 +70,6 @@ test('읽기 → 비중 → 1차 → 보낼 글 → 마지막 → 화면 자료�
 test('틀린 것의 까닭: 우연이면 고치지 않고, 아니면 무엇을 고쳤는지와 다시 볼 날이 있어야 한다', async () => {
   const w = make(), x = o => w.go({ do: 'fix', about: '2027-01-02|ks_up20', cause: '해석', note: '금리를 가볍게 봤다', now: '금리가 오르면 확률을 낮춘다', review_on: '2027-04-03', ...o }); assert.equal((await x({})).ok, true); for (const o of [{ cause: '우연' }, { now: '' }, { review_on: '2027-01-01' }, { cause: '몰라' }, { note: MEMO }]) assert.equal((await x(o)).ok, false); assert.equal((await x({ cause: '우연', now: '', review_on: null })).ok, true); assert.equal(w.DB.fixes.length, 2); assert.equal((await w.go({ do: 'rule', text: '가' })).ok, false);
 });
+test('조사: 값의 끝소리에 맞춘다. ‘이다’와 ‘이고’는 건드리지 않는다', () => {
+  const W = { a: '코스피 5,177.8', b: '10년물 5.21%', c: '수출 3.4조 원', d: '지수 7,262', e: '값 1,001' }, p = t => K.put(t, W); assert.deepEqual([p('{a}는 낮다'), p('{b}은 높다'), p('{c}가 줄고'), p('{d}을 넘으면'), p('{e}으로 끝났다'), p('{a}이다'), p('{b}이고'), p('{c}으로'), p('{b}이 높다'), p('{z}는')], ['코스피 5,177.8은 낮다', '10년물 5.21%는 높다', '수출 3.4조 원이 줄고', '지수 7,262를 넘으면', '값 1,001로 끝났다', '코스피 5,177.8이다', '10년물 5.21%이고', '수출 3.4조 원으로', '10년물 5.21%가 높다', '{z}는']);
+});

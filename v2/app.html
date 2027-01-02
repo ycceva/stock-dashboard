@@ -41,6 +41,7 @@
 <script src="learn-core.js?v=20270102"></script>
 <script src="strategy-core.js?v=20270102"></script>
 <script src="load-core.js?v=20270102"></script>
+<script src="predict.js?v=20270102"></script>
 <script src="review.js?v=20270102"></script>
 <script src="app.js?v=20270102"></script>
 <script src="load.js?v=20270102"></script>
@@ -48,7 +49,7 @@
 // 지금 시스템과 같은 주소에 있어 그쪽에서 로그인하면 여기도 열린다. 백업(backup.js)도 이 셋을 쓴다
 const SUPABASE_URL = 'https://mwpyzhshhrzpmdmmuhzb.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im13cHl6aHNoaHJ6cG1kbW11aHpiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzgzOTU5NTAsImV4cCI6MjA5Mzk3MTk1MH0.5X-dN79ePafwDgNilGfa1mbYxRDeyBm4cTENcVfDMFU';
-const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const db = window.V2DB = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 // 예약(클로드)이 부르는 하나뿐인 길. V2({do:'read'}) → V2({do:'weigh', ref, weight, crash}) → V2({do:'draft', ref, prompt, body}) → V2({do:'send', id}) → V2({do:'final', id, body, rebut, did}). 사용법은 예약 지시문에 있다
 window.V2 = async b => {
   try { const { data: { session } } = await db.auth.getSession(); if (!session) return { ok: false, bad: ['로그인이 필요합니다'] };

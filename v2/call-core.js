@@ -25,7 +25,11 @@
     if (str(c.name)) L.push(['급락 판단의 까닭', str(c.why)], ['급락 판단의 반대 근거', str(c.against)], ...arr(c.changed).map(x => ['급락 판단에서 달라진 것', `${str(x?.what)}: ${str(x?.how)}`]));
     return [...L, ['쟁점', str(i.q)], ['지금의 답', str(i.answer)], ...arr(i.go).map(x => ['이어진다는 근거', str(x)]), ...arr(i.stop).map(x => ['꺾인다는 근거', str(x)]), ['답을 볼 곳', str(i.where)]];
   }
-  function render(b, S) { const W = words(S, b.ext), f = t => t.replace(/\{(\w+)\}/g, (m, k) => W[k] || m); return [['결론', HEAD[b.act]], ['가진 것', HOLD[b.act] || KEEP], ...(S.kr.name ? [['급락 판단', S.kr.name]] : []), ...raw(b).map(([n, t]) => [n, f(t)]), ['메모리', memoryLine(S.memory)]].filter(x => x[1]); }
+  // 이름표 자리에 값을 넣으며 뒤에 붙은 조사를 값의 끝소리에 맞춘다(‘5,177.8는’ → ‘5,177.8은’). ‘이’는 뒤가 빈칸이나 끝일 때만 조사로 본다(‘이다’, ‘이고’는 그대로)
+  const JOSA = { 은: ['은', '는'], 는: ['은', '는'], 이: ['이', '가'], 가: ['이', '가'], 을: ['을', '를'], 를: ['을', '를'], 과: ['과', '와'], 와: ['과', '와'], 으로: ['으로', '로'], 로: ['으로', '로'] };
+  const tail = w => { const s = String(w).replace(/\([^)]*\)$/, '').trim(), c = s.at(-1) || ''; if (/[가-힣]/.test(c)) { const j = (c.charCodeAt(0) - 0xac00) % 28; return j === 0 ? 0 : j === 8 ? 2 : 1; } if (/\d/.test(c)) return { 0: 1, 1: 2, 2: 0, 3: 1, 4: 0, 5: 0, 6: 1, 7: 2, 8: 2, 9: 0 }[c]; return 0; };   // 0 받침 없음, 1 있음, 2 ㄹ. %와 %p는 ‘퍼센트’, ‘포인트’로 읽는다
+  const put = (t, W) => String(t).replace(/\{(\w+)\}(으로|로|은|는|이|가|을|를|과|와)?/g, (m, k, j, at, all) => { if (!W[k]) return m; if (!j) return W[k]; const next = all[at + m.length]; if (next !== undefined && !/[\s.,?!)]/.test(next)) return W[k] + j; const z = tail(W[k]), [a, b] = JOSA[j]; return W[k] + (z === 0 || (z === 2 && /로$/.test(j)) ? b : a); });
+  function render(b, S) { const W = words(S, b.ext), f = t => put(t, W); return [['결론', HEAD[b.act]], ['가진 것', HOLD[b.act] || KEEP], ...(S.kr.name ? [['급락 판단', S.kr.name]] : []), ...raw(b).map(([n, t]) => [n, f(t)]), ['메모리', memoryLine(S.memory)]].filter(x => x[1]); }
   // 지운 규칙(돈줄 위험, 1/2)을 글로 되살리지 못하게 한다. 하이일드는 {hy}로 보여 주기만 하고 조건이나 기준으로 쓰지 않는다
   const GONE = /돈줄위험/, HY = /하이일드|highyield|hy(?:oas|spread)|고수익(?:회사)?채|정크본드|투기등급.*(?:금리|스프레드|oas)/, PEAK = /(?:10|십)년물?.*(?:고점|최고)/;
   //  조건에서 새로 사기를 멈추거나 다시 연다고 말하려면 지금 있는 멈춤 사유의 이름을 대야 한다. 없는 규칙을 어떤 말로 쓰든 여기서 걸린다. 마지막 ‘~면’ 뒤의 말만 본다(‘감산을 중단하면 다시 본다’는 괜찮다)
@@ -110,6 +114,6 @@
     const fixed = D.some(x => x?.did !== '안 고침'); if (fixed && same) bad.push('고쳤다고 했는데 글이 그대로다'); if (!fixed && !same) bad.push('고친 것이 없다고 했는데 글이 바뀌었다');
     return { bad, rebut: { verdict: str(r.verdict), list: L.map((x, i) => ({ said: str(x?.said), flaw: str(x?.flaw), fix: str(x?.fix), weight: str(x?.weight), did: D[i]?.did, note: str(D[i]?.note) })) } };
   }
-  const api = { HEAD, ACTS, ALLOW, DID, LABEL, MEAN, LINES, HEADER, words, memoryLine, raw, render, audit, outgoing, clean, FAIL, guard, strings, canon, settle };
+  const api = { put, HEAD, ACTS, ALLOW, DID, LABEL, MEAN, LINES, HEADER, words, memoryLine, raw, render, audit, outgoing, clean, FAIL, guard, strings, canon, settle };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.CallCore = api;
 })(typeof window !== 'undefined' ? window : globalThis);
