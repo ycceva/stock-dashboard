@@ -939,6 +939,12 @@
     /* 판정 줄 | 내 메모(12/22): 메모가 약 3분의 1, 판정 글자는 한 단계 작게. 본문(누르는 것 아래) 항목 글은 굵게 하지 않는다(사용자: 오히려 안 읽힘) */
     .op8-hero:has(.op8-toprow) { padding-top: 12px; } .op8-toprow { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1.15fr); gap: 16px; align-items: stretch; }
     .op8-toprow .op8-top { gap: 14px; } .op8-toprow .op8-st { font-size: 19px; padding: 8px 14px; } .op8-toprow .op8-line { font-size: 16px; font-weight: 700; }
+    .op8-mine { display: flex; flex-direction: column; gap: 8px; min-width: 0; } .op8-mine .op8-memo { flex: 1; }
+    .op8-vote { display: flex; justify-content: flex-end; align-items: center; gap: 10px; } .op8-vote small { font-size: 12px; } .op8-vote small.err { color: #fb7185; }
+    .op8-vote > div { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(10,15,28,.55); }
+    .op8-vote button { padding: 4px 12px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--tx3); font: inherit; font-size: 12.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+    .op8-vote button:hover:not(:disabled) { color: var(--tx); } .op8-vote button:disabled { cursor: default; opacity: .6; }
+    .op8-vote button[aria-pressed=true] { color: var(--tx); border-color: currentColor; } .op8-vote button[data-vote=yes][aria-pressed=true] { color: #34d399; background: #0f2e1d; } .op8-vote button[data-vote=no][aria-pressed=true] { color: #fb7185; background: #3a1416; }
     .op8-memo { display: flex; min-width: 0; } .op8-memo-in { flex: 1; display: flex; flex-direction: column; background: rgba(10,15,28,.55); border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px 8px; }
     .op8-mh { display: flex; align-items: baseline; gap: 8px; font-size: 12.5px; color: var(--tx3); } .op8-mh span { font-weight: 700; color: #8fb6ff; } .op8-mh small { margin-left: auto; font-size: 11.5px; } .op8-mh small.err { color: #f87171; }
     .op8-memo textarea { flex: 1 0 auto; min-height: 64px; margin-top: 4px; resize: none; overflow: hidden; background: none; border: 0; outline: none; color: var(--tx); font: inherit; font-size: 13.5px; line-height: 1.5; padding: 0; }
@@ -1249,7 +1255,7 @@
   <script src="review-view.js?v=20261226n"></script>
   <script src="share-core.js?v=20261226d"></script>
   <script src="op-core.js?v=20261228"></script>
-  <script src="op-view.js?v=20261228"></script>
+  <script src="op-view.js?v=20270102"></script>
   <script src="check-core.js?v=20261230b"></script>
   <script src="check-view.js?v=20261226g"></script>
   <!-- 금리 차트 -->
@@ -3158,7 +3164,7 @@
     async function rowsOf(t, sort) { const out = []; for (;;) { const { data, error } = await db.from(t).select('*').order(sort).range(out.length, out.length + 999); if (error) throw error; out.push(...data); if (data.length < 1000) return out; } }
     async function loadPredict() {
       try {
-        const [P, R, V, src] = await Promise.all([rowsOf('predictions', 'id'), rowsOf('prediction_results', 'id'), rowsOf('op_votes', 'id'), predictSrc()]);
+        const [P, R, V, src] = await Promise.all([rowsOf('predictions', 'id'), rowsOf('prediction_results', 'id'), loadVotes(), predictSrc()]);
         const D = PredictCore.due(P, R, src, new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10));
         // 한 줄씩 넣는다. DB가 하나를 거절해도 나머지는 저장되고, 거절된 것은 까닭과 함께 남는다. 다른 창이 먼저 넣었으면 저장된 것이 답이다
         for (const r of D.rows) { const { error } = await db.from('prediction_results').upsert(r, { onConflict: 'id', ignoreDuplicates: true }); if (error) D.stuck.push({ id: r.id, why: `저장 거절: ${error.message}` }); }
@@ -3321,6 +3327,7 @@
           6: S,
         },
         issues: OpCore.issues(b),
+        vote: D && { d: D.for_date, v: PredictCore.votes(VIEW.votes, []).today(D.for_date), off: !VIEW.votes || VIEW.voting, err: VIEW.voteErr },
       };
       const tx = opMemoBox?.querySelector('textarea'), keep = tx && document.activeElement === tx ? [tx.selectionStart, tx.selectionEnd] : null;
       M.ev = SK.EV ? EvView.strip(SK.EV) : '';
@@ -3328,6 +3335,20 @@
       const slot = el.querySelector('[data-op-memo]');
       if (slot) mountOpMemo(slot, keep);
     }
+
+    // 내 답(1/2): 표 op_votes에 덧붙이기만 한다. 같은 날 여러 번 누르면 마지막 것이 답이고, 이미 고른 것을 다시 누르면 아무 일도 없다
+    async function loadVotes() {
+      try { VIEW.votes = await rowsOf('op_votes', 'id'); VIEW.voteErr = null; } catch (e) { console.error('내 답 불러오기 실패:', e); VIEW.voteErr = '내 답을 못 불러옴. 새로 고쳐 주세요'; }
+      renderOpTop(); return VIEW.votes || [];
+    }
+    document.addEventListener('click', async e => {
+      const b = e.target.closest('[data-vote]'); if (!b || b.disabled || VIEW.voting || b.getAttribute('aria-pressed') === 'true') return;
+      const for_date = b.dataset.date, v = b.dataset.vote;
+      VIEW.voting = true; VIEW.voteErr = null; renderOpTop();
+      try { const { data, error } = await db.from('op_votes').insert({ for_date, v }).select().single(); if (error) throw error; VIEW.votes = [...VIEW.votes, data]; if (VIEW.PR && !VIEW.PR.err) VIEW.PR.votes = PredictCore.votes(VIEW.votes, []); }
+      catch (x) { console.error('내 답 저장 실패:', x); VIEW.voteErr = '저장 실패. 다시 눌러 주세요'; }
+      VIEW.voting = false; renderOpTop(); document.querySelector(`[data-vote="${v}"]`)?.focus({ preventScroll: true });
+    });
 
     // 내 투자 메모(12/22): 판정 줄 오른쪽 칸. study_notes 'op_memo'에 글 하나, 고치면 자동 저장.
     //  투자의견은 자주 다시 그려지므로 칸은 한 번만 만들어 옮겨 끼운다(쓰던 글과 커서 유지). 공유 쪽과 투자의견 예약에는 넣지 않는다.

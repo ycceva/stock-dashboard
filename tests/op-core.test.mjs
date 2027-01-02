@@ -146,3 +146,15 @@ test('맨 위 칸 돈이 가는 곳: 판정 낱말만, 넷까지, 소외는 남�
   assert.equal(X.lead[0].do, '눌림에서 산다');
   assert.deepEqual(OC.top({ top: { line: '옛 의견' } }).lead, []);
 });
+
+test('내 답 단추: 마지막 답만 눌린 모양, 못 불러오면 못 누르고 까닭을 적는다', () => {
+  const V = require('../op-view.js'), P = require('../predict-core.js');
+  const html = vote => V.render({ day: { row: { for_date: '2026-12-06', body: {} }, current: true }, say: [], conds: null, top: null, gates: null, days: 1, scale: [], graded: null, cards: [], figs: {}, issues: [], overview: null, vote });
+  const list = [{ for_date: '2026-12-06', v: 'yes', at: '2026-12-06T00:00:01Z' }, { for_date: '2026-12-06', v: 'no', at: '2026-12-06T00:00:02Z' }, { for_date: '2026-12-05', v: 'dk', at: '2026-12-06T00:00:03Z' }];
+  const h = html({ d: '2026-12-06', v: P.votes(list, []).today('2026-12-06'), off: false, err: null });
+  assert.deepEqual([...h.matchAll(/data-vote="(\w+)" data-date="2026-12-06" aria-pressed="(\w+)"/g)].map(m => m[1] + m[2]), ['yesfalse', 'notrue', 'dkfalse']);
+  assert.ok(!h.includes(' disabled'));
+  const x = html({ d: '2026-12-06', v: null, off: true, err: '못 불러옴' });
+  assert.equal(x.match(/ disabled/g).length, 3); assert.ok(x.includes('못 불러옴') && !x.includes('aria-pressed="true"'));
+  assert.ok(!html(null).includes('data-vote'));
+});

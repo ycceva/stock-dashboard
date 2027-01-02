@@ -14,6 +14,10 @@
   const SIDE = { up: '우호', mid: '엇갈림', dn: '부담' };
   const sgn = (v, d = 1) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(d)}`;
 
+  // 결론에 대한 내 답(2027-01-01 사용자: 누르면 끝이고 글은 쓰지 않는다. 바꿔 누르면 마지막 것이 답이다). 누르는 일은 index.html이 맡는다
+  const vote = V => (V ? `<div class="op8-vote" role="group" aria-label="이 결론에 대한 내 답"><small${V.err ? ' class="err"' : ''} role="status">${esc(V.err || '')}</small><div>${[['yes', '동의'], ['no', '비동의'], ['dk', '모름']].map(([k, n]) =>
+    `<button type="button" data-vote="${k}" data-date="${esc(V.d)}" aria-pressed="${V.v === k}"${V.off ? ' disabled' : ''}>${n}</button>`).join('')}</div></div>` : '');
+
   // ── 오늘 의견 ──
   function hero(M) {
     const D = M.day;
@@ -44,7 +48,7 @@
     const say = M.say.map(p => `<p>${esc(p)}</p>`).join('');
     return `<section class="op8-hero op8-one"><div>${old}` +
       // 판정 줄 오른쪽은 내 메모 칸(12/22 사용자). 판정 칩은 제목 줄에 이미 있어 뺐다(12/22 사용자: 글 자리가 좁아짐). 칸 안은 index.html이 한 번 만든 textarea를 끼운다(다시 그려도 쓰던 글 유지)
-      `<div class="op8-toprow"><div class="op8-top"><div><div class="op8-line">${esc(X ? X.line : r.headline || '')}</div><span class="op8-when">${esc(when)}${X?.next ? `. 다음 고비 ${esc(X.next)}` : ''}</span>${back}</div></div><div class="op8-memo" data-op-memo></div></div>` +
+      `<div class="op8-toprow"><div class="op8-top"><div><div class="op8-line">${esc(X ? X.line : r.headline || '')}</div><span class="op8-when">${esc(when)}${X?.next ? `. 다음 고비 ${esc(X.next)}` : ''}</span>${back}</div></div><div class="op8-mine">${vote(M.vote)}<div class="op8-memo" data-op-memo></div></div></div>` +
       scale + three + lead + conds + (say ? `<details class="op8-more"${X ? '' : ' open'}><summary>자세한 의견</summary>${say}</details>` : '') + `</div></section>`;
   }
 
