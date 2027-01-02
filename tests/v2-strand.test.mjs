@@ -124,6 +124,7 @@ test('밖으로 나가는 글: 정한 칸만 나가고, 메모의 조각이나 �
   assert.equal(K.guard(['다른 글'], ['판단 보류', '오늘의 판정'], [], [t]).ok, true); assert.equal(K.guard(['x'], [], [], ['01012345678']).ok, false);   // 꺾쇠 사이도 보고, 코드의 정해진 말은 막지 않는다
   assert.ok(t.startsWith(K.HEADER) && !/몰래/.test(t) && !/\{\w+\}/.test(t)); assert.ok(/33%이고 20번은 헛경보/.test(t) && /앞으로 2거래일: 지금까지의 매매 뒤에/.test(t) && /113번 가운데/.test(t)); assert.match(K.outgoing(body, at(world({ fo: i => (i > lastK - 20 ? -6000 : 0), sox: i => 2000 - i }), { weight: '유지' }), []), /앞으로 8거래일: 지금까지의 매매 뒤에 최근 120거래일의 이어진 8일을 붙여 보면 끝날에 꺼져 있는 것이/); assert.deepEqual(K.guard([], ['이 글과 상관없는 긴 메모입니다 아무 일도 없어야 한다', 'LS ELECTRIC', '외국인'], [], [t]), { ok: true, bad: [] });
   const memo = '<b>다음 주에</b> 삼성전자를&nbsp;아주 조금씩 나눠서 담아 볼 생각<br>가족만남'; for (const x of ['삼성전자를 아주\n조금씩 나눠서 담는다', '그날은 가족 만남이 있다']) { assert.equal(g(`${t}\n${x}`, [memo]).ok, false, x); assert.ok(!JSON.stringify(g(x, [memo])).includes('삼성전자')); }
+  assert.equal(g('KRX 자료로 보면 데이터센터 주문이 는다', ['KRX<br>데이터센터<br>피지컬AI']).ok, true); assert.equal(g('데이터센터 회사를 다음 달에 팔 생각이다', ['데이터센터 회사를 다음 달에 팔 생각']).ok, false);   // 흔한 낱말 하나는 메모로 보지 않지만 그 낱말이 든 문장은 막는다
   for (const x of ['a@b.com', 'https://x.y', 'sk-abc', 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', '평단 얼마', '010-1234-5678', '01012345678', '010 1234 5678']) assert.equal(g(t + '\n' + x).ok, false, x);
 });
 test('반박 뒤: 반박마다 한 일이 있어야 하고, 고쳤다는 말과 글이 맞아야 한다. 칸의 순서는 상관없다', () => {

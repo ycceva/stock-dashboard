@@ -8,7 +8,9 @@ export function flow(store, J, K, now, X = null) {
   // 글쓴이가 쓴 글을 내 메모와 맞대어 본다. 메모를 읽지 못하면 통과가 아니라 막힘이다. 관심종목의 이름은 누구나 쓰는 말이라 뺀다. all은 코드가 만든 글(열쇠와 번호 모양만 본다)
   async function privacy(mine, all = []) {
     let N, st, E; try { N = Object.fromEntries((await store.notes()).map((x) => [x.id, x.content || ""])); st = JSON.parse(N.follow).stocks; if (!Array.isArray(st)) throw 0; E = (await store.entries()).flatMap((e) => [e.macro, e.company, e.top_pick]); } catch { return { ok: false, bad: ["내 메모를 읽지 못해 맞대어 보지 못함"] }; }
-    return K.guard(mine, [N.op_memo, N.freenote, N.freenote2, ...E, ...st.map((s) => s.memo)], st.flatMap((s) => [s.n, s.c, s.s]), all);   // 대조가 고장 나면 그대로 멈춘다(통과시키지 않는다)
+    // 그날 밖에 나온 말(기사 제목, 회사와 섹터 이름)은 내 글이 아니다
+    const pub = []; if (X) for (const x of await store.sets(now())) if (/^news\./.test(x.k)) pub.push(...Object.values(x.v).flat().map((n) => n[2])); else if (/^px\./.test(x.k)) pub.push(...Object.entries(x.v).flatMap(([c, p]) => [c, p[6], p[7]]));
+    return K.guard(mine, [N.op_memo, N.freenote, N.freenote2, ...E, ...st.map((s) => s.memo)], [...st.flatMap((s) => [s.n, s.c, s.s]), ...pub].filter(Boolean), all);   // 대조가 고장 나면 그대로 멈춘다(통과시키지 않는다)
   }
   // 그 마감의 판정 하나로. ai {crash, weight, us {weight, crash}, law}. 돌려준 board는 저장하지 않는다(고른 미인주의 숫자만 state에 남긴다)
   async function decide(s, at, ai, prev) {

@@ -76,8 +76,10 @@
   // 메모를 줄과 문장으로 나눈 조각. 네 글자 이상이면 그대로 들어 있는지, 긴 것은 이어진 열 글자도 본다. common은 누구나 쓰는 말(자료 이름, 종목과 섹터 이름)이라 조각에서 뺀다
   const norm = s => String(s ?? '').normalize('NFKC').toLowerCase(), bare = s => norm(s).replace(/[^\p{L}\p{N}]+/gu, '');   // 자모로 풀어 쓴 한글과 한자, 다른 나라 글자도 같은 글로 본다
     // 꼬리표를 걷지 않은 것. 보통 글의 ‘<’와 ‘>’ 사이를 꼬리표로 잘못 걷으면 그 안의 글을 놓친다
+  //  PUBLIC: 시장에서 누구나 쓰는 말. 메모가 이 낱말 하나뿐인 줄이면 메모로 보지 않는다(낱말이 든 문장은 그대로 대조한다)
+  const PUBLIC = 'KRX FOMC CPI PCE PPI GDP VIX FRED ECOS DART OECD CES TSMC HBM ASML ETF IPO M7 WTI ARR CAPEX AI반도체 AI데이터센터 데이터센터 빅테크 하이퍼스케일러 사이버보안 광네트워크 피지컬AI 휴머노이드 전력기기 변압기 반도체장비 메모리 파운드리 소프트웨어 하드웨어 클라우드 바이오 양자컴퓨터 우주항공 원자력 전지 로봇 금리 물가 환율 유가 고용 실적 수급 수출 내수 경기침체 연착륙 기준금리 장기금리 실질금리 기대인플레 한국은행 연준 재무부 산업통상부 관세청 미국 한국 중국 일본 대만 유럽 코스피 코스닥 나스닥 다우 공매도 신용잔고 대차잔고 목표주가 컨센서스 어닝서프라이즈 밸류에이션 상승추세 하락추세 정배열 골든크로스 비중확대 비중축소 비중유지 분할매수 관망 1분기 2분기 3분기 4분기 상반기 하반기'.split(' ');
   function pieces(memos, common) {
-    const C = [...Object.values(LABEL), ...Object.values(HEAD), '코스닥', '외국인', '연기금', '사모펀드', '하이일드스프레드', '영업이익', '금리인상', '금리인하', '반도체', '거래량', ...arr(common)].map(flat), out = new Set();
+    const C = [...Object.values(LABEL), ...Object.values(HEAD), '코스닥', '외국인', '연기금', '사모펀드', '하이일드스프레드', '영업이익', '금리인상', '금리인하', '반도체', '거래량', ...PUBLIC, ...arr(common)].map(flat), out = new Set();
     for (const m of arr(memos)) for (const [s, f] of [[plain(m), flat], [String(m ?? ''), bare]]) for (const p of s.split(/[\n.!?。;]+/)) { const t = f(p); if (t.length < 3 || C.some(c => c.includes(t))) continue; if (t.length < 11) out.add(t); else for (let i = 0; i + 10 <= t.length; i++) out.add(t.slice(i, i + 10)); }
     return out;
   }
