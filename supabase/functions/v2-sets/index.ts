@@ -1,22 +1,22 @@
 // 새 시스템의 기록(최종 설계 7절 1번): 주체별 수급, 이익 전망, 섹터의 자리를 v2_sets에 쌓는다. 묶음을 만드는 일은 sets.js, 겹치지 않게 넣는 일은 DB 함수 v2_put_sets
 //  - 아침 수집(collect.yml)이 올린 파일 둘을 읽는다: data/daily_log.json(scan_log.py), data/fish.json(scan_fish.py)
-//  - 부르는 곳과 열쇠, 올리는 법은 v2-collect와 같다. body {dry:true}면 넣지 않는다. 셋 가운데 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs의 sets
+//  - 부르는 곳과 열쇠, 올리는 법은 v2-collect와 같다. body {dry:true}면 넣지 않는다. {back:true}면 지난 값 파일(log_back.json)을 한 번 넣는다. 셋 가운데 하나가 실패해도 나머지는 넣는다. 결과는 v2_runs의 sets
 import { createClient } from "npm:@supabase/supabase-js@2";
 import "../../../v2/judge-core.js";
 import "../../../fish-core.js";
-import { estimates, invest, sectors } from "./sets.js";
+import { estimates, invest, past, sectors } from "./sets.js";
 
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 const PAGES = "https://ycceva.github.io/stock-dashboard/data/";
 Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   const { data: ok } = await db.rpc("check_run_all_key", { k: req.headers.get("x-cron-key") ?? "" }); if (ok !== true) return json({ error: "부를 수 없습니다" }, 401);
-  const dry = (await req.json().catch(() => ({})))?.dry === true, now = Date.now(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
+  const body = await req.json().catch(() => ({})), dry = body?.dry === true, now = Date.now(), today = new Date(now + 9 * 3600e3).toISOString().slice(0, 10);
   // deno-lint-ignore no-explicit-any
   const G = globalThis as any, files: Record<string, Promise<any>> = {};
   const file = (f: string) => files[f] ??= (async () => { const r = await fetch(`${PAGES}${f}.json?t=${now}`, { signal: AbortSignal.timeout(30000) }); if (!r.ok) { await r.body?.cancel(); throw new Error(`${f} ${r.status}`); } return await r.json(); })();
   // deno-lint-ignore no-explicit-any
-  const JOBS: Record<string, () => Promise<any[]>> = {
+  const JOBS: Record<string, () => Promise<any[]>> = body?.back === true ? { "지난 값": async () => past(await file("log_back"), (m: string, d: string) => G.JudgeCore.open(m, d), today) } : {
     "주체별 수급": async () => invest((await file("daily_log")).inv, (m: string, d: string) => G.JudgeCore.open(m, d)),
     "이익 전망": async () => estimates((await file("daily_log")).est, today),
     "섹터 자리": async () => sectors(await file("fish"), G.FishCore, today),

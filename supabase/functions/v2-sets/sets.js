@@ -27,3 +27,8 @@ export function sectors(fish, F, today) {
   }
   return out;
 }
+// 처음 한 번 넣는 지난 값(scan_log.py back). 이익 전망은 달마다의 값이다. 최근 열흘 것은 날마다 받는 쪽이 맡으므로 뺀다
+export function past(j, open, today) {
+  const old = (d) => isDay(d) && age(d, today) > 10, est = Object.entries(j?.est || {}).filter(([d]) => old(d)).map(([d, v]) => ({ k: "est.kr", d, src: "와이즈리포트", v: pick(Object.fromEntries(Object.entries(v).map(([c, y]) => [c, pick(y, (x, k) => /^\d{4}$/.test(k) && est1(3)(x))])), (y) => Object.keys(y).length) })).filter((s) => Object.keys(s.v).length);
+  need(est.length, "지난 이익 전망이 비었다"); return [...invest(pick(j?.inv, (_, d) => old(d)), (m, d) => d < "2024-10-01" || open(m, d)), ...est];   // 휴장일 목록은 2024년 10월부터 있다
+}

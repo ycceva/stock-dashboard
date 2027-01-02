@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
-import { estimates, invest, sectors } from '../supabase/functions/v2-sets/sets.js';
+import { estimates, invest, past, sectors } from '../supabase/functions/v2-sets/sets.js';
 const R = createRequire(import.meta.url), J = R('../v2/judge-core.js'), F = R('../fish-core.js'), T = '2027-01-05';
 
 test('수급: 세 주체를 합치지 않고 날마다 한 묶음. 모양이 다른 종목은 빼고, 휴장일 값은 받지 않는다', () => {
@@ -15,6 +15,10 @@ test('이익 전망: 오늘 받은 것만. 평균이 최저와 최고 사이에 
   const est = { at: T, kr: { '005930': { 2027: [10, 5, 20], 2028: [10, 11, 20], 2029: [10, null, null] }, '000660': { 2027: [0, null, null] }, '000270': { 2027: [-5, -9, -1] } }, us: { MSFT: { '2027-06': [20, 19, 22, 33], '2028-06': [20, 19, 22] } } };
   const [k, u] = estimates(est, T); assert.deepEqual(k.v, { '005930': { 2027: [10, 5, 20], 2029: [10, null, null] }, '000270': { 2027: [-5, -9, -1] } }); assert.deepEqual([u.k, u.d, u.v], ['est.us', T, { MSFT: { '2027-06': [20, 19, 22, 33] } }]);
   assert.throws(() => estimates(est, '2027-01-06'), /2027-01-05 것이다/); assert.throws(() => estimates({ ...est, us: {} }, T), /한쪽뿐/); assert.throws(() => estimates(undefined, T), /날이 없다/);
+});
+test('지난 값: 열흘보다 오래된 것만, 모양이 맞는 것만', () => {
+  const L = past({ inv: { '2015-01-02': { KOSPI: [1, 2, 3] }, '2026-12-30': { KOSPI: [1, 2, 3] } }, est: { '2026-11-30': { A: { 2027: [2, 1, 3] }, B: { 2027: [9, 1, 3] } }, '2026-12-30': { A: { 2027: [2, 1, 3] } } } }, J.open, T);
+  assert.deepEqual(L.map(s => [s.k, s.d, Object.keys(s.v).join()]), [['kr.invest', '2015-01-02', 'KOSPI'], ['est.kr', '2026-11-30', 'A']]); assert.throws(() => past({ inv: { '2026-10-09': { KOSPI: [1, 2, 3] } }, est: { '2026-11-30': { A: { 2027: [2, 1, 3] } } } }, J.open, T), /휴장으로 아는/);
 });
 test('섹터 자리: 화면과 같은 셈법. 못 받아 지난 값이 남은 종목과 기준 밖 종목은 세지 않는다', () => {
   const f = (i, o = {}) => ({ c: 'C' + i, sec: i % 2 ? 'AI SW' : '우주', in: true, x: 40 + i, y: 50, gW: i, cw: i < 10 ? '상승 추세' : '하락 추세', at: '20270105', fav: true, ...o }), L = [...Array(32)].map((_, i) => f(i)), m = { asof: { chart: '20270104' }, fish: [...L, f(90, { at: '20270102' }), f(91, { in: false }), f(92, { x: null })] };
