@@ -445,11 +445,19 @@ const filled=v=>Array.isArray(v)?v.length>0:v&&typeof v==="object"?Object.keys(v
 const GCx=()=>typeof GC!=="undefined"?GC:root.GC;
 const when=v=>{const t=Date.parse(v);if(!Number.isFinite(t))return "";const k=new Date(t+9*3600e3).toISOString();return `${+k.slice(5,7)}/${+k.slice(8,10)} ${k.slice(11,16)}`};
 
+const isSat=d=>!!d&&new Date(d+"T00:00:00Z").getUTCDay()===6;
+// 다른 날에 ‘토요일’을 누르면 지난 토요일의 글을 연다. ‘평일’을 누르면 보던 날로 돌아온다
+let before=null;
+async function goMode(v){
+  const sat=v==="sat"?arr(T.days).find(d=>isSat(d)&&d<=T.date):null,to=v==="sat"?(isSat(T.date)?null:sat):before,from=T.date===T.days?.[0]?"":T.date;
+  if(to!=null&&IO.reopen){try{await IO.reopen(D,to||null)}catch{notify("그날의 글을 열지 못했습니다");return}before=v==="sat"?from:null;mode=v;draw(D);root.scrollTo?.({top:0,behavior:"instant"});return}
+  before=null;mode=v;render();
+}
 function draw(data,io){
   if(io)IO=io;
   initData(data);
   TODAY=today();
-  if(!mode){const w=new Date(TODAY+"T00:00:00Z").getUTCDay();mode=w===0||w===6?"sat":"day"}
+  if(!mode)mode=isSat(TODAY)?"sat":"day";   // 일요일은 평일과 같다(1/2 사용자)
   takeSaved();
   build();
   pickI=clamp(pickI,0,Math.max(0,arr(D.picks).length-1));
@@ -988,7 +996,7 @@ function onClick(e){
   const ef=e.target.closest("[data-evf]");if(ef){root.EvView.filter(ef);return}
   const ce=e.target.closest("[data-cal]");if(ce){const ev=arr(DB.cal).find(x=>String(x.id)===ce.dataset.cal);if(ev)calForm(ev);return}
   const b=e.target.closest("button[data-action]");if(!b||b.disabled)return;const a=b.dataset.action,v=b.dataset.value;
-  if(a==="page"){page=+v;render()}else if(a==="home"){page=0;render()}else if(a==="mode"){mode=v;render()}
+  if(a==="page"){page=+v;render()}else if(a==="home"){page=0;render()}else if(a==="mode")goMode(v)
   else if(a==="jump"){$("#"+v)?.scrollIntoView({block:"start"});spy.want=v;spy()}
   else if(a==="vote")vote(v)
   else if(a==="rule"){const k=b.dataset.key;b.disabled=true;IO.setRule(k,v).then(()=>{const o=arr(T.rulebook).filter(r=>r.key===k).at(-1);T.rulebook=[...arr(T.rulebook),{...o,status:v}];render(false);const f=$("#rv-rules");if(f)f.open=true}).catch(()=>{b.disabled=false;notify("저장하지 못했습니다. 다시 눌러 주세요")})}
@@ -1038,7 +1046,7 @@ function start(){
   document.addEventListener("paste",e=>{const a=e.target.closest?.("[data-fnote]");if(a&&a.isContentEditable)pasteImage(e,a)});
   // 관심종목 메모: 고친 뒤 Enter나 칸 밖을 누르면 저장
   document.addEventListener("change",e=>{
-    if(e.target.dataset?.action==="past"){const d=e.target.value;e.target.disabled=true;IO.reopen(D,d).then(x=>draw(x)).catch(()=>{e.target.disabled=false;notify("지난 판단을 열지 못했습니다")});return}
+    if(e.target.dataset?.action==="past"){const d=e.target.value;e.target.disabled=true;IO.reopen(D,d).then(x=>{before=null;mode=isSat(d)?"sat":"day";draw(x)}).catch(()=>{e.target.disabled=false;notify("지난 판단을 열지 못했습니다")});return}
     const m=e.target.closest?.("input[data-memo]");if(!m)return;
     const[mk,c]=m.dataset.memo.split(":"),v=m.value.trim();
     editFollow(F=>{const x=arr(F.stocks).find(s=>s.mk===mk&&s.c===c);if(x){if(v)x.memo=v;else delete x.memo}});
@@ -1057,6 +1065,6 @@ function start(){
 if(typeof document!=="undefined"&&document.getElementById("main"))start();
 
 const api={draw,dirty,pageHTML,rebutBody,checkBody,backupBody,saveMemo,memoInput,vote,
-  setMode(m){mode=m},setPage(i){page=i},state:()=>({memo,notes,votes,mode,page})};
+  setMode(m){mode=m},goMode,setPage(i){page=i},state:()=>({memo,notes,votes,mode,page})};
 if(typeof module!=="undefined"&&module.exports)module.exports=api;else root.V2App=api;
 })(typeof window!=="undefined"?window:globalThis);

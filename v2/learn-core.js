@@ -20,8 +20,10 @@
   const todo = L => L.filter(x => right(x) === false && !x.cause && !x.restored);
 
   // ── 막은 조건의 몫(5.1). 하루에 1을 막은 것들이 1/k씩. 당일 몫이지 수익 효과가 아니다 ──
+  //  토·일·월 아침의 글은 같은 월요일 장을 두고 쓴 것이다. 장 하나에 마지막 글 하나만 센다
   function shares(calls, m = 'kr') {
-    const S = {}, n = { days: 0, open: 0, unknown: 0 }; for (const c of arr(calls)) { const e = m === 'kr' ? c.state?.kr : c.state?.more?.us, r = e?.raw; if (!r || c.late || c.restored) continue; n.days++; if (e.entry === '허용') n.open++; else if (e.entry === '미확정' || r.share == null || !r.by.length) n.unknown++; else for (const k of r.by) { const name = [...arr(e.stops), ...arr(e.conds)].find(x => x.k === k)?.n || k; (S[name] ||= { days: 0, share: 0 }).days++; S[name].share += 1 / r.by.length; } }
+    const S = {}, n = { days: 0, open: 0, unknown: 0 }, D = new Map(), first = d => { while (!J.open(m, d)) d = J.addDays(d, 1); return d; }; for (const c of arr(calls)) { if (c.late || c.restored || !(m === 'kr' ? c.state?.kr : c.state?.more?.us)?.raw) continue; const k = c.for_date ? first(c.for_date) : D.size, o = D.get(k); if (!o || c.for_date > o.for_date) D.set(k, c); }
+    for (const c of D.values()) { const e = m === 'kr' ? c.state.kr : c.state.more.us, r = e.raw; n.days++; if (e.entry === '허용') n.open++; else if (e.entry === '미확정' || r.share == null || !r.by.length) n.unknown++; else for (const k of r.by) { const name = [...arr(e.stops), ...arr(e.conds)].find(x => x.k === k)?.n || k; (S[name] ||= { days: 0, share: 0 }).days++; S[name].share += 1 / r.by.length; } }
     return { ...n, rows: Object.entries(S).map(([k, v]) => ({ n: k, days: v.days, share: r1(v.share) })).sort((a, b) => b.share - a.share) };
   }
   // ── 자료의 쓰임(5절). 전달된 날, 글에 쓴 날, 판정에만 쓴 날 ──
